@@ -74,6 +74,10 @@ export default defineConfig(({ mode }) => ({
     dedupe: ["react", "react-dom", "react/jsx-runtime"],
   },
   build: {
+    /* `dist/.vite/manifest.json` is what `scripts/check-landing-bundle.mjs`
+       walks to prove the landing's static closure: bytes per chunk and that
+       no WebGL renderer is reachable from `/` before it is asked for. */
+    manifest: true,
     rollupOptions: {
       treeshake: {
         moduleSideEffects(id) {
@@ -91,6 +95,11 @@ export default defineConfig(({ mode }) => ({
           if (/\/node_modules\/(clsx|tailwind-merge|class-variance-authority)\//.test(moduleId)) return "vendor-utils";
           if (moduleId.includes("/node_modules/framer-motion/")) return "vendor-framer";
           if (moduleId.includes("/node_modules/gsap/")) return "vendor-gsap";
+          /* One named copy of three core, shared by the RFQ CAD stage and the
+             landing's opt-in section stage. Unnamed, Rollup folded it into
+             whichever chunk imported it first, so a second importer would have
+             shipped a second copy, and no budget could address it by name. */
+          if (moduleId.includes("/node_modules/three/")) return "vendor-three";
           if (/\/node_modules\/(react|react-dom|scheduler)\//.test(moduleId)) return "vendor-react";
           // xlsx-js-style intentionally NOT chunked here — loaded via dynamic
           // import() inside src/utils/excelExport.ts so it splits into its

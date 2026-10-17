@@ -46,7 +46,7 @@
 .tl-hero-copy>p{max-width:34ch;margin-top:var(--tl-s5);color:var(--tl-on-dark-body);font-size:17px;line-height:1.5}
 .tl-hero-copy>a{width:max-content;min-height:48px;display:flex;align-items:center;gap:var(--tl-s6);margin-top:var(--tl-s6);padding-inline:var(--tl-s5);color:var(--tl-ink);background:var(--tl-paper);font-size:13px;font-weight:700;letter-spacing:.06em;line-height:1;text-decoration:none}
 .tl-hero-copy>a svg{width:26px;flex:none;fill:none;stroke:currentColor;stroke-width:1.4}
-.tl-part-stage{position:relative;grid-column:6/span 6;grid-row:1;display:grid;min-width:0;align-content:center;overflow:hidden}.tl-part-stage::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--tl-black),transparent 30%,transparent 84%,rgba(7,11,13,.75));pointer-events:none}
+.tl-part-stage{position:relative;grid-column:6/span 6;grid-row:1;display:grid;min-width:0;align-content:center;overflow:hidden}.tl-part-stage::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--tl-black),transparent 30%,transparent 84%,color-mix(in srgb,var(--tl-black) 75%,transparent));pointer-events:none}
 /* Görselin gerçek oranı 1672/941; çerçeve de onu taşıyor. Önceki 1672/1250
    hem genişliğin dörtte birini kırpıyor hem de bandı 600px'e zorluyordu. */
 .tl-part-frame{position:relative;width:100%;overflow:hidden;aspect-ratio:1672/941}
@@ -66,16 +66,16 @@
 .tl-part-ground{position:absolute;z-index:1;right:0;bottom:0;left:0;height:34%;pointer-events:none;-webkit-mask-image:radial-gradient(112% 132% at 56% 108%,#000 34%,rgba(0,0,0,.55) 58%,transparent 82%);mask-image:radial-gradient(112% 132% at 56% 108%,#000 34%,rgba(0,0,0,.55) 58%,transparent 82%)}
 .tl-part-ground::before{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");background-size:220px 220px;mix-blend-mode:soft-light;opacity:.34}
 /* Pah: soldan sağa çok hafif yükselen açık çizgi, yalnız ortada görünür. */
-.tl-part-ground::after{content:"";position:absolute;right:0;bottom:22%;left:0;height:1px;background:linear-gradient(90deg,transparent,rgba(206,213,206,.3) 26%,rgba(206,213,206,.34) 62%,transparent);transform:rotate(-.35deg)}
+.tl-part-ground::after{content:"";position:absolute;right:0;bottom:22%;left:0;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--tl-on-dark-body) 30%,transparent) 26%,color-mix(in srgb,var(--tl-on-dark-body) 34%,transparent) 62%,transparent);transform:rotate(-.35deg)}
 /* non-scaling-stroke: viewBox küçültülse de çizgi 1px kalır, referanstaki
    ince ama net teknik çizgi korunur. */
 /* Ölçülen referans: gövde çizgisi lum~75, uzatma çizgisi daha soluk, ok ucu
    ise neredeyse beyaz (lum~220). Hiyerarşi bilinçli — okuma ok uçlarından
    yürüyor, çizgiler geri çekiliyor. Grup opaklığı 1, renk tek tek verilir. */
 .tl-dimension-lines{position:absolute;z-index:2;inset:0;width:100%;height:100%;fill:none;opacity:1}
-.tl-dimension-lines .tl-dim-line path{fill:none;stroke:rgba(226,230,225,.34);stroke-width:1;vector-effect:non-scaling-stroke}
-.tl-dimension-lines .tl-ext{stroke:rgba(226,230,225,.5)}
-.tl-dimension-lines marker path,.tl-dimension-lines marker circle{fill:#e2e6e1;stroke:none}
+.tl-dimension-lines .tl-dim-line path{fill:none;stroke:var(--tl-dim-stroke);stroke-width:1;vector-effect:non-scaling-stroke}
+.tl-dimension-lines .tl-ext{stroke:var(--tl-dim-ext)}
+.tl-dimension-lines marker path,.tl-dimension-lines marker circle{fill:var(--tl-dim-mark);stroke:none}
 /* Ölçü etiketleri: yumuşak köşe, orantılı dizgi, sıcak krem metin. Çerçeve
    metinden belirgin biçimde soluk (referans: çerçeve lum~92, metin lum~205). */
 /* Yarıçap politikası: köşe yarıçapı sıfır (bkz. design-tokens.css). Ölçü
@@ -107,17 +107,17 @@
 .tl-part-passport dt{color:var(--tl-on-dark-soft);font-size:10px;font-weight:600;line-height:1;letter-spacing:.05em}
 .tl-part-passport dd{margin-top:4px;font-size:11px;font-weight:500;line-height:1.35;font-variant-numeric:tabular-nums}
 .tl-part-passport svg{width:100%;margin-top:auto;fill:none;stroke:var(--tl-on-dark-soft);stroke-width:1;vector-effect:non-scaling-stroke}
-.tl-part-passport .tl-pp-body{stroke:#c2c8c4}
-.tl-part-passport .tl-pp-bore{stroke:#d3d8d4}
-.tl-part-passport .tl-pp-holes{stroke:#9aa19d}
-.tl-part-passport .tl-pp-dim{stroke:rgba(174,180,177,.6)}
+.tl-part-passport .tl-pp-body{stroke:var(--tl-on-dark-body)}
+.tl-part-passport .tl-pp-bore{stroke:var(--tl-white)}
+.tl-part-passport .tl-pp-holes{stroke:var(--tl-on-dark-meta)}
+.tl-part-passport .tl-pp-dim{stroke:color-mix(in srgb,var(--tl-on-dark-soft) 60%,transparent)}
 .tl-part-passport>p{margin-top:var(--tl-s3);color:var(--tl-on-dark-soft);font-size:9px;font-weight:500;line-height:1;letter-spacing:.08em;text-align:center}
 
 /* 03 — proof strip: 6 kanıt hücresi × 2 master sütun.
    `span 2` sabit olduğu için hücre sayısı kırılıma göre kendiliğinden
    düşüyor: 12 sütunda 6/satır, 6 sütunda 3/satır, 4 sütunda 2/satır. Tek
    kural, üç kırılım, hepsinde master hatlarda. */
-.tl-proof article{grid-column:span 2;min-height:136px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:1px solid var(--tl-rule);text-align:center}.tl-proof article svg{width:28px;stroke-width:1.2}.tl-proof article strong{margin-top:var(--tl-s3);font:700 clamp(16px,1.4vw,23px)/1 var(--tl-font-mono);font-variant-numeric:tabular-nums}.tl-proof article span{margin-top:var(--tl-s2);color:#c1c6c3;font:500 9px/1 var(--tl-font-mono);letter-spacing:.06em}.tl-proof-note{grid-column:2/-1;border-top:1px solid var(--tl-rule);padding:var(--tl-s2) var(--tl-s4);color:#a6adaa;font:500 8px/1.4 var(--tl-font-mono);text-align:right}
+.tl-proof article{grid-column:span 2;min-height:136px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:1px solid var(--tl-rule);text-align:center}.tl-proof article svg{width:28px;stroke-width:1.2}.tl-proof article strong{margin-top:var(--tl-s3);font:700 clamp(16px,1.4vw,23px)/1 var(--tl-font-mono);font-variant-numeric:tabular-nums}.tl-proof article span{margin-top:var(--tl-s2);color:var(--tl-on-dark-body);font:500 9px/1 var(--tl-font-mono);letter-spacing:.06em}.tl-proof-note{grid-column:2/-1;border-top:1px solid var(--tl-rule);padding:var(--tl-s2) var(--tl-s4);color:var(--tl-on-dark-meta);font:500 8px/1.4 var(--tl-font-mono);text-align:right}
 
 /* 04 — marquee */
 .tl-marquee{background:var(--tl-panel)}
@@ -125,8 +125,8 @@
 .tl-marquee-track{display:flex;width:max-content;animation:tl-marquee 34s linear infinite}
 .tl-marquee-viewport:hover .tl-marquee-track{animation-play-state:paused}
 .tl-marquee-track ul{display:flex;list-style:none}
-.tl-marquee-track li{display:flex;align-items:center;gap:var(--tl-s6);padding-left:var(--tl-s6);color:#c8ccc9;font:600 10px/1 var(--tl-font-mono);letter-spacing:.16em;white-space:nowrap}
-.tl-marquee-track li::after{content:"·";color:#7c8582}
+.tl-marquee-track li{display:flex;align-items:center;gap:var(--tl-s6);padding-left:var(--tl-s6);color:var(--tl-on-dark-body);font:600 10px/1 var(--tl-font-mono);letter-spacing:.16em;white-space:nowrap}
+.tl-marquee-track li::after{content:"·";color:var(--tl-on-dark-faint)}
 @keyframes tl-marquee{to{transform:translateX(-50%)}}
 
 /* Paper bands */
@@ -188,13 +188,13 @@
 .tl-nexus-rail{grid-column:1/span 3;display:flex;flex-direction:column;border:1px solid var(--tl-rule);background:var(--tl-tint-faint)}
 .tl-nexus-rail:focus-visible{outline:2px solid var(--tl-paper);outline-offset:-2px}
 .tl-nexus-rail ul{list-style:none}
-.tl-nexus-rail li{display:flex;align-items:center;gap:var(--tl-s3);min-height:28px;padding-inline:var(--tl-s3);color:#a9b0ad;font:600 9px/1 var(--tl-font-mono);letter-spacing:.08em}
+.tl-nexus-rail li{display:flex;align-items:center;gap:var(--tl-s3);min-height:28px;padding-inline:var(--tl-s3);color:var(--tl-on-dark-meta);font:600 9px/1 var(--tl-font-mono);letter-spacing:.08em}
 .tl-nexus-rail li svg{width:14px;stroke-width:1.4}
 .tl-nexus-rail li[aria-current]{color:var(--tl-white);background:var(--tl-tint-raise);box-shadow:inset 2px 0 0 var(--tl-paper)}
 .tl-nexus-user{display:flex;align-items:center;gap:var(--tl-s3);margin-top:auto;border-top:1px solid var(--tl-rule);padding:var(--tl-s2) var(--tl-s3)}
 /* Yuvarlaklık burada köşe yuvarlatma değil BİÇİM: kullanıcı disk rozetidir. */
 .tl-nexus-user svg{width:22px;height:22px;flex:none;padding:3px;border:1px solid var(--tl-rule);border-radius:var(--tl-radius-round);stroke-width:1.4}
-.tl-nexus-user span{font:600 9px/1.2 var(--tl-font-mono)}.tl-nexus-user small{display:block;margin-top:3px;color:#98a09d;font-size:7px;font-weight:500}
+.tl-nexus-user span{font:600 9px/1.2 var(--tl-font-mono)}.tl-nexus-user small{display:block;margin-top:3px;color:var(--tl-on-dark-meta);font-size:7px;font-weight:500}
 /* Ray ile ana panel master hat 3'te bitişik; iki 1px kenarlık üst üste
    binmesin diye ana panel sol kenarlığını rayla paylaşıyor. */
 .tl-nexus-main{grid-column:4/-1;min-width:0;display:flex;flex-direction:column;border:1px solid var(--tl-rule);border-left:0}
@@ -205,8 +205,8 @@
 .tl-nexus th{color:var(--tl-muted);font-size:9px;letter-spacing:.06em}
 .tl-nexus tbody tr:last-child td{border-bottom:0}
 .tl-nexus-table-wrap table{height:100%}
-.tl-nexus td span{display:inline-block;min-width:112px;border:1px solid currentColor;padding:3px 10px;color:#63a3a2;text-align:center}
-.tl-nexus td span[data-status="KALİTE KONTROL"]{color:#c69c69}.tl-nexus td span[data-status="HAZIR"]{color:#a8aaa4}
+.tl-nexus td span{display:inline-block;min-width:112px;border:1px solid currentColor;padding:3px 10px;color:var(--tl-status);text-align:center}
+.tl-nexus td span[data-status="KALİTE KONTROL"]{color:var(--tl-bronze-light)}.tl-nexus td span[data-status="HAZIR"]{color:var(--tl-on-dark-meta)}
 
 /* 07 — projeler: öne çıkan 6 / 6, ikincil kartlar 6 + 6 ve her kart kendi
    içinde 2 / 4 master sütuna bölünüyor.
@@ -240,7 +240,7 @@
 .tl-project-grid th,.tl-project-grid td{height:27px;border:1px solid var(--tl-paper-rule);padding-inline:var(--tl-s2);font-size:9px;text-align:center}
 .tl-project-grid th:first-child,.tl-project-grid td:first-child{width:36%}
 .tl-project-grid th:nth-child(2),.tl-project-grid td:nth-child(2){width:34%}
-.tl-project-grid td[data-result="pass"]{color:#316e5a;font-weight:700}
+.tl-project-grid td[data-result="pass"]{color:var(--tl-ink);font-weight:700}
 .tl-project-featured th,.tl-project-featured td{height:30px}
 
 /* 08 — sektörler: 4 kart × 3 master sütun.
@@ -251,7 +251,7 @@
 .tl-sector-card{grid-column:span 3;position:relative;min-height:208px;overflow:hidden;border-right:1px solid var(--tl-rule);color:inherit;text-decoration:none}
 .tl-sector-card:last-child{border-right:0}
 .tl-sector-card img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.08);transition:transform .5s var(--tl-ease-out)}
-.tl-sector-card::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(5,9,11,.96),transparent 62%)}
+.tl-sector-card::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--tl-scrim-strong),transparent 62%)}
 .tl-sector-card>div{position:absolute;z-index:2;right:0;bottom:0;left:0;border-top:1px solid var(--tl-rule);padding:var(--tl-s3) var(--tl-s4)}
 .tl-sector-card h3{font:600 11px/1.3 var(--tl-font-mono);letter-spacing:.1em}
 .tl-sector-card:hover img{transform:scale(1.03)}
@@ -267,10 +267,10 @@
    belirleniyor; sabit yalnız satır uzunluğu tavanı olarak duruyor. */
 .tl-manifesto-body{position:relative;min-height:440px;overflow:hidden}
 .tl-manifesto img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.12)}
-.tl-manifesto-body::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,8,10,.97) 0 42%,rgba(4,8,10,.22))}
+.tl-manifesto-body::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--tl-scrim-strong) 0 42%,var(--tl-scrim-soft))}
 .tl-manifesto-copy{grid-column:1/span 7;position:relative;z-index:2;padding:var(--tl-s8) var(--tl-s6)}
 .tl-manifesto h2{max-width:720px;font-size:clamp(48px,6vw,86px);font-weight:700;line-height:.9;letter-spacing:-.035em}
-.tl-manifesto h2 strong{color:var(--tl-paper);font-weight:700}.tl-manifesto p{margin-top:var(--tl-s5);color:#d2d5d2}
+.tl-manifesto h2 strong{color:var(--tl-paper);font-weight:700}.tl-manifesto p{margin-top:var(--tl-s5);color:var(--tl-on-dark-body)}
 
 /* 10 — kalite dosyası: 6 kanıt kartı × 2 master sütun = 12.
    ÖNCESİ: `repeat(6,minmax(0,1fr)) 132px` — yedinci track SAHTE bir master
@@ -295,7 +295,7 @@
 
 /* 11 — referanslar: 6 hücre × 2 master sütun. */
 .tl-reference-grid{list-style:none}
-.tl-reference-grid li{grid-column:span 2;min-height:82px;display:grid;place-items:center;border-right:1px solid var(--tl-rule);padding:var(--tl-s3);color:#aeb5b1;font-size:clamp(13px,1.15vw,17px);font-weight:600;letter-spacing:.14em;text-align:center;transition:color var(--tl-dur-short) ease}
+.tl-reference-grid li{grid-column:span 2;min-height:82px;display:grid;place-items:center;border-right:1px solid var(--tl-rule);padding:var(--tl-s3);color:var(--tl-on-dark-soft);font-size:clamp(13px,1.15vw,17px);font-weight:600;letter-spacing:.14em;text-align:center;transition:color var(--tl-dur-short) ease}
 .tl-reference-grid li:last-child{border-right:0}.tl-reference-grid li:hover{color:var(--tl-white)}
 /* PHASE 10-4 — both brand variants request faces that EXIST. `serif` was italic 600 with only
    Newsreader italic 400 loaded (a synthetic bold); `italic` asked Space Grotesk for an italic it
@@ -364,7 +364,7 @@
 .tl-rfq-body>ol b{display:block;font:400 19px/1 var(--tl-font-mono)}
 .tl-rfq-body>ol strong{display:block;margin-top:7px;font:700 11px/1 var(--tl-font-mono);letter-spacing:.08em}
 .tl-rfq-body>ol span{display:block;margin-top:6px;color:var(--tl-ink-faint);font:500 9px/1.5 var(--tl-font-mono)}
-.tl-rfq-body>ol li::after{content:">";position:absolute;top:50%;right:var(--tl-s3);transform:translateY(-50%);color:#8b918e;font:400 16px/1 var(--tl-font-mono)}
+.tl-rfq-body>ol li::after{content:">";position:absolute;top:50%;right:var(--tl-s3);transform:translateY(-50%);color:var(--tl-ink-soft);font:400 16px/1 var(--tl-font-mono)}
 /* PHASE 10-4 — THE LANDING'S NUMERIC REGISTER. The shell's register (end of `shell.css`)
    carries the band index, the meta run and every register row; this one carries the landing's
    own figures — the step numbers, the FAQ indices, the RFQ step numerals — so a figure that
@@ -526,7 +526,7 @@
   .tl-scroll-cue{display:block}.tl-nexus-table-wrap table{min-width:680px}
   .tl-project-grid>article,.tl-project-grid>article.tl-project-featured{grid-column:1/-1;display:block;height:auto;overflow:visible;margin-top:var(--tl-s2);border-left:1px solid var(--tl-paper-rule)}.tl-project-grid img{height:216px}.tl-project-grid article>div{padding:var(--tl-s3)}
   .tl-sector-card{grid-column:span 4;min-height:200px;border-right:0;border-bottom:1px solid var(--tl-rule)}.tl-sector-card:last-child{border-bottom:0}
-  .tl-manifesto-body{min-height:520px}.tl-manifesto-body::after{background:linear-gradient(180deg,rgba(4,8,10,.96),rgba(4,8,10,.2))}.tl-manifesto-copy{grid-column:1/-1;padding:var(--tl-s7) var(--tl-s4)}.tl-manifesto h2{font-size:clamp(38px,11.5vw,58px)}
+  .tl-manifesto-body{min-height:520px}.tl-manifesto-body::after{background:linear-gradient(180deg,var(--tl-scrim-strong),var(--tl-scrim-soft))}.tl-manifesto-copy{grid-column:1/-1;padding:var(--tl-s7) var(--tl-s4)}.tl-manifesto h2{font-size:clamp(38px,11.5vw,58px)}
   .tl-cert{min-height:180px}.tl-cert:nth-child(2n+1){border-left:1px solid var(--tl-paper-rule)}
   .tl-reference-grid li{min-height:76px;border-bottom:1px solid var(--tl-rule)}.tl-reference-grid li:nth-child(2n){border-right:0}.tl-reference-grid li:nth-child(3n){border-right:1px solid var(--tl-rule)}.tl-reference-grid li:nth-last-child(-n+2){border-bottom:0}
   .tl-faq-body{padding-block:var(--tl-s5);row-gap:var(--tl-s6)}.tl-faq-title,.tl-faq,.tl-resource{padding-inline:var(--tl-s3)}.tl-faq details p{padding:0 0 var(--tl-s4) 36px}

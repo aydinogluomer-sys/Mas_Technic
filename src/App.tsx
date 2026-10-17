@@ -18,6 +18,8 @@ import { ShellLoading, ShellRouteBoundary } from "@/components/shell/ShellStates
 
    The divergence is resolved by removing the outlier, not by spreading it. */
 import { isHeroIntroActive } from "@/lib/hero-shell";
+import { ChatLauncher } from "@/components/shell/ChatLauncher";
+import { useAfterLoadIdle } from "@/hooks/useAfterLoadIdle";
 
 const Index = lazy(() => import("./pages/Index").then((m) => ({ default: m.Index })));
 const NotFound = lazy(() => import("./pages/NotFound").then((m) => ({ default: m.NotFound })));
@@ -82,7 +84,6 @@ const GlobalToasts = lazy(() =>
   import("./components/GlobalToasts").then((m) => ({ default: m.GlobalToasts })),
 );
 
-const ChatBot = lazy(() => import("@/components/ChatBot").then((m) => ({ default: m.ChatBot })));
 const CustomCursor = lazy(() =>
   import("@/components/ui/CustomCursor").then((m) => ({ default: m.CustomCursor })),
 );
@@ -244,6 +245,13 @@ const AppContent = () => {
     return location.pathname.startsWith("/admin") || location.pathname.startsWith("/musteri-paneli");
   }, [location.pathname]);
 
+  /* Toasts mount after `load` and an idle slice, not with the first paint:
+     nothing on any route can raise one before the reader has acted, and the
+     two toaster libraries were 5.7 KB gzip of every first visit. shadcn's
+     `toast()` keeps its queue in module state, so a call that ever did land
+     earlier is shown when the toaster mounts. */
+  const toastsReady = useAfterLoadIdle();
+
   const content = (
     <>
       <a
@@ -262,21 +270,22 @@ const AppContent = () => {
           GlobalToasts — EVERY public route, `/` included. It was suppressed
             only on the landing, which meant a toast fired from the landing's
             band 13 RFQ hand-off had no surface to render into and was lost
-            silently. The component paints nothing until something calls it,
-            so there is no cost to mounting it everywhere and a real defect in
-            not doing so.
+            silently. A-A redesign: still everywhere, but mounted after load
+            + idle (see `toastsReady`) instead of with the first paint.
 
           ChatBot — every public route, the landing included (revision 4:
             the owner wants the launcher on `/` as well). It hides while a
-            footer control has focus (`shell.css`).
+            footer control has focus (`shell.css`). A-A redesign: the
+            launcher is static (`ChatLauncher`); the chat chunk loads on
+            intent.
 
           ScrollProgress — removed from every route. See the import block. */}
-      <Suspense fallback={null}>
-        <GlobalToasts />
-      </Suspense>
-      <Suspense fallback={null}>
-        <ChatBot />
-      </Suspense>
+      {toastsReady && (
+        <Suspense fallback={null}>
+          <GlobalToasts />
+        </Suspense>
+      )}
+      <ChatLauncher />
       {import.meta.env.DEV && (
         <Suspense fallback={null}>
           <ScrollDebugPanel />

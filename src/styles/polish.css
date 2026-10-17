@@ -577,8 +577,12 @@
 .shell-root .shell-footer-disclosure a:hover,
 .shell-root .shell-footer-disclosure a:focus-visible { text-decoration-color: currentColor; }
 
-/* ── R2 · FAQ RESOURCES — DOWNLOAD HOVER IN MOLTEN ────────────────────────
-   The four PDFs downloaded on click with no hover state at all. */
+/* ── R2 · FAQ RESOURCES — DOWNLOAD HOVER ─────────────────────────────────
+   The four PDFs downloaded on click with no hover state at all. A-A redesign:
+   the hover speaks bronze like every other accent on the landing; molten was
+   the last forge colour painted on `/` (owner decision, 2026-10-18). Text
+   takes the paper step (`--tl-bronze-ink`, 5.32:1 on paper), the underline
+   and arrow the mid step, which is a mark, not text. */
 .shell-root .tl-resource-list a { transition: color .25s ease; }
 .shell-root .tl-resource-list a > span {
   text-decoration: underline;
@@ -589,12 +593,12 @@
 .shell-root .tl-resource-list a svg,
 .shell-root .tl-resource-list a em { transition: transform .35s var(--pl-ease), color .25s ease; }
 .shell-root .tl-resource-list a:hover,
-.shell-root .tl-resource-list a:focus-visible { color: var(--tl-molten-ink); }
+.shell-root .tl-resource-list a:focus-visible { color: var(--tl-bronze-ink); }
 .shell-root .tl-resource-list a:hover > span,
-.shell-root .tl-resource-list a:focus-visible > span { text-decoration-color: var(--tl-molten); }
+.shell-root .tl-resource-list a:focus-visible > span { text-decoration-color: var(--tl-bronze); }
 .shell-root .tl-resource-list a:hover svg,
-.shell-root .tl-resource-list a:focus-visible svg { color: var(--tl-molten); transform: translateY(3px); }
-.shell-root .tl-resource-list a:hover em { color: var(--tl-molten-ink); }
+.shell-root .tl-resource-list a:focus-visible svg { color: var(--tl-bronze); transform: translateY(3px); }
+.shell-root .tl-resource-list a:hover em { color: var(--tl-bronze-ink); }
 
 /* ── R2 · HERO — THE PART SITS ON THE SHEET, NOT IN A BOX ─────────────────
    Reference: public/ChatGPT Image 18 Ağu 2026 12_04_16.png (hero only). The

@@ -169,6 +169,11 @@ function BackToTop() {
 
 export function SiteFooter({ no = "14", label = "FOOTER" }: { no?: string; label?: string }) {
   const { t } = useTranslation();
+  /* The title block names the sheet it closes. On `/` that is sheet 14 of a
+     fourteen-sheet set (the header readout says 14/14 at the same moment), so
+     the run says so. Inner pages are not numbered sets of fourteen and keep
+     the register line they always printed. */
+  const isLanding = useLocation().pathname === "/";
   return (
     <>
       <ShellBand
@@ -273,7 +278,7 @@ export function SiteFooter({ no = "14", label = "FOOTER" }: { no?: string; label
               <span>© {new Date().getFullYear()} MAS TECHNIC</span>
               <span>{t("ÇİZEN")}: MAS TECHNIC</span>
               <span>{t("ÖLÇEK")}: 1:1</span>
-              <span>{t("PAFTA")}: 01/14</span>
+              <span>{t("PAFTA")}: {isLanding ? "14/14" : "01/14"}</span>
             </p>
             <p className="tl-legal">
               {legalLinks.map((link) => (

@@ -196,6 +196,29 @@
   --tl-stamp: #8a4030;
   --tl-stamp-light: #e18570;
 
+  /* ── A-A REDESIGN (2026-10) — the literals the landing still painted ─────
+     Each of these existed as a hex/rgba literal inside a component rule; they
+     are named here so the stylesheets carry no colour of their own.
+       on-dark-dim   the sibling-dim step for hover isolation: 4.06:1 on
+                     `--tl-black`, 3.90:1 on `--tl-panel` — a colour step
+                     instead of `opacity:.34` (debt B29, <3:1).
+       status        the portal's in-progress chip; was a teal literal
+                     (#63a3a2) that belonged to no family. Semantic green.
+       chrome        brushed steel for the opt-in WebGL section stage, read
+                     through `getCSSVar()`; replaces the forge `--material-chrome`.
+       lamp          the inspection lamp: one warm white for CSS and GLSL.
+       scrim-*       the manifesto / sector-card scrims.
+       dim-*         the hero's dimension-line strokes and arrowheads. */
+  --tl-on-dark-dim: #6b7370;
+  --tl-status: var(--tl-green-ink);
+  --tl-chrome: #b8bcc2;
+  --tl-lamp: var(--tl-paper);
+  --tl-scrim-strong: rgba(4, 8, 10, .97);
+  --tl-scrim-soft: rgba(4, 8, 10, .22);
+  --tl-dim-stroke: rgba(226, 230, 225, .34);
+  --tl-dim-ext: rgba(226, 230, 225, .5);
+  --tl-dim-mark: #e2e6e1;
+
   /* ── SPACING (4px base) ─────────────────────────────────────────────────*/
   --tl-s1: 4px;
   --tl-s2: 8px;

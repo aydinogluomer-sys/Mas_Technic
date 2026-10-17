@@ -424,7 +424,7 @@
   .tl-footer-body > nav { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 }
 
-.tl-footer { --wm-size: clamp(62px, 9.12vw, 130px); --wm-shift: 163px; --wm-bottom: calc(26px - .48 * var(--wm-size)); --wm-ton: rgba(238, 233, 222, .22); }
+.tl-footer { --wm-size: clamp(62px, 9.12vw, 130px); --wm-shift: 163px; --wm-bottom: calc(26px - .48 * var(--wm-size)); --wm-ton: color-mix(in srgb, var(--tl-paper) 22%, transparent); }
 
 /* Rows are implicit: brand+nav, then (mobile only) the disclosures, then the
    conversion rule, then the title block. */
@@ -432,7 +432,7 @@
 .tl-footer-brand { grid-column: 1 / span 4; padding: var(--tl-s4) var(--tl-s6) var(--tl-s5) var(--tl-s4); }
 .tl-footer h2 { font-size: clamp(26px, 2.6vw, 38px); font-weight: 700; line-height: .95; letter-spacing: -.025em; }
 .tl-footer address { display: grid; grid-template-columns: auto auto; justify-content: start; gap: var(--tl-s2) var(--tl-s7); margin-top: var(--tl-s2); font-style: normal; }
-.tl-footer address p { display: flex; align-items: start; gap: var(--tl-s2); color: #c3c8c5; font: 500 10px/1.5 var(--tl-font-mono); }
+.tl-footer address p { display: flex; align-items: start; gap: var(--tl-s2); color: var(--tl-on-dark-body); font: 500 10px/1.5 var(--tl-font-mono); }
 /* Address is two lines; phone and mail align to the SAME two lines on the
    right. Explicit placement, because DOM order (address–address–phone–mail)
    is the correct reading order and the visual order is line by line. */
@@ -449,7 +449,7 @@
 .tl-footer nav div { grid-column: span 2; min-width: 0; border-left: 1px solid var(--tl-rule); padding-left: var(--tl-s4); }
 .tl-footer nav div:last-child { padding-right: var(--tl-s4); }
 .tl-footer nav h3 { margin-bottom: var(--tl-s3); font: 600 9px/1 var(--tl-font-mono); letter-spacing: .1em; }
-.tl-footer nav a { display: block; margin-top: 6px; color: #c5cac7; font-size: 11px; text-decoration: none; transition: color .25s ease; }
+.tl-footer nav a { display: block; margin-top: 6px; color: var(--tl-on-dark-body); font-size: 11px; text-decoration: none; transition: color .25s ease; }
 .tl-footer nav a:hover { color: var(--tl-white); }
 /* The watermark is centred on the gap between "TARİH" in the meta run and the
    legal run on the right. That gap's centre is exactly 163px right of the
@@ -475,7 +475,7 @@
 }
 /* Below the rule the same word is a blurred copy, aligned to the title block. */
 .tl-title-block::before {
-  color: rgba(238, 233, 222, .154);
+  color: color-mix(in srgb, var(--tl-paper) 15.4%, transparent);
   filter: blur(1.6px);
   -webkit-mask-image: linear-gradient(180deg, #000 0, #000 58%, transparent 94%);
   mask-image: linear-gradient(180deg, #000 0, #000 58%, transparent 94%);
@@ -498,7 +498,7 @@
    (`--tl-black`), so the graphite token is the right one and is always
    defined. These are 26px icon-only links — the box IS the target, and it
    measured 2.16:1 in `reports/09b1c1/control-boundary-before.json`. */
-.tl-social a { display: grid; width: 26px; height: 26px; place-items: center; border: 1px solid var(--tl-control-rule); color: #b9bfbc; transition: color .25s ease, border-color .25s ease; }
+.tl-social a { display: grid; width: 26px; height: 26px; place-items: center; border: 1px solid var(--tl-control-rule); color: var(--tl-muted); transition: color .25s ease, border-color .25s ease; }
 .tl-social a:hover { border-color: var(--tl-white); color: var(--tl-white); }
 .tl-social svg { width: 15px; stroke-width: 1.5; }
 .tl-meta-run { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tl-s5); min-height: 32px; padding-inline: var(--tl-s4); }
@@ -506,7 +506,7 @@
 .tl-legal { display: flex; height: 100%; align-items: center; gap: var(--tl-s4); border-left: 1px solid var(--tl-rule); padding-inline: var(--tl-s4); }
 .tl-legal a { color: var(--tl-on-dark-meta); font: 500 9px/1 var(--tl-font-mono); letter-spacing: .06em; text-decoration: none; }
 .tl-legal a:hover { color: var(--tl-white); }
-.tl-crosshair { width: 16px; fill: none; stroke: #5f6764; stroke-width: 1; }
+.tl-crosshair { width: 16px; fill: none; stroke: var(--tl-on-dark-dim); stroke-width: 1; }
 
 /* The footer keeps the graphite ground on every route, including the paper
    inner pages: it is the drawing's title block, and a title block is not on

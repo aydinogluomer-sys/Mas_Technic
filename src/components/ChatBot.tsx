@@ -7,6 +7,7 @@ import { findBestFaqMatch } from "@/data/chatFaqData";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/integrations/supabase/env";
 import { Link, useLocation } from "react-router-dom";
 import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
+import { useChatYield } from "@/hooks/useChatYield";
 
 /* ══════════════════════════════════════════════════════════════════════════
    THE LAST PUBLIC WRITE TO `faq_analytics` — PHASE 08 CORRECTION #1, C3
@@ -195,34 +196,13 @@ const quickQuestions = [
   "Teklif nasıl alabilirim?",
 ];
 
-export function ChatBot() {
+/** `defaultOpen`: the static launcher (`shell/ChatLauncher.tsx`) mounts the
+ *  chat only when it is asked for, so it arrives already open. */
+export function ChatBot({ defaultOpen = false }: { defaultOpen?: boolean } = {}) {
   const { pathname } = useLocation();
   const reducedMotion = usePrefersReducedMotion();
-  const [open, setOpen] = useState(false);
-  /* Below 768px the launcher sits over the lower part of the screen, which is
-     exactly where the footer's conversion buttons pass while scrolling. It
-     steps aside while that row is on screen (same as on footer focus), so it
-     never covers "Hemen Teklif Al" / "Bize Ulaşın". */
-  const [yieldToFooter, setYieldToFooter] = useState(false);
-  useEffect(() => {
-    let observer: IntersectionObserver | null = null;
-    let tries = 0;
-    let timer = 0;
-    const attach = () => {
-      const target = document.querySelector(".shell-footer-actions");
-      if (!target) {
-        if (tries++ < 20) timer = window.setTimeout(attach, 250);
-        return;
-      }
-      observer = new IntersectionObserver(([entry]) => {
-        setYieldToFooter(entry.isIntersecting && window.innerWidth < 768);
-      });
-      observer.observe(target);
-    };
-    setYieldToFooter(false);
-    attach();
-    return () => { window.clearTimeout(timer); observer?.disconnect(); };
-  }, [pathname]);
+  const [open, setOpen] = useState(defaultOpen);
+  const yieldToFooter = useChatYield(pathname);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
