@@ -27,6 +27,25 @@
 .tl-cut,
 .tl-hero-titleblock { display: none; }
 
+/* FIRST RENDER OUTSIDE THE RICH PROFILE — skip what is off screen.
+   Measured on the mobile Lighthouse profile (4x CPU): the landing's first
+   layout cost 1.0-1.5 s, and a settled full relayout only ~0.1 s; the
+   difference is text shaping on cold font caches for every band at once
+   (a cold-font relayout of the settled page: ~1.9 s). `content-visibility:
+   auto` lets the browser lay out and shape only the bands near the
+   viewport; the rest render as the reader reaches them, one band at a time.
+   The rich profile is excluded: its ScrollTriggers measure band positions,
+   which placeholder heights would skew. Nothing inside a band is fixed-
+   positioned (the rail instrument sits outside the bands), so the implied
+   layout/paint containment changes no geometry. `auto` remembers each band's
+   real height once it has rendered. */
+@media not all and (min-width: 1181px) and (min-height: 720px) and (prefers-reduced-motion: no-preference) {
+  .tl-root .tl-band:not(.tl-hero):not(.tl-header-band) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 900px;
+  }
+}
+
 /* The motion switchboard holds the hero's G1 entrance until the entry cover
    has handed off, so the part is measured in front of the reader, not under
    the cover. A paused animation with `fill-mode: both` shows its first frame:

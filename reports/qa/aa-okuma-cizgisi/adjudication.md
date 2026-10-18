@@ -54,31 +54,59 @@ Run-to-run spread of mobile TBT≈ is about ±400 ms (before: 3629 / 2970 /
 
 Lighthouse Performance ≥ 90 is therefore **not verified** on mobile. LCP and
 CLS now pass comfortably. TBT is the blocker, and most of it predates this
-work. Font loading (fewer faces, size-adjusted fallbacks so the swap does
-not relayout) only trims the late relayouts; the experiment below shows the
-first-render cost is script plus forced layout, so the real lever is less
-work on first render (fewer nodes, later-mounted bands), not CSS.
+work.
 
-### Experiment: CSS levers on the clean HEAD build (4x CPU, mobile)
+### What the first render actually costs (deterministic measurements)
 
-Each variant injected at document start; three alternating runs for the two
-that mattered. Single runs vary by about ±1 s, so only repeated pairs count.
+- A settled full relayout of the landing costs **~0.1 s** at 4x CPU; the same
+  relayout with a cold font cache costs **~1.9 s**. The first layout is
+  expensive because every band's text is shaped for the first time, not
+  because of grid or band geometry. Turning OpenType features or
+  letter-spacing off changed nothing.
+- `content-visibility: auto` on the bands below the hero cuts the first
+  layout to ~0.3 s, but only if nothing measures inside the skipped bands.
+  The shell's scroll-region sweep read `scrollWidth` on every element and
+  forced them all back into layout. That is why the first experiment (pure
+  CSS) made TBT worse.
 
-| variant | TBT≈ (3 runs) | largest single layout |
-| --- | --- | --- |
-| baseline | 4296 · 3716 · 4158 | 1415 · 956 · 989 ms |
-| `content-visibility: auto` on bands below the hero | 5582 · 4121 · 4619 | 539 · 307 · 267 ms |
+### The change (`perf(landing)` commit after `2d28575`)
 
-`content-visibility` shrinks the first layout but raises TBT every time:
-script time grows by about 1.3 s because the header sheet tracker
-(`getBoundingClientRect` on every band) and the shell scroll-region sweep
-(`scrollWidth` on every element) force the skipped bands to render again.
-Removing all SVG, all grid templates, letter-spacing or aspect-ratio did not
-move TBT beyond the noise either. TBT here is script plus forced layout, not
-a CSS cost, so the next work is in JS: make the header tracker read cached
-band offsets (IntersectionObserver on the bands instead of measuring all of
-them), scope the scroll-region sweep to elements that can actually scroll,
-and only then revisit `content-visibility`.
+- `landing-aa.css`: `content-visibility: auto` with `contain-intrinsic-size:
+  auto 900px` on every landing band except the header and the hero, outside
+  the rich profile only (its ScrollTriggers measure band positions).
+- `useScrollableRegionAccess.ts`: the sweep skips content the browser is
+  skipping (`checkVisibility({ contentVisibilityAuto: true })`) and sweeps
+  again on `contentvisibilityautostatechange`, when a band starts rendering.
+- `e2e/helpers.ts` `freezeVisualState`: full-page captures paint skipped bands
+  blank (08 and 09 came out empty at visual-768), so goldens render the whole
+  sheet with `content-visibility: visible`.
+
+| mobile profile (4x CPU, 150 ms RTT) | TBT≈ per run | median |
+| --- | --- | ---: |
+| before (`landing-after-aa`) | 3852 · 4168 · 3669 | 3852 ms |
+| after, first measurement (`landing-cv-1`) | 1498 · 1842 · 1928 | 1842 ms |
+| after, second measurement (`landing-cv-2`) | 1750 · 2018 · 2054 | 2018 ms |
+
+LCP stays at ~1.4 s and CLS at 0. Desktop (rich profile) is unaffected: an
+A/B of the sweep change on one build gave the same median (564 ms both
+ways, five runs each).
+
+Verified with the change: critical-1280 + critical-375 163/163, all visual
+goldens unchanged (only `/teklif-al` in the .env-less archive build aside), deep
+links `/#surec` … `/#iletisim` land on the header line at 390 and 1024
+exactly as without the change.
+
+**Still not verified:** mobile Lighthouse ≥ 90. Mobile TBT is now about half
+of what it was; the remaining ~1.8 s is mostly script (React's first render
+of the landing, framer, i18n) and the late web-font relayouts.
+
+### A pre-existing flake, recorded so it is not blamed on this work
+
+`shared-shell-accessibility` "keeps all 94 canonical full-shell routes…"
+fails intermittently ("header must stay inside its host" / "footer must stay
+in normal flow" on a random route). Measured under the same load: the
+pre-branch build `d0a4714` failed 3 of 3 runs, HEAD without the change 2 of
+3, HEAD with the change 2 of 3. It passes when the machine is quiet.
 
 ## Visual goldens
 

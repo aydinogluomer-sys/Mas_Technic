@@ -142,15 +142,30 @@ function revoke(element: Element) {
 }
 
 /**
+ * Content the browser is currently skipping (`content-visibility: auto`, off
+ * screen) is left alone. Reading `scrollWidth` inside it forces the browser to
+ * lay the whole skipped subtree out — measured on the landing, that undid the
+ * skip and cost ~1.5 s of main thread at 4x CPU. A skipped region is not
+ * visible either, so it needs no tab stop yet; when it starts rendering, the
+ * `contentvisibilityautostatechange` listener below sweeps again.
+ * `checkVisibility` updates style and the layout tree, never layout.
+ */
+const isSkipped = (element: Element) =>
+  typeof element.checkVisibility === "function"
+  && !element.checkVisibility({ contentVisibilityAuto: true });
+
+/**
  * Grants the affordance to every scrollable region inside `root`, and takes it
  * back from every element that no longer needs it.
  */
 function sweep(root: HTMLElement) {
   for (const element of root.querySelectorAll(`[${OWNED}]`)) {
+    if (isSkipped(element)) continue;
     if (!isScrollable(element) || containsFocusStop(element)) revoke(element);
   }
   for (const element of root.querySelectorAll("*")) {
     if (element.hasAttribute(OWNED)) continue;
+    if (isSkipped(element)) continue;
     /* Cheap gate first: `scrollWidth`/`clientWidth` are one layout read for the
        whole subtree, while `getComputedStyle` is per element. Only boxes that
        actually overflow are worth a style read. */
@@ -194,12 +209,16 @@ export function useScrollableRegionAccess(ref: { current: HTMLElement | null }) 
        without resizing the sheet, so the capture phase picks up media `load`
        events from inside the field as well. */
     root.addEventListener("load", schedule, true);
+    /* A band that was skipped and starts rendering (the reader scrolled to it)
+       is swept then. The event does not bubble, hence the capture phase. */
+    root.addEventListener("contentvisibilityautostatechange", schedule, true);
     schedule();
 
     return () => {
       mutations.disconnect();
       resize.disconnect();
       root.removeEventListener("load", schedule, true);
+      root.removeEventListener("contentvisibilityautostatechange", schedule, true);
       if (frame) cancelAnimationFrame(frame);
       for (const element of root.querySelectorAll(`[${OWNED}]`)) revoke(element);
     };

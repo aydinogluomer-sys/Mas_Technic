@@ -16,7 +16,7 @@ sahip talimatı 2026-10-18: "Tüm önerileri uygula".
 
 **Sahibe ait açık kararlar**
 - QA D1: 13 RFQ kılavuz çizgisi zengin profil dışında (kısa pencere / reduced motion) bitmiş hâliyle duruyor; uygulayıcı okuması `reports/qa/aa-okuma-cizgisi/adjudication.md`.
-- Mobil Lighthouse ≥ 90 doğrulanmadı: LCP 5928 → 1376 ms, CLS 0; TBT (çoğu yeniden tasarımdan önce) engel. Ayrıntı aynı dosyada.
+- Mobil Lighthouse ≥ 90 doğrulanmadı: LCP 5928 → 1376 ms, CLS 0; TBT üst sınırı `content-visibility` ile 3852 → ~1850–2000 ms. Kalan engel ilk React render’ı ve geç font yerleşimleri. Ayrıntı aynı dosyada.
 - WebGL sahnesi varsayılan KAPALI (teslim tanımı CSS/SVG). Açmak için `index.html` `<html data-stage="three">` ya da tek ziyaret için `/?stage=three`; "landing'de canvas yok" kilidi masaüstü Lighthouse sayılarıyla birlikte kaldırılmalı.
 - Push / PR / deploy yapılmadı; sahip onayı bekliyor.
 - Çalışma ağacındaki sahip düzenlemeleri (index.html html/body/#root stili, package.json @vercel/analytics, use-theme.ts, index.css) bilerek commit'lenmedi.

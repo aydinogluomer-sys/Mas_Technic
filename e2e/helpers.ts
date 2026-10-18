@@ -176,6 +176,13 @@ export async function expectLocatorUnobscured(locator: Locator, label: string) {
  * ardından HER görselin gerçekten tamamlanması beklenir.
  */
 export async function freezeVisualState(page: Page) {
+  /* `content-visibility: visible` — the landing skips layout and paint of
+     off-screen bands outside the rich profile (`landing-aa.css`, a first-
+     render performance measure). A full-page capture does not make skipped
+     content render, so without this the far bands come out blank (measured:
+     08 and 09 empty at visual-768). A reader never sees that state — a band
+     renders before it reaches the viewport — so the golden pins the fully
+     rendered sheet, which is the design under test. */
   await page.addStyleTag({
     content: `
       *, *::before, *::after {
@@ -184,6 +191,7 @@ export async function freezeVisualState(page: Page) {
         scroll-behavior: auto !important;
         caret-color: transparent !important;
       }
+      .tl-band { content-visibility: visible !important; }
     `,
   });
 
