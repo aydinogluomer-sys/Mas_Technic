@@ -108,6 +108,10 @@ const PROBE_TARGETS = [
     ["featured", ".tl-project-featured"],
     ["secondary cards", ".tl-project-grid > article:not(.tl-project-featured)", "all"],
   ] },
+  { band: "Act opening", root: ".tl-act", blocks: [
+    ["rail", ".tl-act-rail"],
+    ["stage", ".tl-act-stage"],
+  ] },
   { band: "Sectors", root: ".tl-sectors", blocks: [
     ["body", ".tl-sectors-body"],
     ["cards", ".tl-sector-card", "all"],

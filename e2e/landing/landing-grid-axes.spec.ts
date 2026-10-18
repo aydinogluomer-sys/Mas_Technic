@@ -33,6 +33,9 @@ const PROBE_TARGETS = [
   { band: "Process", root: ".tl-process", blocks: [".tl-process-body", ".tl-process-intro", ".tl-process-body > figure", ".tl-process-body > ol", ".tl-process-body > ol > li"] },
   { band: "Nexus", root: ".tl-nexus", blocks: [".tl-nexus-body", ".tl-nexus-body > header > h2", ".tl-nexus-kpis", ".tl-nexus-rail", ".tl-nexus-main"] },
   { band: "Projects", root: ".tl-projects", blocks: [".tl-projects-body", ".tl-project-grid", ".tl-project-grid > article"] },
+  /* The act openings (`landing-acts.css`) are not bands, but they lay out
+     on the same master grid: the rail and the stage. */
+  { band: "Act opening", root: ".tl-act", blocks: [".tl-act-rail", ".tl-act-stage"] },
   /* 08: the card track below the rich profile; the index and its plate in
      it (A-A redesign). Absent nodes are skipped, so each width measures the
      surface it actually renders. */
