@@ -87,7 +87,12 @@
 /* ── 13 RFQ — the probe caption (every profile) ───────────────────────────
    "The next measurement point: your part." A probe ball, the caption, and a
    rule that runs to the edge of the drop zone (desktop: the head column ends
-   exactly where the drop begins). */
+   exactly where the drop begins).
+   The rule is a desktop LAYOUT element, not a rich-profile effect: on the
+   rich profile `--rp` draws it in with the scroll; on any other desktop
+   window (short, or reduced motion) it stands at its finished length, the
+   measured state the approved plan gives reduced motion ("lines drawn").
+   Below 1181px the head column no longer meets the drop zone, so it goes. */
 .tl-rfq-probe {
   display: flex;
   align-items: center;

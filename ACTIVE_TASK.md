@@ -11,10 +11,12 @@ sahip talimatı 2026-10-18: "Tüm önerileri uygula".
 | --- | --- | --- |
 | AA-0 | Ölçüm (perf-landing, bundle guard), token'lar, ilk ziyaret diyeti | ✅ 3c906c0 |
 | AA-1..3 | Giriş kapağı + kalem inişi, ray aleti, 02 kesit/dock, 05 şemalar, 07 levha, 08 indeks, 09 letterbox, 13 prob | ✅ 6e5b341 |
-| AA-4 | Sayfa geçişi "pafta değişimi", menü numara yuvarlanması, `data-stage="three"` bayraklı WebGL sahnesi, legacy ağaç temizliği | commit sırasında |
-| AA-5 | Perf after-run, motion-audit, claims-gate, golden adjudikasyonu, bağımsız QA | sırada |
+| AA-4 | Sayfa geçişi "pafta değişimi", menü numara yuvarlanması, `data-stage="three"` bayraklı WebGL sahnesi, legacy ağaç temizliği | ✅ d52f7e5 · df5cbe1 |
+| AA-5 | Perf after-run, motion-audit, claims-gate, golden adjudikasyonu, bağımsız QA | ✅ 53bfa49 + rapor commit'i · QA 19/20 (D1 sahibe) |
 
 **Sahibe ait açık kararlar**
+- QA D1: 13 RFQ kılavuz çizgisi zengin profil dışında (kısa pencere / reduced motion) bitmiş hâliyle duruyor; uygulayıcı okuması `reports/qa/aa-okuma-cizgisi/adjudication.md`.
+- Mobil Lighthouse ≥ 90 doğrulanmadı: LCP 5928 → 1376 ms, CLS 0; TBT (çoğu yeniden tasarımdan önce) engel. Ayrıntı aynı dosyada.
 - WebGL sahnesi varsayılan KAPALI (teslim tanımı CSS/SVG). Açmak için `index.html` `<html data-stage="three">` ya da tek ziyaret için `/?stage=three`; "landing'de canvas yok" kilidi masaüstü Lighthouse sayılarıyla birlikte kaldırılmalı.
 - Push / PR / deploy yapılmadı; sahip onayı bekliyor.
 - Çalışma ağacındaki sahip düzenlemeleri (index.html html/body/#root stili, package.json @vercel/analytics, use-theme.ts, index.css) bilerek commit'lenmedi.
