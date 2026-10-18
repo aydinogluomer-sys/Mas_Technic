@@ -58,14 +58,18 @@ import { hideForeignOverlays } from "./overlays";
 const ROUTES = [
   { slug: "about", path: "/hakkimizda" },
   /* Round 2 (item 18): the contact page is a booking studio; its opening is
-     `.contact-studio`, not the shared `.shell-hero` band. */
-  { slug: "contact", path: "/iletisim", hero: ".contact-studio" },
+     `.contact-studio`, not the shared `.shell-hero` band.
+     Its booking strip prints the next seven workdays from `new Date()`
+     (`Iletisim.tsx` `upcomingWorkdays`), so a baseline banked on one day was
+     wrong on the next. The capture pins the page's wall clock to a fixed
+     Monday; only `Date` is fixed, timers and frames keep running. */
+  { slug: "contact", path: "/iletisim", hero: ".contact-studio", clock: "2026-10-19T09:00:00+03:00" },
   { slug: "materials", path: "/malzemeler" },
   { slug: "material-family", path: "/malzemeler/aluminyum" },
   { slug: "service-category", path: "/hizmetler/kategori/talasli-imalat" },
   { slug: "service-detail", path: "/hizmetler/cnc-frezeleme" },
   { slug: "sector-detail", path: "/endustriyel/havacilik-uzay" },
-] as { slug: string; path: string; hero?: string }[];
+] as { slug: string; path: string; hero?: string; clock?: string }[];
 
 /** The routes whose acceptance criterion is about the next step itself. */
 const NEXT_STEP = new Set(["service-category", "service-detail", "sector-detail"]);
@@ -96,6 +100,7 @@ test.describe("inner-page golden screenshots", () => {
   for (const route of ROUTES) {
     test(`${route.slug} opens and closes in the landing's language`, async ({ page }) => {
       await installFontRetry(page);
+      if (route.clock) await page.clock.setFixedTime(new Date(route.clock));
       await page.emulateMedia({ reducedMotion: "reduce" });
       await gotoAndSettle(page, route.path);
       await expect(page.locator(".shell-root")).toBeVisible({ timeout: 20_000 });
