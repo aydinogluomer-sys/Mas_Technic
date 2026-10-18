@@ -11,11 +11,9 @@ import { join } from "node:path";
  *   smoke       WebKit + Firefox. Tarayıcı-arası temel akış.
  *   visual      Altın (golden) ekran görüntüsü farkı.
  *
- * `e2e/legacy/**` yalnız `PLAYWRIGHT_LEGACY=1` ile açılan ayrı bir projeye
- * bağlıdır ve hiçbir kapının parçası değildir: oradaki testler dev-only
- * `/legacy-landing` rotasını sınar, o rota ise üretim derlemesinde hiç
- * yayınlanmaz (bkz. `src/App.tsx` DEV_ONLY_ROUTES). Bu bir hata gizleme
- * değil, ölçülebilir bir olgu: üretim önizlemesinde o URL 404 döner.
+ * A-A redesign: the opt-in `legacy-dev-route` project (`e2e/legacy/**`,
+ * `PLAYWRIGHT_LEGACY=1`) was retired together with the dev-only
+ * `/legacy-landing` route it tested; it was never part of any gate.
  */
 const PORT = Number(process.env.PLAYWRIGHT_PORT ?? 4173);
 const MANAGED_PREVIEW_URL = process.env.PLAYWRIGHT_BASE_URL;
@@ -108,9 +106,8 @@ const webkitLaunch = launchOverride(
 const CRITICAL_MATCH = ["landing/**/*.spec.ts", "technical-landing.spec.ts"];
 const VISUAL_MATCH = ["visual/**/*.spec.ts"];
 const SMOKE_MATCH = ["smoke/**/*.spec.ts"];
-const LEGACY_MATCH = ["legacy/**/*.spec.ts"];
 /** Regresyon aileleri kendi ozel projeleri olan paketleri tekrar calistirmaz. */
-const REGRESSION_IGNORE = [...VISUAL_MATCH, ...SMOKE_MATCH, ...LEGACY_MATCH];
+const REGRESSION_IGNORE = [...VISUAL_MATCH, ...SMOKE_MATCH];
 
 const criticalProjects = [
   {
@@ -204,17 +201,6 @@ const visualProjects = VISUAL_VIEWPORTS.map(({ width, height, mobile }) => ({
   },
 }));
 
-// Opt-in: dev-only `/legacy-landing` sozlesmeleri. Uretim onizlemesine karsi
-// calistirilamaz (rota `dist/` icinde yok); yalnizca `npm run dev` sunucusuna
-// PLAYWRIGHT_BASE_URL ile baglanarak anlamlidir.
-const legacyProjects = process.env.PLAYWRIGHT_LEGACY === "1"
-  ? [{
-      name: "legacy-dev-route",
-      testMatch: LEGACY_MATCH,
-      use: { ...devices["Desktop Chrome"], ...chromiumLaunch, viewport: { width: 1280, height: 800 } },
-    }]
-  : [];
-
 export default defineConfig({
   testDir: "./e2e",
   outputDir: process.env.PLAYWRIGHT_OUTPUT_DIR ?? "test-results",
@@ -248,7 +234,6 @@ export default defineConfig({
     ...regressionProjects,
     ...smokeProjects,
     ...visualProjects,
-    ...legacyProjects,
   ],
   webServer: MANAGED_PREVIEW_URL ? undefined : {
       command: PREVIEW_ONLY

@@ -3,7 +3,8 @@
  * ================================================
  *
  * The site had four sets of timing numbers in circulation: this file, the
- * landing's `landing-motion.ts`, the menu's `navigation/motion.ts`, and the
+ * landing's `landing-motion.ts` (retired with the legacy landing in the A-A
+ * redesign), the menu's `navigation/motion.ts`, and the
  * CSS custom properties in `styles/design-tokens.css`. The menu's set was
  * already reconciled with the CSS one in Phase 03. This block finishes the
  * job by naming the three levels those two agree on, so nothing has to invent

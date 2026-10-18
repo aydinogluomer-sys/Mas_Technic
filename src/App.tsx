@@ -62,11 +62,11 @@ const MusteriPaneli = lazy(() => import("./pages/MusteriPaneli").then((m) => ({ 
 const CategoryPage = lazy(() => import("./pages/CategoryPage").then((m) => ({ default: m.CategoryPage })));
 
 /**
- * Geliştirme-yalnız yüzeyler (`/technical-preview`, `/legacy-landing`, `/test`).
+ * Geliştirme-yalnız yüzeyler (`/technical-preview`, `/test`).
  *
  * `import.meta.env.DEV` üretimde sabit `false` olduğu için bu üçlü ifade ölü
  * dala düşer ve Rollup dinamik import'u tamamen atar: `dist/` içinde ne
- * `DevRoutes` chunk'ı ne de oradan ulaşılan `LandingFlow` / `TestHowWeWork` /
+ * `DevRoutes` chunk'ı ne de oradan ulaşılan `TestHowWeWork` /
  * `TechnicalPreview` ağacı kalır. Sayfalar diskte durur, `npm run dev`'de
  * erişilebilir olmayı sürdürür.
  */
@@ -177,7 +177,6 @@ const AnimatedRoutes = () => {
               üç <Route> de hiç oluşturulmaz ve istekler `*` üzerinden 404'e
               düşer. Sözleşme e2e/shared-shell-accessibility.spec.ts'te. */}
           {DevRoute && <Route path="/technical-preview" element={<DevRoute view="technical-preview" />} />}
-          {DevRoute && <Route path="/legacy-landing" element={<DevRoute view="legacy-landing" />} />}
           {DevRoute && <Route path="/test" element={<DevRoute view="test" />} />}
           {/* DEV_ONLY_ROUTES:END */}
           <Route path="/sss" element={<SSS />} />

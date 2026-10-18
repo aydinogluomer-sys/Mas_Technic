@@ -114,7 +114,10 @@ const APP_PUBLIC_ROUTE_PATTERNS = [...PUBLIC_ROUTES_SOURCE.matchAll(/<Route\s+pa
   .map((match) => match[1]);
 const APP_DEV_ROUTE_PATTERNS = [...DEV_ROUTES_SOURCE.matchAll(/<Route\s+path="([^"]+)"/g)]
   .map((match) => match[1]);
-const EXPECTED_DEV_ROUTE_PATTERNS = ["/technical-preview", "/legacy-landing", "/test"] as const;
+/* A-A redesign: `/legacy-landing` (the old GSAP landing) was retired with its
+   tree; it now falls to `*` like any unknown URL (`e2e/landing/dev-routes.spec.ts`
+   keeps asserting that, and the exceptions table below keeps its 404 shell). */
+const EXPECTED_DEV_ROUTE_PATTERNS = ["/technical-preview", "/test"] as const;
 const EXPECTED_PANEL_ROUTE_PATTERNS = ["/admin/login", "/admin", "/musteri-paneli", "*"] as const;
 const EXPECTED_PUBLIC_ROUTE_PATTERNS = [
   "/",
@@ -309,7 +312,7 @@ test.describe("Shared public shell accessibility", () => {
     expect(caseStudies).toHaveLength(3);
     expect([...APP_PANEL_ROUTE_PATTERNS].sort()).toEqual([...EXPECTED_PANEL_ROUTE_PATTERNS].sort());
     expect([...APP_PUBLIC_ROUTE_PATTERNS].sort()).toEqual([...EXPECTED_PUBLIC_ROUTE_PATTERNS].sort());
-    // Üç dev rotası yalnız dev bloğunda yaşar ve orada `DevRoute &&` koruması
+    // İki dev rotası yalnız dev bloğunda yaşar ve orada `DevRoute &&` koruması
     // altındadır; üretim rota tablosunda hiç görünmez.
     expect([...APP_DEV_ROUTE_PATTERNS].sort()).toEqual([...EXPECTED_DEV_ROUTE_PATTERNS].sort());
     for (const pattern of EXPECTED_DEV_ROUTE_PATTERNS) {
