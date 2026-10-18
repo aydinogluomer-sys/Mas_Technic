@@ -58,12 +58,13 @@ import { SALES_EMAIL } from "@/content/claims";
    things this site stores are "hepsi 02. maddede listelenmiştir", and that
    sentence is the valuable part of the clause: it is a completeness claim a
    reader can falsify in thirty seconds with devtools. It was false.
-   `mas_intro_seen` is written at `index.html:314` by the inline "Precision
-   Born" entry script, which is not a module and therefore never appeared in
+   `mas_intro_seen` is written in `index.html` by the inline entry script
+   (since the A-A redesign: the entry cover that decides whether the landing
+   plays its pen-down), which is not a module and therefore never appeared in
    any grep over `src/`. It is now the table's fifth row, because it is
    cheaper to make the claim true than to water it down.
 
-   The row states only what `index.html:294-316` proves: `sessionStorage`, a
+   The row states only what that inline script proves: `sessionStorage`, a
    one-bit flag that records the entry sequence has already played, written
    only when `location.pathname` is `/` and not written at all under
    `prefers-reduced-motion: reduce`, living until the tab closes — which is

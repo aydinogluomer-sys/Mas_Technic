@@ -621,7 +621,23 @@ const dictionary: Record<string, string> = {
   "YÜZEY İŞLEMİ": "ОБРАБОТКА ПОВЕРХНОСТИ",
   "Yüzey İşlemleri": "Обработка поверхности",
   "YÜZEY İŞLEMLERİ": "ОБРАБОТКА ПОВЕРХНОСТИ",
-  "ZAMAN AŞIMI": "ТАЙМ-АУТ"
+  "ZAMAN AŞIMI": "ТАЙМ-АУТ",
+  "KESİT": "РАЗРЕЗ",
+  "DERİNLİK": "ГЛУБИНА",
+  "KAYDIRIN": "ПРОКРУТИТЕ",
+  "KESİT İNER": "РАЗРЕЗ ОПУСКАЕТСЯ",
+  "Çalıştığımız sektörler,": "Отрасли, с которыми мы работаем,",
+  "pafta pafta.": "лист за листом.",
+  "SEKTÖR İNDEKSİ": "УКАЗАТЕЛЬ ОТРАСЛЕЙ",
+  "SEKTÖR SAYFASI": "СТРАНИЦА ОТРАСЛИ",
+  "Önceki sektör": "Предыдущая отрасль",
+  "Sonraki sektör": "Следующая отрасль",
+  "SIRADAKİ ÖLÇÜM NOKTASI": "СЛЕДУЮЩАЯ ТОЧКА ИЗМЕРЕНИЯ",
+  "SİZİN PARÇANIZ": "ВАША ДЕТАЛЬ",
+  "Parça çiziminin geometri ve tolerans okuması": "Чтение геометрии и допусков чертежа детали",
+  "Parça üzerinde planlanan takım yolu": "Траектория инструмента, запланированная по детали",
+  "Kesici takımın parçayı işlemesi": "Режущий инструмент обрабатывает деталь",
+  "Ölçüm probunun datum yüzeyine teması": "Измерительный щуп касается базовой поверхности"
 };
 
 export default dictionary;

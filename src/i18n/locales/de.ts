@@ -621,7 +621,23 @@ const dictionary: Record<string, string> = {
   "YÜZEY İŞLEMİ": "OBERFLÄCHENBEHANDLUNG",
   "Yüzey İşlemleri": "Oberflächenbehandlung",
   "YÜZEY İŞLEMLERİ": "OBERFLÄCHENBEHANDLUNG",
-  "ZAMAN AŞIMI": "ZEITÜBERSCHREITUNG"
+  "ZAMAN AŞIMI": "ZEITÜBERSCHREITUNG",
+  "KESİT": "SCHNITT",
+  "DERİNLİK": "TIEFE",
+  "KAYDIRIN": "SCROLLEN",
+  "KESİT İNER": "DER SCHNITT SINKT",
+  "Çalıştığımız sektörler,": "Branchen, für die wir arbeiten,",
+  "pafta pafta.": "Blatt für Blatt.",
+  "SEKTÖR İNDEKSİ": "BRANCHENINDEX",
+  "SEKTÖR SAYFASI": "BRANCHENSEITE",
+  "Önceki sektör": "Vorherige Branche",
+  "Sonraki sektör": "Nächste Branche",
+  "SIRADAKİ ÖLÇÜM NOKTASI": "NÄCHSTER MESSPUNKT",
+  "SİZİN PARÇANIZ": "IHR TEIL",
+  "Parça çiziminin geometri ve tolerans okuması": "Lesen von Geometrie und Toleranzen der Teilezeichnung",
+  "Parça üzerinde planlanan takım yolu": "Die über dem Teil geplante Werkzeugbahn",
+  "Kesici takımın parçayı işlemesi": "Das Schneidwerkzeug bearbeitet das Teil",
+  "Ölçüm probunun datum yüzeyine teması": "Der Messtaster berührt die Bezugsfläche"
 };
 
 export default dictionary;

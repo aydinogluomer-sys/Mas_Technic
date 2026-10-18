@@ -2,19 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowDown, ArrowLeft, ArrowRight, Loader2, UploadCloud } from "lucide-react";
-import aerospace from "@/assets/industry-aerospace.webp";
-import defense from "@/assets/industry-defense.webp";
-import medical from "@/assets/industry-medical.webp";
-import hydraulic from "@/assets/industry-hydraulic.webp";
-import automotive from "@/assets/industry-automotive.webp";
-import robotics from "@/assets/industry-robotics.webp";
-import marine from "@/assets/industry-marine.webp";
-import piping from "@/assets/industry-piping.webp";
-import hvac from "@/assets/industry-hvac.webp";
-import renewable from "@/assets/industry-renewable.webp";
-import oilgas from "@/assets/industry-oilgas.webp";
-import power from "@/assets/industry-power.webp";
-import mining from "@/assets/industry-mining.webp";
 import manifesto from "@/assets/hero-tolerans-hassasiyet.webp";
 import manifesto640 from "@/assets/hero-tolerans-hassasiyet-640.webp";
 import manifesto960 from "@/assets/hero-tolerans-hassasiyet-960.webp";
@@ -26,40 +13,15 @@ import {
   qualityCertificates, referenceLogos,
   rfqSteps, technicalFaqs, technicalResources,
 } from "@/data/technicalLandingData";
-import { ReverseScrollSection } from "@/components/ReverseScrollSection";
 import { CAD_ACCEPT_ATTR, CAD_FORMAT_HINT, useCadHandoff } from "@/hooks/useCadHandoff";
 import { upper } from "@/i18n/upper";
 import { TechnicalSectionFrame } from "./TechnicalSectionFrame";
+import { pad2, sectors } from "./sectors";
+import { SectorIndex } from "./SectorIndex";
+import { useAaRichProfile } from "./aa-profile";
 
-/* Intrinsic size per asset, measured from the file headers
-   (`reports/10/asset-inventory.md` §1; `industry-hydraulic` is the 10-2b
-   `crop=750:750:180:450`). One shared `1200×1200` literal was wrong for the
-   hydraulic card after that crop — the aspect (1:1) happened to stay exact,
-   which is why nothing moved, but the attribute is a statement about the
-   file and has to be true per file. */
-/* ROUND 2 — every sector, not four. The list is the Endüstriyel family's own
-   sector routes (`src/components/navigation/ia.ts`), minus the "Üretim
-   Çözümleri" group, which lists production modes rather than industries.
-   Every sector has its own photograph (1200×1200, one aspect for the whole
-   track). hvac, renewable and mining are cropped from their sources so no
-   staff, facility hall or branded machine survives (§I); a sector added
-   without an image still falls back to the typographic card. */
-type Sector = { title: string; href: string; image?: string; width?: number; height?: number };
-const sectors: Sector[] = [
-  { title: "HAVACILIK & UZAY", href: "/endustriyel/havacilik-uzay", image: aerospace, width: 1200, height: 1200 },
-  { title: "SAVUNMA SANAYİ", href: "/endustriyel/savunma-sanayi", image: defense, width: 1200, height: 1200 },
-  { title: "MEDİKAL", href: "/endustriyel/medikal", image: medical, width: 1200, height: 1200 },
-  { title: "HİDROLİK & PNÖMATİK", href: "/endustriyel/hidrolik-pnomatik", image: hydraulic, width: 750, height: 750 },
-  { title: "OTOMOTİV", href: "/endustriyel/otomotiv", image: automotive, width: 1200, height: 1200 },
-  { title: "ROBOTİK", href: "/endustriyel/robotik", image: robotics, width: 1200, height: 1200 },
-  { title: "YELKEN & YAT SİSTEMLERİ", href: "/endustriyel/yelken-yat-sistemleri", image: marine, width: 1200, height: 1200 },
-  { title: "BORU & BAĞLANTI PARÇALARI", href: "/endustriyel/boru-baglanti-parcalari", image: piping, width: 1200, height: 1200 },
-  { title: "İKLİM TEKNOLOJİLERİ", href: "/endustriyel/iklim-teknolojileri", image: hvac, width: 1200, height: 1200 },
-  { title: "YENİLENEBİLİR ENERJİ", href: "/endustriyel/yenilenebilir-enerji", image: renewable, width: 1200, height: 1200 },
-  { title: "PETROL & GAZ", href: "/endustriyel/petrol-gaz", image: oilgas, width: 1200, height: 1200 },
-  { title: "GÜÇ DAĞITIM SİSTEMLERİ", href: "/endustriyel/guc-dagitim-sistemleri", image: power, width: 1200, height: 1200 },
-  { title: "MADENCİLİK EKİPMANLARI", href: "/endustriyel/madencilik-ekipmanlari", image: mining, width: 1200, height: 1200 },
-];
+/* The thirteen sectors and their photographs live in `./sectors.ts`, shared
+   by the track below (mobile/tablet) and the desktop index (`SectorIndex`). */
 
 const DRAFT_RFQ_ID = "RFQ-DRAFT-LANDING";
 
@@ -117,8 +79,18 @@ const MANIFESTO_PORTRAIT_SIZES = coverSizes(800 / 1342, "520px + 144px", [[null,
    exists.
    ══════════════════════════════════════════════════════════════════════════ */
 
-/** 08 — Hizmet verilen sektörler. */
+/* The track's cards are 25% / 50% / 75% of the band (desktop / tablet /
+   mobile), i.e. up to ~400 CSS px: the 640 rung on 1× and 1.5×, 960 on 2×. */
+const TRACK_SIZES = "(max-width: 767px) calc((100vw - 42px) * .75), (max-width: 1180px) calc((100vw - 58px) / 2), calc((min(100vw, 1600px) - 66px) / 4)";
+
+/** 08 — Hizmet verilen sektörler. Desktop rich profile: the index under the
+ *  A-A probe (`SectorIndex`); everywhere else: the native snap track. */
 export function TechnicalSectors() {
+  const rich = useAaRichProfile();
+  return rich ? <SectorIndex /> : <SectorTrack />;
+}
+
+function SectorTrack() {
   const { t } = useTranslation();
   const trackRef = useRef<HTMLDivElement>(null);
   const [edge, setEdge] = useState({ start: true, end: false, first: 1, last: 4 });
@@ -159,8 +131,6 @@ export function TechnicalSectors() {
     track.scrollBy({ left: direction * track.clientWidth, behavior: reduce ? "auto" : "smooth" });
   };
 
-  const pad = (value: number) => String(value).padStart(2, "0");
-
   return (
     <TechnicalSectionFrame no="08" id="sektorler" label="SEKTÖRLER" className="tl-sectors" ariaLabel={t("Çalıştığımız sektörler")}>
       <div className="tl-sectors-body">
@@ -176,9 +146,9 @@ export function TechnicalSectors() {
           {sectors.map((sector, index) => (
             <Link to={sector.href} key={sector.href} className="tl-sector-card" data-typographic={sector.image ? undefined : ""}>
               {sector.image ? (
-                <img src={sector.image} alt="" width={sector.width} height={sector.height} loading="lazy" decoding="async" />
+                <img src={sector.image.src} srcSet={sector.image.srcSet} sizes={TRACK_SIZES} alt="" width={sector.image.width} height={sector.image.height} loading="lazy" decoding="async" />
               ) : (
-                <span className="tl-sector-no" aria-hidden="true">{pad(index + 1)}</span>
+                <span className="tl-sector-no" aria-hidden="true">{pad2(index + 1)}</span>
               )}
               <div><h3>{t(sector.title)}</h3></div>
             </Link>
@@ -186,7 +156,7 @@ export function TechnicalSectors() {
         </div>
         <div className="tl-sector-controls">
           <p aria-live="polite">
-            <span>{pad(edge.first)}–{pad(edge.last)}</span> / {pad(sectors.length)} {t("SEKTÖR")}
+            <span>{pad2(edge.first)}–{pad2(edge.last)}</span> / {pad2(sectors.length)} {t("SEKTÖR")}
           </p>
           <div>
             <button type="button" onClick={() => page(-1)} disabled={edge.start} aria-controls="tl-sector-track" aria-label={t("Önceki sektörler")}>
@@ -207,7 +177,11 @@ export function MeasurementManifesto() {
   return (
     <TechnicalSectionFrame no="09" label="MANİFESTO" className="tl-manifesto" labelledBy="tl-manifesto-title">
       <div className="tl-manifesto-body">
-        <ReverseScrollSection>
+        {/* A-A: the reverse-scroll parallax is gone. On desktop the band holds
+            under the header and two graphite curtains open the photograph
+            from the reading line outward (`landing-aa.css`, `--mp`); on a
+            phone the same curtains are a CSS view timeline. */}
+        <div className="tl-manifesto-media">
           <picture style={{ display: "contents" }}>
             <source
               media={MANIFESTO_PORTRAIT_MEDIA}
@@ -232,7 +206,7 @@ export function MeasurementManifesto() {
               decoding="async"
             />
           </picture>
-        </ReverseScrollSection>
+        </div>
         <Link className="tl-image-link" to="/kabiliyetler/tolerans-hassasiyet" aria-label={t("Tolerans & Hassasiyet")} />
         <div className="tl-manifesto-copy">
           <h2 id="tl-manifesto-title">{t("HASSASİYET")}<br />{t("İDDİA EDİLMEZ.")}<br /><strong>{t("ÖLÇÜLÜR.")}</strong></h2>
@@ -360,7 +334,14 @@ export function RfqSection() {
   return (
     <TechnicalSectionFrame no="13" id="iletisim" label="RFQ" className="tl-rfq" labelledBy="tl-rfq-title">
       <div className="tl-rfq-body">
-        <h2 id="tl-rfq-title">{t("Bir sonraki parçanız")}<br /><em>{t("üretime hazır mı?")}</em></h2>
+        {/* The head column carries the heading AND the probe caption, so the
+            caption never adds a row (the band keeps its <0.115 ratio). The
+            caption's rule runs to the drop zone's edge: the next measurement
+            point is the reader's part. */}
+        <div className="tl-rfq-head">
+          <h2 id="tl-rfq-title">{t("Bir sonraki parçanız")}<br /><em>{t("üretime hazır mı?")}</em></h2>
+          <p className="tl-rfq-probe"><span>{t("SIRADAKİ ÖLÇÜM NOKTASI")}: <b>{t("SİZİN PARÇANIZ")}</b></span></p>
+        </div>
         <input
           ref={inputRef}
           type="file"

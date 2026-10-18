@@ -35,17 +35,13 @@ test.describe("landing golden screenshots", () => {
     await hideForeignOverlays(page);
 
     // Belirlenimlilik ön koşulu, sessiz bir varsayım değil ölçülen bir iddia:
-    // ters-scroll katmanları reduced-motion altında kapalı ve dönüşümsüz
-    // olmalı. Yay (framer `useSpring`) hâlâ çalışıyorsa altın karşılaştırma
-    // birkaç piksellik oynak bir kaymayla kırmızıya düşer (ölçüldü: 1440'ta
-    // ~6 px dikey kayma).
+    // landing'de ters-scroll katmanı kalmadı (A-A: 05 çizime, 09 perdeye
+    // döndü). Bir katman geri gelirse framer yayı (`useSpring`) yakalama
+    // anında hareket edebilir ve altın fark oynaklaşır (ölçüldü: 1440'ta
+    // ~6 px dikey kayma) — bu yüzden yokluğu ölçülerek doğrulanır.
     await expect
-      .poll(() => page.locator("[data-reverse-scroll-content]").evaluateAll((nodes) =>
-        nodes.map((node) => [
-          node.parentElement?.getAttribute("data-reverse-scroll-enabled"),
-          getComputedStyle(node).transform,
-        ].join(":"))))
-      .toEqual(["false:none", "false:none"]);
+      .poll(() => page.locator("[data-reverse-scroll-content]").count())
+      .toBe(0);
 
     await expect(page).toHaveScreenshot("landing-fullpage.png", {
       fullPage: true,

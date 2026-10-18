@@ -1,12 +1,16 @@
-import { Suspense, lazy, useRef } from "react";
+import { Suspense, lazy, useEffect, useRef } from "react";
 import { PageShell } from "@/components/shell/PageShell";
 import { TechnicalHero } from "./TechnicalHero";
 import { ProofStrip } from "./ProofStrip";
 import { MeasuredProjects, NexusEvidence, TechnicalProcess } from "./ProcessNexusProjects";
 import { FaqSection, MeasurementManifesto, QualityFile, ReferenceBand, RfqSection, TechnicalSectors } from "./FinalSections";
 import { MarqueeBand } from "./MarqueeBand";
+import { RailInstrument } from "./RailInstrument";
+import { useAaRichProfile } from "./aa-profile";
 import "@/styles/technical-landing.css";
+import "@/styles/landing-aa.css";
 import { useTechnicalLandingMotion } from "@/hooks/useTechnicalLandingMotion";
+import { whenIntroDone } from "@/lib/hero-shell";
 
 /**
  * Geliştirme-yalnız master ızgara bindirmesi.
@@ -19,6 +23,43 @@ import { useTechnicalLandingMotion } from "@/hooks/useTechnicalLandingMotion";
 const MasterGridOverlay = import.meta.env.DEV
   ? lazy(() => import("@/components/dev/MasterGridOverlay").then((m) => ({ default: m.MasterGridOverlay })))
   : null;
+
+/**
+ * The A-A layer's JavaScript, for the rich profile only (`aa-profile.ts`).
+ *
+ * Requested after the entry cover has handed off and the browser has had an
+ * idle slice, so it never competes with the first paint and is outside the
+ * first-visit budget window by construction (`scripts/check-landing-bundle.mjs`
+ * lists it as a dynamic edge). Until it arrives the sticky hero simply shows
+ * the uncut part; when it arrives ScrollTrigger reads the current scroll
+ * position, so nothing has to "catch up" visibly.
+ */
+function useLandingRich(rootRef: React.RefObject<HTMLElement>, enabled: boolean) {
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || !enabled) return;
+    let cancelled = false;
+    let stop: (() => void) | undefined;
+    let idleId = 0;
+    const cancelIntro = whenIntroDone(() => {
+      const start = () => {
+        void import("./rich/landingRich").then(({ startLandingRich }) => {
+          if (!cancelled) stop = startLandingRich(root);
+        });
+      };
+      const idle = window.requestIdleCallback;
+      if (typeof idle === "function") idleId = idle(start, { timeout: 1200 });
+      else idleId = window.setTimeout(start, 200);
+    });
+    return () => {
+      cancelled = true;
+      cancelIntro();
+      if (typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idleId);
+      window.clearTimeout(idleId);
+      stop?.();
+    };
+  }, [rootRef, enabled]);
+}
 
 /**
  * The landing is now a PAGE INSIDE THE SHELL, not its own shell.
@@ -37,7 +78,18 @@ const MasterGridOverlay = import.meta.env.DEV
  */
 export function TechnicalLanding() {
   const rootRef = useRef<HTMLDivElement>(null);
+  const rich = useAaRichProfile();
   useTechnicalLandingMotion(rootRef);
+  useLandingRich(rootRef, rich);
+
+  /* `data-intro="done"` releases the hero's paused G1 entrance and the
+     instrument's pen-down (`landing-aa.css`) once the entry cover has gone. */
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    return whenIntroDone(() => { root.dataset.intro = "done"; });
+  }, []);
+
   return (
     <PageShell
       surface="graphite"
@@ -46,6 +98,7 @@ export function TechnicalLanding() {
       rootRef={rootRef}
       testId="technical-landing-root"
     >
+      {rich && <RailInstrument />}
       <TechnicalHero />
       <ProofStrip />
       <MarqueeBand />

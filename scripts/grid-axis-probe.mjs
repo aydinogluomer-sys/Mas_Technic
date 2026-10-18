@@ -83,6 +83,7 @@ const PROBE_TARGETS = [
     ["copy", ".tl-hero-copy"],
     ["part stage", ".tl-part-stage"],
     ["part passport", ".tl-part-passport"],
+    ["title block cells", ".tl-hero-titleblock > p", "all"],
   ] },
   { band: "Proof", root: ".tl-proof", blocks: [
     ["grid", ".tl-proof-grid"],
@@ -110,6 +111,9 @@ const PROBE_TARGETS = [
   { band: "Sectors", root: ".tl-sectors", blocks: [
     ["body", ".tl-sectors-body"],
     ["cards", ".tl-sector-card", "all"],
+    ["index", ".tl-sx-index"],
+    ["plate", ".tl-sx-plate"],
+    ["plate photo", ".tl-sx-photo"],
   ] },
   { band: "Manifesto", root: ".tl-manifesto", blocks: [
     ["body", ".tl-manifesto-body"],
@@ -132,7 +136,7 @@ const PROBE_TARGETS = [
   ] },
   { band: "RFQ", root: ".tl-rfq", blocks: [
     ["body", ".tl-rfq-body"],
-    ["title", ".tl-rfq-body > h2"],
+    ["title", ".tl-rfq-head"],
     ["cad drop", ".tl-cad-drop"],
     ["steps", ".tl-rfq-body > ol"],
   ] },

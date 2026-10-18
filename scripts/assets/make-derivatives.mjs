@@ -55,6 +55,11 @@ const SOURCES = [
   // does not flag them as orphans; drop the line with the `Blog.tsx` entries.
   // Capability-profile plate (`/kabiliyet-profilleri/:slug`).
   "industry-defense", "industry-medical",
+  // A-A redesign: every landing sector photograph (band 08 track on mobile/tablet,
+  // the index plate on desktop). None renders larger than ~400 CSS px.
+  "industry-aerospace", "industry-hydraulic", "industry-automotive", "industry-robotics",
+  "industry-marine", "industry-piping", "industry-hvac", "industry-renewable",
+  "industry-oilgas", "industry-power", "industry-mining",
   // Landing 09 manifesto, <= 767px `<source>` (10-2b): the caliper cut out of
   // `hero-tolerans-hassasiyet` as a 800x1342 portrait (crop=800:1342:1360:0).
   "hero-tolerans-hassasiyet-portrait",

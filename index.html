@@ -61,204 +61,101 @@
          `contain` KULLANILMIYOR — contain:paint elemanı LCP adaylığından
          çıkarıyor (bu oturumdaki ilk denemenin başarısızlık nedeni). -->
     <style>
-      /* Wordmark bilerek <h1> DEĞİL: bu blok `aria-hidden` ve tamamen dekoratif,
-         gerçek <h1> hero'nun içinde. Giriş sekansı shell'i ~2.8 sn yaşattığı için
-         <h1> bırakılsaydı sayfada o süre boyunca iki <h1> bulunurdu (ölçüldü). */
-      #hero-shell {
+      /* ══════════════════════════════════════════════════════════════════
+         ENTRY COVER (A-A redesign, 2026-10) — replaces "Precision Born".
+
+         WHAT IT IS FOR. On a 4×-throttled phone React needs ~5 s to render
+         the hero, and the hero photograph is the page's largest paint: LCP
+         was measured at 5.9 s (reports/performance/landing-before-2026-10-18.md).
+         This cover paints THE SAME photograph from static HTML, at the place
+         the React hero puts it, as soon as the preloaded file arrives. That
+         paint is the LCP; the React paint of an identical picture later does
+         not replace it.
+
+         HOW IT HANDS OFF. It holds until the React hero has painted
+         (`mas:hero-painted`) and the fonts are ready (capped at 600 ms),
+         then fades in .35 s (instantly under reduced motion) and publishes
+         `mas:intro-done` — the contract the Suspense fallback, the header's
+         deep-link ladder and the landing's motion switchboard already use.
+         No text and no h1 live here: one h1 on the page at every moment.
+
+         GEOMETRY mirrors `.tl-part-frame` per profile (technical-landing.css
+         + landing-aa.css). Colours are the --tl-* token values written out:
+         no stylesheet has loaded when this paints.
+           --tl-black #070b0d
+         ══════════════════════════════════════════════════════════════════ */
+      #hero-shell { display: none; }
+      #hero-shell[data-intro] {
+        display: block;
         position: fixed;
         inset: 0;
-        z-index: 0;
+        z-index: 80;
         overflow: hidden;
-        background: #080d12;
+        background: #070b0d;
         pointer-events: none;
       }
-      #hero-shell .ps-wordmark {
-        position: absolute;
-        left: max(3.5vw, 28px);
-        right: max(3.5vw, 28px);
-        /* `.lf-hero-title` de alttan 19vh'de ama kapsayıcısı `.lf-hero` 110svh;
-           bu shell ise fixed inset:0, yani 100svh. Aynı "19vh" iki farklı kutuya
-           göre çözüldüğü için başlıklar 10svh (~90px) kayk kalıyordu — shell iki
-           kare sonra silindiği için bugüne kadar görünmüyordu. Giriş sekansı artık
-           çapraz geçişle devrediyor, dolayısıyla hizanın birebir olması şart.
-           Mobilde `.lf-hero` zaten 100svh olduğu için düzeltme gerekmiyor. */
-        bottom: calc(19vh - 10svh);
-        margin: 0;
-        display: flex;
-        flex-direction: column;
-        font-family: "Space Grotesk", system-ui, sans-serif;
-        font-size: clamp(86px, 15vw, 250px);
-        font-weight: 680;
-        line-height: .69;
-        letter-spacing: -.085em;
-        color: #f2eee6;
-      }
-      #hero-shell .ps-wordmark span:last-child { align-self: flex-end; }
-      /* `.lf-hero-title`'ın boyut override'ıyla eşleşmeli — eşik landing-flow.css:344'te
-         `max-width: 1023px`; 1024 yazılsaydı tam o genişlikte başlıklar ayrışırdı. */
-      @media (max-width: 1023px) {
-        #hero-shell .ps-wordmark { font-size: clamp(78px, 14vw, 142px); }
-      }
-      @media (max-width: 768px) {
-        #hero-shell .ps-wordmark {
-          left: 16px;
-          right: 16px;
-          /* `.lf-hero` burada 100svh — shell ile aynı kutu, düzeltme gerekmiyor. */
-          bottom: 28vh;
-          font-size: clamp(64px, 21vw, 118px);
-          line-height: .74;
-        }
-      }
-
-      /* ============================================================
-         PRECISION BORN — giriş sekansı
-         İŞLEME → ÖLÇÜM → DEVİR
-
-         Ayrı bir loader DEĞİL: bu katmanlar `#hero-shell`'in içinde yaşar ve
-         sekans biterken çözülür. `h1` baştan sona `.lf-hero-title` ile aynı
-         konumdadır (left/right/bottom/font-size/weight/line-height/letter-spacing
-         birebir), yani devirde metin YERİNDEN OYNAMAZ — kesinti hissi olmaz.
-
-         Tüm katmanlar tek bir değişkenden türer: --ps-p (0 → 1).
-         JS kare başına yalnız bu özelliği yazar; geri kalanı CSS hesaplar.
-         Mobil TBT payı dar olduğu için bilinçli tercih.
-         ============================================================ */
-      /* Sekans sürerken shell UYGULAMANIN ÜSTÜNDE durur.
-         `#root` DOM'da shell'den sonra geldiği için React hero'yu boyadığı anda
-         intro'nun üstünü kapatıyordu: devir koreografiye değil, render zamanlamasına
-         bağlı hale geliyor ve hızlı makinede sekans ortasından kesiliyordu (ölçüldü).
-         Üstte tutup sonunda çapraz geçişle çözerek devri deterministik yapıyoruz. */
-      #hero-shell[data-intro] { z-index: 80; }
-      #hero-shell[data-intro][data-phase="done"] {
+      #hero-shell[data-phase="done"] {
         opacity: 0;
-        transition: opacity .6s cubic-bezier(.16, 1, .3, 1);
+        transition: opacity .35s cubic-bezier(.16, 1, .3, 1);
       }
-
-      #hero-shell {
-        --ps-p: 0;
-        /* Perde sınırları: işleme 0→.55, ölçüm .55→.90, devir .90→1 */
-        --ps-cut: clamp(0, calc(var(--ps-p) / .55), 1);
-        --ps-insp: clamp(0, calc((var(--ps-p) - .55) / .35), 1);
-        --ps-out: clamp(0, calc((var(--ps-p) - .90) / .10), 1);
-        --ps-copper: #c97345;
-        --ps-ink: #f2eee6;
-      }
-
-      /* ── Ham metal blok ──
-         Devirde çözülür ve alttaki gerçek hero görünür. */
-      #hero-shell[data-intro]::before {
-        content: "";
+      /* Sheet math, desktop: sheet = min(100%, 1600px), 1px side rules,
+         64px rail, twelve master columns. */
+      #hero-shell .hs-frame {
+        --sheet: min(100%, 1600px);
+        --col: calc((var(--sheet) - 66px) / 12);
+        --fw: min(calc(6 * var(--col)), calc((75svh - 120px) * 1.7768));
         position: absolute;
-        inset: 0;
-        background:
-          repeating-linear-gradient(96deg,
-            rgba(255,255,255,.028) 0 2px, transparent 2px 7px),
-          linear-gradient(168deg, #1b2026 0%, #10151a 42%, #0a0e12 100%);
-        opacity: calc(1 - var(--ps-out));
-        transition: opacity .1s linear;
+        overflow: hidden;
+        left: calc((100% - var(--sheet)) / 2 + 65px + 4 * var(--col) + (6 * var(--col) - var(--fw)) / 2);
+        top: calc(75svh - var(--fw) / 1.7768);
+        width: var(--fw);
+        aspect-ratio: 1672 / 941;
       }
-
-      /* ── Harfler: bloktan kesilerek çıkar ──
-         Kontur bakır, dolgu kesim kenarını takip ederek soldan sağa ilerler.
-         Devirde kontur söner ve dolgu tamamlanır — geriye tam olarak hero
-         başlığının kendisi kalır. */
-      #hero-shell[data-intro] h1 {
-        -webkit-text-stroke: calc(1.4px * (1 - var(--ps-out))) var(--ps-copper);
-        background-image: linear-gradient(
-          95deg,
-          var(--ps-ink) 0 calc(var(--ps-cut) * 100%),
-          var(--ps-copper) calc(var(--ps-cut) * 100%) calc(var(--ps-cut) * 100% + 2px),
-          transparent calc(var(--ps-cut) * 100% + 2px)
-        );
-        -webkit-background-clip: text;
-        background-clip: text;
-        -webkit-text-fill-color: transparent;
+      #hero-shell .hs-frame img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 67% center;
+        transform: scale(1.16);
+        transform-origin: 58% 55%;
+        filter: contrast(1.06) saturate(.72);
+        -webkit-mask-image: radial-gradient(closest-side at 58% 54%, #000 62%, rgba(0, 0, 0, .5) 82%, transparent 100%);
+        mask-image: radial-gradient(closest-side at 58% 54%, #000 62%, rgba(0, 0, 0, .5) 82%, transparent 100%);
       }
-      #hero-shell[data-intro][data-phase="done"] h1 {
-        -webkit-text-stroke-width: 0;
-        background-image: none;
-        -webkit-text-fill-color: var(--ps-ink);
-      }
-
-      /* ── Takım yolu ── */
-      #hero-shell .ps-path {
-        position: absolute;
-        left: max(3.5vw, 28px);
-        right: max(3.5vw, 28px);
-        bottom: calc(19vh - 3.4rem);
-        height: 3rem;
-        color: var(--ps-copper);
-        opacity: calc((1 - var(--ps-insp)) * .85);
-      }
-      #hero-shell .ps-path path {
-        stroke-dasharray: 1;
-        stroke-dashoffset: calc(1 - var(--ps-cut));
-      }
-
-      /* ── CMM tarama çizgisi ── */
-      #hero-shell .ps-scan {
-        position: absolute;
-        left: 0;
-        right: 0;
-        height: 34vh;
-        bottom: 14vh;
-        opacity: calc(var(--ps-insp) * (1 - var(--ps-out)));
-        background: linear-gradient(180deg,
-          transparent 0%,
-          rgba(201,115,69,.10) 44%,
-          rgba(201,115,69,.55) 50%,
-          rgba(201,115,69,.10) 56%,
-          transparent 100%);
-        transform: translateY(calc((var(--ps-insp) * 34vh) - 17vh));
-      }
-
-      /* ── HUD telemetri ── */
-      #hero-shell .ps-hud {
-        position: absolute;
-        left: max(3.5vw, 28px);
-        right: max(3.5vw, 28px);
-        top: 112px;
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        font: 600 10px/1.5 "IBM Plex Mono", ui-monospace, monospace;
-        letter-spacing: .2em;
-        color: rgba(242,238,230,.62);
-        opacity: calc(1 - var(--ps-out));
-      }
-      #hero-shell .ps-hud b { color: var(--ps-copper); font-weight: 600; }
-      #hero-shell .ps-count {
-        font-size: clamp(28px, 4vw, 46px);
-        line-height: .9;
-        letter-spacing: -.04em;
-        color: var(--ps-ink);
-        font-variant-numeric: tabular-nums;
-      }
-      #hero-shell .ps-stage-2 { display: none; }
-      #hero-shell[data-phase="inspect"] .ps-stage-1,
-      #hero-shell[data-phase="pass"] .ps-stage-1 { display: none; }
-      #hero-shell[data-phase="inspect"] .ps-stage-2,
-      #hero-shell[data-phase="pass"] .ps-stage-2 { display: block; }
-      #hero-shell[data-phase="pass"] .ps-stage-2 b { color: #7dd8a0; }
-
-      @media (max-width: 768px) {
-        #hero-shell .ps-hud { top: 84px; }
-        #hero-shell .ps-path { bottom: calc(28vh - 2.6rem); height: 2.2rem; }
-        #hero-shell .ps-scan { bottom: 22vh; }
-      }
-
-      /* Hareket azaltılmışsa sekans hiç kurulmaz (JS tarafında da atlanır);
-         bu kural yalnız güvenlik ağı — metin asla konturlu takılı kalmasın. */
-      @media (prefers-reduced-motion: reduce) {
-        #hero-shell[data-intro]::before,
-        #hero-shell .ps-path,
-        #hero-shell .ps-scan,
-        #hero-shell .ps-hud { display: none !important; }
-        #hero-shell[data-intro] h1 {
-          -webkit-text-stroke-width: 0 !important;
-          background-image: none !important;
-          -webkit-text-fill-color: var(--ps-ink) !important;
+      /* Desktop without the sticky stage (short window or reduced motion):
+         the hero is in flow, a ~510px row under the 72px header. */
+      @media (min-width: 1181px) and (max-height: 719px), (min-width: 1181px) and (prefers-reduced-motion: reduce) {
+        #hero-shell .hs-frame {
+          --fw: calc(6 * var(--col));
+          top: calc(72px + max(0px, (510px - var(--fw) / 1.7768) / 2));
         }
+      }
+      /* Tablet: three of six master columns, 56px rail, a 520px row. */
+      @media (min-width: 768px) and (max-width: 1180px) {
+        #hero-shell .hs-frame {
+          --col: calc((100% - 58px) / 6);
+          --fw: calc(3 * var(--col));
+          left: calc(57px + 3 * var(--col));
+          top: calc(72px + max(0px, (520px - var(--fw) / 1.7768) / 2));
+        }
+      }
+      /* Mobile: the stage is a 280px row under the copy, full content width
+         right of the 42px rail. The copy's height varies with the language,
+         so this position is the Turkish one; the fade absorbs the rest. */
+      @media (max-width: 767px) {
+        #hero-shell .hs-frame {
+          left: 42px;
+          width: auto;
+          right: 0;
+          top: 536px;
+          height: 280px;
+          aspect-ratio: auto;
+        }
+        #hero-shell .hs-frame img { object-position: 62% center; transform: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #hero-shell[data-phase="done"] { transition: none; }
       }
     </style>
 
@@ -303,92 +200,57 @@
 
   <body>
     <div id="hero-shell" aria-hidden="true">
-      <div class="ps-hud">
-        <span class="ps-stage-1">HAM BLOK · <b>TAKIM YOLU İŞLENİYOR</b></span>
-        <span class="ps-stage-2">CMM · <b>ÖLÇÜM DOĞRULANIYOR</b></span>
-        <span class="ps-count">00</span>
-      </div>
-      <svg class="ps-path" viewBox="0 0 1200 48" preserveAspectRatio="none" fill="none" aria-hidden="true" focusable="false">
-        <path pathLength="1" d="M0 38 H210 V14 H470 V38 H720 V14 H980 V38 H1200"
-              stroke="currentColor" stroke-width="2" stroke-linecap="square"
-              stroke-linejoin="miter" vector-effect="non-scaling-stroke" />
-      </svg>
-      <div class="ps-scan"></div>
-      <div class="ps-wordmark"><span>MAS</span><span>TECHNIC</span></div>
+      <div class="hs-frame"><img alt="" width="1672" height="941" fetchpriority="high" decoding="sync" /></div>
     </div>
     <div id="root"></div>
     <script>
-      /* PRECISION BORN — giriş sekansının koreografisi.
-         Satır içi ve type="module" DEĞİL: bundle beklemeden, ilk boyamada
-         çalışmalı. Aksi halde sekans geç açılır ve "bozuk" görünür. */
+      /* ENTRY COVER — satır içi ve type="module" DEĞİL: bundle beklemeden,
+         ilk boyamadan önce çalışmalı. Kapak yalnız landing'de kurulur; başka
+         bir rotada `src/lib/hero-shell.ts` onu React'ten önce kaldırır. */
       (function () {
         var shell = document.getElementById("hero-shell");
         if (!shell) return;
+        var onLanding = location.pathname === "/" || location.pathname === "/index.html";
+        if (!onLanding) return;
 
-        var KEY = "mas_intro_seen";
+        /* The photograph's URL is the hashed asset the LCP preload already
+           fetches (vite.config.ts `mas-hero-preload`): one request, one
+           source of truth. */
+        var preload = document.querySelector('link[rel="preload"][as="image"]');
+        var img = shell.querySelector("img");
+        if (img && preload) img.src = preload.getAttribute("href");
+
+        var root = document.documentElement;
         var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        /* `mas_intro_seen` (disclosed on /cerez-politikasi) now only decides
+           whether the landing plays its pen-down: once per session, and
+           never written under reduced motion. */
+        var KEY = "mas_intro_seen";
         var seen = false;
         try { seen = sessionStorage.getItem(KEY) === "1"; } catch (e) { /* gizli mod */ }
-
-        /* Oturumda bir kez. SPA içi gezinme bu script'i zaten yeniden
-           çalıştırmaz (tam sayfa yüklemesi değil); sessionStorage yenilemeyi
-           de kapatır. Kullanıcının vurguladığı şart bu iki katmanla sağlanır. */
-        /* Devir hero'nun MAS başlığına yapılıyor; o başlık yalnız landing'de var.
-           Alt sayfaya doğrudan girildiğinde sekans anlamsız olurdu. */
-        var onLanding = location.pathname === "/" || location.pathname === "/index.html";
-        if (seen || reduced || !onLanding) return;
-        try { sessionStorage.setItem(KEY, "1"); } catch (e) {}
+        if (!reduced) { try { sessionStorage.setItem(KEY, "1"); } catch (e) {} }
+        root.setAttribute("data-entry", seen || reduced ? "warm" : "cold");
 
         shell.setAttribute("data-intro", "");
-        document.documentElement.setAttribute("data-intro-active", "1");
+        root.setAttribute("data-intro-active", "1");
 
-        var FLOOR = 1750;    /* koreografinin tamamlanması için taban süre */
-        var CEILING = 5200;  /* ne olursa olsun kullanıcıyı hapsetme */
-        var HOLD = 0.93;     /* sayfa hazır değilse burada bekler */
-        var start = performance.now();
-        var count = shell.querySelector(".ps-count");
-        var phase = "";
-        var raf = 0;
-
-        function setPhase(next) {
-          if (next === phase) return;
-          phase = next;
-          shell.setAttribute("data-phase", next);
-        }
-
-        function finish() {
-          cancelAnimationFrame(raf);
-          shell.style.setProperty("--ps-p", "1");
-          if (count) count.textContent = "100";
-          setPhase("pass");
-          /* Devir: blok çözülür, kontur söner, h1 olduğu yerde hero
-             başlığına dönüşür. Metin YERİNDEN OYNAMAZ. */
-          /* 1) blok çözülür, kontur söner, harfler somlaşır */
+        var lifted = false;
+        function lift() {
+          if (lifted) return;
+          lifted = true;
+          shell.setAttribute("data-phase", "done");
           setTimeout(function () {
-            shell.setAttribute("data-phase", "done");
-            /* 2) shell çapraz geçişle silinir; altta gerçek hero zaten hazır ve
-                  başlık aynı konumda olduğu için metin yerinden oynamaz */
-            setTimeout(function () {
-              document.documentElement.removeAttribute("data-intro-active");
-              document.dispatchEvent(new CustomEvent("mas:intro-done"));
-            }, 620);
-          }, 420);
+            root.removeAttribute("data-intro-active");
+            document.dispatchEvent(new CustomEvent("mas:intro-done"));
+          }, reduced ? 0 : 350);
         }
-
-        function tick(now) {
-          var elapsed = now - start;
-          var byTime = elapsed / FLOOR;
-          var ready = document.readyState === "complete";
-          var p = ready ? byTime : Math.min(byTime, HOLD);
-          if (elapsed > CEILING) p = 1;
-          if (p >= 1) { finish(); return; }
-
-          shell.style.setProperty("--ps-p", p.toFixed(4));
-          if (count) count.textContent = ("0" + Math.round(p * 100)).slice(-2);
-          setPhase(p < 0.55 ? "cut" : "inspect");
-          raf = requestAnimationFrame(tick);
-        }
-        raf = requestAnimationFrame(tick);
+        document.addEventListener("mas:hero-painted", function () {
+          var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+          var cap = new Promise(function (resolve) { setTimeout(resolve, 600); });
+          Promise.race([fonts, cap]).then(lift, lift);
+        }, { once: true });
+        /* Never hold the reader: whatever happens, the cover lifts. */
+        setTimeout(lift, 6000);
       })();
     </script>
     <script type="module" src="/src/main.tsx"></script>

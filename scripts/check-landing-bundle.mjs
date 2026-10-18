@@ -67,7 +67,11 @@ function closure(keys) {
 }
 
 const entryKey = Object.keys(manifest).find((key) => manifest[key].isEntry && key.endsWith("index.html"));
-const indexKey = Object.keys(manifest).find((key) => /src\/pages\/Index\.tsx$/.test(key));
+/* Rollup keys the route either by its source path or, when the module is
+   reachable through more than one dynamic edge (App's lazy route AND the
+   menu's route prefetch), by its facade chunk `_Index-<hash>.js`. */
+const indexKey = Object.keys(manifest).find((key) => /src\/pages\/Index\.tsx$/.test(key))
+  ?? Object.keys(manifest).find((key) => manifest[key].name === "Index" && manifest[key].isDynamicEntry);
 if (!entryKey || !indexKey) {
   console.error("[landing-bundle] could not locate the entry (index.html) or the Index route in the manifest.");
   process.exit(2);

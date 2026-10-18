@@ -194,11 +194,14 @@ test.describe("motion grammar", () => {
 
     // Every element read below must exist before anything is concluded from
     // it, so a missing node fails loudly instead of reading as "no transition".
-    for (const selector of [".tl-proof-grid article", ".tl-cert", ".tl-nexus-app", ".tl-sector-card"]) {
+    /* 08 imagery: the card track below the rich profile, the index plate's
+       photograph inside it (A-A redesign). Either one carries the reveal. */
+    const SECTOR_IMAGERY = ".tl-sector-card, .tl-sx-photo";
+    for (const selector of [".tl-proof-grid article", ".tl-cert", ".tl-nexus-app", SECTOR_IMAGERY]) {
       await expect(page.locator(selector).first(), `${selector} should be in the DOM`).toBeAttached();
     }
 
-    const { width, grammars } = await page.evaluate(() => {
+    const { width, grammars } = await page.evaluate((sectorImagery) => {
       /* What each band's entrance actually MOVES, read off the resting
          declarations rather than off the stylesheet source. A curtain shows up
          as a transform on a pseudo-element. */
@@ -220,12 +223,12 @@ test.describe("motion grammar", () => {
           paperCurtain: read(".tl-cert", "::after"),
           panelCurtain: read(".tl-nexus-app", "::after"),
           tableVerify: read(".tl-nexus td span[data-status]"),
-          imagery: read(".tl-sector-card"),
+          imagery: read(sectorImagery),
           paperContainer: read(".tl-quality-strip"),
           panelContainer: read(".tl-nexus-app"),
         },
       };
-    });
+    }, SECTOR_IMAGERY);
 
     test.skip(grammars.proof === "-", "motion layer is off (reduced motion) — nothing to compare");
     const seen = JSON.stringify(grammars);

@@ -74,25 +74,12 @@ test.describe("technical editorial landing phase 1", () => {
     await expect(marquee.getByRole("listitem").filter({ hasText: "MONTAJ & BİRLEŞTİRME" })).toHaveCount(1);
   });
 
-  test("moves the two visual bands against the scroll without hijacking input", async ({ page }) => {
-    const sections = page.locator("[data-reverse-scroll]");
-    await expect(sections).toHaveCount(2);
-
-    // Mobil dahil her genişlikte açık; tek kapanma koşulu reduced-motion.
-    for (let i = 0; i < 2; i += 1) {
-      await expect(sections.nth(i)).toHaveAttribute("data-reverse-scroll-enabled", "true");
-    }
-
-    // Kapsayıcı, yolculuğu örtecek kadar büyütülmeli: boşluk açılmamalı.
-    const covered = await sections.first().evaluate((el) => {
-      const parent = el.parentElement!.getBoundingClientRect();
-      const self = el.getBoundingClientRect();
-      const distance = parseFloat(getComputedStyle(el).getPropertyValue("--reverse-distance"));
-      return { overshootTop: parent.top - self.top, overshootBottom: self.bottom - parent.bottom, distance };
-    });
-    expect(covered.distance).toBeGreaterThan(0);
-    expect(covered.overshootTop).toBeGreaterThanOrEqual(covered.distance - 1);
-    expect(covered.overshootBottom).toBeGreaterThanOrEqual(covered.distance - 1);
+  test("has no reverse-scroll parallax layer and keeps native scroll", async ({ page }) => {
+    // A-A redesign: 05's photograph became four drawn schematics and 09's
+    // photograph sits behind the letterbox curtains, so neither band moves
+    // against the scroll any more. The landing has no parallax layer.
+    await expect(page.locator("[data-reverse-scroll]")).toHaveCount(0);
+    await expect(page.locator("[data-reverse-scroll-content]")).toHaveCount(0);
 
     // Native scroll korunmalı: aşağı kaydırınca sayfa aşağı gitmeli.
     const before = await page.evaluate(() => window.scrollY);

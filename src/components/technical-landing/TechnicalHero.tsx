@@ -3,6 +3,8 @@ import heroPart from "@/assets/technical-landing/hero-manifold-v1.webp";
 import { heroPartFacts } from "@/data/technicalLandingData";
 import { useTranslation } from "react-i18next";
 import { TechnicalSectionFrame } from "./TechnicalSectionFrame";
+import { PartDrawing } from "./PartDrawing";
+import { useHeroPaintedSignal } from "./useHeroPaintedSignal";
 
 /**
  * Hero ölçümlendirmesi referanstaki teknik resim dilini izler:
@@ -16,8 +18,19 @@ const VIEW_H = 563;
 
 export function TechnicalHero() {
   const { t } = useTranslation();
+  useHeroPaintedSignal();
   return (
     <TechnicalSectionFrame no="02" label="HERO" className="tl-hero" labelledBy="tl-hero-title">
+      {/* A-A — THE STAGE. One subgrid over master columns 1–12 that carries
+          the three hero blocks. In the desktop rich profile
+          (≥1181 × ≥720, motion allowed) the BAND is 200svh and this stage is
+          sticky under the header: the section line descends through the
+          part, the part becomes its drawing and the drawing docks into the
+          passport (`landing-aa.css`, driven by `rich/landingRich.ts`).
+          Everywhere else the stage is in flow and the hero is the hero it
+          always was. The geometry is CSS media queries only, never a class
+          set after mount, so the first paint is already the final layout. */}
+      <div className="tl-hero-stage">
       <div className="tl-hero-copy">
         <h1 id="tl-hero-title" data-testid="technical-hero-title">{t("HAM GEOMETRİDEN")}<br />{t("DOĞRULANMIŞ")}<br />{t("HASSASİYETE")}</h1>
         <p>{t("MAS TECHNIC, 5 eksen CNC teknolojileri ve sıkı kalite kontrol süreçleriyle ham geometriden doğrulanmış hassasiyete ulaştırır.")}</p>
@@ -28,6 +41,11 @@ export function TechnicalHero() {
       </div>
 
       <div className="tl-part-stage" aria-label={t("Ölçülendirilmiş CNC manifold parçası çizimi")}>
+        {/* The holder carries the frame AND the section layer above it. The
+            frame clips its photograph; the section layer must not be clipped
+            by it, because it leaves the frame when it docks into the
+            passport. */}
+        <div className="tl-part-holder">
         {/* Çerçeve görselin en-boy oranını birebir taşır: parça kırpılmaz ve
             ölçü etiketleri her ekran genişliğinde parçanın üstünde kalır. */}
         <div className="tl-part-frame">
@@ -120,6 +138,24 @@ export function TechnicalHero() {
           <span className="tl-fcf tl-fcf-bottom" data-dim="perp" aria-hidden="true"><i>⊥</i><b>0.010</b><b>A</b></span>
           <span className="tl-datum" data-dim="datum" aria-hidden="true">A</span>
         </div>
+        {/* A-A SECTION LAYER — paint only (aria-hidden, no pointer events).
+            `--cut` 0 → 1 moves the section line from the top of the part to
+            its datum face; everything above the line is the drawing, the
+            hatched strip rides on the line. `--dock` 0 → 1 then carries the
+            drawing into the passport slot. Both are transforms of fixed-size
+            boxes: nothing here changes layout. */}
+        <div className="tl-cut" aria-hidden="true">
+          <div className="tl-cut-reveal">
+            <div className="tl-cut-drawing">
+              <PartDrawing prefix="tl-cd" />
+            </div>
+          </div>
+          <div className="tl-cut-edge">
+            <i className="tl-cut-hatch" />
+            <span className="tl-cut-label">A-A</span>
+          </div>
+        </div>
+        </div>
       </div>
 
       {/* PART CARD — after the reference sheet: a title-block card that reads
@@ -132,45 +168,25 @@ export function TechnicalHero() {
         <p className="tl-pp-eyebrow">{t("ÖRNEK PARÇA — ÇİZİM OKUMASI")}</p>
         <h2>{t("PARÇA BİLGİSİ")}</h2>
         <dl>{heroPartFacts.map(([term, value]) => <div key={term}><dt>{t(term)}</dt><dd>{t(value)}</dd></div>)}</dl>
-        <svg className="tl-pp-drawing" viewBox="0 0 240 176" aria-hidden="true">
-          {/* FRONT VIEW (left) and RIGHT VIEW (right), third-angle, 1:2 */}
-          <g className="tl-pp-center">
-            <path d="M16 70H150M83 22V128M186 70H232M209 30V120" />
-          </g>
-          <g className="tl-pp-body">
-            <path d="M28 34H138V112H28Z" />
-            <path d="M28 46H138M28 100H138" />
-            <path d="M44 112V124H122V112" />
-            <path d="M190 34H228V112H190Z" />
-            <path d="M190 46H228M190 100H228" />
-          </g>
-          <g className="tl-pp-hidden">
-            <path d="M190 58H228M190 82H228M200 34V112M218 34V112" />
-          </g>
-          <g className="tl-pp-bore">
-            <circle cx="83" cy="70" r="22" />
-            <circle cx="83" cy="70" r="16" />
-            <circle cx="121" cy="92" r="9" />
-          </g>
-          <g className="tl-pp-holes">
-            <circle cx="42" cy="44" r="4" /><circle cx="124" cy="44" r="4" />
-            <circle cx="42" cy="102" r="4" /><circle cx="124" cy="102" r="4" />
-            <circle cx="62" cy="40" r="2.6" /><circle cx="104" cy="40" r="2.6" />
-          </g>
-          <g className="tl-pp-dim">
-            <path d="M28 146H138M28 140V152M138 140V152" />
-            <path d="M12 34V112M6 34H18M6 112H18" />
-            <path d="M190 146H228M190 140V152M228 140V152" />
-          </g>
-          <g className="tl-pp-text">
-            <text x="83" y="162" textAnchor="middle">120.00</text>
-            <text x="209" y="162" textAnchor="middle">68.00</text>
-            <text x="8" y="76" textAnchor="middle" transform="rotate(-90 8 73)">72.00</text>
-            <text x="83" y="16" textAnchor="middle">Ø 28.000</text>
-          </g>
-        </svg>
+        <PartDrawing prefix="tl-pp" className="tl-pp-drawing" />
         <p>{t("ÖN · YAN GÖRÜNÜŞ · ÖLÇEK 1:2")}</p>
       </aside>
+
+      {/* THE TITLE BLOCK — under the A-A line, the strip a drawing sheet
+          keeps at its foot. Desktop rich profile only (`display:none`
+          elsewhere). It repeats the passport's example framing, so it is
+          `aria-hidden`: a screen reader already has every value once. The
+          depth cell is the section DRO, written by the rich layer; its
+          resting text is the uncut part. */}
+      <div className="tl-hero-titleblock" aria-hidden="true">
+        <p><span>{t("ÇİZİM NO")}</span><b>{t("MT-ÖRNEK-01")}</b></p>
+        <p><span>{t("ÖLÇEK")}</span><b>1:2</b></p>
+        <p><span>{t("KESİT")}</span><b>A-A</b></p>
+        <p><span>{t("DERİNLİK")}</span><b className="tl-hero-dro">Z 072.000</b></p>
+        <p><span>{t("MALZEME")}</span><b>{t("17-4 PH Paslanmaz Çelik")}</b></p>
+        <p className="tl-hero-cue"><span>{t("KAYDIRIN")}</span><b>{t("KESİT İNER")} ↓</b></p>
+      </div>
+      </div>
     </TechnicalSectionFrame>
   );
 }

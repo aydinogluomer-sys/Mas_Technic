@@ -1,0 +1,325 @@
+import { gsap, ScrollTrigger } from "@/hooks/use-gsap";
+import { AA_RICH_QUERY } from "../aa-profile";
+
+/* ══════════════════════════════════════════════════════════════════════════
+   LANDING-RICH — the A-A layer's only JavaScript
+
+   An async chunk, imported by `TechnicalLanding` only when `AA_RICH_QUERY`
+   matches (≥1181 × ≥720, motion allowed), after the entry cover has handed
+   off and the browser has had an idle slice. Phones, tablets, short windows
+   and reduced-motion readers never request it; the in-flow landing they get
+   is complete without it.
+
+   WHAT IT OWNS — and nothing else:
+     · the hero scrub: `--cut` (section line descends) and `--dock` (the
+       drawing lands in the passport), plus the title block's depth DRO;
+     · the instrument: sheet depth readout, the ground it sits on, the pulse
+       when a band crosses the line;
+     · the hero's pointer sway (one plane, ±3° / ±2°, gone during the dock);
+     · the marquee's breathing with scroll velocity.
+
+   RULES IT KEEPS (CLAUDE.md, docs/lean/14): one `gsap.context` scoped to the
+   landing root and reverted on unmount; plugins registered only in
+   `use-gsap.ts`; no element here is animated by Framer; no pins — the hero
+   holds with CSS sticky and ScrollTrigger only reads progress; everything
+   written is a CSS custom property, a transform, an opacity or a text node.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
+const ramp = (value: number, from: number, to: number) => clamp01((value - from) / (to - from));
+
+const PAPER_BANDS = ["tl-process", "tl-projects", "tl-quality", "tl-faq-band", "tl-rfq"];
+
+/** Hero scrub windows, in hero progress (0 = band top at viewport top). */
+const CUT_FROM = 0.1;
+const CUT_TO = 0.65;
+const DOCK_FROM = 0.65;
+const DOCK_TO = 0.95;
+/** The example part's front-view height in the drawing, mm (passport ÖLÇÜLER). */
+const PART_HEIGHT_MM = 72;
+
+export type LandingRichHandle = () => void;
+
+export function startLandingRich(root: HTMLElement): LandingRichHandle {
+  const disposers: Array<() => void> = [];
+  const mm = gsap.matchMedia();
+
+  const ctx = gsap.context(() => {
+    mm.add(AA_RICH_QUERY, () => {
+      const local: Array<() => void> = [];
+      setupHero(root, local);
+      const instrument = setupInstrument(root, local);
+      setupSectors(root, local, instrument);
+      setupManifesto(root, local, instrument);
+      setupRfq(root, local);
+      setupMarquee(root, local);
+      const refresh = () => ScrollTrigger.refresh();
+      void document.fonts?.ready.then(refresh);
+      const heroImage = root.querySelector<HTMLImageElement>(".tl-part-frame img");
+      void heroImage?.decode?.().then(refresh, () => undefined);
+      ScrollTrigger.refresh();
+      return () => local.forEach((dispose) => dispose());
+    });
+  }, root);
+
+  disposers.push(() => mm.revert());
+  return () => {
+    disposers.forEach((dispose) => dispose());
+    ctx.revert();
+  };
+}
+
+/* ── 02 HERO ──────────────────────────────────────────────────────────────── */
+function setupHero(root: HTMLElement, local: Array<() => void>) {
+  const hero = root.querySelector<HTMLElement>(".tl-hero");
+  const cut = hero?.querySelector<HTMLElement>(".tl-cut");
+  const cutDrawing = cut?.querySelector<SVGSVGElement>(".tl-cut-drawing svg");
+  const passportDrawing = hero?.querySelector<SVGSVGElement>(".tl-pp-drawing");
+  const holder = hero?.querySelector<HTMLElement>(".tl-part-holder");
+  const dro = hero?.querySelector<HTMLElement>(".tl-hero-dro");
+  if (!hero || !cut || !cutDrawing || !passportDrawing || !holder) return;
+
+  const setCut = gsap.quickSetter(hero, "--cut") as (value: number) => void;
+  const setDock = gsap.quickSetter(hero, "--dock") as (value: number) => void;
+  let lastDro = "";
+  let dockProgress = 0;
+
+  /* Dock geometry: where the cut layer's drawing must go to sit exactly on
+     the passport's drawing. Measured with the dock at rest; both boxes live in
+     the sticky stage, so their relative position is constant while it holds. */
+  const measureDock = () => {
+    const previous = hero.style.getPropertyValue("--dock");
+    hero.style.setProperty("--dock", "0");
+    const layer = cut.getBoundingClientRect();
+    const from = cutDrawing.getBoundingClientRect();
+    const to = passportDrawing.getBoundingClientRect();
+    if (previous) hero.style.setProperty("--dock", previous);
+    else hero.style.removeProperty("--dock");
+    if (!from.width || !to.width) return;
+    const scale = to.width / from.width;
+    const dx = to.left - layer.left - scale * (from.left - layer.left);
+    const dy = to.top - layer.top - scale * (from.top - layer.top);
+    hero.style.setProperty("--dock-x", `${dx.toFixed(2)}px`);
+    hero.style.setProperty("--dock-y", `${dy.toFixed(2)}px`);
+    hero.style.setProperty("--dock-s", scale.toFixed(4));
+  };
+
+  const trigger = ScrollTrigger.create({
+    trigger: hero,
+    start: "top top",
+    end: "bottom bottom",
+    onRefresh: measureDock,
+    onUpdate: (self) => {
+      const p = self.progress;
+      const cutValue = ramp(p, CUT_FROM, CUT_TO);
+      dockProgress = ramp(p, DOCK_FROM, DOCK_TO);
+      setCut(cutValue);
+      setDock(dockProgress);
+      hero.toggleAttribute("data-docked", dockProgress >= 0.98);
+      if (dro) {
+        /* Zero-padded, unitless: the label cell names the quantity, and a
+           rendered "0.000 mm" would read as a tolerance (claims gate). */
+        const z = (PART_HEIGHT_MM * (1 - cutValue)).toFixed(3).padStart(7, "0");
+        const text = `Z ${z}`;
+        if (text !== lastDro) { dro.textContent = text; lastDro = text; }
+      }
+    },
+  });
+  local.push(() => trigger.kill());
+  measureDock();
+
+  /* Pointer sway — the part's plane turns a few degrees toward the pointer,
+     never during the dock (the dock is measured in an unrotated frame). */
+  if (window.matchMedia("(pointer: fine)").matches) {
+    const rotateY = gsap.quickTo(holder, "rotationY", { duration: 0.35, ease: "power2.out" });
+    const rotateX = gsap.quickTo(holder, "rotationX", { duration: 0.35, ease: "power2.out" });
+    const onMove = (event: PointerEvent) => {
+      const box = hero.getBoundingClientRect();
+      const nx = (event.clientX - box.left) / box.width - 0.5;
+      const ny = (event.clientY - Math.max(box.top, 0)) / Math.min(box.height, window.innerHeight) - 0.5;
+      const weight = 1 - dockProgress;
+      rotateY(nx * 6 * weight);
+      rotateX(-ny * 4 * weight);
+    };
+    const onLeave = () => { rotateY(0); rotateX(0); };
+    hero.addEventListener("pointermove", onMove, { passive: true });
+    hero.addEventListener("pointerleave", onLeave);
+    local.push(() => {
+      hero.removeEventListener("pointermove", onMove);
+      hero.removeEventListener("pointerleave", onLeave);
+      gsap.set(holder, { clearProps: "transform" });
+    });
+  }
+}
+
+/* ── THE INSTRUMENT ───────────────────────────────────────────────────────── */
+/** A band that reads something other than depth while it is under the line
+    owns an override; overrides are keyed by band so one band clearing its
+    own never erases another's. The most recent owner wins. */
+type Instrument = { setReading: (owner: string, text: string | null) => void };
+
+function setupInstrument(root: HTMLElement, local: Array<() => void>): Instrument {
+  const instrument = root.querySelector<HTMLElement>(".tl-aa");
+  const value = instrument?.querySelector<HTMLElement>(".tl-aa-value");
+  const unit = instrument?.querySelector<HTMLElement>(".tl-aa-readout");
+  if (!instrument || !value || !unit) return { setReading: () => undefined };
+  const overrides = new Map<string, string>();
+
+  /* Sheet depth at ÖLÇEK 1:1 — one CSS pixel scrolled is one millimetre of
+     sheet read. Five digits cover the whole landing. A band that reads
+     something else while it is under the line (08: the sector sheet) sets an
+     override; the depth returns when it clears it. */
+  let last = "";
+  const write = (text: string) => {
+    if (text !== last) { value.textContent = text; last = text; }
+  };
+  const onScroll = () => {
+    if (overrides.size) return;
+    write(String(Math.max(0, Math.round(window.scrollY))).padStart(5, "0"));
+  };
+  const setReading = (owner: string, text: string | null) => {
+    overrides.delete(owner);
+    if (text !== null) overrides.set(owner, text);
+    const latest = [...overrides.values()].pop();
+    unit.toggleAttribute("data-override", latest !== undefined);
+    if (latest !== undefined) write(latest);
+    else onScroll();
+  };
+  const lenis = window.__lenis;
+  if (lenis) {
+    lenis.on("scroll", onScroll);
+    local.push(() => lenis.off("scroll", onScroll));
+  } else {
+    window.addEventListener("scroll", onScroll, { passive: true });
+    local.push(() => window.removeEventListener("scroll", onScroll));
+  }
+  onScroll();
+
+  /* The ground under the line, and the stamp when a band crosses it: a
+     0.1%-tall observation strip at 75% of the viewport. */
+  let pulseTimer = 0;
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const band = entry.target as HTMLElement;
+      const paper = PAPER_BANDS.some((name) => band.classList.contains(name));
+      instrument.dataset.ground = paper ? "paper" : "graphite";
+      instrument.removeAttribute("data-pulse");
+      void instrument.offsetWidth;
+      instrument.setAttribute("data-pulse", "");
+      window.clearTimeout(pulseTimer);
+      pulseTimer = window.setTimeout(() => instrument.removeAttribute("data-pulse"), 260);
+    }
+  }, { rootMargin: "-75% 0px -24.9% 0px", threshold: 0 });
+  root.querySelectorAll(".tl-band").forEach((band) => observer.observe(band));
+  local.push(() => { observer.disconnect(); window.clearTimeout(pulseTimer); });
+  return { setReading };
+}
+
+/* ── 08 SEKTÖRLER — the row under the line is the active sheet ────────────── */
+const SECTOR_SELECT_EVENT = "mas:sector-select";
+/** A row must be this far past its edge before it takes the line: rows do
+    not flicker when the line sits on a hairline between two of them. */
+const SECTOR_DEAD_ZONE = 12;
+
+function setupSectors(root: HTMLElement, local: Array<() => void>, instrument: Instrument) {
+  const body = root.querySelector<HTMLElement>(".tl-sx");
+  const list = body?.querySelector<HTMLElement>(".tl-sx-list");
+  if (!body || !list) return;
+  const rows = [...list.querySelectorAll<HTMLElement>(".tl-sx-row")];
+  if (!rows.length) return;
+
+  let offsets: Array<{ top: number; bottom: number }> = [];
+  const measure = () => {
+    const origin = list.getBoundingClientRect().top;
+    offsets = rows.map((row) => {
+      const box = row.getBoundingClientRect();
+      return { top: box.top - origin, bottom: box.bottom - origin };
+    });
+  };
+
+  let current = -1;
+  const total = String(rows.length).padStart(2, "0");
+  const update = () => {
+    if (!offsets.length) measure();
+    const line = window.innerHeight * 0.75 - list.getBoundingClientRect().top;
+    const within = line >= offsets[0].top && line < offsets[offsets.length - 1].bottom;
+    instrument.setReading("sectors", within && current >= 0 ? `S ${String(current + 1).padStart(2, "0")}/${total}` : null);
+    if (!within && current >= 0) return;
+    let index = offsets.findIndex(({ top, bottom }) => line >= top && line < bottom);
+    if (index < 0) index = line < offsets[0].top ? 0 : rows.length - 1;
+    if (index === current) return;
+    if (current >= 0) {
+      const edge = index > current ? offsets[index].top : offsets[index].bottom;
+      if (Math.abs(line - edge) < SECTOR_DEAD_ZONE) return;
+    }
+    current = index;
+    body.dispatchEvent(new CustomEvent(SECTOR_SELECT_EVENT, { detail: { index } }));
+    if (within) instrument.setReading("sectors", `S ${String(index + 1).padStart(2, "0")}/${total}`);
+  };
+
+  const trigger = ScrollTrigger.create({
+    trigger: list,
+    start: "top bottom",
+    end: "bottom top",
+    onRefresh: measure,
+    onUpdate: update,
+    onLeave: () => instrument.setReading("sectors", null),
+    onLeaveBack: () => instrument.setReading("sectors", null),
+  });
+  local.push(() => { trigger.kill(); instrument.setReading("sectors", null); });
+}
+
+/* ── 09 MANİFESTO — the curtains open from the reading line ───────────────── */
+function setupManifesto(root: HTMLElement, local: Array<() => void>, instrument: Instrument) {
+  const band = root.querySelector<HTMLElement>(".tl-manifesto");
+  if (!band) return;
+  const setOpen = gsap.quickSetter(band, "--mp") as (value: number) => void;
+  /* Closed until the hold begins, open by the middle of it; the second half
+     of the hold is reading time. The band holds while its top is above the
+     header line and its bottom below the viewport's. */
+  const trigger = ScrollTrigger.create({
+    trigger: band,
+    start: () => `top ${window.innerHeight * 0.75}px`,
+    end: "bottom bottom",
+    onUpdate: (self) => setOpen(ramp(self.progress, 0.18, 0.6)),
+    onToggle: (self) => instrument.setReading("manifesto", self.isActive ? "A-A" : null),
+  });
+  setOpen(ramp(trigger.progress, 0.18, 0.6));
+  local.push(() => { trigger.kill(); band.style.removeProperty("--mp"); });
+}
+
+/* ── 13 RFQ — the probe's rule reaches the drop zone ──────────────────────── */
+function setupRfq(root: HTMLElement, local: Array<() => void>) {
+  const band = root.querySelector<HTMLElement>(".tl-rfq");
+  if (!band) return;
+  const setReach = gsap.quickSetter(band, "--rp") as (value: number) => void;
+  const trigger = ScrollTrigger.create({
+    trigger: band,
+    start: "top bottom",
+    end: () => `top ${window.innerHeight * 0.6}px`,
+    onUpdate: (self) => setReach(self.progress),
+  });
+  setReach(trigger.progress);
+  local.push(() => { trigger.kill(); band.style.removeProperty("--rp"); });
+}
+
+/* ── 04 MARQUEE — breathing with the reader ───────────────────────────────── */
+function setupMarquee(root: HTMLElement, local: Array<() => void>) {
+  const track = root.querySelector<HTMLElement>(".tl-marquee-track");
+  const lenis = window.__lenis;
+  if (!track || !lenis || typeof track.getAnimations !== "function") return;
+  const proxy = { rate: 1 };
+  const apply = () => track.getAnimations().forEach((animation) => { animation.playbackRate = proxy.rate; });
+  const onScroll = () => {
+    /* ±30% around the CSS speed: a belt the reader is pulling, not a race. */
+    const target = 1 + Math.min(0.3, Math.abs(lenis.velocity) / 60);
+    gsap.to(proxy, { rate: target, duration: 0.4, ease: "power2.out", overwrite: true, onUpdate: apply });
+  };
+  lenis.on("scroll", onScroll);
+  local.push(() => {
+    lenis.off("scroll", onScroll);
+    proxy.rate = 1;
+    apply();
+  });
+}

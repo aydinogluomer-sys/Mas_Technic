@@ -2,9 +2,6 @@ import {
   Box, ChartNoAxesCombined, ClipboardList, Factory, FileBarChart2,
   LayoutGrid, PackageCheck, Radar, Settings, ShieldCheck, UserRound,
 } from "lucide-react";
-import processImage from "@/assets/hero-cnc-frezeleme.webp";
-import processImage640 from "@/assets/hero-cnc-frezeleme-640.webp";
-import processImage960 from "@/assets/hero-cnc-frezeleme-960.webp";
 import projectDefense from "@/assets/industry-defense.webp";
 import projectDefense640 from "@/assets/industry-defense-640.webp";
 import projectDefense960 from "@/assets/industry-defense-960.webp";
@@ -15,10 +12,10 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowRight } from "lucide-react";
 import { accountLink } from "@/components/navigation/ia";
-import { ReverseScrollSection } from "@/components/ReverseScrollSection";
 import { caseStudies, type CaseStudyImageKey } from "@/content/caseStudies";
 import { nexusKpis, nexusOrders, nexusPanels, nexusRedactionNote, technicalProcess } from "@/data/technicalLandingData";
 import { TechnicalSectionFrame } from "./TechnicalSectionFrame";
+import { ProcessSchematics } from "./ProcessSchematics";
 
 /* Intrinsic sizes per key so each tile reserves the right box; only the
    featured tile (index 0, `defense`) renders at more than one ladder width
@@ -40,17 +37,6 @@ const FEATURED_SIZES = coverSizes(1, "264px", [
   [null, "min(calc((100vw - 66px) / 2), 767px)"],
 ]);
 
-/* `.tl-process figure` is 252px tall (216 on mobile) plus a 48px reverse-scroll
-   overscan each way, spanning master columns 5-12 (4-6 on tablet, full on
-   mobile) with an `object-fit: cover` 16:9 image: on mobile and tablet the
-   height decides the source width (312 x 1.786 = 557px, 348 x 1.786 = 621px).
-   Measured band widths: 333 at 375, 355 at 768, 809 at 1280, 916 at 1440. */
-const processFigure = responsive(1600, 896, processImage, [processImage640, 640], [processImage960, 960]);
-const PROCESS_SIZES = coverSizes(1600 / 896, "252px + 96px", [
-  ["(max-width: 767px)", "calc(100vw - 42px)", "216px + 96px"],
-  ["(max-width: 1180px)", "calc((100vw - 56px) / 2)"],
-  [null, "min(calc((100vw - 66px) * 2 / 3), 1023px)"],
-]);
 const kpiIcons = { box: Box, flow: Factory, stack: PackageCheck, chart: ChartNoAxesCombined } as const;
 const panelIcons = [LayoutGrid, ClipboardList, Radar, FileBarChart2, ShieldCheck, Settings] as const;
 
@@ -63,19 +49,11 @@ export function TechnicalProcess() {
         <div className="tl-process-intro">
           <h2 id="tl-process-title">{t("Karardan parçaya,")}<br /><em>{t("kanıtla ilerleyen üretim.")}</em></h2>
         </div>
+        {/* A-A: the photograph became the four steps drawn in reading order
+            (`ProcessSchematics`); the band's reverse-scroll parallax left with
+            it — the landing has no parallax layer any more. */}
         <figure>
-          <ReverseScrollSection distance={48}>
-            <img
-              src={processFigure.src}
-              srcSet={processFigure.srcSet}
-              sizes={PROCESS_SIZES}
-              alt={t("Soğutma sıvısı altında prizmatik metal bloğu işleyen CNC freze iş mili ve kesici takım")}
-              width={processFigure.width}
-              height={processFigure.height}
-              loading="lazy"
-              decoding="async"
-            />
-          </ReverseScrollSection>
+          <ProcessSchematics />
           <Link className="tl-image-link" to="/hizmetler/cnc-frezeleme" aria-label={t("CNC Frezeleme")} />
         </figure>
         <ol>

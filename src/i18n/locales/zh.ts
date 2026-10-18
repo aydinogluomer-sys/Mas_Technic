@@ -621,7 +621,23 @@ const dictionary: Record<string, string> = {
   "YÜZEY İŞLEMİ": "表面处理",
   "Yüzey İşlemleri": "表面处理",
   "YÜZEY İŞLEMLERİ": "表面处理",
-  "ZAMAN AŞIMI": "超时"
+  "ZAMAN AŞIMI": "超时",
+  "KESİT": "剖面",
+  "DERİNLİK": "深度",
+  "KAYDIRIN": "滚动",
+  "KESİT İNER": "剖切面下移",
+  "Çalıştığımız sektörler,": "我们服务的行业，",
+  "pafta pafta.": "一张图纸接一张。",
+  "SEKTÖR İNDEKSİ": "行业索引",
+  "SEKTÖR SAYFASI": "行业页面",
+  "Önceki sektör": "上一个行业",
+  "Sonraki sektör": "下一个行业",
+  "SIRADAKİ ÖLÇÜM NOKTASI": "下一个测量点",
+  "SİZİN PARÇANIZ": "您的零件",
+  "Parça çiziminin geometri ve tolerans okuması": "读取零件图纸的几何与公差",
+  "Parça üzerinde planlanan takım yolu": "在零件上规划的刀具路径",
+  "Kesici takımın parçayı işlemesi": "刀具正在加工零件",
+  "Ölçüm probunun datum yüzeyine teması": "测头接触基准面"
 };
 
 export default dictionary;

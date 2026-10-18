@@ -621,7 +621,23 @@ const dictionary: Record<string, string> = {
   "YÜZEY İŞLEMİ": "SURFACE TREATMENT",
   "Yüzey İşlemleri": "Surface treatments",
   "YÜZEY İŞLEMLERİ": "SURFACE TREATMENTS",
-  "ZAMAN AŞIMI": "TIMEOUT"
+  "ZAMAN AŞIMI": "TIMEOUT",
+  "KESİT": "SECTION",
+  "DERİNLİK": "DEPTH",
+  "KAYDIRIN": "SCROLL",
+  "KESİT İNER": "THE SECTION DESCENDS",
+  "Çalıştığımız sektörler,": "Sectors we work in,",
+  "pafta pafta.": "sheet by sheet.",
+  "SEKTÖR İNDEKSİ": "SECTOR INDEX",
+  "SEKTÖR SAYFASI": "SECTOR PAGE",
+  "Önceki sektör": "Previous sector",
+  "Sonraki sektör": "Next sector",
+  "SIRADAKİ ÖLÇÜM NOKTASI": "NEXT MEASUREMENT POINT",
+  "SİZİN PARÇANIZ": "YOUR PART",
+  "Parça çiziminin geometri ve tolerans okuması": "Reading the part drawing's geometry and tolerances",
+  "Parça üzerinde planlanan takım yolu": "The toolpath planned over the part",
+  "Kesici takımın parçayı işlemesi": "The cutting tool machining the part",
+  "Ölçüm probunun datum yüzeyine teması": "The measuring probe touching the datum face"
 };
 
 export default dictionary;
