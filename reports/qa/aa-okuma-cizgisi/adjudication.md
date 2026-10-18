@@ -54,14 +54,37 @@ Run-to-run spread of mobile TBT≈ is about ±400 ms (before: 3629 / 2970 /
 
 Lighthouse Performance ≥ 90 is therefore **not verified** on mobile. LCP and
 CLS now pass comfortably. TBT is the blocker, and most of it predates this
-work. The next levers are font loading (fewer faces, `font-display`, size-
-adjusted fallbacks so the swap does not relayout) and `content-visibility` on
-below-the-fold bands, which needs anchor and deep-link work first.
+work. Font loading (fewer faces, size-adjusted fallbacks so the swap does
+not relayout) only trims the late relayouts; the experiment below shows the
+first-render cost is script plus forced layout, so the real lever is less
+work on first render (fewer nodes, later-mounted bands), not CSS.
+
+### Experiment: CSS levers on the clean HEAD build (4x CPU, mobile)
+
+Each variant injected at document start; three alternating runs for the two
+that mattered. Single runs vary by about ±1 s, so only repeated pairs count.
+
+| variant | TBT≈ (3 runs) | largest single layout |
+| --- | --- | --- |
+| baseline | 4296 · 3716 · 4158 | 1415 · 956 · 989 ms |
+| `content-visibility: auto` on bands below the hero | 5582 · 4121 · 4619 | 539 · 307 · 267 ms |
+
+`content-visibility` shrinks the first layout but raises TBT every time:
+script time grows by about 1.3 s because the header sheet tracker
+(`getBoundingClientRect` on every band) and the shell scroll-region sweep
+(`scrollWidth` on every element) force the skipped bands to render again.
+Removing all SVG, all grid templates, letter-spacing or aspect-ratio did not
+move TBT beyond the noise either. TBT here is script plus forced layout, not
+a CSS cost, so the next work is in JS: make the header tracker read cached
+band offsets (IntersectionObserver on the bands instead of measuring all of
+them), scope the scroll-region sweep to elements that can actually scroll,
+and only then revisit `content-visibility`.
 
 ## Visual goldens
 
 Re-banked in `53bfa49` from a clean `git archive HEAD` build after opening
-every diff; the commit message lists the cause of each. Not re-banked:
-`inner-hero-contact`, whose booking strip prints the next seven dates. With
+every diff; the commit message lists the cause of each. Later fixed in `972b94d`:
+`inner-hero-contact` printed the next seven dates from `new Date()`; the
+capture now pins the page clock and the four baselines were re-banked. With
 the owner's uncommitted edits in the build, `shell-footer-service` differs by
 one antialiased row at 375/768/1280; on the clean build it passes.
