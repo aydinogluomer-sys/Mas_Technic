@@ -577,13 +577,6 @@
     letter-spacing: 0.5em;
   }
 
-  .grid-lines {
-    background-image:
-      linear-gradient(to right, hsl(var(--border)) 1px, transparent 1px),
-      linear-gradient(to bottom, hsl(var(--border)) 1px, transparent 1px);
-    background-size: 40px 40px;
-  }
-
   .accent-line {
     @apply w-16 h-1 bg-primary;
   }
