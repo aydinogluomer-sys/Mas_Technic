@@ -317,6 +317,26 @@
   .tl-root[data-motion="ready"] .tl-projects.tl-inview .tl-project-grid article:not(.tl-unit-in)::before { transform: translateX(0); opacity: 1; }
   .tl-root[data-motion="ready"] .tl-projects.tl-inview .tl-project-grid article:not(.tl-unit-in) td[data-result="pass"] { clip-path: inset(0 100% 0 0); }
 
+  /* ── OPT-IN WEBGL STAGE (`data-stage="three"`, webgl/section-stage) ─────
+     The canvas sits directly over the photograph, which stays as its poster
+     until the first frame is drawn; then the photograph steps back and the
+     lit part holds its place under the chips. Both fade with the frame
+     during the dock, because both live inside it. */
+  .tl-stage-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--tl-dur-short) var(--tl-ease-out);
+  }
+  .tl-hero[data-stage="three"] .tl-stage-canvas { opacity: 1; }
+  .tl-hero[data-stage="three"] .tl-part-frame > img {
+    opacity: 0;
+    transition: opacity var(--tl-dur-short) var(--tl-ease-out);
+  }
+
   /* ── THE INSTRUMENT ────────────────────────────────────────────────────── */
   .tl-aa {
     position: fixed;

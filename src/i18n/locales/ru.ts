@@ -637,7 +637,8 @@ const dictionary: Record<string, string> = {
   "Parça çiziminin geometri ve tolerans okuması": "Чтение геометрии и допусков чертежа детали",
   "Parça üzerinde planlanan takım yolu": "Траектория инструмента, запланированная по детали",
   "Kesici takımın parçayı işlemesi": "Режущий инструмент обрабатывает деталь",
-  "Ölçüm probunun datum yüzeyine teması": "Измерительный щуп касается базовой поверхности"
+  "Ölçüm probunun datum yüzeyine teması": "Измерительный щуп касается базовой поверхности",
+  "Pafta dışı": "Вне комплекта"
 };
 
 export default dictionary;

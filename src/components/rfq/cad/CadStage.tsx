@@ -22,6 +22,10 @@ import type { CadPreviewKind, Dimensions } from "../rfq-model";
 
 /* ══════════════════════════════════════════════════════════════════════════
    THE CAD STAGE — the ONLY module on the public route that imports `three`
+   (with one opt-in exception: the landing's flagged section stage,
+   `technical-landing/webgl/section-stage/`, reached only by a dynamic
+   `import()` from the desktop-only `landing-rich` chunk behind
+   `data-stage="three"` — see its `host.ts` for the gates)
 
    THE MEASUREMENT THIS FILE EXISTS FOR. `/teklif-al` is already a lazy route
    (`App.tsx:66`), but its chunk carried a STATIC edge to the 858 kB chunk

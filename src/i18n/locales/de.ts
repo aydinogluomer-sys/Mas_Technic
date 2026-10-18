@@ -637,7 +637,8 @@ const dictionary: Record<string, string> = {
   "Parça çiziminin geometri ve tolerans okuması": "Lesen von Geometrie und Toleranzen der Teilezeichnung",
   "Parça üzerinde planlanan takım yolu": "Die über dem Teil geplante Werkzeugbahn",
   "Kesici takımın parçayı işlemesi": "Das Schneidwerkzeug bearbeitet das Teil",
-  "Ölçüm probunun datum yüzeyine teması": "Der Messtaster berührt die Bezugsfläche"
+  "Ölçüm probunun datum yüzeyine teması": "Der Messtaster berührt die Bezugsfläche",
+  "Pafta dışı": "Außerhalb des Satzes"
 };
 
 export default dictionary;

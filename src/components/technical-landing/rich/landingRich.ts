@@ -1,5 +1,6 @@
 import { gsap, ScrollTrigger } from "@/hooks/use-gsap";
 import { AA_RICH_QUERY } from "../aa-profile";
+import { setupSectionStage } from "../webgl/section-stage/host";
 
 /* ══════════════════════════════════════════════════════════════════════════
    LANDING-RICH — the A-A layer's only JavaScript
@@ -16,7 +17,9 @@ import { AA_RICH_QUERY } from "../aa-profile";
      · the instrument: sheet depth readout, the ground it sits on, the pulse
        when a band crosses the line;
      · the hero's pointer sway (one plane, ±3° / ±2°, gone during the dock);
-     · the marquee's breathing with scroll velocity.
+     · the marquee's breathing with scroll velocity;
+     · the gates of the opt-in WebGL stage (`webgl/section-stage/host.ts`),
+       which loads `three` in a chunk of its own only behind the flag.
 
    RULES IT KEEPS (CLAUDE.md, docs/lean/14): one `gsap.context` scoped to the
    landing root and reverted on unmount; plugins registered only in
@@ -53,6 +56,7 @@ export function startLandingRich(root: HTMLElement): LandingRichHandle {
       setupManifesto(root, local, instrument);
       setupRfq(root, local);
       setupMarquee(root, local);
+      local.push(setupSectionStage(root));
       const refresh = () => ScrollTrigger.refresh();
       void document.fonts?.ready.then(refresh);
       const heroImage = root.querySelector<HTMLImageElement>(".tl-part-frame img");
@@ -312,8 +316,10 @@ function setupMarquee(root: HTMLElement, local: Array<() => void>) {
   const proxy = { rate: 1 };
   const apply = () => track.getAnimations().forEach((animation) => { animation.playbackRate = proxy.rate; });
   const onScroll = () => {
-    /* ±30% around the CSS speed: a belt the reader is pulling, not a race. */
-    const target = 1 + Math.min(0.3, Math.abs(lenis.velocity) / 60);
+    /* ×0.7–1.3 around the CSS speed, by direction: scrolling down pulls the
+       belt along, scrolling back holds it — a belt the reader is handling,
+       not a race. Lenis eases its velocity to 0, so the rate settles at 1. */
+    const target = 1 + Math.max(-0.3, Math.min(0.3, lenis.velocity / 60));
     gsap.to(proxy, { rate: target, duration: 0.4, ease: "power2.out", overwrite: true, onUpdate: apply });
   };
   lenis.on("scroll", onScroll);

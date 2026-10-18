@@ -600,6 +600,32 @@
   .tl-menu-family-label { font-size: 10px; letter-spacing: 0; }
 }
 
+/* ── 09b · INDEX NUMERALS — THE ROLL (A-A redesign) ──────────────────────
+   When the sheet opens, each index numeral rolls into its slot like a DRO
+   digit: it rises one line while a window fixed on its final box reveals it
+   (the clip is the translation's exact inverse, so the window never moves).
+   CSS only, on the numeral spans — never on the framer-driven rows that
+   contain them, so no element has two writers. The sheet mounts on open, so
+   the keyframes play once per opening and need no class to arm them.
+   Reduced motion: this block does not exist. */
+@keyframes tl-menu-roll {
+  from { transform: translateY(100%); clip-path: inset(-100% 0 100% 0); }
+  to   { transform: none; clip-path: inset(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tl-menu-family-index,
+  .tl-menu-section-index {
+    animation: tl-menu-roll var(--tl-dur-short) var(--tl-ease-precision) both;
+    animation-delay: .28s;
+  }
+  .tl-menu-family:nth-child(2) .tl-menu-family-index { animation-delay: calc(.28s + var(--tl-step)); }
+  .tl-menu-family:nth-child(3) .tl-menu-family-index { animation-delay: calc(.28s + var(--tl-step) * 2); }
+  .tl-menu-family:nth-child(4) .tl-menu-family-index { animation-delay: calc(.28s + var(--tl-step) * 3); }
+  [data-nav-sections] li:nth-child(n + 2) .tl-menu-section-index { animation-delay: calc(.34s + var(--tl-step)); }
+  [data-nav-sections] li:nth-child(n + 4) .tl-menu-section-index { animation-delay: calc(.34s + var(--tl-step) * 2); }
+  [data-nav-sections] li:nth-child(n + 6) .tl-menu-section-index { animation-delay: calc(.34s + var(--tl-step) * 3); }
+}
+
 /* ── 10 · REDUCED MOTION ──────────────────────────────────────────────────
    Complete, not broken: every element is already in its final geometry, so
    removing the transitions removes motion and nothing else. */
