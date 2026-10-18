@@ -1,0 +1,195 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   PERDE YAPISI — the landing read in four acts (2026-10)
+
+   The sheet used to change ground at almost every band (graphite, paper,
+   graphite, paper …): eight hard edges in thirteen bands. The bands are now
+   grouped into four acts, each with ONE ground, and the change from one act
+   to the next happens inside an oversized opening that carries nothing but
+   the act's title:
+
+     I   Okuma    02 hero · 03 proof · 04 marquee           graphite
+     II  Üretim   05 process · 06 NEXUS · 07 profiles       paper
+     III Kanıt    08 sectors · 09 manifesto · 10 quality ·  bronze graphite
+                  11 references
+     IV  Teslim   12 FAQ · 13 RFQ                           paper
+     —            14 footer (shared chrome, hard edge)      graphite
+
+   WHERE THE COLOUR LIVES. The act palettes are global tokens
+   (`--tl-ground-*`, `design-tokens.css`). Every band of an act paints its
+   act's ground, so a band is right at rest, in a deep link, in a full-page
+   capture and with no scroll timeline at all. The live interpolation happens
+   in the openings only: each opening is taller than the viewport, and its
+   ground mixes from the previous act to the next ONLY while it covers the
+   whole viewport (`animation-range: contain`), so no band text is ever on
+   screen over an in-between tone and no seam ever shows.
+
+   HOW THE MIX IS DRIVEN.
+     · Scroll timelines supported, motion allowed (desktop and phone):
+       a CSS view timeline writes `--act-mix` 0 → 1. No JavaScript runs on
+       scroll — the same mechanism the manifesto curtains already use.
+     · Otherwise, or under reduced motion: `useActOpenings.ts` sets
+       `data-mixed` when the opening's midpoint passes
+       the middle of the screen (the opening covers the viewport then);
+       `--act-mix` eases over .4s, or switches instantly under reduced motion.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+@property --act-mix {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* ── ACT II — 06 NEXUS joins the paper act ────────────────────────────────
+   The band becomes paper; the portal preview stays a dark screen object on
+   it, with its own on-dark colours. */
+.tl-root .tl-nexus {
+  color: var(--tl-ink);
+  background-color: var(--tl-ground-paper);
+  border-color: var(--tl-paper-rule);
+}
+.tl-root .tl-nexus .tl-band-index { border-color: var(--tl-paper-rule); }
+.tl-root[data-motion] .tl-nexus.tl-inview .tl-band-index span { color: var(--tl-paper); background: var(--tl-ink); }
+.tl-root .tl-nexus-body h2 em { color: var(--tl-bronze-ink); }
+.tl-root .tl-nexus-cta p { color: var(--tl-ink-soft); }
+.tl-root .tl-nexus-login { color: var(--tl-paper); background: var(--tl-ink); }
+.tl-root .tl-nexus-login:is(:hover, :focus-visible) { background: var(--tl-ink-muted); }
+.tl-root .tl-nexus-kpis { border-color: var(--tl-paper-rule); }
+.tl-root .tl-nexus-kpis div + div::before { background: var(--tl-paper-rule); }
+.tl-root .tl-nexus-kpis span { color: var(--tl-ink-soft); }
+.tl-root .tl-nexus-kpis div[data-tone="green"] :is(strong, span) { color: var(--tl-green-paper); }
+.tl-root .tl-nexus-app {
+  color: var(--tl-white);
+  background: var(--tl-ground-graphite);
+}
+
+/* ── ACT III — bronze graphite ─────────────────────────────────────────── */
+.tl-root :is(.tl-sectors, .tl-manifesto, .tl-references) { background-color: var(--tl-ground-bronze); }
+
+/* 10 QUALITY leaves the paper act: the band is dark, the certificates stay
+   paper — documents laid on the dark table. */
+.tl-root .tl-quality {
+  color: var(--tl-white);
+  background-color: var(--tl-ground-bronze);
+  border-color: var(--tl-rule);
+}
+.tl-root .tl-quality .tl-band-index { border-color: var(--tl-rule); }
+.tl-root[data-motion] .tl-quality.tl-inview .tl-band-index span { color: var(--tl-black); background: var(--tl-paper); }
+.tl-root .tl-quality .tl-cert { color: var(--tl-ink); }
+
+/* 09 MANIFESTO — the photograph's blacks melt into the act ground instead of
+   cutting a black rectangle out of it (`lighten` keeps every highlight), and
+   the reading scrim and the letterbox curtains are the ground's colour. */
+.tl-root .tl-manifesto-media { background-color: var(--tl-ground-bronze); }
+.tl-root .tl-manifesto-media img { mix-blend-mode: lighten; }
+.tl-root .tl-manifesto-body::after {
+  background: linear-gradient(90deg,
+    color-mix(in oklab, var(--tl-ground-bronze) 97%, transparent) 0 42%,
+    color-mix(in oklab, var(--tl-ground-bronze) 22%, transparent));
+}
+.tl-root .tl-manifesto-media::before,
+.tl-root .tl-manifesto-media::after,
+.tl-root[data-motion] .tl-manifesto-media::before,
+.tl-root[data-motion] .tl-manifesto-media::after { background-color: var(--tl-ground-bronze); }
+
+/* The rail instrument's plate takes the act it reads (`landingRich.ts`). */
+.tl-aa[data-ground="bronze"]::before { background: var(--tl-ground-bronze); }
+
+/* ── THE OPENINGS ──────────────────────────────────────────────────────── */
+.tl-act {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--tl-rail) repeat(var(--tl-cols), minmax(0, 1fr));
+  gap: var(--tl-gap);
+  min-height: 130svh;
+  color: var(--act-from-ink);
+  background-color: color-mix(in oklab, var(--act-from-ground), var(--act-to-ground) calc(var(--act-mix) * 100%));
+  border-bottom: var(--tl-rule-size) solid var(--act-to-rule);
+}
+@media (min-width: 768px) {
+  .tl-act { min-height: 150svh; }
+}
+
+.tl-act[data-act-from="1"] { --act-from-ground: var(--tl-ground-graphite); --act-from-ink: var(--tl-white); --act-from-meta: var(--tl-on-dark-meta); --act-from-rule: var(--tl-rule); }
+.tl-act[data-act-from="2"] { --act-from-ground: var(--tl-ground-paper); --act-from-ink: var(--tl-ink); --act-from-meta: var(--tl-ink-soft); --act-from-rule: var(--tl-paper-rule); }
+.tl-act[data-act-from="3"] { --act-from-ground: var(--tl-ground-bronze); --act-from-ink: var(--tl-white); --act-from-meta: var(--tl-on-dark-meta); --act-from-rule: var(--tl-rule); }
+.tl-act[data-act-to="2"] { --act-to-ground: var(--tl-ground-paper); --act-to-ink: var(--tl-ink); --act-to-meta: var(--tl-ink-soft); --act-to-rule: var(--tl-paper-rule); }
+.tl-act[data-act-to="3"] { --act-to-ground: var(--tl-ground-bronze); --act-to-ink: var(--tl-white); --act-to-meta: var(--tl-on-dark-meta); --act-to-rule: var(--tl-rule); }
+.tl-act[data-act-to="4"] { --act-to-ground: var(--tl-ground-paper); --act-to-ink: var(--tl-ink); --act-to-meta: var(--tl-ink-soft); --act-to-rule: var(--tl-paper-rule); }
+
+/* Text never mixes: it changes side at the halfway point, crossfading over
+   a tenth of the travel, so it is always the far end of the ground. */
+.tl-act {
+  --act-step: clamp(0, (var(--act-mix) - .45) * 10, 1);
+}
+
+.tl-act-rail {
+  grid-column: 1;
+  position: relative;
+  border-right: var(--tl-rule-size) solid color-mix(in oklab, var(--act-from-rule), var(--act-to-rule) calc(var(--act-step) * 100%));
+}
+/* Number and caption ride together in one sticky block, so the opening's
+   bottom edge pushes them out as one instead of folding one onto the other. */
+.tl-act-rail-label {
+  position: sticky;
+  top: calc(var(--gnav-h) + 40px);
+  margin-top: 40px;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  color: color-mix(in oklab, var(--act-from-meta), var(--act-to-meta) calc(var(--act-step) * 100%));
+}
+.tl-act-rail-label span { font: 500 13px/1 var(--tl-font-mono); letter-spacing: .04em; }
+.tl-act-rail-label small { font: 600 7px/1 var(--tl-font-mono); letter-spacing: .1em; }
+
+.tl-act-stage {
+  grid-column: 2 / -1;
+  position: sticky;
+  top: var(--gnav-h);
+  align-self: start;
+  display: grid;
+  height: calc(100svh - var(--gnav-h));
+  align-content: center;
+  padding-inline: var(--tl-s6);
+}
+.tl-act-kicker {
+  margin: 0;
+  color: color-mix(in oklab, var(--act-from-meta), var(--act-to-meta) calc(var(--act-step) * 100%));
+  font: 500 11px/1.4 var(--tl-font-mono);
+  letter-spacing: .2em;
+  font-variant-numeric: tabular-nums;
+}
+.tl-act-title {
+  position: relative;
+  /* `.16em` clears the diacritics (Ü, İ) that rise above a .85 line box. */
+  margin: calc(var(--tl-s4) + .16em) 0 0;
+  font: 700 var(--tl-type-act-sm) / .85 var(--tl-font-sans);
+  letter-spacing: -.04em;
+  white-space: nowrap;
+}
+@media (min-width: 768px) {
+  .tl-act-title { font-size: var(--tl-type-act); }
+}
+.tl-act-title > span { display: block; }
+.tl-act-title > .tl-act-from { color: var(--act-from-ink); opacity: calc(1 - var(--act-step)); }
+.tl-act-title > .tl-act-to { position: absolute; inset: 0; color: var(--act-to-ink); opacity: var(--act-step); }
+
+/* The midpoint the fallback observer watches. */
+.tl-act-mid { position: absolute; top: 50%; left: 0; width: 1px; height: 1px; pointer-events: none; }
+
+/* ── THE MIX ───────────────────────────────────────────────────────────── */
+@keyframes tl-act-mix { from { --act-mix: 0; } to { --act-mix: 1; } }
+
+/* Fallback: the observer sets `data-mixed` at the midpoint. */
+.tl-act[data-mixed] { --act-mix: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tl-act { transition: --act-mix .4s var(--tl-ease-out); }
+  @supports (animation-timeline: view()) {
+    .tl-act {
+      transition: none;
+      animation: tl-act-mix linear both;
+      animation-timeline: view();
+      animation-range: contain 0% contain 100%;
+    }
+  }
+}

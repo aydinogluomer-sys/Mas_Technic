@@ -638,7 +638,11 @@ const dictionary: Record<string, string> = {
   "Parça üzerinde planlanan takım yolu": "Die über dem Teil geplante Werkzeugbahn",
   "Kesici takımın parçayı işlemesi": "Das Schneidwerkzeug bearbeitet das Teil",
   "Ölçüm probunun datum yüzeyine teması": "Der Messtaster berührt die Bezugsfläche",
-  "Pafta dışı": "Außerhalb des Satzes"
+  "Pafta dışı": "Außerhalb des Satzes",
+  "PERDE": "AKT",
+  "Üretim.": "Fertigung.",
+  "Kanıt.": "Nachweis.",
+  "Teslim.": "Übergabe."
 };
 
 export default dictionary;

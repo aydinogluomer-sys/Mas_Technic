@@ -155,6 +155,10 @@
   --tl-bronze-ink: #6f5b45;
   --tl-green: #72e291;
   --tl-green-ink: #8ea56a;
+  /* Green's paper step, the same two-ground fix as bronze and stamp: the
+     status green measures 2.24:1 on `--tl-paper`; drawn 60% toward ink it
+     keeps its hue and measures 4.97:1. */
+  --tl-green-paper: color-mix(in oklab, var(--tl-green-ink) 60%, var(--tl-ink));
   /* Stamp red has the SAME two-ground problem bronze has, and it was found the
      same way: a 9px/600 mono status label. `--tl-stamp` was written for the
      paper seal — 6.93:1 on `--tl-paper-sunken`, 6.07:1 on `--tl-paper` — and
@@ -223,6 +227,16 @@
   --tl-ease-precision: cubic-bezier(.76, 0, .24, 1);
   /* The A-A reading line, as a fraction of the small viewport height. */
   --aa-line: 75svh;
+  /* PERDE YAPISI — the landing is read in four acts, each with one ground
+     (`landing-acts.css`). Grounds are derived from existing colours, never
+     new literals: III is graphite warmed with the bronze, so the sheet is
+     not a black/white alternation. */
+  --tl-ground-graphite: var(--tl-black);
+  --tl-ground-paper: var(--tl-paper);
+  --tl-ground-bronze: color-mix(in oklab, var(--tl-black) 78%, var(--tl-bronze));
+  /* Act titles — the only maxi type on the sheet besides the manifesto. */
+  --tl-type-act: clamp(96px, 16vw, 260px);
+  --tl-type-act-sm: clamp(56px, 18vw, 120px);
 
   /* ── SPACING (4px base) ─────────────────────────────────────────────────*/
   --tl-s1: 4px;

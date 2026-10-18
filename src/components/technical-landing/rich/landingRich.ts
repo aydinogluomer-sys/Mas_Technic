@@ -31,7 +31,10 @@ import { setupSectionStage } from "../webgl/section-stage/host";
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 const ramp = (value: number, from: number, to: number) => clamp01((value - from) / (to - from));
 
-const PAPER_BANDS = ["tl-process", "tl-projects", "tl-quality", "tl-faq-band", "tl-rfq"];
+/* The act each band belongs to decides the instrument's ground
+   (`landing-acts.css`): II and IV are paper, III is bronze graphite. */
+const PAPER_BANDS = ["tl-process", "tl-nexus", "tl-projects", "tl-faq-band", "tl-rfq"];
+const BRONZE_BANDS = ["tl-sectors", "tl-manifesto", "tl-quality", "tl-references"];
 
 /** Hero scrub windows, in hero progress (0 = band top at viewport top). */
 const CUT_FROM = 0.1;
@@ -202,12 +205,34 @@ function setupInstrument(root: HTMLElement, local: Array<() => void>): Instrumen
   /* The ground under the line, and the stamp when a band crosses it: a
      0.1%-tall observation strip at 75% of the viewport. */
   let pulseTimer = 0;
+  /* Over an act opening the ground is the act the opening has reached: it
+     flips at the opening's midpoint, together with the title, when the
+     fallback observer (`useActOpenings`) toggles `data-mixed`. */
+  const ACT_GROUND: Record<string, string> = { 1: "graphite", 2: "paper", 3: "bronze", 4: "paper" };
+  let opening: HTMLElement | null = null;
+  const readOpening = () => {
+    if (!opening) return;
+    const act = opening.hasAttribute("data-mixed") ? opening.dataset.actTo : opening.dataset.actFrom;
+    instrument.dataset.ground = ACT_GROUND[act ?? "1"] ?? "graphite";
+  };
+  const mixWatch = new MutationObserver((records) => {
+    if (records.some((record) => record.target === opening)) readOpening();
+  });
+  root.querySelectorAll(".tl-act").forEach((act) => mixWatch.observe(act, { attributes: true, attributeFilter: ["data-mixed"] }));
+  local.push(() => mixWatch.disconnect());
   const observer = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
       const band = entry.target as HTMLElement;
+      if (band.classList.contains("tl-act")) {
+        opening = band;
+        readOpening();
+        continue;
+      }
+      opening = null;
       const paper = PAPER_BANDS.some((name) => band.classList.contains(name));
-      instrument.dataset.ground = paper ? "paper" : "graphite";
+      const bronze = BRONZE_BANDS.some((name) => band.classList.contains(name));
+      instrument.dataset.ground = paper ? "paper" : bronze ? "bronze" : "graphite";
       instrument.removeAttribute("data-pulse");
       void instrument.offsetWidth;
       instrument.setAttribute("data-pulse", "");
@@ -215,7 +240,7 @@ function setupInstrument(root: HTMLElement, local: Array<() => void>): Instrumen
       pulseTimer = window.setTimeout(() => instrument.removeAttribute("data-pulse"), 260);
     }
   }, { rootMargin: "-75% 0px -24.9% 0px", threshold: 0 });
-  root.querySelectorAll(".tl-band").forEach((band) => observer.observe(band));
+  root.querySelectorAll(".tl-band, .tl-act").forEach((band) => observer.observe(band));
   local.push(() => { observer.disconnect(); window.clearTimeout(pulseTimer); });
   return { setReading };
 }

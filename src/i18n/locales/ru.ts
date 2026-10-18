@@ -638,7 +638,11 @@ const dictionary: Record<string, string> = {
   "Parça üzerinde planlanan takım yolu": "Траектория инструмента, запланированная по детали",
   "Kesici takımın parçayı işlemesi": "Режущий инструмент обрабатывает деталь",
   "Ölçüm probunun datum yüzeyine teması": "Измерительный щуп касается базовой поверхности",
-  "Pafta dışı": "Вне комплекта"
+  "Pafta dışı": "Вне комплекта",
+  "PERDE": "АКТ",
+  "Üretim.": "Производство.",
+  "Kanıt.": "Доказательства.",
+  "Teslim.": "Передача."
 };
 
 export default dictionary;
