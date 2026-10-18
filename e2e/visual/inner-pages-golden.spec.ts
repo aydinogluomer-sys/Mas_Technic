@@ -63,13 +63,13 @@ const ROUTES = [
      (`Iletisim.tsx` `upcomingWorkdays`), so a baseline banked on one day was
      wrong on the next. The capture pins the page's wall clock to a fixed
      Monday; only `Date` is fixed, timers and frames keep running. */
-  { slug: "contact", path: "/iletisim", hero: ".contact-studio", clock: "2026-10-19T09:00:00+03:00" },
+  { slug: "contact", path: "/iletisim", hero: ".contact-studio", clock: "2026-10-19T09:00:00+03:00", tall: true },
   { slug: "materials", path: "/malzemeler" },
   { slug: "material-family", path: "/malzemeler/aluminyum" },
   { slug: "service-category", path: "/hizmetler/kategori/talasli-imalat" },
   { slug: "service-detail", path: "/hizmetler/cnc-frezeleme" },
   { slug: "sector-detail", path: "/endustriyel/havacilik-uzay" },
-] as { slug: string; path: string; hero?: string; clock?: string }[];
+] as { slug: string; path: string; hero?: string; clock?: string; tall?: boolean }[];
 
 /** The routes whose acceptance criterion is about the next step itself. */
 const NEXT_STEP = new Set(["service-category", "service-detail", "sector-detail"]);
@@ -110,6 +110,15 @@ test.describe("inner-page golden screenshots", () => {
          the picture level: on the two detail routes this element carries the
          `<h1>`, and at 375 the previous hero clipped that `<h1>` away
          entirely. A golden of an empty band would be visible at a glance. */
+      /* A capture taller than the viewport (the contact studio is ~1950px at
+         375) is taken at a scroll offset that varies by a few pixels between
+         runs, and the FIXED header bar lands inside it at that varying offset
+         (measured: 64px vs 80px from the crop's top, alternating). The bar is
+         pinned by `shell-golden.spec.ts`; here it is hidden so the band alone
+         is compared. */
+      if (route.tall) {
+        await page.addStyleTag({ content: "[data-fullscreen-header] { visibility: hidden !important; }" });
+      }
       const hero = page.locator(route.hero ?? ".shell-hero");
       await expect(hero).toHaveCount(1);
       await expect(hero).toBeVisible();
