@@ -236,7 +236,7 @@
    sessizce 2/10 çiziliyordu. Eksen probu bunu yakalayamaz — kenarlar yine
    master hatlardaydı, yalnız YANLIŞ hatlardaydı. §12'nin görsel incelemeyi
    zorunlu tutmasının sebebi tam olarak bu sınıf hata. */
-.tl-project-grid>article:not(.tl-project-featured)>img{grid-column:1/span 2}
+.tl-project-grid>article:not(.tl-project-featured)>.tl-project-media{grid-column:1/span 2}
 .tl-project-grid>article:not(.tl-project-featured)>div{grid-column:3/-1}
 .tl-project-grid article.tl-project-featured{grid-column:1/-1;height:264px;border:0}
 .tl-project-grid>.tl-project-featured>.tl-project-media{grid-column:1/span 6}

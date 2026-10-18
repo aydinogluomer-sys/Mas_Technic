@@ -199,6 +199,21 @@
 .tl-image-link:focus-visible { outline: 2px solid var(--tl-bronze-light); outline-offset: -4px; }
 .shell-plate-frame:has(> .tl-image-link) { position: relative; }
 .tl-project-media { display: block; min-width: 0; height: 100%; overflow: hidden; }
+/* On phones the tile is a plain block stacking picture over text, and as a
+   stretched grid item its height is definite — so `100%` resolved to the
+   whole tile and pushed the report table out of it. The link wraps the
+   picture there. The featured tile is borderless, so its text sits on the
+   picture's edge with the same gap the framed tiles keep. The report
+   table's third column was ~90px on a phone and "İzlenebilirlik" ran past
+   its rule: the record column takes the width the wrapping label columns
+   can spare, the cells keep a tighter inset, and only the narrowest
+   phones break the word. */
+@media (max-width: 767px) {
+  .tl-project-grid .tl-project-media { height: auto; }
+  .tl-root .tl-project-grid > .tl-project-featured > div { padding-top: var(--tl-s3); padding-left: 0; }
+  .shell-root .tl-project-grid tr > :is(th, td) { padding-inline: var(--tl-s1); overflow-wrap: anywhere; }
+  .shell-root .tl-project-grid tr > :is(th, td):is(:first-child, :nth-child(2)) { width: 32%; }
+}
 .tl-project-media img { transition: transform .6s var(--tl-ease-out, ease), filter .4s ease; }
 .tl-project-media:is(:hover, :focus-visible) img { transform: scale(1.03); filter: grayscale(.6) contrast(1.05); }
 .tl-project-media:focus-visible { outline: 2px solid var(--tl-bronze-light); outline-offset: -4px; }
