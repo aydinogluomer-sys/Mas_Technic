@@ -3,7 +3,38 @@
 
 ---
 
-## Aktif Program — A-A "Okuma Çizgisi" landing yeniden tasarımı (2026-10)
+## Aktif Program — Perde Yapısı (2026-10-18/19)
+**Branch:** `claude/perde-yapisi` (eaf9066'dan) · plan: `docs/landing-redesign/11-perde-yapisi-plani.md`
+(sahibin izlenmeyen klasöründe, commit'lenmedi) · sahip talimatı: "uygula".
+
+Zebra (bant bant grafit/kâğıt) yerine dört perde: I grafit (02–04) · II kâğıt (05–07) ·
+III bronz grafit (08–11) · IV kâğıt (12–13) · 14 footer sert kenar. Perde geçişi üç dev açılışta
+(`ActOpening`) yalnızca açılış ekranı tamamen kaplarken olur: CSS view timeline, kaydırmada JS yok.
+Yedek ve azaltılmış hareket için `useActOpenings`.
+
+| Commit | Kapsam |
+| --- | --- |
+| 15db64b | 07 bandı: telefonda görsel bağlantısı kartı taşırıyordu, masaüstünde ikincil görsel tek sütuna düşüyordu, telefonda tablo hücresi taşıyordu (3 sorun da 3626120 kaynaklı, 53bfa49 golden'ında fark edilmemişti) |
+| b7bddc6 | Perde özelliği, `--tl-ground-*`, `--tl-green-paper` (NEXUS yeşili kâğıtta 2.24 → 4.97:1), ray aleti, i18n |
+| 62441dc | `landing-acts.spec.ts`, grid ölçümü, `freezeVisualState` açılışları sabitler, 5 golden |
+
+**Doğrulama (HEAD + değişiklikler, sahip düzenlemeleri hariç temiz build):** görsel paket 146/146;
+landing regresyon (1280/375/768) geçti; kontrast taraması perde bantlarında 0 ihlal;
+perf A/B (aynı makinede art arda, `reports/performance/landing-ab-*`):
+- Mobil LCP 1408 ms (taban 1424/1396).
+- Mobil TBT≈ 2252 ms (taban 2388/1959); gürültü bandı içinde.
+- Masaüstü TBT≈ 467 ms (taban 931/468). CLS 0.
+- Ölçümler ağır bellek baskısı altında (≈160 MB boş) alındı.
+
+Kritik paket 175/176: kalan `navigation-reachability` ~94 rotayı gezerken iki kez, farklı rotalarda `net::ERR_INSUFFICIENT_RESOURCES` ile düştü. Aynı test bugün önceki kritik koşuda geçmişti; değişiklikler iç rotalara dokunmuyor. Bellek rahatken yeniden koşulmalı.
+
+**Sahibe ait açık konular**
+- Kalite kartlarında (10) etiket ile belge çizimi üst üste biniyor, Q-06 metni telefonda kart altında kırpılıyor: perde işinden önce de vardı, dokunulmadı.
+- `npm run typecheck` `/admin/WBSView.tsx`'te hata veriyor: node_modules'ta supabase-js 2.117.3 kurulu (package.json ^2.95.3; büyük olasılıkla pnpm kurulumu). `/admin` dokunulmaz alan.
+- Sahibin çalışma ağacı düzenlemeleri (koyu shadcn token'ları, html/body zemini) iç sayfa golden'larında 1 piksellik satır farkı üretiyor; commit'lenirlerse o golden'lar yeniden alınmalı.
+- Push / PR / deploy yapılmadı.
+
+## Önceki Program — A-A "Okuma Çizgisi" landing yeniden tasarımı (2026-10)
 **Branch:** `claude/aa-okuma-cizgisi` · onay: "A-A Okuma Çizgisi" REV 01 (claude.ai artifact) ·
 sahip talimatı 2026-10-18: "Tüm önerileri uygula".
 
