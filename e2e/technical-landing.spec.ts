@@ -235,7 +235,11 @@ test.describe("technical editorial landing phase 1", () => {
         kontur: parseFloat(h2.getPropertyValue("-webkit-text-stroke-width")) || 0,
         navAyirac: navDiv.borderLeftWidth,
         adresSutun: new Set(p.map((el) => Math.round(el.getBoundingClientRect().left))).size,
-        bantOrani: document.querySelector(".tl-footer")!.getBoundingClientRect().height / window.innerWidth,
+        /* PERDE (2026-10-19): on `/` the closing statement is the footer's
+           lead — two screens of maxi type that run the last act change
+           (`landing-acts.css`). The bound below guards the footer's own
+           composition, so it measures the body under the lead. */
+        bantOrani: document.querySelector(".tl-footer > .tl-footer-body")!.getBoundingClientRect().height / window.innerWidth,
       };
     });
     expect(footer.dolgu).not.toBe("rgba(0, 0, 0, 0)");

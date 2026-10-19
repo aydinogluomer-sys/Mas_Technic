@@ -90,8 +90,8 @@ const PROBE_TARGETS = [
     ["cells", ".tl-proof-grid > article", "all"],
   ] },
   { band: "Process", root: ".tl-process", blocks: [
+    ["lead title", ".tl-process > .tl-lead .tl-lead-title"],
     ["body", ".tl-process-body"],
-    ["intro", ".tl-process-intro"],
     ["figure", ".tl-process-body > figure"],
     ["steps", ".tl-process-body > ol"],
     ["step cells", ".tl-process-body > ol > li", "all"],
@@ -108,11 +108,8 @@ const PROBE_TARGETS = [
     ["featured", ".tl-project-featured"],
     ["secondary cards", ".tl-project-grid > article:not(.tl-project-featured)", "all"],
   ] },
-  { band: "Act opening", root: ".tl-act", blocks: [
-    ["rail", ".tl-act-rail"],
-    ["stage", ".tl-act-stage"],
-  ] },
   { band: "Sectors", root: ".tl-sectors", blocks: [
+    ["lead title", ".tl-sectors > .tl-lead .tl-lead-title"],
     ["body", ".tl-sectors-body"],
     ["cards", ".tl-sector-card", "all"],
     ["index", ".tl-sx-index"],
@@ -134,7 +131,7 @@ const PROBE_TARGETS = [
   ] },
   { band: "FAQ", root: ".tl-faq-band", blocks: [
     ["body", ".tl-faq-body"],
-    ["title", ".tl-faq-title"],
+    ["lead title", ".tl-faq-band > .tl-lead .tl-lead-title"],
     ["questions", ".tl-faq"],
     ["resources", ".tl-resource"],
   ] },

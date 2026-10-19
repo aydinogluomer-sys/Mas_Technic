@@ -3,36 +3,31 @@ import { gotoAndSettle, landingReady } from "../helpers";
 
 /**
  * PERDE YAPISI (`src/styles/landing-acts.css`). The landing reads in four
- * acts, each with one ground; the ground changes only inside the three act
- * openings, while an opening covers the whole viewport.
+ * acts, each with one ground. No band is added between the acts: the band
+ * that opens an act grows a LEAD (`BandLead`) — its own heading in maxi
+ * lines — and the lead's ground runs a five-step warm ramp from the act
+ * behind it to its own, bronze in the middle, where the text changes side.
  *
- *   I graphite (02–04) · II paper (05–07) · III bronze (08–11) · IV paper (12–13)
+ *   I graphite (02–04) · II paper (05–07) · III bronze (08–11) · IV paper (12–13) · 14 graphite
  *
  * Colours are compared as rendered sRGB bytes (a 1×1 canvas resolves
- * `color-mix()`/`oklab()` and hex alike), within a small tolerance for the
- * oklab round trip.
+ * `color-mix()`/`oklab()` and hex alike), within a small tolerance.
  */
 
-const OPENINGS = [
-  { from: "1", to: "2", after: "tl-marquee", before: "tl-process" },
-  { from: "2", to: "3", after: "tl-projects", before: "tl-sectors" },
-  { from: "3", to: "4", after: "tl-references", before: "tl-faq-band" },
+const LEADS = [
+  { band: ".tl-process", ramp: "1-2", title: "#tl-process-title", from: "--tl-ground-graphite", to: "--tl-ground-paper", fromInk: "--tl-white", toInk: "--tl-ink" },
+  { band: ".tl-sectors", ramp: "2-3", title: "#tl-sectors-title", from: "--tl-ground-paper", to: "--tl-ground-bronze", fromInk: "--tl-ink", toInk: "--tl-white" },
+  { band: ".tl-faq-band", ramp: "3-4", title: "#tl-faq-title", from: "--tl-ground-bronze", to: "--tl-ground-paper", fromInk: "--tl-white", toInk: "--tl-ink" },
+  { band: "footer.tl-footer", ramp: "4-1", title: null, from: "--tl-ground-paper", to: "--tl-ground-graphite", fromInk: "--tl-ink", toInk: "--tl-white" },
 ] as const;
-
-const GROUND_TOKEN: Record<string, string> = {
-  "1": "--tl-ground-graphite",
-  "2": "--tl-ground-paper",
-  "3": "--tl-ground-bronze",
-  "4": "--tl-ground-paper",
-};
 
 const PAPER_ACT_BANDS = ["tl-process", "tl-nexus", "tl-projects", "tl-faq-band", "tl-rfq"];
 const BRONZE_ACT_BANDS = ["tl-sectors", "tl-manifesto", "tl-quality", "tl-references"];
 
 type Rgb = [number, number, number];
 
-/** Renders a CSS colour (or `var(--token)` read inside `.tl-root`) to sRGB bytes. */
-async function rgbOf(page: Page, target: { selector: string } | { token: string }): Promise<Rgb> {
+/** Renders a colour property of an element (or a `var(--token)` read inside `.tl-root`) to sRGB bytes. */
+async function rgbOf(page: Page, target: { selector: string; prop?: "backgroundColor" | "color" } | { token: string }): Promise<Rgb> {
   return page.evaluate((input) => {
     const root = document.querySelector<HTMLElement>(".tl-root");
     if (!root) throw new Error("no .tl-root");
@@ -46,7 +41,7 @@ async function rgbOf(page: Page, target: { selector: string } | { token: string 
     } else {
       const element = document.querySelector(input.selector);
       if (!element) throw new Error(`no ${input.selector}`);
-      colour = getComputedStyle(element).backgroundColor;
+      colour = getComputedStyle(element)[input.prop ?? "backgroundColor"];
     }
     const canvas = document.createElement("canvas");
     canvas.width = 1;
@@ -60,9 +55,9 @@ async function rgbOf(page: Page, target: { selector: string } | { token: string 
   }, target);
 }
 
-function expectClose(actual: Rgb, expected: Rgb, label: string) {
+function expectClose(actual: Rgb, expected: Rgb, label: string, tolerance = 3) {
   const delta = Math.max(...actual.map((channel, i) => Math.abs(channel - expected[i])));
-  expect(delta, `${label}: rendered rgb(${actual}) vs expected rgb(${expected})`).toBeLessThanOrEqual(3);
+  expect(delta, `${label}: rendered rgb(${actual}) vs expected rgb(${expected})`).toBeLessThanOrEqual(tolerance);
 }
 
 /** Jumps the document to `y` — through Lenis where the rich profile runs it,
@@ -80,47 +75,41 @@ async function jumpTo(page: Page, y: number) {
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 }
 
-/** Document offset of an element's top edge. */
-const topOf = (page: Page, selector: string) => page.evaluate((sel) => {
-  const element = document.querySelector(sel);
-  if (!element) throw new Error(`no ${sel}`);
-  return element.getBoundingClientRect().top + window.scrollY;
-}, selector);
-
-/** Scrolls so the opening's top (`edge: "start"`) or bottom (`"end"`) meets the viewport's. */
-async function coverWithOpening(page: Page, index: number, edge: "start" | "end") {
-  const y = await page.evaluate(([i, at]) => {
-    const opening = document.querySelectorAll<HTMLElement>(".tl-act")[i as number];
-    const top = opening.getBoundingClientRect().top + window.scrollY;
-    return at === "start" ? top : top + opening.offsetHeight - window.innerHeight;
-  }, [index, edge] as const);
+/** Scrolls so a lead covers the screen at progress `p` (0: its top at the
+ *  screen's top, 1: its bottom at the screen's bottom). */
+async function coverWithLead(page: Page, band: string, p: number) {
+  const y = await page.evaluate(([sel, progress]) => {
+    const lead = document.querySelector<HTMLElement>(`${sel} > .tl-lead`);
+    if (!lead) throw new Error(`no lead in ${sel}`);
+    const top = lead.getBoundingClientRect().top + window.scrollY;
+    return top + (progress as number) * Math.max(0, lead.offsetHeight - window.innerHeight);
+  }, [band, p] as const);
   await jumpTo(page, y);
 }
 
-test.describe("landing acts — structure and grounds at rest", () => {
-  test("three decorative openings sit between the acts, outside the sheet register", async ({ page }) => {
+const scrollTimelines = (page: Page) => page.evaluate(() => CSS.supports("animation-timeline: view()"));
+
+test.describe("landing acts — structure", () => {
+  test("no band is added: the act-opening bands carry the leads, and the register still counts fourteen", async ({ page }) => {
     await gotoAndSettle(page, "/");
     await landingReady(page);
 
-    const openings = await page.locator(".tl-act").evaluateAll((elements) => elements.map((element) => ({
-      from: element.getAttribute("data-act-from"),
-      to: element.getAttribute("data-act-to"),
-      hidden: element.getAttribute("aria-hidden"),
-      band: element.classList.contains("tl-band"),
-      sheet: element.hasAttribute("data-sheet-no"),
-      after: element.previousElementSibling?.className ?? "",
-      before: element.nextElementSibling?.className ?? "",
-    })));
-    expect(openings).toHaveLength(OPENINGS.length);
-    OPENINGS.forEach((expected, i) => {
-      const actual = openings[i];
-      expect(actual, `opening ${i + 1}`).toMatchObject({ from: expected.from, to: expected.to, hidden: "true", band: false, sheet: false });
-      expect(actual.after, `opening ${i + 1} follows ${expected.after}`).toContain(expected.after);
-      expect(actual.before, `opening ${i + 1} precedes ${expected.before}`).toContain(expected.before);
-    });
-
-    // The header's sheet register still counts fourteen sheets.
+    await expect(page.locator(".tl-act")).toHaveCount(0);
     await expect(page.locator(".tl-band-index span")).toHaveCount(14);
+    await expect(page.locator(".tl-lead")).toHaveCount(LEADS.length);
+
+    for (const lead of LEADS) {
+      await expect(page.locator(`${lead.band} > .tl-lead[data-ramp="${lead.ramp}"]`), `${lead.band} opens its act`).toHaveCount(1);
+      if (!lead.title) continue;
+      // The lead IS the band's heading: same h2, same aria-labelledby.
+      const title = page.locator(`${lead.band} > .tl-lead > h2${lead.title}`);
+      await expect(title).toHaveCount(1);
+      await expect(page.locator(lead.band)).toHaveAttribute("aria-labelledby", lead.title.slice(1));
+    }
+
+    // On `/` the footer's closing statement is its lead, not a second copy.
+    await expect(page.locator("footer.tl-footer > .tl-lead > p.tl-lead-title")).toHaveCount(1);
+    await expect(page.locator(".pl-close-statement")).toHaveCount(0);
   });
 
   test("every band of an act paints that act's ground", async ({ page }) => {
@@ -132,74 +121,114 @@ test.describe("landing acts — structure and grounds at rest", () => {
     for (const band of PAPER_ACT_BANDS) expectClose(await rgbOf(page, { selector: `.tl-root .${band}` }), paper, band);
     for (const band of BRONZE_ACT_BANDS) expectClose(await rgbOf(page, { selector: `.tl-root .${band}` }), bronze, band);
   });
+});
 
-  test("a deep link lands on its act's ground with no scroll history", async ({ page }) => {
+test.describe("landing acts — the lead runs the ramp while it covers the screen", () => {
+  test("ground: the previous act, bronze at the middle, the band's own act at the end; the text changes side at bronze", async ({ page }) => {
+    await gotoAndSettle(page, "/");
+    await landingReady(page);
+    test.skip(!(await scrollTimelines(page)), "no scroll-driven animations in this engine; the at-rest test covers it");
+
+    const bronze = await rgbOf(page, { token: "--tl-bronze" });
+    for (const lead of LEADS) {
+      const selector = `${lead.band} > .tl-lead`;
+      await coverWithLead(page, lead.band, 0);
+      expectClose(await rgbOf(page, { selector }), await rgbOf(page, { token: lead.from }), `${lead.ramp} at the start`);
+      await coverWithLead(page, lead.band, 0.5);
+      expectClose(await rgbOf(page, { selector }), bronze, `${lead.ramp} at the middle`, 6);
+      await coverWithLead(page, lead.band, 1);
+      expectClose(await rgbOf(page, { selector }), await rgbOf(page, { token: lead.to }), `${lead.ramp} at the end`);
+
+      await coverWithLead(page, lead.band, 0.4);
+      expectClose(await rgbOf(page, { selector, prop: "color" }), await rgbOf(page, { token: lead.fromInk }), `${lead.ramp} ink before bronze`);
+      await coverWithLead(page, lead.band, 0.6);
+      expectClose(await rgbOf(page, { selector, prop: "color" }), await rgbOf(page, { token: lead.toInk }), `${lead.ramp} ink after bronze`);
+    }
+  });
+
+  test("a line is wider than the screen and is read by scrolling: it ends with its last letter at the column's edge", async ({ page }) => {
+    await gotoAndSettle(page, "/");
+    await landingReady(page);
+    test.skip(!(await scrollTimelines(page)), "no scroll-driven animations in this engine");
+
+    const line = ".tl-process > .tl-lead .tl-lead-line:last-child";
+    const overflow = await page.evaluate((sel) => {
+      const el = document.querySelector<HTMLElement>(sel);
+      const title = el?.closest<HTMLElement>(".tl-lead-title");
+      if (!el || !title) throw new Error("no line");
+      return el.scrollWidth - title.clientWidth;
+    }, line);
+    expect(overflow, "the line overflows its column").toBeGreaterThan(0);
+
+    // Past the end of its travel (t ≥ .88 of its passage) the line's right
+    // edge sits on the title's content edge.
+    const y = await page.evaluate((sel) => {
+      const el = document.querySelector<HTMLElement>(sel)!;
+      const r = el.getBoundingClientRect();
+      const top = r.top + window.scrollY;
+      return top - (window.innerHeight - 0.93 * (window.innerHeight + r.height));
+    }, line);
+    await jumpTo(page, y);
+    const gap = await page.evaluate((sel) => {
+      const el = document.querySelector<HTMLElement>(sel)!;
+      const title = el.closest<HTMLElement>(".tl-lead-title")!;
+      const pad = parseFloat(getComputedStyle(title).paddingRight);
+      return Math.round(title.getBoundingClientRect().right - pad - el.getBoundingClientRect().right);
+    }, line);
+    expect(Math.abs(gap), "last letter at the column's edge").toBeLessThanOrEqual(2);
+  });
+
+  test("a deep link lands at the lead's start, on the act behind it", async ({ page }) => {
     await gotoAndSettle(page, "/#sss");
     await landingReady(page);
-    expectClose(await rgbOf(page, { selector: ".tl-root .tl-faq-band" }), await rgbOf(page, { token: "--tl-ground-paper" }), "#sss");
+    test.skip(!(await scrollTimelines(page)), "no scroll-driven animations in this engine");
+    // As `landing-anchors.spec.ts` does: the band settles clear of the fixed
+    // header once the bands above it have rendered (`content-visibility`).
+    const headerHeight = await page.locator("[data-fullscreen-header]").evaluate((element) => element.getBoundingClientRect().height);
+    await expect.poll(async () => {
+      const top = await page.locator("#sss").evaluate((element) => element.getBoundingClientRect().top);
+      return top >= headerHeight - 4 && top <= headerHeight + 32;
+    }, { timeout: 15_000, intervals: [200, 400, 800] }).toBe(true);
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    expectClose(await rgbOf(page, { selector: ".tl-faq-band > .tl-lead" }), await rgbOf(page, { token: "--tl-ground-bronze" }), "#sss");
   });
 });
 
-test.describe("landing acts — the opening mixes while it covers the screen", () => {
-  test("motion allowed: the ground is the previous act at full cover start and the next at full cover end", async ({ page }) => {
-    await gotoAndSettle(page, "/");
-    await landingReady(page);
-    const timeline = await page.evaluate(() => CSS.supports("animation-timeline: view()"));
-    test.skip(!timeline, "no scroll-driven animations in this engine; the fallback test covers it");
-
-    for (const [i, opening] of OPENINGS.entries()) {
-      const selector = `.tl-act[data-act-to="${opening.to}"]`;
-      await coverWithOpening(page, i, "start");
-      expectClose(await rgbOf(page, { selector }), await rgbOf(page, { token: GROUND_TOKEN[opening.from] }), `opening ${opening.to} at cover start`);
-      await coverWithOpening(page, i, "end");
-      expectClose(await rgbOf(page, { selector }), await rgbOf(page, { token: GROUND_TOKEN[opening.to] }), `opening ${opening.to} at cover end`);
-    }
-  });
-
-  test("reduced motion: the ground switches at the opening's midpoint, instantly", async ({ page }) => {
+test.describe("landing acts — at rest", () => {
+  test("reduced motion: the ramp is drawn, the heading wraps onto the bronze plateau, nothing moves", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await gotoAndSettle(page, "/");
     await landingReady(page);
 
-    for (const [i, opening] of OPENINGS.entries()) {
-      const selector = `.tl-act[data-act-to="${opening.to}"]`;
-      await coverWithOpening(page, i, "start");
-      await expect(page.locator(selector)).not.toHaveAttribute("data-mixed", "");
-      expectClose(await rgbOf(page, { selector }), await rgbOf(page, { token: GROUND_TOKEN[opening.from] }), `opening ${opening.to} before its midpoint`);
-
-      await coverWithOpening(page, i, "end");
-      await expect(page.locator(selector)).toHaveAttribute("data-mixed", "");
-      expectClose(await rgbOf(page, { selector }), await rgbOf(page, { token: GROUND_TOKEN[opening.to] }), `opening ${opening.to} past its midpoint`);
+    const states = await page.locator(".tl-lead").evaluateAll((leads) => leads.map((lead) => {
+      const title = lead.querySelector<HTMLElement>(".tl-lead-title")!;
+      const box = lead.getBoundingClientRect();
+      const text = title.getBoundingClientRect();
+      const lines = [...lead.querySelectorAll<HTMLElement>(".tl-lead-line")];
+      return {
+        ramp: (lead as HTMLElement).dataset.ramp,
+        animated: [lead, ...lines].filter((el) => getComputedStyle(el).animationName !== "none").length,
+        moved: lines.filter((el) => getComputedStyle(el).transform !== "none").length,
+        drawn: getComputedStyle(lead).backgroundImage.includes("linear-gradient"),
+        top: (text.top - box.top) / box.height,
+        bottom: (text.bottom - box.top) / box.height,
+        overflow: lines.filter((el) => el.scrollWidth > title.clientWidth + 1).length,
+      };
+    }));
+    for (const state of states) {
+      expect(state.animated, `${state.ramp}: nothing animates`).toBe(0);
+      expect(state.moved, `${state.ramp}: no line is displaced`).toBe(0);
+      expect(state.drawn, `${state.ramp}: the ramp is drawn`).toBe(true);
+      expect(state.overflow, `${state.ramp}: the heading wraps inside its column`).toBe(0);
+      // The plateau is bronze from 26% to 74% of the lead.
+      expect(state.top, `${state.ramp}: heading starts on the plateau`).toBeGreaterThanOrEqual(0.26);
+      expect(state.bottom, `${state.ramp}: heading ends on the plateau`).toBeLessThanOrEqual(0.74);
     }
-
-    const running = await page.locator(".tl-act").evaluateAll((elements) =>
-      elements.filter((element) => getComputedStyle(element).animationName !== "none").length);
-    expect(running, "no opening may run a scroll animation under reduced motion").toBe(0);
-  });
-
-  test("reduced motion: a jump back over an opening leaves no stale state", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await gotoAndSettle(page, "/");
-    await landingReady(page);
-    const opening = page.locator('.tl-act[data-act-to="3"]');
-
-    // Through the opening and on past it (its midpoint above the screen),
-    // then Home, then back to the opening's first full cover: on the way
-    // back the midpoint never crosses the top half's edges, yet the opening
-    // must read as not yet mixed.
-    await coverWithOpening(page, 1, "end");
-    await expect(opening).toHaveAttribute("data-mixed", "");
-    await jumpTo(page, await topOf(page, ".tl-root .tl-faq-band"));
-    await expect(opening).toHaveAttribute("data-mixed", "");
-    await jumpTo(page, 0);
-    await coverWithOpening(page, 1, "start");
-    await expect(opening).not.toHaveAttribute("data-mixed", "");
-    expectClose(await rgbOf(page, { selector: '.tl-act[data-act-to="3"]' }), await rgbOf(page, { token: GROUND_TOKEN["2"] }), "opening 3 after the jump");
   });
 });
 
 test.describe("landing acts — the rail instrument reads the act", () => {
-  test("its plate takes each act's ground, and the opening's next act once mixed", async ({ page }) => {
+  test("its plate takes each act's ground, and over a lead flips at the lead's midpoint", async ({ page }) => {
     const viewport = page.viewportSize();
     test.skip(!viewport || viewport.width < 1181 || viewport.height < 720, "the instrument is part of the rich profile only");
     await gotoAndSettle(page, "/");
@@ -219,13 +248,25 @@ test.describe("landing acts — the rail instrument reads the act", () => {
       return instrument;
     };
 
-    await expect(await readAt(".tl-root .tl-process")).toHaveAttribute("data-ground", "paper");
+    await expect(await readAt(".tl-root .tl-process-body")).toHaveAttribute("data-ground", "paper");
     await expect(await readAt(".tl-root .tl-manifesto")).toHaveAttribute("data-ground", "bronze");
-    await expect(await readAt(".tl-root .tl-faq-band")).toHaveAttribute("data-ground", "paper");
+    await expect(await readAt(".tl-root .tl-faq-body")).toHaveAttribute("data-ground", "paper");
 
-    await coverWithOpening(page, 1, "end");
+    // A jump inside the two-screen lead (its end to its start) carries the
+    // midpoint across the screen without crossing an observed edge; the
+    // plate must still follow.
+    await coverWithLead(page, ".tl-sectors", 1);
     await expect(instrument).toHaveAttribute("data-ground", "bronze");
-    await coverWithOpening(page, 1, "start");
+    await coverWithLead(page, ".tl-sectors", 0);
+    await expect(instrument).toHaveAttribute("data-ground", "paper");
+
+    // And a jump back over the whole lead: past it, Home, then its start.
+    await coverWithLead(page, ".tl-sectors", 1);
+    const faqTop = await page.evaluate(() => document.querySelector(".tl-root .tl-faq-band")!.getBoundingClientRect().top + window.scrollY);
+    await jumpTo(page, faqTop);
+    await jumpTo(page, 0);
+    await coverWithLead(page, ".tl-sectors", 0);
+    await expect(page.locator(".tl-sectors > .tl-lead")).not.toHaveAttribute("data-mixed", "");
     await expect(instrument).toHaveAttribute("data-ground", "paper");
   });
 });

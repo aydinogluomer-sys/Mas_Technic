@@ -30,7 +30,10 @@ import { hideForeignOverlays } from "./overlays";
    ══════════════════════════════════════════════════════════════════════════ */
 
 const SURFACES = [
-  { slug: "home", path: "/" },
+  /* On `/` the footer opens with its lead (the closing statement in maxi
+     type, two screens tall — `landing-acts.css`), so the capture is taller
+     than the viewport and would stitch the fixed header into it. */
+  { slug: "home", path: "/", tallFooter: true },
   { slug: "service", path: "/hizmetler/cnc-frezeleme" },
   { slug: "about", path: "/hakkimizda" },
   { slug: "journal", path: "/blog" },
@@ -38,7 +41,7 @@ const SURFACES = [
      still the shared chrome and is captured. */
   { slug: "rfq", path: "/teklif-al", footer: false },
   { slug: "notfound", path: "/__phase04-not-a-route__" },
-] as { slug: string; path: string; footer?: false }[];
+] as { slug: string; path: string; footer?: false; tallFooter?: true }[];
 
 test.describe("shell golden screenshots", () => {
   for (const surface of SURFACES) {
@@ -66,6 +69,11 @@ test.describe("shell golden screenshots", () => {
       if (surface.footer === false) {
         await expect(footer).toHaveCount(0);
         return;
+      }
+      if (surface.tallFooter) {
+        /* The header was captured above; here it would only be stitched into
+           the middle of a footer taller than the viewport. */
+        await page.addStyleTag({ content: "[data-fullscreen-header] { visibility: hidden !important; }" });
       }
       await footer.scrollIntoViewIfNeeded();
       await expect(footer).toBeVisible();
