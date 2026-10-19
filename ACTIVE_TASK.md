@@ -3,7 +3,38 @@
 
 ---
 
-## Aktif Program — Perde Yapısı (2026-10-18/19)
+## Aktif Program — Uzayan Bantlar (2026-10-19)
+**Branch:** `claude/uzayan-bantlar` (`claude/perde-yapisi` b3fbf8f'den) · plan ve prototip:
+`docs/landing-redesign/12-uzayan-bantlar-plani.md`, `12-uzayan-bantlar-prototip.html` (sahibin izlenmeyen
+klasöründe) · sahip talimatı: "A ile B'yi harmanla … mevcut bölümler uzasın" → "uygula".
+
+Perde dalındaki üç açılış (pafta dışı, tek kelime) kaldırıldı. Perdeye giren bant kendisi uzar:
+05, 08, 12 ve landing'de 14 kendi başlığını iki maksi satırda (`BandLead`) taşır. Baş alanı ~2 ekran,
+zemini sıcak beş duraklı rampadan geçer (grafit → derin bronz → bronz → kum → kâğıt), metin bronzda döner;
+satırlar ekrandan geniş, sağdan sola akar, okuma çizgisinde parlak. Saf CSS (view timeline).
+Azaltılmış harekette rampa statik çizilir, başlık bronz platoda sarılır.
+
+| Commit | Kapsam |
+| --- | --- |
+| 50795c1 | Baş alanları, açılışların kaldırılması, ray aleti (ScrollTrigger), 05/08/12 düzen uyarlamaları |
+| 6506c78 | `landing-acts.spec.ts` yeniden, grid ölçümü, footer oranı, footer yakalaması, 8 golden |
+
+**Doğrulama (HEAD + değişiklikler, temiz build):**
+- kritik paket 176/176;
+- görsel paket 145 + 1 tek başına yeniden koşuda geçti (font koruması);
+- perde/axe/technical-landing/motion-grammar hedefli koşu 59/59;
+- perf A/B (aynı makinede, taban b3fbf8f → değişiklik → taban, `reports/performance/landing-leads*`):
+  - Mobil LCP 1372 ms (taban 1364/1376), CLS 0.
+  - Mobil TBT≈ 1476 ms (taban 1383/1373, ~+100 ms).
+  - Masaüstü TBT≈ 773 ms (taban 678/701, ~+85 ms).
+  - Mobil transfer +152 KiB; tamamı yazı tipi: 05 artık `content-visibility` ön-işleme payında ve baş alanının Newsreader metni ilk yüklemede iniyor. Perde dalındaki açılış 05'i bu payın dışına itiyordu; perdeden önce de (cv-2) bu yazı tipleri yükleniyordu. TBT farkı da büyük olasılıkla bundan.
+  - Olası iyileştirme: baş alanı serif yüklemesini ertelemek (sahip kararı).
+
+**Bulunan ve çözülen:**
+- axe, ekran dışında sağ kenardan taşan satırlar için var olmayan beyaz zemin ölçüyordu. Satırların dinlenme konumu kaymanın bitişi oldu (sağa hizalı, sütunda kırpılı). Tolerans listesi eklenmedi.
+- Baş alanının içinde atlanınca ray aleti eski perdede kalıyordu. Gözlemci yerine ScrollTrigger kullanılıyor.
+
+## Önceki Program — Perde Yapısı (2026-10-18/19)
 **Branch:** `claude/perde-yapisi` (eaf9066'dan) · plan: `docs/landing-redesign/11-perde-yapisi-plani.md`
 (sahibin izlenmeyen klasöründe, commit'lenmedi) · sahip talimatı: "uygula".
 
