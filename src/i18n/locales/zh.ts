@@ -638,11 +638,7 @@ const dictionary: Record<string, string> = {
   "Parça üzerinde planlanan takım yolu": "在零件上规划的刀具路径",
   "Kesici takımın parçayı işlemesi": "刀具正在加工零件",
   "Ölçüm probunun datum yüzeyine teması": "测头接触基准面",
-  "Pafta dışı": "图纸集之外",
-  "PERDE": "幕",
-  "Üretim.": "制造。",
-  "Kanıt.": "证明。",
-  "Teslim.": "交付。"
+  "Pafta dışı": "图纸集之外"
 };
 
 export default dictionary;

@@ -3,41 +3,32 @@
 
    The sheet used to change ground at almost every band (graphite, paper,
    graphite, paper …): eight hard edges in thirteen bands. The bands are now
-   grouped into four acts, each with ONE ground, and the change from one act
-   to the next happens inside an oversized opening that carries nothing but
-   the act's title:
+   grouped into four acts, each with ONE ground:
 
-     I   Okuma    02 hero · 03 proof · 04 marquee           graphite
-     II  Üretim   05 process · 06 NEXUS · 07 profiles       paper
-     III Kanıt    08 sectors · 09 manifesto · 10 quality ·  bronze graphite
-                  11 references
-     IV  Teslim   12 FAQ · 13 RFQ                           paper
-     —            14 footer (shared chrome, hard edge)      graphite
+     I   02 hero · 03 proof · 04 marquee                         graphite
+     II  05 process · 06 NEXUS · 07 profiles                     paper
+     III 08 sectors · 09 manifesto · 10 quality · 11 references  bronze graphite
+     IV  12 FAQ · 13 RFQ                                         paper
+     —   14 footer                                               graphite
 
    WHERE THE COLOUR LIVES. The act palettes are global tokens
-   (`--tl-ground-*`, `design-tokens.css`). Every band of an act paints its
-   act's ground, so a band is right at rest, in a deep link, in a full-page
-   capture and with no scroll timeline at all. The live interpolation happens
-   in the openings only: each opening is taller than the viewport, and its
-   ground mixes from the previous act to the next ONLY while it covers the
-   whole viewport (`animation-range: contain`), so no band text is ever on
-   screen over an in-between tone and no seam ever shows.
+   (`--tl-ground-*`, `design-tokens.css`). Every band paints its act's
+   ground, so a band is right at rest, in a deep link and in a full-page
+   capture.
 
-   HOW THE MIX IS DRIVEN.
-     · Scroll timelines supported, motion allowed (desktop and phone):
-       a CSS view timeline writes `--act-mix` 0 → 1. No JavaScript runs on
-       scroll — the same mechanism the manifesto curtains already use.
-     · Otherwise, or under reduced motion: `useActOpenings.ts` sets
-       `data-mixed` when the opening's midpoint passes
-       the middle of the screen (the opening covers the viewport then);
-       `--act-mix` eases over .4s, or switches instantly under reduced motion.
+   WHERE THE ACT CHANGES. No band is added for it (an earlier draft put
+   interstitial "openings" between the acts — sheets outside the fourteen,
+   with nothing of their own to say). The band that opens an act grows a LEAD
+   instead (`BandLead`): its own heading, two maxi lines set wider than the
+   screen with a long gap between them, while the band's top runs a warm
+   five-step ramp from the act behind it to its own:
+
+     graphite → deep bronze → BRONZE → sand → paper   (and the reverse legs)
+
+   The text changes side at the bronze step, where both inks clear 3:1 for
+   maxi type (paper-white 3.95:1, ink 4.0:1). 05, 08 and 12 open acts II–IV;
+   on `/` the footer takes a lead too, so the sheet's last edge is a ramp.
    ══════════════════════════════════════════════════════════════════════════ */
-
-@property --act-mix {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 0;
-}
 
 /* ── ACT II — 06 NEXUS joins the paper act ────────────────────────────────
    The band becomes paper; the portal preview stays a dark screen object on
@@ -94,102 +85,134 @@
 /* The rail instrument's plate takes the act it reads (`landingRich.ts`). */
 .tl-aa[data-ground="bronze"]::before { background: var(--tl-ground-bronze); }
 
-/* ── THE OPENINGS ──────────────────────────────────────────────────────── */
-.tl-act {
-  position: relative;
+/* ── BAND LEADS ────────────────────────────────────────────────────────────
+   Placement: the first row of the band, across the rail too, so the ramp is
+   one surface from edge to edge. `order: -1` paints it before the rail
+   index, so the index stays on top without a z-index — which is also why
+   the lead is never positioned (a positioned lead would paint over it).
+   The rail instrument flips with the lead's text (`landingRich.ts`).
+   The band gets two explicit rows so the index (`grid-row: 1 / -1`, which
+   counts explicit lines only) runs beside the lead AND the body. */
+.tl-root .tl-band:has(> .tl-lead) { grid-template-rows: auto auto; }
+.tl-root .tl-band > .tl-lead {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  order: -1;
   display: grid;
-  grid-template-columns: var(--tl-rail) repeat(var(--tl-cols), minmax(0, 1fr));
-  gap: var(--tl-gap);
-  min-height: 130svh;
-  color: var(--act-from-ink);
-  background-color: color-mix(in oklab, var(--act-from-ground), var(--act-to-ground) calc(var(--act-mix) * 100%));
-  border-bottom: var(--tl-rule-size) solid var(--act-to-rule);
-}
-@media (min-width: 768px) {
-  .tl-act { min-height: 150svh; }
+  grid-template-columns: subgrid;
 }
 
-.tl-act[data-act-from="1"] { --act-from-ground: var(--tl-ground-graphite); --act-from-ink: var(--tl-white); --act-from-meta: var(--tl-on-dark-meta); --act-from-rule: var(--tl-rule); }
-.tl-act[data-act-from="2"] { --act-from-ground: var(--tl-ground-paper); --act-from-ink: var(--tl-ink); --act-from-meta: var(--tl-ink-soft); --act-from-rule: var(--tl-paper-rule); }
-.tl-act[data-act-from="3"] { --act-from-ground: var(--tl-ground-bronze); --act-from-ink: var(--tl-white); --act-from-meta: var(--tl-on-dark-meta); --act-from-rule: var(--tl-rule); }
-.tl-act[data-act-to="2"] { --act-to-ground: var(--tl-ground-paper); --act-to-ink: var(--tl-ink); --act-to-meta: var(--tl-ink-soft); --act-to-rule: var(--tl-paper-rule); }
-.tl-act[data-act-to="3"] { --act-to-ground: var(--tl-ground-bronze); --act-to-ink: var(--tl-white); --act-to-meta: var(--tl-on-dark-meta); --act-to-rule: var(--tl-rule); }
-.tl-act[data-act-to="4"] { --act-to-ground: var(--tl-ground-paper); --act-to-ink: var(--tl-ink); --act-to-meta: var(--tl-ink-soft); --act-to-rule: var(--tl-paper-rule); }
+/* The ramp, per act change: --lead-0 … --lead-4, bronze always in the middle. */
+.tl-lead[data-ramp="1-2"] { --lead-0: var(--tl-ground-graphite); --lead-1: var(--tl-ground-bronze); --lead-3: var(--tl-bronze-light); --lead-4: var(--tl-ground-paper); --lead-from-ink: var(--tl-white); --lead-to-ink: var(--tl-ink); }
+.tl-lead[data-ramp="2-3"] { --lead-0: var(--tl-ground-paper); --lead-1: var(--tl-bronze-light); --lead-3: var(--tl-ramp-deep-bronze); --lead-4: var(--tl-ground-bronze); --lead-from-ink: var(--tl-ink); --lead-to-ink: var(--tl-white); }
+.tl-lead[data-ramp="3-4"] { --lead-0: var(--tl-ground-bronze); --lead-1: var(--tl-ramp-deep-bronze); --lead-3: var(--tl-bronze-light); --lead-4: var(--tl-ground-paper); --lead-from-ink: var(--tl-white); --lead-to-ink: var(--tl-ink); }
+.tl-lead[data-ramp="4-1"] { --lead-0: var(--tl-ground-paper); --lead-1: var(--tl-bronze-light); --lead-3: var(--tl-ground-bronze); --lead-4: var(--tl-ground-graphite); --lead-from-ink: var(--tl-ink); --lead-to-ink: var(--tl-white); }
 
-/* Text never mixes: it changes side at the halfway point, crossfading over
-   a tenth of the travel, so it is always the far end of the ground. */
-.tl-act {
-  --act-step: clamp(0, (var(--act-mix) - .45) * 10, 1);
-}
-
-.tl-act-rail {
-  grid-column: 1;
-  position: relative;
-  border-right: var(--tl-rule-size) solid color-mix(in oklab, var(--act-from-rule), var(--act-to-rule) calc(var(--act-step) * 100%));
-}
-/* Number and caption ride together in one sticky block, so the opening's
-   bottom edge pushes them out as one instead of folding one onto the other. */
-.tl-act-rail-label {
-  position: sticky;
-  top: calc(var(--gnav-h) + 40px);
-  margin-top: 40px;
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  color: color-mix(in oklab, var(--act-from-meta), var(--act-to-meta) calc(var(--act-step) * 100%));
-}
-.tl-act-rail-label span { font: 500 13px/1 var(--tl-font-mono); letter-spacing: .04em; }
-.tl-act-rail-label small { font: 600 7px/1 var(--tl-font-mono); letter-spacing: .1em; }
-
-.tl-act-stage {
+.tl-root .tl-lead-title {
   grid-column: 2 / -1;
-  position: sticky;
-  top: var(--gnav-h);
-  align-self: start;
+  grid-row: 1;
   display: grid;
-  height: calc(100svh - var(--gnav-h));
-  align-content: center;
-  padding-inline: var(--tl-s6);
-}
-.tl-act-kicker {
+  align-content: start;
   margin: 0;
-  color: color-mix(in oklab, var(--act-from-meta), var(--act-to-meta) calc(var(--act-step) * 100%));
-  font: 500 11px/1.4 var(--tl-font-mono);
-  letter-spacing: .2em;
-  font-variant-numeric: tabular-nums;
+  padding-inline: var(--tl-s4);
+  overflow-x: clip;
+  container-type: inline-size;
+  font: 400 var(--tl-type-lead-static) / .98 var(--tl-font-serif);
+  letter-spacing: -.035em;
 }
-.tl-act-title {
-  position: relative;
-  /* `.16em` clears the diacritics (Ü, İ) that rise above a .85 line box. */
-  margin: calc(var(--tl-s4) + .16em) 0 0;
-  font: 700 var(--tl-type-act-sm) / .85 var(--tl-font-sans);
-  letter-spacing: -.04em;
-  white-space: nowrap;
+.tl-root .tl-lead-title em { font-style: italic; color: inherit; }
+.tl-root .tl-lead-line { display: block; }
+/* The lead's stretch of the rail rule, in the lead's own ink, so it reads on
+   every step of the ramp (the index's rule is the band's, made for its body). */
+.tl-root .tl-lead {
+  --lead-rule: linear-gradient(color-mix(in oklab, currentColor 30%, transparent), color-mix(in oklab, currentColor 30%, transparent)) calc(var(--tl-rail) - var(--tl-rule-size)) 0 / var(--tl-rule-size) 100% no-repeat;
 }
-@media (min-width: 768px) {
-  .tl-act-title { font-size: var(--tl-type-act); }
+
+/* AT REST — reduced motion, engines without scroll timelines, and every
+   full-page capture: the ramp is drawn, not run. A bronze plateau holds the
+   middle half of the lead, the heading wraps and sits on it in paper-white
+   (3.95:1, maxi type), and nothing moves. */
+.tl-root .tl-lead {
+  padding-block: 36svh;
+  color: var(--tl-white);
+  background:
+    var(--lead-rule),
+    linear-gradient(to bottom, var(--lead-0), var(--lead-1) 12%, var(--tl-bronze) 26% 74%, var(--lead-3) 88%, var(--lead-4));
 }
-.tl-act-title > span { display: block; }
-.tl-act-title > .tl-act-from { color: var(--act-from-ink); opacity: calc(1 - var(--act-step)); }
-.tl-act-title > .tl-act-to { position: absolute; inset: 0; color: var(--act-to-ink); opacity: var(--act-step); }
+.tl-root .tl-lead-title { row-gap: 4svh; }
 
-/* The midpoint the fallback observer watches. */
-.tl-act-mid { position: absolute; top: 50%; left: 0; width: 1px; height: 1px; pointer-events: none; }
-
-/* ── THE MIX ───────────────────────────────────────────────────────────── */
-@keyframes tl-act-mix { from { --act-mix: 0; } to { --act-mix: 1; } }
-
-/* Fallback: the observer sets `data-mixed` at the midpoint. */
-.tl-act[data-mixed] { --act-mix: 1; }
-
+/* RUNNING — the lead is about two screens tall. While it covers the screen
+   its ground runs the ramp (its own view timeline, `contain`), and each line
+   crosses the screen on its own timeline: it enters right of the column,
+   travels until its last letter meets the right edge, and is lit through
+   the middle of its passage (the reading line) and dim as it enters and
+   leaves. No script runs on scroll. */
 @media (prefers-reduced-motion: no-preference) {
-  .tl-act { transition: --act-mix .4s var(--tl-ease-out); }
   @supports (animation-timeline: view()) {
-    .tl-act {
-      transition: none;
-      animation: tl-act-mix linear both;
+    .tl-root .tl-lead {
+      padding-block: 50svh;
+      color: var(--lead-from-ink);
+      background: var(--lead-rule), var(--lead-0);
+      animation: tl-lead-ramp linear both;
       animation-timeline: view();
       animation-range: contain 0% contain 100%;
     }
+    .tl-root .tl-lead-title { row-gap: 55svh; font-size: var(--tl-type-lead); }
+    /* Off screen a line RESTS where its travel ends — right-aligned, its
+       overflow clipped on the left inside its own column — and fully opaque.
+       Nothing then hangs past the screen's right edge while the line is not
+       being read (axe measured a white ground for text left there), and the
+       line's contrast at rest is its ink's. Both animations have no fill:
+       the travel takes over at the edge of the screen (cover 0%, the line
+       just below it, where the jump to the start cannot be seen), holds,
+       runs through the middle of the passage, and holds again; the reading
+       dim exists only while the line crosses the edges. */
+    .tl-root .tl-lead-line {
+      width: max-content;
+      white-space: nowrap;
+      transform: translateX(min(0px, calc(100cqw - 100%)));
+      animation: tl-lead-drift linear none, tl-lead-read linear none;
+      animation-timeline: view(), view();
+      animation-range: cover 0% cover 100%, cover 0% cover 100%;
+    }
   }
+}
+@keyframes tl-lead-ramp {
+  0% { background-color: var(--lead-0); color: var(--lead-from-ink); }
+  25% { background-color: var(--lead-1); }
+  49.9% { color: var(--lead-from-ink); }
+  50% { background-color: var(--tl-bronze); color: var(--lead-to-ink); }
+  75% { background-color: var(--lead-3); }
+  100% { background-color: var(--lead-4); color: var(--lead-to-ink); }
+}
+@keyframes tl-lead-drift {
+  0%, 12% { transform: translateX(35cqw); }
+  88%, 100% { transform: translateX(min(0px, calc(100cqw - 100%))); }
+}
+@keyframes tl-lead-read {
+  0%, 100% { opacity: .22; }
+  10%, 90% { opacity: 1; }
+}
+
+/* THE RAIL INDEX over a lead sits at the band's top, i.e. always on the
+   ground the lead starts from: it takes that act's ink and its chip inverts
+   against it. */
+.tl-root .tl-band:has(> .tl-lead:is([data-ramp="1-2"], [data-ramp="3-4"])) > .tl-band-index { color: var(--tl-white); }
+.tl-root .tl-band:has(> .tl-lead:is([data-ramp="2-3"], [data-ramp="4-1"])) > .tl-band-index { color: var(--tl-ink); }
+.tl-root[data-motion] .tl-band.tl-inview:has(> .tl-lead:is([data-ramp="1-2"], [data-ramp="3-4"])) > .tl-band-index span { color: var(--tl-black); background: var(--tl-paper); }
+.tl-root[data-motion] .tl-band.tl-inview:has(> .tl-lead:is([data-ramp="2-3"], [data-ramp="4-1"])) > .tl-band-index span { color: var(--tl-paper); background: var(--tl-ink); }
+
+/* ── WHAT THE BANDS GIVE TO THEIR LEADS ────────────────────────────────── */
+/* 05: the schematics take the row the heading shared. */
+.tl-root .tl-process figure { grid-column: 1 / -1; }
+/* 08 (desktop index): the head keeps its derived height — row 01 still meets
+   the A-A line with the plate — and the legend sits at its foot. */
+.tl-root .tl-sx-head { justify-content: flex-end; }
+/* 12: the questions and the resource index start on the same line. */
+@media (min-width: 1181px) {
+  .tl-root .tl-faq-body > :is(.tl-faq, .tl-resource) { grid-row: 1; }
+  /* The resource rows used to spread into the heading row's height, which
+     gave them the reference's sparser pitch (taller than a question row).
+     Without that row they keep it by measure. */
+  .tl-root .tl-faq-band .tl-resource-list li { min-height: calc(var(--tl-list-row) + var(--tl-s5)); }
 }

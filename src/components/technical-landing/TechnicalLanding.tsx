@@ -6,8 +6,6 @@ import { MeasuredProjects, NexusEvidence, TechnicalProcess } from "./ProcessNexu
 import { FaqSection, MeasurementManifesto, QualityFile, ReferenceBand, RfqSection, TechnicalSectors } from "./FinalSections";
 import { MarqueeBand } from "./MarqueeBand";
 import { RailInstrument } from "./RailInstrument";
-import { ActOpening } from "./ActOpening";
-import { useActOpenings } from "./useActOpenings";
 import { useAaRichProfile } from "./aa-profile";
 import "@/styles/technical-landing.css";
 import "@/styles/landing-aa.css";
@@ -83,7 +81,6 @@ export function TechnicalLanding() {
   const rootRef = useRef<HTMLDivElement>(null);
   const rich = useAaRichProfile();
   useTechnicalLandingMotion(rootRef);
-  useActOpenings(rootRef);
   useLandingRich(rootRef, rich);
 
   /* `data-intro="done"` releases the hero's paused G1 entrance and the
@@ -106,16 +103,13 @@ export function TechnicalLanding() {
       <TechnicalHero />
       <ProofStrip />
       <MarqueeBand />
-      <ActOpening from={1} to={2} title="Üretim." sheets="05–07" />
       <TechnicalProcess />
       <NexusEvidence />
       <MeasuredProjects />
-      <ActOpening from={2} to={3} title="Kanıt." sheets="08–11" />
       <TechnicalSectors />
       <MeasurementManifesto />
       <QualityFile />
       <ReferenceBand />
-      <ActOpening from={3} to={4} title="Teslim." sheets="12–13" />
       <FaqSection />
       <RfqSection />
       {MasterGridOverlay && (

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { TechnicalSectionFrame } from "./TechnicalSectionFrame";
+import { BandLead } from "@/components/shell/BandLead";
 import { pad2, SECTOR_SELECT_EVENT, sectors } from "./sectors";
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -104,11 +105,13 @@ export function SectorIndex() {
   const name = t(current.title);
 
   return (
-    <TechnicalSectionFrame no="08" id="sektorler" label="SEKTÖRLER" className="tl-sectors tl-sectors--index" ariaLabel={t("Çalıştığımız sektörler")}>
+    <TechnicalSectionFrame no="08" id="sektorler" label="SEKTÖRLER" className="tl-sectors tl-sectors--index" labelledBy="tl-sectors-title">
+      {/* The heading is the band's lead; the head block below keeps its
+          derived height so row 01 still meets the A-A line with the plate. */}
+      <BandLead id="tl-sectors-title" ramp="2-3" first="Çalıştığımız sektörler," second="pafta pafta." />
       <div className="tl-sectors-body tl-sx" ref={bodyRef} data-active={active}>
         <div className="tl-sx-index">
           <div className="tl-sx-head">
-            <h2 className="tl-sx-title">{t("Çalıştığımız sektörler,")}<br /><em>{t("pafta pafta.")}</em></h2>
             <p className="tl-sx-legend">{t("SEKTÖR İNDEKSİ")} · {sectors.length} {t("PAFTA")}</p>
           </div>
           <ol className="tl-sx-list" id="tl-sx-list">

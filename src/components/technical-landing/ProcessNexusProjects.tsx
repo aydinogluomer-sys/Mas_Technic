@@ -15,6 +15,7 @@ import { accountLink } from "@/components/navigation/ia";
 import { caseStudies, type CaseStudyImageKey } from "@/content/caseStudies";
 import { nexusKpis, nexusOrders, nexusPanels, nexusRedactionNote, technicalProcess } from "@/data/technicalLandingData";
 import { TechnicalSectionFrame } from "./TechnicalSectionFrame";
+import { BandLead } from "@/components/shell/BandLead";
 import { ProcessSchematics } from "./ProcessSchematics";
 
 /* Intrinsic sizes per key so each tile reserves the right box; only the
@@ -45,10 +46,10 @@ export function TechnicalProcess() {
   const { t } = useTranslation();
   return (
     <TechnicalSectionFrame id="surec" no="05" label="SÜREÇ" className="tl-process" labelledBy="tl-process-title">
+      {/* Perde II opens here: the heading is the band's lead (`BandLead`),
+          and the schematics take the row it used to share. */}
+      <BandLead id="tl-process-title" ramp="1-2" first="Karardan parçaya," second="kanıtla ilerleyen üretim." />
       <div className="tl-process-body">
-        <div className="tl-process-intro">
-          <h2 id="tl-process-title">{t("Karardan parçaya,")}<br /><em>{t("kanıtla ilerleyen üretim.")}</em></h2>
-        </div>
         {/* A-A: the photograph became the four steps drawn in reading order
             (`ProcessSchematics`); the band's reverse-scroll parallax left with
             it — the landing has no parallax layer any more. */}

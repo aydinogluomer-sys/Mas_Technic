@@ -234,9 +234,15 @@
   --tl-ground-graphite: var(--tl-black);
   --tl-ground-paper: var(--tl-paper);
   --tl-ground-bronze: color-mix(in oklab, var(--tl-black) 78%, var(--tl-bronze));
-  /* Act titles — the only maxi type on the sheet besides the manifesto. */
-  --tl-type-act: clamp(96px, 16vw, 260px);
-  --tl-type-act-sm: clamp(56px, 18vw, 120px);
+  /* The warm ramp between two acts runs through the existing bronze steps:
+     graphite → deep bronze → bronze → sand → paper. Two half-steps for the
+     legs that end on the deep bronze ground. */
+  --tl-ramp-deep-bronze: color-mix(in oklab, var(--tl-ground-bronze), var(--tl-bronze));
+  /* Band leads — a band's own heading read across the screen while its
+     ground arrives (`landing-acts.css`). The only maxi type on the sheet
+     besides the manifesto; one size, serif, as the headings it carries. */
+  --tl-type-lead: clamp(64px, 15vw, 300px);
+  --tl-type-lead-static: clamp(48px, 10vw, 200px);
 
   /* ── SPACING (4px base) ─────────────────────────────────────────────────*/
   --tl-s1: 4px;

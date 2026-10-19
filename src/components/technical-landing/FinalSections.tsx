@@ -16,6 +16,7 @@ import {
 import { CAD_ACCEPT_ATTR, CAD_FORMAT_HINT, useCadHandoff } from "@/hooks/useCadHandoff";
 import { upper } from "@/i18n/upper";
 import { TechnicalSectionFrame } from "./TechnicalSectionFrame";
+import { BandLead } from "@/components/shell/BandLead";
 import { pad2, sectors } from "./sectors";
 import { SectorIndex } from "./SectorIndex";
 import { useAaRichProfile } from "./aa-profile";
@@ -132,7 +133,10 @@ function SectorTrack() {
   };
 
   return (
-    <TechnicalSectionFrame no="08" id="sektorler" label="SEKTÖRLER" className="tl-sectors" ariaLabel={t("Çalıştığımız sektörler")}>
+    <TechnicalSectionFrame no="08" id="sektorler" label="SEKTÖRLER" className="tl-sectors" labelledBy="tl-sectors-title">
+      {/* Perde III opens here: the band's heading, visible on every profile
+          now (it used to exist only in the desktop index). */}
+      <BandLead id="tl-sectors-title" ramp="2-3" first="Çalıştığımız sektörler," second="pafta pafta." />
       <div className="tl-sectors-body">
         <div
           ref={trackRef}
@@ -275,10 +279,10 @@ export function FaqSection() {
   const { t } = useTranslation();
   return (
     <TechnicalSectionFrame no="12" id="sss" label="SSS" className="tl-faq-band" labelledBy="tl-faq-title">
-      {/* Başlıklar 1. satırda, listeler 2. satırda: iki sütun referanstaki gibi
-          aynı hizadan başlar, başlık uzunluğu değişse bile hiza bozulmaz. */}
+      {/* Perde IV opens here: the heading is the band's lead. The questions
+          and the resource index below start on the same line. */}
+      <BandLead id="tl-faq-title" ramp="3-4" first="Üretime geçmeden önce," second="kritik dört yanıt." />
       <div className="tl-faq-body">
-        <h2 id="tl-faq-title" className="tl-faq-title">{t("Üretime geçmeden önce,")}<br /><em>{t("kritik dört yanıt.")}</em></h2>
         <div className="tl-faq">
           {technicalFaqs.map(([question, answer], index) => (
             <details key={question}>

@@ -205,31 +205,45 @@ function setupInstrument(root: HTMLElement, local: Array<() => void>): Instrumen
   /* The ground under the line, and the stamp when a band crosses it: a
      0.1%-tall observation strip at 75% of the viewport. */
   let pulseTimer = 0;
-  /* Over an act opening the ground is the act the opening has reached: it
-     flips at the opening's midpoint, together with the title, when the
-     fallback observer (`useActOpenings`) toggles `data-mixed`. */
+  /* Over a band lead (`landing-acts.css`) the ground is the act the lead
+     has reached: it flips once the lead's midpoint has passed the middle of
+     the screen, together with the lead's text. A ScrollTrigger keeps that
+     rule, not an observer: a lead is two screens tall, so a jump inside it
+     (its end to its start) carries the midpoint from above the screen to
+     below it without crossing any observed edge. A lead is observed after
+     its band (document order), so when both cross the line at once the lead
+     wins. */
   const ACT_GROUND: Record<string, string> = { 1: "graphite", 2: "paper", 3: "bronze", 4: "paper" };
-  let opening: HTMLElement | null = null;
-  const readOpening = () => {
-    if (!opening) return;
-    const act = opening.hasAttribute("data-mixed") ? opening.dataset.actTo : opening.dataset.actFrom;
-    instrument.dataset.ground = ACT_GROUND[act ?? "1"] ?? "graphite";
+  let lead: HTMLElement | null = null;
+  const readLead = () => {
+    if (!lead) return;
+    const [from, to] = (lead.dataset.ramp ?? "1-1").split("-");
+    instrument.dataset.ground = ACT_GROUND[lead.hasAttribute("data-mixed") ? to : from] ?? "graphite";
   };
-  const mixWatch = new MutationObserver((records) => {
-    if (records.some((record) => record.target === opening)) readOpening();
+  root.querySelectorAll<HTMLElement>(".tl-lead").forEach((node) => {
+    const mix = (on: boolean) => {
+      node.toggleAttribute("data-mixed", on);
+      if (node === lead) readLead();
+    };
+    const trigger = ScrollTrigger.create({
+      trigger: node,
+      start: "50% 50%",
+      end: "max",
+      onToggle: (self) => mix(self.isActive),
+    });
+    mix(trigger.isActive);
+    local.push(() => { trigger.kill(); node.removeAttribute("data-mixed"); });
   });
-  root.querySelectorAll(".tl-act").forEach((act) => mixWatch.observe(act, { attributes: true, attributeFilter: ["data-mixed"] }));
-  local.push(() => mixWatch.disconnect());
   const observer = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
       const band = entry.target as HTMLElement;
-      if (band.classList.contains("tl-act")) {
-        opening = band;
-        readOpening();
+      if (band.classList.contains("tl-lead")) {
+        lead = band;
+        readLead();
         continue;
       }
-      opening = null;
+      lead = null;
       const paper = PAPER_BANDS.some((name) => band.classList.contains(name));
       const bronze = BRONZE_BANDS.some((name) => band.classList.contains(name));
       instrument.dataset.ground = paper ? "paper" : bronze ? "bronze" : "graphite";
@@ -240,7 +254,7 @@ function setupInstrument(root: HTMLElement, local: Array<() => void>): Instrumen
       pulseTimer = window.setTimeout(() => instrument.removeAttribute("data-pulse"), 260);
     }
   }, { rootMargin: "-75% 0px -24.9% 0px", threshold: 0 });
-  root.querySelectorAll(".tl-band, .tl-act").forEach((band) => observer.observe(band));
+  root.querySelectorAll(".tl-band, .tl-lead").forEach((band) => observer.observe(band));
   local.push(() => { observer.disconnect(); window.clearTimeout(pulseTimer); });
   return { setReading };
 }
