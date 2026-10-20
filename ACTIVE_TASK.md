@@ -18,6 +18,7 @@ Azaltılmış harekette rampa statik çizilir, başlık bronz platoda sarılır.
 | --- | --- |
 | 50795c1 | Baş alanları, açılışların kaldırılması, ray aleti (ScrollTrigger), 05/08/12 düzen uyarlamaları |
 | 6506c78 | `landing-acts.spec.ts` yeniden, grid ölçümü, footer oranı, footer yakalaması, 8 golden |
+| fa58106 | Okunurluk düzeltmesi. Uzun satırların sonu header'ın altında kalıyordu. Satır artık hiç durmadan süzülüyor ve kendi zaman çizelgesi aralıklarına bağlı: ilk harf `contain 8%`'de sol kenarda, son harf `contain 78%`'de header'ın altında. Masaüstü punto 12,5vw, okuma hızı ≤ 1,01× (önce 1,6×). Sahip sabitlemeyi istemedi ("kalıp gibi"). |
 
 **Doğrulama (HEAD + değişiklikler, temiz build):**
 - kritik paket 176/176;
