@@ -146,36 +146,57 @@ test.describe("landing acts — the lead runs the ramp while it covers the scree
     }
   });
 
-  test("a line is wider than the screen and is read by scrolling: it ends with its last letter at the column's edge", async ({ page }) => {
+  test("every line is read whole inside the readable band and keeps gliding: first letter on the left edge when fully on screen, last letter in before the header, never frozen", async ({ page }) => {
     await gotoAndSettle(page, "/");
     await landingReady(page);
     test.skip(!(await scrollTimelines(page)), "no scroll-driven animations in this engine");
 
-    const line = ".tl-process > .tl-lead .tl-lead-line:last-child";
-    const overflow = await page.evaluate((sel) => {
-      const el = document.querySelector<HTMLElement>(sel);
-      const title = el?.closest<HTMLElement>(".tl-lead-title");
-      if (!el || !title) throw new Error("no line");
-      return el.scrollWidth - title.clientWidth;
-    }, line);
-    expect(overflow, "the line overflows its column").toBeGreaterThan(0);
+    const header = await page.locator("[data-fullscreen-header]").evaluate((element) => element.getBoundingClientRect().bottom);
+    const count = await page.locator(".tl-lead-line").count();
+    expect(count).toBe(LEADS.length * 2);
 
-    // Past the end of its travel (t ≥ .88 of its passage) the line's right
-    // edge sits on the title's content edge.
-    const y = await page.evaluate((sel) => {
-      const el = document.querySelector<HTMLElement>(sel)!;
-      const r = el.getBoundingClientRect();
-      const top = r.top + window.scrollY;
-      return top - (window.innerHeight - 0.93 * (window.innerHeight + r.height));
-    }, line);
-    await jumpTo(page, y);
-    const gap = await page.evaluate((sel) => {
-      const el = document.querySelector<HTMLElement>(sel)!;
-      const title = el.closest<HTMLElement>(".tl-lead-title")!;
-      const pad = parseFloat(getComputedStyle(title).paddingRight);
-      return Math.round(title.getBoundingClientRect().right - pad - el.getBoundingClientRect().right);
-    }, line);
-    expect(Math.abs(gap), "last letter at the column's edge").toBeLessThanOrEqual(2);
+    /* Scrolls line `index` to progress `p` of its `contain` range (0: its
+       bottom on the screen's bottom edge, 1: its top on the top edge) and
+       reads it. Re-measured until the position holds, since bands above may
+       render (content-visibility) and move it. */
+    const at = async (index: number, p: number) => {
+      for (let pass = 0; pass < 4; pass += 1) {
+        const y = await page.evaluate(([i, progress]) => {
+          const el = document.querySelectorAll<HTMLElement>(".tl-lead-line")[i as number];
+          const r = el.getBoundingClientRect();
+          return r.top + window.scrollY - (window.innerHeight - r.height) * (1 - (progress as number));
+        }, [index, p] as const);
+        await jumpTo(page, y);
+        const off = await page.evaluate(([i, progress]) => {
+          const r = document.querySelectorAll<HTMLElement>(".tl-lead-line")[i as number].getBoundingClientRect();
+          return Math.abs(r.top - (window.innerHeight - r.height) * (1 - (progress as number)));
+        }, [index, p] as const);
+        if (off <= 2) break;
+      }
+      return page.evaluate((i) => {
+        const el = document.querySelectorAll<HTMLElement>(".tl-lead-line")[i];
+        const title = el.closest<HTMLElement>(".tl-lead-title")!;
+        const cs = getComputedStyle(title);
+        const box = title.getBoundingClientRect();
+        const r = el.getBoundingClientRect();
+        return {
+          text: el.textContent?.trim() ?? "",
+          left: r.left, right: r.right, top: r.top,
+          colLeft: box.left + parseFloat(cs.paddingLeft),
+          colRight: box.right - parseFloat(cs.paddingRight),
+        };
+      }, index);
+    };
+
+    for (let index = 0; index < count; index += 1) {
+      const fullyIn = await at(index, 0.08);
+      expect(Math.abs(fullyIn.left - fullyIn.colLeft), `"${fullyIn.text}": first letter on the column's left edge once fully on screen`).toBeLessThanOrEqual(2);
+      const read = await at(index, 0.78);
+      expect(read.right, `"${read.text}": last letter inside the column`).toBeLessThanOrEqual(read.colRight + 1);
+      expect(read.top, `"${read.text}": read whole while still below the fixed header`).toBeGreaterThan(header + 24);
+      const after = await at(index, 0.95);
+      expect(read.left - after.left, `"${read.text}": still gliding after it has been read`).toBeGreaterThan(4);
+    }
   });
 
   test("a deep link lands at the lead's start, on the act behind it", async ({ page }) => {

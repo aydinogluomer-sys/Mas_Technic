@@ -143,10 +143,21 @@
 
 /* RUNNING — the lead is about two screens tall. While it covers the screen
    its ground runs the ramp (its own view timeline, `contain`), and each line
-   crosses the screen on its own timeline: it enters right of the column,
-   travels until its last letter meets the right edge, and is lit through
-   the middle of its passage (the reading line) and dim as it enters and
-   leaves. No script runs on scroll. */
+   glides across the screen on its own timeline, never stopping:
+
+     entering   it slides in from right of the column, dim;
+     reading    once it is fully on screen its first letter stands on the
+                column's left edge, and it travels until its last letter
+                meets the right edge — by `contain 78%`, i.e. with the line
+                still in the upper third of the screen, well below the fixed
+                header (measured 141–201px down at 390–1440 wide);
+     leaving    it keeps gliding left, slower, dimming as it exits.
+
+   The reading travel is the line's overflow over 70% of its fully-visible
+   passage. Above 1180px the maxi size is 12.5vw so that travel is at most
+   about the scroll's own speed (measured ≤ 1.01×; at 15vw the longest line
+   ran at 1.6× and its last letters were only seen under the header). No
+   script runs on scroll. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .tl-root .tl-lead {
@@ -158,15 +169,17 @@
       animation-range: contain 0% contain 100%;
     }
     .tl-root .tl-lead-title { row-gap: 55svh; font-size: var(--tl-type-lead); }
-    /* Off screen a line RESTS where its travel ends — right-aligned, its
-       overflow clipped on the left inside its own column — and fully opaque.
-       Nothing then hangs past the screen's right edge while the line is not
-       being read (axe measured a white ground for text left there), and the
-       line's contrast at rest is its ink's. Both animations have no fill:
-       the travel takes over at the edge of the screen (cover 0%, the line
-       just below it, where the jump to the start cannot be seen), holds,
-       runs through the middle of the passage, and holds again; the reading
-       dim exists only while the line crosses the edges. */
+    @media (min-width: 1181px) {
+      .tl-root .tl-lead-title { font-size: var(--tl-type-lead-wide); }
+    }
+    /* Off screen a line RESTS where its reading travel ends — right-aligned,
+       its overflow clipped on the left inside its own column — and fully
+       opaque. Nothing then hangs past the screen's right edge while the line
+       is not being read (axe measured a white ground for text left there),
+       and the line's contrast at rest is its ink's. Both animations have no
+       fill: the glide takes over at the screen's edge (the line just below
+       it, where the jump cannot be seen) and hands back once the line has
+       left it; the reading dim exists only while the line crosses the edges. */
     .tl-root .tl-lead-line {
       width: max-content;
       white-space: nowrap;
@@ -185,13 +198,19 @@
   75% { background-color: var(--lead-3); }
   100% { background-color: var(--lead-4); color: var(--lead-to-ink); }
 }
+/* Keyframes on the line's own timeline ranges, so the reading travel is tied
+   to "fully on screen", not to a share of the whole passage. */
 @keyframes tl-lead-drift {
-  0%, 12% { transform: translateX(35cqw); }
-  88%, 100% { transform: translateX(min(0px, calc(100cqw - 100%))); }
+  entry 0% { transform: translateX(12cqw); }
+  contain 8% { transform: translateX(0px); }
+  contain 78% { transform: translateX(min(0px, calc(100cqw - 100%))); }
+  exit 100% { transform: translateX(calc(min(0px, calc(100cqw - 100%)) - 10cqw)); }
 }
 @keyframes tl-lead-read {
-  0%, 100% { opacity: .22; }
-  10%, 90% { opacity: 1; }
+  entry 0% { opacity: .22; }
+  entry 100% { opacity: 1; }
+  exit 0% { opacity: 1; }
+  exit 100% { opacity: .22; }
 }
 
 /* THE RAIL INDEX over a lead sits at the band's top, i.e. always on the
