@@ -88,20 +88,17 @@
    with the same row rhythm, so the strip reads as one set. */
 .shell-root .tl-quality-strip > .tl-cert {
   display: grid;
-  /* Revision 4: every row is fixed — code, title (2 lines), subtitle (4
-     lines, the capitalised KALİTE DOSYASI list is the longest), the document
-     frame (one height) and the footer (2 lines) — so the six cards are the
-     same box, the same frame and the same rhythm whatever their copy. */
-  grid-template-rows:
-    auto
-    calc(2 * 1.25 * 14px)
-    calc(4 * 1.55 * 11px + 8px)
-    var(--tl-cert-doc-h)
-    calc(2 * 1.4 * 10px + var(--tl-s3));
+  /* The five rows (code, title, subtitle, document frame, footer) are the
+     STRIP's rows: each is as tall as the longest copy in its row of cards, so
+     the frames still line up and no copy runs into the frame. Fixed heights
+     here overlapped the footer by the frame's own margin at every width and
+     hid the end of Q-06's list behind its frame on a phone. */
+  grid-row: span 5;
+  grid-template-rows: subgrid;
   --tl-cert-doc-h: 104px;
   align-items: start;
   justify-items: stretch;
-  min-height: 300px;
+  min-height: 0;
   gap: 0;
   padding: var(--tl-s4);
   text-align: left;
