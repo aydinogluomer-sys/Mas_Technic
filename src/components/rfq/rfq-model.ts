@@ -1,6 +1,6 @@
 import { MINIMUM_TOLERANCE } from "@/content/claims";
 import { materialCategories, materialsData } from "@/data/materialsData";
-import { CAD_ACCEPTED_EXTENSIONS, CAD_MAX_FILE_SIZE } from "@/utils/cadFiles";
+import { CAD_ACCEPTED_EXTENSIONS, CAD_MAX_FILE_SIZE, type CadExtension } from "@/utils/cadFiles";
 
 /* ══════════════════════════════════════════════════════════════════════════
    RFQ MODEL — the choices the form offers and the record it sends
@@ -43,17 +43,23 @@ import { CAD_ACCEPTED_EXTENSIONS, CAD_MAX_FILE_SIZE } from "@/utils/cadFiles";
 
 export type Dimensions = { x: number; y: number; z: number };
 
-/** The formats the CAD viewer can actually draw. The rest are accepted for
- *  quoting but have no preview, and the page says so rather than mounting an
- *  empty stage. */
-export type CadPreviewKind = "stl" | "obj" | "step";
+/** How the CAD viewer reads each accepted format. Every accepted format has a
+ *  reader: STEP and IGES are tessellated by OCCT, the mesh formats by three's
+ *  loaders. The record is keyed by the validator's own list, so a format added
+ *  there without a reader here is a type error. */
+export type CadPreviewKind = "stl" | "obj" | "3mf" | "step" | "iges";
 
-export function cadPreviewKind(extension: string): CadPreviewKind | null {
-  if (extension === "stl") return "stl";
-  if (extension === "obj") return "obj";
-  if (extension === "step" || extension === "stp") return "step";
-  return null;
-}
+const PREVIEW_KIND: Record<CadExtension, CadPreviewKind> = {
+  step: "step",
+  stp: "step",
+  iges: "iges",
+  igs: "iges",
+  stl: "stl",
+  obj: "obj",
+  "3mf": "3mf",
+};
+
+export const cadPreviewKind = (extension: CadExtension): CadPreviewKind => PREVIEW_KIND[extension];
 
 /* ── Options ──────────────────────────────────────────────────────────── */
 

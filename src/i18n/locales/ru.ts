@@ -638,7 +638,27 @@ const dictionary: Record<string, string> = {
   "Parça üzerinde planlanan takım yolu": "Траектория инструмента, запланированная по детали",
   "Kesici takımın parçayı işlemesi": "Режущий инструмент обрабатывает деталь",
   "Ölçüm probunun datum yüzeyine teması": "Измерительный щуп касается базовой поверхности",
-  "Pafta dışı": "Вне комплекта"
+  "Pafta dışı": "Вне комплекта",
+  "Çizim kipi": "Режим отображения",
+  "ÇİZİM": "ЧЕРТЁЖ",
+  "ÇELİK": "СТАЛЬ",
+  "Görünüş": "Вид",
+  "İZO": "ИЗО",
+  "ÖN": "СПЕРЕДИ",
+  "ÜST": "СВЕРХУ",
+  "YAN": "СБОКУ",
+  "Kesit": "Разрез",
+  "KESİT A-A": "РАЗРЕЗ А-А",
+  "Kesit derinliği": "Глубина разреза",
+  "IGES ÇÖZÜMLENİYOR": "РАЗБОР IGES",
+  "MODEL OKUNUYOR": "ЧТЕНИЕ МОДЕЛИ",
+  "Dosya tarayıcıda okunuyor.": "Файл читается в браузере.",
+  "SINIRLAYICI KUTU": "ГАБАРИТЫ",
+  "HACİM": "ОБЪЁМ",
+  "AÇIK YÜZEY — ÖLÇÜLMEDİ": "ОТКРЫТАЯ ПОВЕРХНОСТЬ — НЕ ИЗМЕРЕНО",
+  "YÜZEY ALANI": "ПЛОЩАДЬ ПОВЕРХНОСТИ",
+  "ÜÇGEN": "ТРЕУГОЛЬНИКИ",
+  "Bu biçim birim taşımaz; değerler mm kabul edilir.": "Этот формат не содержит единиц; значения считаются в мм."
 };
 
 export default dictionary;

@@ -146,7 +146,7 @@ export function RfqUploadStep({
         />
       )}
 
-      {selection && selection.previewKind && !previewOpen && (
+      {selection && !previewOpen && (
         <div className="shell-state-actions">
           <ShellAction variant="ghost" onClick={onOpenPreview}>
             3B önizlemeyi aç
@@ -157,20 +157,7 @@ export function RfqUploadStep({
         </div>
       )}
 
-      {selection && !selection.previewKind && (
-        <ShellNotice
-          tone="note"
-          label={t("ÖNİZLEME YOK")}
-          title={`${selection.extension.toUpperCase()} için tarayıcı önizlemesi bulunmuyor`}
-        >
-          <p>
-            Dosya teklif talebine eklenir ve mühendislerimiz kendi CAD yazılımlarında açar. Tarayıcıda
-            görüntüleme yalnızca STEP, STP, STL ve OBJ dosyaları için çalışır.
-          </p>
-        </ShellNotice>
-      )}
-
-      {selection && selection.previewKind && previewOpen && (
+      {selection && previewOpen && (
         <CadStageHost
           file={selection.file}
           kind={selection.previewKind}

@@ -638,7 +638,27 @@ const dictionary: Record<string, string> = {
   "Parça üzerinde planlanan takım yolu": "在零件上规划的刀具路径",
   "Kesici takımın parçayı işlemesi": "刀具正在加工零件",
   "Ölçüm probunun datum yüzeyine teması": "测头接触基准面",
-  "Pafta dışı": "图纸集之外"
+  "Pafta dışı": "图纸集之外",
+  "Çizim kipi": "显示模式",
+  "ÇİZİM": "图纸",
+  "ÇELİK": "钢材",
+  "Görünüş": "视图",
+  "İZO": "等轴",
+  "ÖN": "前视",
+  "ÜST": "俯视",
+  "YAN": "侧视",
+  "Kesit": "剖面",
+  "KESİT A-A": "剖面 A-A",
+  "Kesit derinliği": "剖切深度",
+  "IGES ÇÖZÜMLENİYOR": "正在解析 IGES",
+  "MODEL OKUNUYOR": "正在读取模型",
+  "Dosya tarayıcıda okunuyor.": "正在浏览器中读取文件。",
+  "SINIRLAYICI KUTU": "包围盒",
+  "HACİM": "体积",
+  "AÇIK YÜZEY — ÖLÇÜLMEDİ": "开放曲面 — 未测量",
+  "YÜZEY ALANI": "表面积",
+  "ÜÇGEN": "三角面",
+  "Bu biçim birim taşımaz; değerler mm kabul edilir.": "该格式不含单位；数值按毫米读取。"
 };
 
 export default dictionary;

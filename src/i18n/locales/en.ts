@@ -638,7 +638,27 @@ const dictionary: Record<string, string> = {
   "Parça üzerinde planlanan takım yolu": "The toolpath planned over the part",
   "Kesici takımın parçayı işlemesi": "The cutting tool machining the part",
   "Ölçüm probunun datum yüzeyine teması": "The measuring probe touching the datum face",
-  "Pafta dışı": "Outside the set"
+  "Pafta dışı": "Outside the set",
+  "Çizim kipi": "Drawing mode",
+  "ÇİZİM": "DRAWING",
+  "ÇELİK": "STEEL",
+  "Görünüş": "View",
+  "İZO": "ISO",
+  "ÖN": "FRONT",
+  "ÜST": "TOP",
+  "YAN": "SIDE",
+  "Kesit": "Section",
+  "KESİT A-A": "SECTION A-A",
+  "Kesit derinliği": "Section depth",
+  "IGES ÇÖZÜMLENİYOR": "PARSING IGES",
+  "MODEL OKUNUYOR": "READING MODEL",
+  "Dosya tarayıcıda okunuyor.": "The file is being read in your browser.",
+  "SINIRLAYICI KUTU": "BOUNDING BOX",
+  "HACİM": "VOLUME",
+  "AÇIK YÜZEY — ÖLÇÜLMEDİ": "OPEN SURFACE — NOT MEASURED",
+  "YÜZEY ALANI": "SURFACE AREA",
+  "ÜÇGEN": "TRIANGLES",
+  "Bu biçim birim taşımaz; değerler mm kabul edilir.": "This format carries no units; values are read as mm."
 };
 
 export default dictionary;

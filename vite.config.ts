@@ -99,6 +99,10 @@ export default defineConfig(({ mode }) => ({
              landing's opt-in section stage. Unnamed, Rollup folded it into
              whichever chunk imported it first, so a second importer would have
              shipped a second copy, and no budget could address it by name. */
+          /* The 3MF reader and its unzip are reached only through a dynamic
+             import when a .3mf is opened; inside vendor-three they cost every
+             three user ~7 KB gz. */
+          if (/\/node_modules\/three\/examples\/jsm\/(loaders\/3MFLoader|libs\/fflate)/.test(moduleId)) return "vendor-three-3mf";
           if (moduleId.includes("/node_modules/three/")) return "vendor-three";
           if (/\/node_modules\/(react|react-dom|scheduler)\//.test(moduleId)) return "vendor-react";
           // xlsx-js-style intentionally NOT chunked here — loaded via dynamic
