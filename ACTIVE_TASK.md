@@ -3,7 +3,34 @@
 
 ---
 
-## Aktif Program — Uzayan Bantlar (2026-10-19)
+## Aktif Program — Üç İmza (2026-10-21)
+**Branch:** `claude/uc-imza` (`claude/uzayan-bantlar` 5cfca46'dan) · plan: `docs/landing-redesign/13-uc-imza-plani.md`
+(sahibin izlenmeyen klasöründe) · kaynak: Gemini önerisi; sahip "bana sorma, ne öneriyorsun" → kararlar planda → "uygula".
+
+Sıra:
+1. 10 düzeltmesi ✅
+2. Gerçek Lighthouse ✅
+3. Sizin parçanız ✅
+4. Performans — sıradaki
+5. İç sayfalar (ayrı plan)
+6. Hero'da 3B A-A (bayrak arkasında, 4'ten sonra)
+
+Yapılmayanlar: 09 nokta bulutu, ses, ham kütükten talaş, Rust.
+
+| Commit | Kapsam |
+| --- | --- |
+| 16de09d | 10 kalite kartları şeridin satırlarını paylaşıyor (subgrid). Belge çerçevesi alt etikete 8 px binmiyor; Q-06 telefonda tam okunuyor. 4 landing golden'ı. |
+| 616f74e | `reports/performance/lighthouse-2026-10-21.md`: Lighthouse 13.5.0, üç koşunun medyanı. Masaüstü 64, mobil 62, CLS 0. En büyük maliyet stil/yerleşim. Makinenin CPU puanı ≈580, mutlak değerler karamsar. |
+| 446e80a | `/teklif-al` önizlemesi pafta diline geçti. Yedi formatın hepsi önizleniyor (IGES: OCCT, 3MF: three). İzo/ön/üst/yan görünüşler, mürekkep kenarlar, çelik kipi. Taşınabilir A-A kesiti: stencil kapak, 45° tarama. Başlık bloğunda kutu, alan, üçgen ve kapalı yüzeyde hacim. 3MF okuyucusu ayrı parça; `vendor-three` aynı boyutta. |
+
+**Doğrulama (temiz snapshot build):**
+- 16de09d: hedefli landing testleri 54 geçti, 2 beklenen atlama; landing golden'ları 4/4.
+- 446e80a: CAD önizleme + RFQ formu testleri desktop-1280 ve mobile-375'te 38 geçti (10 telefon WebGL atlaması); son build'de tekrar 22/22.
+- `check-landing-bundle` geçti, `claims-gate` geçti. tsc yalnızca bilinen `/admin/WBSView.tsx` hatasını veriyor.
+
+**Sahibe ait yeni konu:** 10'daki Q-03 "OHSAS 18001" standardı 2021'de geri çekildi, yerini ISO 45001 aldı. Belge geçerliyse bile jüri ve müşteri eski bir standart görür. `USER_INPUTS.md` / `claims.ts` sahibin kararı; dokunulmadı.
+
+## Önceki Program — Uzayan Bantlar (2026-10-19)
 **Branch:** `claude/uzayan-bantlar` (`claude/perde-yapisi` b3fbf8f'den) · plan ve prototip:
 `docs/landing-redesign/12-uzayan-bantlar-plani.md`, `12-uzayan-bantlar-prototip.html` (sahibin izlenmeyen
 klasöründe) · sahip talimatı: "A ile B'yi harmanla … mevcut bölümler uzasın" → "uygula".
