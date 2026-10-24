@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { ShellBand } from "./ShellBand";
 import { ShellMetaRow } from "./ShellPrimitives";
@@ -282,11 +283,20 @@ export type ShellRunItem = {
   action?: ReactNode;
 };
 
-export function ShellRun({ items, ariaLabel }: { items: ShellRunItem[]; ariaLabel?: string }) {
+export function ShellRun({
+  items,
+  ariaLabel,
+  flow = false,
+}: {
+  items: ShellRunItem[];
+  ariaLabel?: string;
+  /** A sequence of operations: drawn step by step in reading order (`shell-moments.css`). */
+  flow?: boolean;
+}) {
   return (
-    <ol className="shell-run" aria-label={ariaLabel}>
+    <ol className="shell-run" aria-label={ariaLabel} data-flow={flow ? "" : undefined}>
       {items.map((item, i) => (
-        <li key={item.title + i}>
+        <li key={item.title + i} style={flow ? ({ "--i": i } as CSSProperties) : undefined}>
           <span className="shell-run-no" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
           <span className="shell-run-title">{item.title}</span>
           {item.detail && <span className="shell-run-detail">{item.detail}</span>}
@@ -323,10 +333,78 @@ export function ShellTagRow({ items, ariaLabel }: { items: string[]; ariaLabel?:
    were cut off by `overflow:hidden`, and being clipped it never intersected,
    so its reveal never fired either. A plate whose only child is the image can
    never do that, at any viewport, to any caption length. */
+/* ── Plate signatures ─────────────────────────────────────────────────────
+   Each menu family reads its plate the way its own work reads a part, in the
+   landing's drawing language (`shell-moments.css`): a service is cut along a
+   TOOLPATH, a capability is measured by a SCAN, a sector is opened by the A-A
+   SECTION, a company page is set in a drawn SHEET frame. The line crosses the
+   plate on the plate's own view timeline; at rest (reduced motion, engines
+   without scroll timelines) it is drawn halfway or whole. Paint only:
+   `aria-hidden`, no pointer events, no claims — the labels are drawing words. */
+export type PlateSignature = "toolpath" | "scan" | "section" | "frame";
+
+const SIGNATURE_LABEL: Record<PlateSignature, string> = {
+  toolpath: "TAKIM YOLU",
+  scan: "TARAMA",
+  section: "KESİT A-A",
+  frame: "PAFTA",
+};
+
+/** Ten raster passes, each drawn on its own tenth of the plate's passage. */
+const TOOLPATH_PASSES = Array.from({ length: 10 }, (_, index) => index);
+
+function PlateSignatureLayer({ kind }: { kind: PlateSignature }) {
+  const { t } = useTranslation();
+  const label = <span className="shell-sig-label">{t(SIGNATURE_LABEL[kind])}</span>;
+  return (
+    <div className="shell-sig" data-sig={kind} aria-hidden="true">
+      {(kind === "scan" || kind === "section") && (
+        <div className="shell-sig-sweep">
+          <div className="shell-sig-pass" />
+          {label}
+        </div>
+      )}
+      {kind === "toolpath" && (
+        <>
+          {/* Even passes run right, odd passes come back (`data-back`); each
+              pass but the last ends in its step-over to the next. */}
+          {TOOLPATH_PASSES.map((pass) => (
+            <i
+              key={pass}
+              className="shell-sig-pass-row"
+              data-back={pass % 2 === 1 ? "" : undefined}
+              style={{ "--i": pass } as CSSProperties}
+            />
+          ))}
+          {TOOLPATH_PASSES.slice(0, -1).map((pass) => (
+            <i
+              key={`step-${pass}`}
+              className="shell-sig-step"
+              data-back={pass % 2 === 1 ? "" : undefined}
+              style={{ "--i": pass } as CSSProperties}
+            />
+          ))}
+          {label}
+        </>
+      )}
+      {kind === "frame" && (
+        <>
+          <i className="shell-sig-edge" data-edge="top" />
+          <i className="shell-sig-edge" data-edge="right" />
+          <i className="shell-sig-edge" data-edge="bottom" />
+          <i className="shell-sig-edge" data-edge="left" />
+          {label}
+        </>
+      )}
+    </div>
+  );
+}
+
 export function ShellPlate({
   media,
   plate,
   caption,
+  signature,
   style,
 }: {
   /** The image element. Usually a `motion.img` so the page owns its parallax. */
@@ -335,12 +413,15 @@ export function ShellPlate({
   plate?: string;
   /** One line of description under the frame. Never inside it. */
   caption?: string;
+  /** The menu family's reading of the plate. */
+  signature?: PlateSignature;
   style?: CSSProperties;
 }) {
   return (
     <figure className="shell-plate" style={style}>
-      <div className="shell-plate-frame">
+      <div className="shell-plate-frame" data-sig={signature}>
         {media}
+        {signature && <PlateSignatureLayer kind={signature} />}
         <span className="shell-plate-tick" data-corner="tl" aria-hidden="true" />
         <span className="shell-plate-tick" data-corner="tr" aria-hidden="true" />
         <span className="shell-plate-tick" data-corner="bl" aria-hidden="true" />

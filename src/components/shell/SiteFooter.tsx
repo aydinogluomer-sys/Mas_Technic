@@ -185,11 +185,10 @@ export function SiteFooter({ no = "14", label = "FOOTER" }: { no?: string; label
         data-sheet-no="14"
         ariaLabel="Site altbilgisi"
       >
-        {/* On `/` the closing statement is the footer's lead: the sheet's
-            last act change (paper → graphite) runs through it instead of
-            meeting the footer at a hard edge (`landing-acts.css`). Every
-            other page keeps the statement in the conversion row below. */}
-        {isLanding && <BandLead as="p" ramp="4-1" first="Toleransı siz yazın," second="gerisini ölçelim." />}
+        {/* The closing statement is the footer's lead on every page: the last
+            change of ground (paper → graphite) runs through it instead of
+            meeting the footer at a hard edge (`band-lead.css`). */}
+        <BandLead as="p" ramp="4-1" first="Toleransı siz yazın," second="gerisini ölçelim." />
         {/* The subgrid is attached by class in `shell.css`, never in markup —
             a band body does not get to half-adopt the master grid. */}
         <div className="tl-footer-body">
@@ -201,11 +200,6 @@ export function SiteFooter({ no = "14", label = "FOOTER" }: { no?: string; label
           <div className="shell-footer-conversion">
             <div className="shell-footer-journal" data-footer-newsletter>
               <span className="shell-eyebrow">{t("SONRAKİ ADIM")}</span>
-              {!isLanding && (
-                <p className="pl-close-statement">
-                  {t("Toleransı siz yazın,")} <em>{t("gerisini ölçelim.")}</em>
-                </p>
-              )}
               <Link to="/blog">
                 {t("Yazıları incele")}
                 <ArrowRight aria-hidden="true" />

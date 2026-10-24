@@ -6,11 +6,14 @@ import {
   ShellIndexList,
   ShellNextStep,
   ShellPageHero,
+  ShellPlate,
   ShellSurfaceBand,
   ShellTitleBlock,
 } from "@/components/shell";
 import { categoryPages, type CategoryPageData } from "@/data/categoryPages";
 import { getPageBySlug } from "@/data/servicePages";
+import { coverSizes } from "@/components/BlurImage";
+import { PLATE_FULL_WIDTHS, PLATE_IMAGE_HEIGHT, PLATE_POSITION, plateImageFor } from "@/components/shell/plate-images";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { MINIMUM_TOLERANCE, QUOTE_RESPONSE_TIME, publishableSpecValues } from "@/content/claims";
 
@@ -71,9 +74,9 @@ import { MINIMUM_TOLERANCE, QUOTE_RESPONSE_TIME, publishableSpecValues } from "@
    ══════════════════════════════════════════════════════════════════════════ */
 
 const FAMILY = {
-  hizmetler: { label: "Hizmetler", rail: { no: "03", label: "HİZMET" } },
-  kabiliyetler: { label: "Kabiliyetler", rail: { no: "04", label: "KABİLİYET" } },
-  endustriyel: { label: "Endüstriyel", rail: { no: "05", label: "SEKTÖR" } },
+  hizmetler: { label: "Hizmetler", rail: { no: "03", label: "HİZMET" }, signature: "toolpath" },
+  kabiliyetler: { label: "Kabiliyetler", rail: { no: "04", label: "KABİLİYET" }, signature: "scan" },
+  endustriyel: { label: "Endüstriyel", rail: { no: "05", label: "SEKTÖR" }, signature: "section" },
 } as const;
 
 /** Up to two PUBLISHABLE measured facts belonging to the entry itself. */
@@ -154,6 +157,11 @@ export const CategoryPage = () => {
     (item) => item.prefix === prefix && item.slug !== category.slug,
   );
 
+  const plateKey = category.links
+    .map((link) => getPageBySlug(link.path.split("/").filter(Boolean).pop() ?? "")?.heroImage)
+    .find(Boolean);
+  const plateImage = plateImageFor(plateKey, prefix);
+
   return (
     <PageShell surface="graphite" rail={family.rail}>
       <ShellPageHero
@@ -184,7 +192,30 @@ export const CategoryPage = () => {
         }
       />
 
-      <ShellSurfaceBand no="02" label="İÇİNDEKİLER" labelledBy="kategori-icindekiler">
+      <ShellSurfaceBand no="02" label="İÇİNDEKİLER" labelledBy="kategori-icindekiler" className="shell-opens-plate">
+        {/* The category's plate is its first entry's own picture, read with
+            the family's signature; decorative (`alt=""`), as on the detail
+            pages, because the title above already names the subject. */}
+        <div className="shell-span-full">
+          <ShellPlate
+            plate={`PLAKA · ${category.title.toLocaleUpperCase("tr")}`}
+            caption={family.label}
+            signature={family.signature}
+            media={
+              <img
+                src={plateImage.src}
+                srcSet={plateImage.srcSet}
+                sizes={coverSizes(plateImage.width / plateImage.height, PLATE_IMAGE_HEIGHT, PLATE_FULL_WIDTHS)}
+                width={plateImage.width}
+                height={plateImage.height}
+                alt=""
+                loading="eager"
+                decoding="async"
+                style={{ objectPosition: plateKey ? PLATE_POSITION[plateKey] : undefined }}
+              />
+            }
+          />
+        </div>
         <div className="shell-span-read">
           <ShellTitleBlock
             id="kategori-icindekiler"

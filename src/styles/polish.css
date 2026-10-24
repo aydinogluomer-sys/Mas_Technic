@@ -399,15 +399,6 @@
   gap: var(--tl-s5);
   padding: clamp(56px, 8vw, 128px) var(--pl-gutter) clamp(40px, 5vw, 72px);
 }
-.pl-close-statement {
-  margin: 0;
-  max-width: 13ch;
-  color: var(--tl-white);
-  font: 400 clamp(44px, 6.2vw, 112px)/.96 var(--tl-font-serif);
-  letter-spacing: -.035em;
-  text-wrap: balance;
-}
-.pl-close-statement em { color: var(--tl-bronze-light); font-style: italic; }
 .shell-root .shell-footer-journal a { font-size: 13px; letter-spacing: .02em; }
 .shell-root .shell-footer-actions {
   grid-column: 9 / -1;
@@ -479,7 +470,6 @@
   .shell-root .shell-footer-actions > a { flex: 1 1 240px; }
 }
 @media (max-width: 767px) {
-  .pl-close-statement { font-size: clamp(38px, 11vw, 56px); }
   .shell-root .tl-footer-brand { padding-block: var(--tl-s6) var(--tl-s5); }
 }
 @media (prefers-reduced-motion: reduce) {

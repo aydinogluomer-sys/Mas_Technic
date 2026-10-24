@@ -233,6 +233,7 @@ export const BlogDetail = () => {
             <ShellPlate
               plate="PLAKA 01"
               caption={post.imageCaption}
+              signature="frame"
               media={
                 /* The route's first picture: eager, no `fetchpriority` (Phase 12 owns LCP). */
                 plate ? (

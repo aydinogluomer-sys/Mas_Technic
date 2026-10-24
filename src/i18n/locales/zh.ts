@@ -658,7 +658,9 @@ const dictionary: Record<string, string> = {
   "AÇIK YÜZEY — ÖLÇÜLMEDİ": "开放曲面 — 未测量",
   "YÜZEY ALANI": "表面积",
   "ÜÇGEN": "三角面",
-  "Bu biçim birim taşımaz; değerler mm kabul edilir.": "该格式不含单位；数值按毫米读取。"
+  "Bu biçim birim taşımaz; değerler mm kabul edilir.": "该格式不含单位；数值按毫米读取。",
+  "TAKIM YOLU": "刀具路径",
+  "TARAMA": "扫描"
 };
 
 export default dictionary;

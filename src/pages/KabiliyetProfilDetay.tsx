@@ -169,6 +169,7 @@ export const KabiliyetProfilDetay = () => {
           <ShellPlate
             plate="PLAKA 01"
             caption={figure.alt}
+            signature="frame"
             media={
               /* The route's first picture: eager, no `fetchpriority` (Phase 12 owns LCP). */
               /* PHASE 10-3 — the description is the visible figcaption

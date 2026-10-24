@@ -658,7 +658,9 @@ const dictionary: Record<string, string> = {
   "AÇIK YÜZEY — ÖLÇÜLMEDİ": "OFFENE FLÄCHE — NICHT GEMESSEN",
   "YÜZEY ALANI": "OBERFLÄCHE",
   "ÜÇGEN": "DREIECKE",
-  "Bu biçim birim taşımaz; değerler mm kabul edilir.": "Dieses Format enthält keine Einheiten; Werte werden als mm gelesen."
+  "Bu biçim birim taşımaz; değerler mm kabul edilir.": "Dieses Format enthält keine Einheiten; Werte werden als mm gelesen.",
+  "TAKIM YOLU": "WERKZEUGBAHN",
+  "TARAMA": "ABTASTUNG"
 };
 
 export default dictionary;

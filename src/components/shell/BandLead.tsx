@@ -1,8 +1,10 @@
 import { useTranslation } from "react-i18next";
+import "@/styles/band-lead.css";
 
 /* ══════════════════════════════════════════════════════════════════════════
    BAND LEAD — a band's own heading, read across the screen while the band's
-   ground arrives (`src/styles/landing-acts.css`, landing only)
+   ground arrives (`src/styles/band-lead.css`; the footer's lead is on every
+   page that has the site footer)
 
    The landing reads in four acts. The band that opens an act does not get a
    separate interstitial in front of it (those were sheets outside the
