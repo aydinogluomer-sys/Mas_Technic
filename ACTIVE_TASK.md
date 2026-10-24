@@ -28,6 +28,32 @@ Yapılmayanlar: 09 nokta bulutu, ses, ham kütükten talaş, Rust.
 - 446e80a: CAD önizleme + RFQ formu testleri desktop-1280 ve mobile-375'te 38 geçti (10 telefon WebGL atlaması); son build'de tekrar 22/22.
 - `check-landing-bundle` geçti, `claims-gate` geçti. tsc yalnızca bilinen `/admin/WBSView.tsx` hatasını veriyor.
 
+### İç sayfalar — landing dili + bölüme göre imza (2026-10-24)
+Sahip: "asıl amacım Hizmetler, Kabiliyetler, Endüstriyel ve Kurumsal altındaki tüm sayfalarda değişiklik olması idi". Plan: `docs/landing-redesign/14-ic-sayfalar-plani.md`. İki ortak şablon (`ServiceDetail` ~49 rota, `CategoryPage` 15 rota) ve ortak kabuk değişti; bütün iç sayfalar birlikte etkilendi.
+
+**Ortak**
+- **Alt bilgi açılışı:** "Toleransı siz yazın, gerisini ölçelim." landing'deki maksi rampayla açılıyor. Stiller `band-lead.css`'e taşındı; landing'de değişiklik yok.
+- **Başlık sonrası rampa:** grafit başlıktan sonraki ilk kâğıt bant sıcak rampayla başlıyor. Plakayla açılıyorsa plaka iki zemin arasında köprü oluyor.
+
+**Bölüm imzaları** (Gemini fikri → landing dili; plakada, kaydırmaya bağlı, saf CSS)
+
+| Bölüm | İmza | Plakada ne oluyor |
+|---|---|---|
+| Hizmetler | TAKIM YOLU | Zikzak pasolar çiziliyor |
+| Kabiliyetler | TARAMA | Geçilen yer gri ton + ölçü ızgarası + prob noktaları |
+| Endüstriyel | KESİT A-A | Negatif (X-ray) görünüm + 45° tarama şeridi |
+| Kurumsal | PAFTA | Blog, Blog yazısı ve Kabiliyet profilinde çerçeve kalemle çiziliyor |
+
+**Ek olarak**
+- Kategori sayfaları ilk girdilerinin görseliyle bir plaka kazandı.
+- Detay sayfalarının süreç adımları okuma sırasıyla çiziliyor.
+
+**Doğrulama** (temiz snapshot)
+- **Testler:** kritik 176/176; kabuk erişilebilirlik (94 rota, axe) 23/23; kontrast ve tablo erişimi geçti; yeni `e2e/inner-pages-moments.spec.ts` 23/23.
+- **Golden'lar:** 45 iç sayfa golden'ı yeniden alındı ve dört genişlikte incelendi. Alt bilgi yakalamaları artık sabit menüyü gizliyor.
+- **Kapılar:** landing bütçesi 164,6/172 KiB gz; iddia kapısı geçti.
+- **Performans:** `reports/performance/inner-pages-2026-10-24.md`. Stil hesabı ~+60 ms; gerisi bu makinenin gürültüsü içinde.
+
 **Sahibe ait yeni konu:** 10'daki Q-03 "OHSAS 18001" standardı 2021'de geri çekildi, yerini ISO 45001 aldı. Belge geçerliyse bile jüri ve müşteri eski bir standart görür. `USER_INPUTS.md` / `claims.ts` sahibin kararı; dokunulmadı.
 
 ## Önceki Program — Uzayan Bantlar (2026-10-19)
