@@ -65,7 +65,7 @@ export const categoryPages: CategoryPageData[] = [
       { label: "Insert Uygulama", path: "/hizmetler/insert-uygulama", description: "Ultrasonik ve ısıl insert yerleştirme." },
       { label: "Mekanik Montaj", path: "/hizmetler/mekanik-montaj", description: "Alt montaj ve komple ürün montajı." },
       { label: "Kitting & Paketleme", path: "/hizmetler/kitting-paketleme", description: "Kit hazırlama ve özel paketleme çözümleri." },
-      { label: "Kaynaklı İmalat", path: "/hizmetler/kaynakli-imalat", description: "TIG, MIG ve lazer kaynak uygulamaları." },
+      { label: "Kaynaklı İmalat", path: "/hizmetler/kaynakli-imalat", description: "TIG, MIG/MAG ve direnç kaynağı; yazılı prosedür ve tahribatsız muayene." },
     ],
   },
   // ── Kabiliyetler ──
@@ -105,7 +105,7 @@ export const categoryPages: CategoryPageData[] = [
     title: "Prototipten Seri Üretime",
     description: "Tek parçadan binlerce adede kadar esnek üretim kapasitesi.",
     links: [
-      { label: "Düşük Hacimli Üretim", path: "/kabiliyetler/dusuk-hacimli-uretim", description: "1-100 adet prototip ve küçük seri üretim." },
+      { label: "Düşük Hacimli Üretim", path: "/kabiliyetler/dusuk-hacimli-uretim", description: "3D baskı, silikon kalıp, alüminyum kalıp ve CNC ile düşük hacimli üretim." },
       { label: "Seri İmalat", path: "/kabiliyetler/seri-imalat", description: "Tekrarlanabilir kurulum ve kontrol planı ile seri imalat." },
     ],
   },
@@ -161,7 +161,7 @@ export const categoryPages: CategoryPageData[] = [
     description: "Prototipten seri üretime, küçük partilerden büyük siparişlere esnek üretim.",
     links: [
       { label: "Prototip Üretim", path: "/endustriyel/prototip-uretim", description: "Hızlı prototipleme ile ürün doğrulama." },
-      { label: "Küçük Seri", path: "/endustriyel/kucuk-seri", description: "10-100 adet küçük parti üretim." },
+      { label: "Küçük Seri", path: "/endustriyel/kucuk-seri", description: "Prototipten küçük seriye geçiş: CNC, alüminyum kalıp ve silikon kalıp." },
       { label: "Seri Üretim", path: "/endustriyel/seri-uretim", description: "Kontrol planına bağlı, tekrarlanabilir seri üretim." },
       { label: "Özel Projeler", path: "/endustriyel/ozel-projeler", description: "Müşteriye özel mühendislik çözümleri." },
     ],

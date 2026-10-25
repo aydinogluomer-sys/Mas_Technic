@@ -572,7 +572,9 @@ const WITHHELD_SPEC_CLASSES: readonly RegExp[] = [
   /kapasite|hacim|ciro|üretim adedi/i,
   /* Company scale. §D TEAM_SIZE / MACHINE_COUNT / FACILITY_SIZE. */
   /\b(?:tezgah|tezgâh|makine|işleme merkezi|mühendis|teknisyen|personel|çalışan|operatör|müşteri|vardiya)\b/i,
-  /\bm²|\bm2\b|metrekare/i,
+  /* An area needs its number, as in `claims-gate.mjs`: a bare `\bm2\b` also
+     withheld the metric thread "M2-M12" (insert-uygulama). */
+  /\d[\d.,]*\s?(?:m²|m2\b)|metrekare/i,
   /* Stock and warehouse TONNAGE — the same disclosure `claims-gate.mjs`
      already refuses in the source, and qualified the same way it is there.
      PHASE 07 CORRECTION #2 — H6. Unqualified, this suppressed
@@ -647,14 +649,27 @@ const PUBLISHABLE_SPEC_CLASSES: readonly RegExp[] = [
 ];
 
 /**
+ * Is this `technicalSpecs` row in a class §0/§D withholds, on ANY surface?
+ *
+ * A detail page prints its whole specification sheet, so it cannot use the
+ * listing allowlist below (that would drop process rows such as "Kontrol =
+ * Kontrol planına göre", which are not claims). It must still never print a
+ * withheld class: `src/pages/ServiceDetail.tsx` filters with this.
+ */
+export function isWithheldSpec(spec: { label: string; value: string }): boolean {
+  const subject = `${spec.label} ${spec.value}`;
+  return WITHHELD_SPEC_CLASSES.some((rule) => rule.test(subject));
+}
+
+/**
  * May this `technicalSpecs` row be reprinted on a listing surface?
  *
- * Default is NO. Used by `src/pages/CategoryPage.tsx`; the decision lives here
- * rather than in the view so the policy has one home.
+ * Default is NO. Used by `src/pages/CategoryPage.tsx` and by the related-page
+ * rows of `ServiceDetail`; the decision lives here rather than in the view so
+ * the policy has one home.
  */
 export function isPublishableSpec(spec: { label: string; value: string }): boolean {
-  const subject = `${spec.label} ${spec.value}`;
-  if (WITHHELD_SPEC_CLASSES.some((rule) => rule.test(subject))) return false;
+  if (isWithheldSpec(spec)) return false;
   return PUBLISHABLE_SPEC_CLASSES.some((rule) => rule.test(spec.value));
 }
 

@@ -20,7 +20,7 @@ import { categoryPages } from "@/data/categoryPages";
 import { JsonLdSchema } from "@/components/JsonLdSchema";
 import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
 import { usePageMeta } from "@/hooks/use-page-meta";
-import { MINIMUM_TOLERANCE, QUOTE_RESPONSE_TIME } from "@/content/claims";
+import { MINIMUM_TOLERANCE, QUOTE_RESPONSE_TIME, isWithheldSpec, publishableSpecValues } from "@/content/claims";
 import { coverSizes } from "@/components/BlurImage";
 import { PLATE_FULL_WIDTHS, PLATE_IMAGE_HEIGHT, PLATE_POSITION, plateImageFor } from "@/components/shell/plate-images";
 
@@ -203,7 +203,9 @@ export const ServiceDetail = () => {
     category.prefix === page.category
     && category.links.some((link) => link.path === `/${page.category}/${page.slug}`));
   const serviceFamilies = categoryPages.filter((category) => category.prefix === "hizmetler");
-  const specs = page.technicalSpecs ?? [];
+  /* The page prints its whole specification sheet, minus every class §0/§D
+     withholds (`isWithheldSpec`): the decision is the ledger's, not the view's. */
+  const specs = (page.technicalSpecs ?? []).filter((spec) => !isWithheldSpec(spec));
   const materialRows = page.materials ?? [];
   const heroImage = plateImageFor(page.heroImage, page.category);
 
@@ -241,7 +243,7 @@ export const ServiceDetail = () => {
         eyebrow={page.categoryLabel}
         title={page.title}
         lede={page.description}
-        meta={(page.technicalSpecs ?? []).slice(0, 4).map((spec) => ({
+        meta={specs.slice(0, 4).map((spec) => ({
           label: spec.label,
           value: spec.value,
         }))}
@@ -309,7 +311,7 @@ export const ServiceDetail = () => {
       </ShellSurfaceBand>
 
       {((page.features && page.features.length > 0)
-        || (page.technicalSpecs && page.technicalSpecs.length > 0)) && (
+        || specs.length > 0) && (
         <ShellSurfaceBand no={no()} label="KABİLİYET" tone="paper" labelledBy="detay-kabiliyet">
           <div className="shell-doc">
             <div className="shell-doc-main">
@@ -330,12 +332,12 @@ export const ServiceDetail = () => {
               )}
             </div>
 
-            {page.technicalSpecs && page.technicalSpecs.length > 0 && (
+            {specs.length > 0 && (
               <div className="shell-doc-aside" data-sticky>
                 <ShellSpecTable
                   caption="Teknik kayıt"
                   headers={["Başlık", "Değer"]}
-                  rows={page.technicalSpecs.map((spec) => [spec.label, spec.value])}
+                  rows={specs.map((spec) => [spec.label, spec.value])}
                   rowKey={(_, index) => specs[index].label}
                 />
                 <ShellAction to="/teklif-al" variant="primary" full>Teklif Al</ShellAction>
@@ -497,7 +499,7 @@ export const ServiceDetail = () => {
                 eyebrow: item.categoryLabel,
                 title: item.title,
                 description: item.description,
-                meta: (item.technicalSpecs ?? []).slice(0, 2).map((spec) => spec.value),
+                meta: publishableSpecValues(item.technicalSpecs, 2),
               }))}
             />
           </div>

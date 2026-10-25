@@ -3404,7 +3404,6 @@ export const servicePages: ServicePageData[] = [
       { label: "3D Tarama", value: "0.02mm hassasiyet" },
       { label: "Tasarım", value: "Katı model ve teknik resim" },
       { label: "Koşullar", value: "Proje başında yazılı" },
-      { label: "Ar-Ge", value: "TÜBİTAK, KOSGEB desteği" },
       { label: "Proje Yönetimi", value: "Özel proje mühendisi" },
     ],
     advantages: [
@@ -3412,7 +3411,6 @@ export const servicePages: ServicePageData[] = [
       "Reverse engineering ile yedek parça üretimi",
       "R&D prototipleme ve fonksiyonel test desteği",
       "Teknik veri ve fikri mülkiyet koşulları proje başında netleşir",
-      "TÜBİTAK ve KOSGEB proje danışmanlığı",
       "Özel proje mühendisi ile tek muhatap",
     ],
     faq: [
@@ -3446,7 +3444,6 @@ export const servicePages: ServicePageData[] = [
     technicalSpecs: [
       { label: "Malzeme", value: "SS 316L, GGG-40, S355" },
       { label: "Kaplama", value: "Hot-dip galvaniz (85µm+)" },
-      { label: "Dayanım", value: "25+ yıl dış ortam" },
       { label: "Kapsam", value: "Rüzgar, güneş, depolama" },
       { label: "Ağırlık", value: "500 kg'a kadar" },
       { label: "NDT", value: "UT, MT zorunlu" },
