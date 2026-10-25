@@ -12,7 +12,7 @@ Sıra:
 2. Gerçek Lighthouse ✅
 3. Sizin parçanız ✅
 4. Performans — sıradaki
-5. İç sayfalar (ayrı plan)
+5. İç sayfalar — iç pafta seti 1–4 ✅, 5–6 prototip onayı bekliyor (aşağıda)
 6. Hero'da 3B A-A (bayrak arkasında, 4'ten sonra)
 
 Yapılmayanlar: 09 nokta bulutu, ses, ham kütükten talaş, Rust.
@@ -55,6 +55,26 @@ Sahip: "asıl amacım Hizmetler, Kabiliyetler, Endüstriyel ve Kurumsal altında
 - **Performans:** `reports/performance/inner-pages-2026-10-24.md`. Stil hesabı ~+60 ms; gerisi bu makinenin gürültüsü içinde.
 
 **Sahibe ait yeni konu:** 10'daki Q-03 "OHSAS 18001" standardı 2021'de geri çekildi, yerini ISO 45001 aldı. Belge geçerliyse bile jüri ve müşteri eski bir standart görür. `USER_INPUTS.md` / `claims.ts` sahibin kararı; dokunulmadı.
+
+### İç pafta seti — 1–4. adım (2026-10-25)
+Öneri: "İç Pafta Seti" (claude.ai/artifact/U9ekUQgWQPvw5SFeWXDkWF), sahip: "uygula". Altı adım: doğruluk, performans, sektör içeriği, gramer + konum, aile modülleri, Kurumsal modüller. 5–6 onay bekliyor: prototip claude.ai/artifact/JzBCgqonkMXYo7n3nyc9h7 (13 modül, sitenin kendi verisiyle). Sahibe açık konular: `docs/landing-redesign/15-icerik-dogrulama-listesi.md`.
+
+| Commit | Kapsam |
+| --- | --- |
+| a20d3f8 | 1. Doğruluk: detay sayfası iddia defterinden geçiyor (yasaklı satırlar düşüyor), TÜBİTAK/KOSGEB ve "25+ yıl" çıktı, çelişen kategori metinleri düzeldi. |
+| 810dc40 | 2. Performans: plaka framer'sız. (Aynı commit'teki `content-visibility` d91a150'de geri alındı.) |
+| 709d80f | 3. Sektör: 12 sektör sayfası kendi parça fotoğrafını gösteriyor; kadrajlar 1440/375'te ölçüldü. |
+| d91a150 | `content-visibility` geri alındı: tablo odak durağı, `#madde` inişi ve malzeme CTA'sı bozuluyordu. |
+| 2be2b78 | CMM ifadeleri iddia defterine eşitlendi (4 yer; "Optik CMM 0.1µm" doğrulanmamıştı). |
+| cb8b8d5 | 4. Gramer + konum: `useShellArrival` (ray damgası, G4 tablo, G2 dizin), header'da `PAFTA nn/NN · aile › sayfa · bant`. Kodlanmış yol düzeltmesi (basınçlı döküm "PAFTA DIŞI" idi). |
+| 9ffffef | Anlar testi (123/123), 53 iç golden yeniden alındı ve her genişlikte incelendi. |
+
+**Doğrulama** (temiz snapshot, HEAD + kendi dosyalarım)
+- iç sayfa anları 123/123 (13 beklenen atlama); 75 iç rotada bant numaraları 01…N.
+- geniş regresyon (584): yeni hata yok. Önceden var olanlar, b2cf8e4'te de düşüyor: `footer-reveal /` mobil, 09b2 kararsız, `design-system-typography` (`p.shell-lede` 16.56/16 px). Yükte kararsız: menü axe, 94 rota sözleşmesi, footer azaltılmış hareket (tek başına geçiyor), çerez taraması (ağ).
+- landing ve navigasyon golden'ları değişmeden geçti.
+- iddia kapısı geçti (301 kontrol).
+- Performans: `reports/performance/inner-pafta-2026-10-25.md`.
 
 ## Önceki Program — Uzayan Bantlar (2026-10-19)
 **Branch:** `claude/uzayan-bantlar` (`claude/perde-yapisi` b3fbf8f'den) · plan ve prototip:
