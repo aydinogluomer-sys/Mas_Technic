@@ -2824,6 +2824,7 @@ export const servicePages: ServicePageData[] = [
   },
   {
     slug: "savunma-sanayi",
+    heroImage: "industry-defense",
     category: "endustriyel",
     categoryLabel: "Yüksek Teknoloji",
     title: "Savunma Sanayi",
@@ -2877,6 +2878,7 @@ export const servicePages: ServicePageData[] = [
   },
   {
     slug: "robotik",
+    heroImage: "industry-robotics",
     category: "endustriyel",
     categoryLabel: "Yüksek Teknoloji",
     title: "Robotik & Otomasyon",
@@ -2925,6 +2927,7 @@ export const servicePages: ServicePageData[] = [
   // ── Endüstriyel > Seri Üretim ──
   {
     slug: "otomotiv",
+    heroImage: "industry-automotive",
     category: "endustriyel",
     categoryLabel: "Seri Üretim",
     title: "Otomotiv",
@@ -2993,6 +2996,7 @@ export const servicePages: ServicePageData[] = [
      difficult, and how conformity is recorded.                              */
   {
     slug: "medikal",
+    heroImage: "industry-medical",
     category: "endustriyel",
     categoryLabel: "Seri Üretim",
     title: "Medikal & Biyomedikal",
@@ -3051,6 +3055,7 @@ export const servicePages: ServicePageData[] = [
   },
   {
     slug: "yelken-yat-sistemleri",
+    heroImage: "industry-marine",
     category: "endustriyel",
     categoryLabel: "Seri Üretim",
     title: "Yelken & Yat Sistemleri",
@@ -3095,6 +3100,7 @@ export const servicePages: ServicePageData[] = [
   // ── Endüstriyel > Endüstriyel Sistemler ──
   {
     slug: "hidrolik-pnomatik",
+    heroImage: "industry-hydraulic",
     category: "endustriyel",
     categoryLabel: "Endüstriyel Sistemler",
     title: "Hidrolik & Pnömatik",
@@ -3147,6 +3153,7 @@ export const servicePages: ServicePageData[] = [
   },
   {
     slug: "boru-baglanti-parcalari",
+    heroImage: "industry-piping",
     category: "endustriyel",
     categoryLabel: "Endüstriyel Sistemler",
     title: "Boru & Bağlantı Parçaları",
@@ -3189,6 +3196,7 @@ export const servicePages: ServicePageData[] = [
   },
   {
     slug: "iklim-teknolojileri",
+    heroImage: "industry-hvac",
     category: "endustriyel",
     categoryLabel: "Endüstriyel Sistemler",
     title: "İklim Teknolojileri",
@@ -3233,6 +3241,7 @@ export const servicePages: ServicePageData[] = [
   // ── Endüstriyel > Üretim Çözümleri ──
   {
     slug: "prototip-uretim",
+    heroImage: "blog-dfm",
     category: "endustriyel",
     categoryLabel: "Üretim Çözümleri",
     title: "Prototip Üretim",
@@ -3380,6 +3389,7 @@ export const servicePages: ServicePageData[] = [
      `09b-SOFTWARE-INVENTORY`. */
   {
     slug: "ozel-projeler",
+    heroImage: "hero-proje-yonetimi",
     category: "endustriyel",
     categoryLabel: "Üretim Çözümleri",
     title: "Özel Mühendislik Projeleri",
@@ -3422,6 +3432,7 @@ export const servicePages: ServicePageData[] = [
   // ── Endüstriyel > Enerji & Altyapı ──
   {
     slug: "yenilenebilir-enerji",
+    heroImage: "industry-renewable",
     category: "endustriyel",
     categoryLabel: "Enerji & Altyapı",
     title: "Yenilenebilir Enerji",
@@ -3463,6 +3474,7 @@ export const servicePages: ServicePageData[] = [
   },
   {
     slug: "petrol-gaz",
+    heroImage: "industry-oilgas",
     category: "endustriyel",
     categoryLabel: "Enerji & Altyapı",
     title: "Petrol & Gaz",
@@ -3505,6 +3517,7 @@ export const servicePages: ServicePageData[] = [
   },
   {
     slug: "guc-dagitim-sistemleri",
+    heroImage: "industry-power",
     category: "endustriyel",
     categoryLabel: "Enerji & Altyapı",
     title: "Güç Dağıtım Sistemleri",
@@ -3547,6 +3560,7 @@ export const servicePages: ServicePageData[] = [
   },
   {
     slug: "madencilik-ekipmanlari",
+    heroImage: "industry-mining",
     category: "endustriyel",
     categoryLabel: "Enerji & Altyapı",
     title: "Madencilik Ekipmanları",

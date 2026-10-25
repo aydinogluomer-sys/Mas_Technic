@@ -254,9 +254,8 @@ export const ServiceDetail = () => {
                  a third reading of the same words was the "title, twice"
                  failure. What the picture shows is the page's own subject
                  (the milling spindle under "CNC Frezeleme", the caliper under
-                 "Tolerans ve Hassasiyet") or, for the fifteen sector pages on
-                 the shared fallback, a mood plate with no sector content at
-                 all — decorative under the Phase 10-3 rule either way.
+                 "Tolerans ve Hassasiyet", the sector's own part under each
+                 sector) — decorative under the Phase 10-3 rule either way.
                  `reports/10/alt-text.md` lists all 48 routes. */
               <img
                 src={heroImage.src}

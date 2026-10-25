@@ -93,6 +93,41 @@ import heroOperasyonelVerimlilik960 from "@/assets/hero-operasyonel-verimlilik-9
 import heroSeriUretim from "@/assets/hero-seri-uretim.webp";
 import heroSeriUretim640 from "@/assets/hero-seri-uretim-640.webp";
 import heroSeriUretim960 from "@/assets/hero-seri-uretim-960.webp";
+import industryDefense from "@/assets/industry-defense.webp";
+import industryDefense640 from "@/assets/industry-defense-640.webp";
+import industryDefense960 from "@/assets/industry-defense-960.webp";
+import industryMedical from "@/assets/industry-medical.webp";
+import industryMedical640 from "@/assets/industry-medical-640.webp";
+import industryMedical960 from "@/assets/industry-medical-960.webp";
+import industryHydraulic from "@/assets/industry-hydraulic.webp";
+import industryHydraulic640 from "@/assets/industry-hydraulic-640.webp";
+import industryAutomotive from "@/assets/industry-automotive.webp";
+import industryAutomotive640 from "@/assets/industry-automotive-640.webp";
+import industryAutomotive960 from "@/assets/industry-automotive-960.webp";
+import industryRobotics from "@/assets/industry-robotics.webp";
+import industryRobotics640 from "@/assets/industry-robotics-640.webp";
+import industryRobotics960 from "@/assets/industry-robotics-960.webp";
+import industryMarine from "@/assets/industry-marine.webp";
+import industryMarine640 from "@/assets/industry-marine-640.webp";
+import industryMarine960 from "@/assets/industry-marine-960.webp";
+import industryPiping from "@/assets/industry-piping.webp";
+import industryPiping640 from "@/assets/industry-piping-640.webp";
+import industryPiping960 from "@/assets/industry-piping-960.webp";
+import industryHvac from "@/assets/industry-hvac.webp";
+import industryHvac640 from "@/assets/industry-hvac-640.webp";
+import industryHvac960 from "@/assets/industry-hvac-960.webp";
+import industryRenewable from "@/assets/industry-renewable.webp";
+import industryRenewable640 from "@/assets/industry-renewable-640.webp";
+import industryRenewable960 from "@/assets/industry-renewable-960.webp";
+import industryOilgas from "@/assets/industry-oilgas.webp";
+import industryOilgas640 from "@/assets/industry-oilgas-640.webp";
+import industryOilgas960 from "@/assets/industry-oilgas-960.webp";
+import industryPower from "@/assets/industry-power.webp";
+import industryPower640 from "@/assets/industry-power-640.webp";
+import industryPower960 from "@/assets/industry-power-960.webp";
+import industryMining from "@/assets/industry-mining.webp";
+import industryMining640 from "@/assets/industry-mining-640.webp";
+import industryMining960 from "@/assets/industry-mining-960.webp";
 
 /* Every plate source with its 640/960(/1600) ladder from
    `scripts/assets/make-derivatives.mjs`. `responsive()` keeps the source as the
@@ -140,6 +175,20 @@ export const heroImageMap: Record<string, ResponsiveImage> = {
   "hero-tedarik-zinciri": responsive(1600, 896, heroTedarikZinciri, [heroTedarikZinciri640, 640], [heroTedarikZinciri960, 960]),
   "hero-operasyonel-verimlilik": responsive(1020, 574, heroOperasyonelVerimlilik, [heroOperasyonelVerimlilik640, 640], [heroOperasyonelVerimlilik960, 960]),
   "hero-seri-uretim": responsive(1600, 896, heroSeriUretim, [heroSeriUretim640, 640], [heroSeriUretim960, 960]),
+  /* Sector plates: the square sector photographs the landing's sector index
+     already uses (1200×1200; hydraulic is the 750×750 crop with no 960). */
+  "industry-defense": responsive(1200, 1200, industryDefense, [industryDefense640, 640], [industryDefense960, 960]),
+  "industry-medical": responsive(1200, 1200, industryMedical, [industryMedical640, 640], [industryMedical960, 960]),
+  "industry-hydraulic": responsive(750, 750, industryHydraulic, [industryHydraulic640, 640]),
+  "industry-automotive": responsive(1200, 1200, industryAutomotive, [industryAutomotive640, 640], [industryAutomotive960, 960]),
+  "industry-robotics": responsive(1200, 1200, industryRobotics, [industryRobotics640, 640], [industryRobotics960, 960]),
+  "industry-marine": responsive(1200, 1200, industryMarine, [industryMarine640, 640], [industryMarine960, 960]),
+  "industry-piping": responsive(1200, 1200, industryPiping, [industryPiping640, 640], [industryPiping960, 960]),
+  "industry-hvac": responsive(1200, 1200, industryHvac, [industryHvac640, 640], [industryHvac960, 960]),
+  "industry-renewable": responsive(1200, 1200, industryRenewable, [industryRenewable640, 640], [industryRenewable960, 960]),
+  "industry-oilgas": responsive(1200, 1200, industryOilgas, [industryOilgas640, 640], [industryOilgas960, 960]),
+  "industry-power": responsive(1200, 1200, industryPower, [industryPower640, 640], [industryPower960, 960]),
+  "industry-mining": responsive(1200, 1200, industryMining, [industryMining640, 640], [industryMining960, 960]),
 };
 
 /* `.shell-plate-frame` geometry (`src/styles/shell.css`): a 1px-bordered box
@@ -177,6 +226,22 @@ export const PLATE_POSITION: Record<string, string> = {
   /* Centred, the window showed a grid of parts and no case; 0% (x 0–58%)
      keeps the case wall, hinge and latch so it reads as a kit in a case. */
   "hero-kitting-paketleme": "0% 50%",
+  /* Square sector photographs in the wide plate: at 1440 the frame shows a
+     strip about 31% of the image tall. Each window is set on the part itself
+     (measured on a contact sheet); defense and medical sit below the blurred
+     background figures. */
+  "industry-defense": "50% 58%",
+  "industry-medical": "50% 70%",
+  "industry-hydraulic": "50% 22%",
+  "industry-automotive": "50% 37%",
+  "industry-robotics": "50% 66%",
+  "industry-marine": "50% 70%",
+  "industry-piping": "50% 75%",
+  "industry-hvac": "50% 34%",
+  "industry-renewable": "50% 50%",
+  "industry-oilgas": "50% 50%",
+  "industry-power": "50% 58%",
+  "industry-mining": "50% 42%",
 };
 
 /** A page's plate: its own picture, else its family's shared fallback. */
