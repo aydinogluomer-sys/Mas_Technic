@@ -1,7 +1,4 @@
-import { useRef } from "react";
 import { useLocation, useParams } from "react-router-dom";
-import { useScroll, useTransform } from "framer-motion";
-import { motion } from "@/components/shell/motion";
 import {
   PageShell,
   ShellAction,
@@ -18,7 +15,6 @@ import {
 import { getPageBySlug, getPagesByCategory } from "@/data/servicePages";
 import { categoryPages } from "@/data/categoryPages";
 import { JsonLdSchema } from "@/components/JsonLdSchema";
-import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { MINIMUM_TOLERANCE, QUOTE_RESPONSE_TIME, isWithheldSpec, publishableSpecValues } from "@/content/claims";
 import { coverSizes } from "@/components/BlurImage";
@@ -54,9 +50,11 @@ import { PLATE_FULL_WIDTHS, PLATE_IMAGE_HEIGHT, PLATE_POSITION, plateImageFor } 
    heading's opacity is monotonic non-decreasing across scroll; a constant 1
    satisfies it by construction rather than by timing.
 
-   The plate keeps the cinematic motion — a scale settle and a ±60px parallax,
-   both suppressed under `prefers-reduced-motion` — because that is what
-   cinematic motion is for: a photograph, not a heading.
+   The plate's motion is CSS (`shell-moments.css`): the reveal and the
+   family signature run on the plate's own view timeline. The framer scale
+   settle and the ±60px scroll parallax were removed — a scroll listener and
+   a per-frame transform on every detail page, for a drift the signature
+   already gives the plate.
 
    ── BLOCKER B24 — CONTRAST ───────────────────────────────────────────────
    The 28 serious `color-contrast` nodes were the teal `--primary` chrome on
@@ -110,7 +108,6 @@ export const ServiceDetail = () => {
   const { slug } = useParams<{ category: string; slug: string }>();
   const { pathname } = useLocation();
   const page = slug ? getPageBySlug(slug) : undefined;
-  const prefersReduced = usePrefersReducedMotion();
 
   /* PHASE 07 CORRECTION #1 — F3.
      The not-found branch hard-coded `{ no: "03", label: "HİZMET" }`, so
@@ -139,17 +136,6 @@ export const ServiceDetail = () => {
         },
   );
 
-  const plateRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: plateRef,
-    offset: ["start end", "end start"],
-  });
-  /* ±60px, matching the plate frame's symmetric 60px overscan in `shell.css`,
-     so the image covers the frame at BOTH ends of the travel. The hero this
-     replaces translated a `h-full` image 0→120px inside `overflow:hidden` and
-     exposed the box at the bottom of the range. Zero under reduced motion:
-     a scroll-linked transform is motion whatever drives it. */
-  const plateY = useTransform(scrollYProgress, [0, 1], prefersReduced ? [0, 0] : [-60, 60]);
 
   if (!page) {
     /* F3: one `<h1>`, from the same primitive the found branch uses. The
@@ -256,7 +242,7 @@ export const ServiceDetail = () => {
       />
 
       <ShellSurfaceBand no={no()} label="TANIM" labelledBy="detay-tanim" className="shell-opens-plate">
-        <div className="shell-span-full" ref={plateRef}>
+        <div className="shell-span-full">
           <ShellPlate
             plate={`PLAKA · ${page.title.toLocaleUpperCase("tr")}`}
             caption={page.categoryLabel}
@@ -272,7 +258,7 @@ export const ServiceDetail = () => {
                  the shared fallback, a mood plate with no sector content at
                  all — decorative under the Phase 10-3 rule either way.
                  `reports/10/alt-text.md` lists all 48 routes. */
-              <motion.img
+              <img
                 src={heroImage.src}
                 srcSet={heroImage.srcSet}
                 sizes={coverSizes(heroImage.width / heroImage.height, PLATE_IMAGE_HEIGHT, PLATE_FULL_WIDTHS)}
@@ -280,10 +266,8 @@ export const ServiceDetail = () => {
                 height={heroImage.height}
                 alt=""
                 loading="eager"
-                style={{ y: plateY, objectPosition: page.heroImage ? PLATE_POSITION[page.heroImage] : undefined }}
-                initial={{ scale: 1.08, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+                decoding="async"
+                style={{ objectPosition: page.heroImage ? PLATE_POSITION[page.heroImage] : undefined }}
               />
             }
           />
