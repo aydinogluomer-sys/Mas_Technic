@@ -206,17 +206,15 @@
   color: var(--tl-ink-soft);
 }
 
-/* ── First render on inner pages — skip what is off screen ────────────────
-   The landing's measured fix (`landing-aa.css`), on the inner pages: their
-   first layout shaped every band's text at once on a cold font cache. The
-   browser now lays out only the bands near the viewport; `auto` remembers a
-   band's real height once rendered. Inner pages run no ScrollTrigger, so no
-   script measures a placeholder. Nothing inside a band is fixed-positioned;
-   the landing (`.tl-root`) keeps its own rule. */
-.shell-root:not(.tl-root) .tl-band:not(.shell-hero) {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 900px;
-}
+/* ── Inner pages do NOT skip off-screen bands ─────────────────────────────
+   `content-visibility: auto` (the landing's first-render fix, `landing-aa.css`)
+   was tried here and measured faster, and it broke three contracts: a skipped
+   band has no layout, so `useScrollableRegionAccess` found no overflowing
+   table and gave none a focus stop (qa-p08 table walk); a pasted `#clause`
+   URL landed 2959px off on placeholder heights (09b2); and the material
+   page's local CTA moved under focus (material-category-footer). Keyboard
+   access and fragment landing come first; do not reintroduce it without a
+   fix for all three. */
 
 /* ── Inner-page hero ──────────────────────────────────────────────────────
    One master row. Related to the landing hero — same band, same rail, same
