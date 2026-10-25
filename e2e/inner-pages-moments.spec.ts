@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { gotoAndSettle } from "./helpers";
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -12,7 +12,9 @@ import { gotoAndSettle } from "./helpers";
         Kabiliyetler a SCAN, Endüstriyel the A-A SECTION, Kurumsal a SHEET
         frame — and the line crosses the plate on the plate's own scroll;
      4. the process steps are drawn in reading order;
-     5. under reduced motion nothing runs and the rest state is drawn.
+     5. under reduced motion nothing runs and the rest state is drawn;
+     6. bands, spec tables and indexes arrive once, in their grammar
+        (`useShellArrival`), and the header reads the sheet being read.
    ══════════════════════════════════════════════════════════════════════════ */
 
 const SIGNED = [
@@ -75,17 +77,20 @@ test.describe("inner pages carry the landing's moments", () => {
         const ramp = probe.offsetHeight;
         probe.remove();
         const swatch = document.createElement("span");
-        swatch.style.color = "var(--tl-white)";
+        swatch.style.cssText = "color:var(--tl-white);background:var(--tl-paper)";
         document.body.append(swatch);
         const white = getComputedStyle(swatch).color;
+        const paper = getComputedStyle(swatch).backgroundColor;
         swatch.remove();
         const top = band.getBoundingClientRect().top;
         const plate = band.querySelector<HTMLElement>(".shell-surface-body > :first-child .shell-plate-frame");
         const heading = band.querySelector<HTMLElement>("h2");
         return {
           gradient: getComputedStyle(band).backgroundImage.includes("linear-gradient"),
-          indexInk: getComputedStyle(band.querySelector(".tl-band-index span")!).color,
+          captionInk: getComputedStyle(band.querySelector(".tl-band-index small")!).color,
+          stampGround: getComputedStyle(band.querySelector(".tl-band-index span")!).backgroundColor,
           white,
+          paper,
           ramp,
           plateMiddle: plate ? plate.getBoundingClientRect().top - top + plate.offsetHeight / 2 : null,
           headingTop: heading ? heading.getBoundingClientRect().top - top : null,
@@ -93,7 +98,10 @@ test.describe("inner pages carry the landing's moments", () => {
       });
       expect(m, path).not.toBeNull();
       expect(m!.gradient, `${path}: the ramp is painted`).toBe(true);
-      expect(m!.indexInk, `${path}: the rail index reads light on the dark top`).toBe(m!.white);
+      expect(m!.captionInk, `${path}: the rail caption reads light on the dark top`).toBe(m!.white);
+      /* The lanes read the page at rest, where every band has arrived: the
+         numeral is stamped, and on the ramp's dark top the stamp is paper. */
+      expect(m!.stampGround, `${path}: the numeral is stamped in paper on the dark top`).toBe(m!.paper);
       if (m!.plateMiddle !== null) {
         expect(Math.abs(m!.ramp - m!.plateMiddle), `${path}: paper arrives at the plate middle`).toBeLessThanOrEqual(2);
       } else {
@@ -140,8 +148,160 @@ test.describe("inner pages carry the landing's moments", () => {
   });
 });
 
+/** Scrolls the window to `y`. Lenis is asked to re-measure first: a lazy
+ *  route body lands after it last measured the page, and a `scrollTo` past
+ *  its stale limit is a no-op. The native scroll is the fallback. */
+async function scrollWindowTo(page: Page, y: number) {
+  await page.evaluate((top) => {
+    const lenis = (window as unknown as { __lenis?: { resize?: () => void; scrollTo: (y: number, o: object) => void } }).__lenis;
+    if (lenis) {
+      lenis.resize?.();
+      lenis.scrollTo(top, { immediate: true, force: true });
+    }
+    if (Math.abs(window.scrollY - top) > 2) window.scrollTo(0, top);
+  }, y);
+}
+
+/** Scrolls the element to the middle of the viewport. */
+async function scrollToMiddle(target: Locator) {
+  await target.waitFor();
+  const y = await target.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    return Math.max(0, Math.round(box.top + scrollY - innerHeight / 2 + Math.min(box.height, innerHeight) / 2));
+  });
+  await scrollWindowTo(target.page(), y);
+}
+
+const scrollToTop = (page: Page) => scrollWindowTo(page, 0);
+
+test.describe("inner pages arrive in the landing's grammar", () => {
+  /* The lanes start with the reveals off so audits read the page at rest;
+     arrival is measured with them on. */
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => window.localStorage.setItem("mas_prose_reveal", "on"));
+  });
+
+  test("a spec table resolves as it reaches the reader, values last, and stays", async ({ page }) => {
+    const wide = (page.viewportSize()?.width ?? 0) >= 768;
+    await gotoAndSettle(page, "/hizmetler/cnc-frezeleme");
+    await expect(page.locator(".shell-sheet")).toHaveAttribute("data-arrival", "ready");
+    const table = page.locator("main .shell-table").first();
+    await expect(table).not.toHaveAttribute("data-arrived", "");
+    const before = await table.evaluate((figure) => ({
+      figure: getComputedStyle(figure).opacity,
+      row: getComputedStyle(figure.querySelector("tbody tr")!).opacity,
+      value: getComputedStyle(figure.querySelector("td[data-numeric]")!).clipPath,
+    }));
+    if (wide) {
+      expect(before.figure).toBe("1");
+      expect(before.row).toBe("0");
+      expect(before.value).toBe("inset(0px 100% 0px 0px)");
+    } else {
+      expect(before.figure, "mobile: the table arrives whole").toBe("0");
+    }
+
+    await scrollToMiddle(table);
+    await expect(table).toHaveAttribute("data-arrived", "");
+    await page.waitForTimeout(1400);
+    await scrollToTop(page);
+    await page.waitForTimeout(400);
+    const after = await table.evaluate((figure) => ({
+      figure: getComputedStyle(figure).opacity,
+      rows: [...figure.querySelectorAll("tbody tr")].map((row) => getComputedStyle(row).opacity),
+      values: [...figure.querySelectorAll("td[data-numeric]")].map((cell) => getComputedStyle(cell).clipPath),
+    }));
+    expect(after.figure).toBe("1");
+    expect(after.rows.every((opacity) => opacity === "1"), "every row resolved, and stays").toBe(true);
+    if (wide) expect(after.values.every((clip) => clip === "inset(-8px)"), "every value written").toBe(true);
+  });
+
+  test("an index prints each row where it stands, left to right", async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 0) < 768, "mobile: the index arrives whole");
+    await gotoAndSettle(page, "/hizmetler/kategori/talasli-imalat");
+    const index = page.locator("main .shell-index").last();
+    await index.waitFor();
+    const state = () => index.evaluate((list) => [...list.querySelectorAll(":scope > li")].map((item) => ({
+      row: getComputedStyle(item.querySelector(".shell-index-row")!).clipPath,
+      edge: getComputedStyle(item, "::after").opacity,
+    })));
+    await expect(index, "the last index starts below the reading line").not.toHaveAttribute("data-arrived", "");
+    const waiting = await state();
+    expect(waiting.every((item) => item.row === "inset(0px 100% 0px 0px)" && item.edge === "1")).toBe(true);
+    await scrollToMiddle(index);
+    await expect(index).toHaveAttribute("data-arrived", "");
+    await page.waitForTimeout(1800);
+    const printed = await state();
+    expect(printed.length).toBeGreaterThan(0);
+    expect(printed.every((item) => item.row === "inset(-8px)" && item.edge === "0")).toBe(true);
+    const wider = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    expect(wider, "the print head never widens the page").toBe(false);
+  });
+
+  test("a band's rail numeral is stamped in its ground's inverse when it arrives", async ({ page }) => {
+    await gotoAndSettle(page, "/hakkimizda");
+    const band = page.locator("main .tl-band").last();
+    await expect(band).not.toHaveAttribute("data-arrived", "");
+    const unstamped = await band.locator("> .tl-band-index span").evaluate((span) => getComputedStyle(span).backgroundColor);
+    expect(unstamped).toBe("rgba(0, 0, 0, 0)");
+    await scrollToMiddle(band);
+    await expect(band).toHaveAttribute("data-arrived", "");
+    await page.waitForTimeout(500);
+    const stamp = await band.evaluate((element) => {
+      const swatch = document.createElement("i");
+      swatch.style.cssText = "position:absolute;background:var(--sf-invert);color:var(--sf-on-invert)";
+      element.append(swatch);
+      const want = { bg: getComputedStyle(swatch).backgroundColor, ink: getComputedStyle(swatch).color };
+      swatch.remove();
+      const span = element.querySelector(":scope > .tl-band-index span")!;
+      return { want, bg: getComputedStyle(span).backgroundColor, ink: getComputedStyle(span).color };
+    });
+    expect(stamp.bg).toBe(stamp.want.bg);
+    expect(stamp.ink).toBe(stamp.want.ink);
+  });
+
+  test("the header reads the page's sheet in the set and the zone being read", async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 0) < 1024, "the readout is shown on wide bars");
+    await gotoAndSettle(page, "/hizmetler/cnc-frezeleme");
+    await page.locator("main .tl-band").nth(2).waitFor();
+    const zones = await page.locator("main [data-sheet-no]").evaluateAll((bands) => bands.map((band) => ({
+      no: (band as HTMLElement).dataset.sheetNo,
+      /* The readout speaks the UI language; the rail prints the English code. */
+      caption: (band as HTMLElement).dataset.sheetLabel?.toLocaleUpperCase("tr-TR"),
+    })));
+    expect(zones.map((zone) => zone.no), "the zones are numbered 01…N in order")
+      .toEqual(zones.map((_, i) => String(i + 1).padStart(2, "0")));
+    /* The same set number the route curtain prints (route-sheet.ts):
+       Talaşlı İmalat is the family's first sheet, CNC Frezeleme its second. */
+    const context = page.locator(".tl-header-context");
+    await expect(context.locator("span").first()).toHaveText(/^PAFTA 02\/\d{2} · HİZMETLER › CNC FREZELEME$/);
+    await expect(context.locator(".tl-header-zone")).toHaveText(` · 01 ${zones[0].caption}`);
+    const third = await page.evaluate(() => {
+      const band = document.querySelectorAll<HTMLElement>("main [data-sheet-no]")[2];
+      const header = document.getElementById("main-header")!.getBoundingClientRect().height;
+      return Math.round(band.getBoundingClientRect().top + scrollY - header);
+    });
+    await scrollWindowTo(page, third);
+    await expect(context.locator(".tl-header-zone")).toHaveText(` · 03 ${zones[2].caption}`);
+  });
+});
+
 test.describe("inner pages at rest under reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
+
+  test("everything has arrived and nothing waits hidden", async ({ page }) => {
+    await page.addInitScript(() => window.localStorage.setItem("mas_prose_reveal", "on"));
+    await gotoAndSettle(page, "/hizmetler/cnc-frezeleme");
+    await expect(page.locator(".shell-sheet")).toHaveAttribute("data-arrival", "rest");
+    const state = await page.evaluate(() => {
+      const units = [...document.querySelectorAll("main :is(.tl-band, .shell-table, .shell-index)")];
+      const hidden = [...document.querySelectorAll("main :is(.shell-table, .shell-table tbody tr, .shell-index, .shell-index-row)")]
+        .filter((element) => getComputedStyle(element).opacity !== "1").length;
+      return { units: units.length, waiting: units.filter((unit) => !unit.hasAttribute("data-arrived")).length, hidden };
+    });
+    expect(state.units).toBeGreaterThan(3);
+    expect(state.waiting).toBe(0);
+    expect(state.hidden).toBe(0);
+  });
 
   test("no signature runs; scan and section rest halfway, toolpath and frame drawn", async ({ page }) => {
     for (const { path, sig } of SIGNED.filter((item) => !item.path.includes("/kategori/"))) {
