@@ -105,6 +105,9 @@ export function ShellBand({
       aria-label={ariaLabel}
       data-band-tone={TONE_ATTRIBUTE(tone)}
       data-sheet-no={no}
+      /* The label as written, for the header readout: the rail prints the
+         English sheet code, the readout speaks the UI language. */
+      data-sheet-label={label}
     >
       <div className="tl-band-index" aria-hidden="true">
         <span>{no}</span>

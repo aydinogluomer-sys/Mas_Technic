@@ -17,6 +17,7 @@ import "@/styles/i18n.css";
 import { useTranslation } from "react-i18next";
 import { upper } from "@/i18n/upper";
 import { LanguageSwitch } from "./navigation/LanguageSwitch";
+import { routeSheet } from "./shell/route-sheet";
 
 /* ══════════════════════════════════════════════════════════════════════════
    THE SITE'S ONE PUBLIC NAVIGATION
@@ -159,6 +160,9 @@ const SHEET_LABELS: Record<string, string> = {
   "06": "Nexus", "07": "Projeler", "08": "Sektörler", "09": "Manifesto",
   "10": "Kalite", "11": "Referanslar", "12": "SSS", "13": "Teklif", "14": "Alt bilgi",
 };
+const decodePath = (path: string) => {
+  try { return decodeURI(path); } catch { return path; }
+};
 const shouldCollapseCategories = () =>
   typeof window !== "undefined" && (window.innerWidth < 768 || window.innerHeight <= 680);
 
@@ -173,6 +177,7 @@ export const Header = ({ isFirstVisit: _isFirstVisit = false }: HeaderProps) => 
   const [activeGroup, setActiveGroup] = useState(0);
   const [activeCategory, setActiveCategory] = useState(() => (shouldCollapseCategories() ? -1 : 0));
   const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [activeZone, setActiveZone] = useState<string | null>(null);
   const [headerHost, setHeaderHost] = useState<HTMLElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogTriggerRef = useRef<HTMLButtonElement>(null);
@@ -193,14 +198,23 @@ export const Header = ({ isFirstVisit: _isFirstVisit = false }: HeaderProps) => 
      unmount decision to a presence library. */
   const modalActive = phase !== "closed";
   const active = groups[activeGroup];
-  const onLanding = location.pathname === "/";
+  /* The router reports the path percent-encoded (`/hizmetler/basin%C3%A7li-dokum`)
+     while `ia.ts` writes it as typed (`basinçli-dokum`); every comparison
+     below reads the decoded form, or that page would match no family. */
+  const pathname = decodePath(location.pathname);
+  const onLanding = pathname === "/";
 
   useLayoutEffect(() => {
     setHeaderHost(document.getElementById("shared-header-host"));
   }, []);
 
-  /* ── Active landing section ────────────────────────────────────────────
-     Only on `/`, and only for the seven real anchors.
+  /* ── Active sheet ──────────────────────────────────────────────────────
+     On `/` the fourteen landing sheets with the footer. On an inner page the
+     page itself is a sheet of the drawing set (`routeSheet`, the number the
+     route curtain prints), and its bands are the zones on it: the readout
+     names the zone being read: its number, and its label in the UI language
+     (the rail beside it prints the English sheet code). The
+     footer is not one of a page's zones.
 
      The rule is "which band is under the header line", not "which band is most
      visible". Ratio-based selection was measured to be wrong at the top of the
@@ -208,37 +222,51 @@ export const Header = ({ isFirstVisit: _isFirstVisit = false }: HeaderProps) => 
      last 130px of the viewport, so it won the ratio contest while the reader
      was still looking at the hero.
 
-     One rAF-throttled passive scroll listener, seven rects per frame at most,
-     mounted only on the landing. It replaces the previous header's scroll
-     sampler, which read every `[data-surface]` zone on the page in order to
-     invert its own contrast — the bar is opaque graphite now, so that whole
-     mechanism is gone. */
+     One rAF-throttled passive scroll listener, one rect per sheet per frame at
+     most. It replaces the previous header's scroll sampler, which read every
+     `[data-surface]` zone on the page in order to invert its own contrast —
+     the bar is opaque graphite now, so that whole mechanism is gone. A page
+     body that lands after the header (route data) changes `<main>`'s size,
+     and the resize observer reads the sheets again. */
   useEffect(() => {
-    if (!onLanding) { setActiveSection(null); return; }
     let frame = 0;
+    const selector = onLanding ? "main [data-sheet-no], footer[data-sheet-no]" : "main [data-sheet-no]";
     const pick = () => {
       frame = 0;
       const line = (headerRef.current?.getBoundingClientRect().height ?? 0) + 8;
-      let current: string | null = null;
-      const sheets = document.querySelectorAll<HTMLElement>("main [data-sheet-no], footer[data-sheet-no]");
+      let current: HTMLElement | null = null;
+      const sheets = document.querySelectorAll<HTMLElement>(selector);
       for (const node of sheets) {
-        if (node.getBoundingClientRect().top <= line) current = node.dataset.sheetNo ?? current;
+        if (node.getBoundingClientRect().top <= line) current = node;
       }
+      /* An inner page's first band starts below the shell's top space: until
+         it reaches the line, it is still the zone being read. */
+      if (!onLanding && !current && sheets.length) current = sheets[0];
       /* A short last sheet never reaches the header line: at the foot of the
          page the last one is the one being read. */
       const root = document.documentElement;
       if (sheets.length && window.scrollY + window.innerHeight >= root.scrollHeight - 2) {
-        current = sheets[sheets.length - 1].dataset.sheetNo ?? current;
+        current = sheets[sheets.length - 1];
       }
-      setActiveSection((previous) => (previous === current ? previous : current));
+      const no = current?.dataset.sheetNo ?? null;
+      setActiveSection((previous) => (previous === no ? previous : no));
+      if (!onLanding) {
+        const label = current?.dataset.sheetLabel;
+        const zone = no ? `${no}|${label ?? ""}` : null;
+        setActiveZone((previous) => (previous === zone ? previous : zone));
+      }
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(pick); };
     pick();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule, { passive: true });
+    const main = document.getElementById("main-content");
+    const resize = main && "ResizeObserver" in window ? new ResizeObserver(schedule) : null;
+    if (main) resize?.observe(main);
     return () => {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
+      resize?.disconnect();
       if (frame) cancelAnimationFrame(frame);
     };
   }, [onLanding, location.key]);
@@ -246,16 +274,16 @@ export const Header = ({ isFirstVisit: _isFirstVisit = false }: HeaderProps) => 
   /* ── Which family owns the current route ──────────────────────────────── */
   const currentFamily = groups.findIndex((group) =>
     group.children?.some((item) =>
-      location.pathname === item.path || item.links.some((link) => location.pathname === link.path))
-    || group.links?.some((link) => location.pathname === link.path || location.pathname.startsWith(`${link.path}/`)));
+      pathname === item.path || item.links.some((link) => pathname === link.path))
+    || group.links?.some((link) => pathname === link.path || pathname.startsWith(`${link.path}/`)));
 
   useEffect(() => {
     if (currentFamily < 0) return;
     setActiveGroup(currentFamily);
     const categoryIndex = groups[currentFamily].children?.findIndex((item) =>
-      location.pathname === item.path || item.links.some((link) => location.pathname === link.path)) ?? 0;
+      pathname === item.path || item.links.some((link) => pathname === link.path)) ?? 0;
     setActiveCategory(Math.max(0, categoryIndex));
-  }, [currentFamily, location.pathname]);
+  }, [currentFamily, pathname]);
 
   const requestOpen = useCallback(() => {
     pendingHref.current = null;
@@ -493,19 +521,30 @@ export const Header = ({ isFirstVisit: _isFirstVisit = false }: HeaderProps) => 
     ? `${t("PAFTA")} ${sheetNo}/${SHEET_TOTAL} · ${upper(t(SHEET_LABELS[sheetNo] ?? ""), lang)}`
     : (() => {
         /* The page being read, not the brand the bar already shows at left:
-           family › entry on deep routes, the resource/company name elsewhere. */
-        const path = location.pathname;
+           its place in the drawing set, then family › entry on deep routes,
+           the resource/company name elsewhere. */
+        const path = pathname;
         const flat = [...resourceLinks, ...companyLinks, ...legalLinks, rfqLink];
         const direct = flat.find((link) => path === link.path || path.startsWith(`${link.path}/`));
+        let place = upper(t(direct?.label ?? "Pafta dışı"), lang);
         if (currentFamily >= 0) {
           const family = groups[currentFamily];
           const page = family.links?.find((link) => path === link.path || path.startsWith(`${link.path}/`));
           const category = family.children?.find((item) => item.path === path || item.links.some((link) => link.path === path));
           const entry = page ?? category?.links.find((link) => link.path === path) ?? category;
-          return upper(`${t(family.label)}${entry ? ` › ${t(entry.label)}` : ""}`, lang);
+          place = upper(`${t(family.label)}${entry ? ` › ${t(entry.label)}` : ""}`, lang);
         }
-        return upper(t(direct?.label ?? "Pafta dışı"), lang);
+        const sheet = routeSheet(path).sheet;
+        const pad = (value: number) => String(value).padStart(2, "0");
+        return sheet ? `${t("PAFTA")} ${pad(sheet.no)}/${pad(sheet.of)} · ${place}` : place;
       })();
+  /* The zone is its own run so a long page name is what the ellipsis takes,
+     never the live part. A route off the set (the 404) names no zone. */
+  const zone = (() => {
+    if (onLanding || !activeZone || context === upper(t("Pafta dışı"), lang)) return null;
+    const [no, label] = activeZone.split("|");
+    return label ? `${no} ${upper(t(label), lang)}` : no;
+  })();
 
   return (
     <>
@@ -523,7 +562,11 @@ export const Header = ({ isFirstVisit: _isFirstVisit = false }: HeaderProps) => 
               <strong>MAS <em>TECHNIC</em></strong>
               <span>PRECISION CNC</span>
             </Link>
-            <p className="tl-header-context" aria-hidden="true"><span>{context}</span></p>
+            <p className="tl-header-context" aria-hidden="true">
+              <span>{context}</span>
+              {/* A flex item drops its leading space: the gap before the dot is unbreakable. */}
+              {zone && <span className="tl-header-zone">{`\u00a0· ${zone}`}</span>}
+            </p>
             {/* Revision 4 order, left to right: language ▾ · NEXUS sign-in
                 (ghost) · quote (primary) · menu. */}
             <div className="tl-header-actions">
@@ -624,7 +667,7 @@ export const Header = ({ isFirstVisit: _isFirstVisit = false }: HeaderProps) => 
                       <NavCategoryPanel
                         group={active}
                         activeCategory={activeCategory}
-                        currentPath={location.pathname}
+                        currentPath={pathname}
                         onCategoryChange={setActiveCategory}
                         onNavigate={requestNavigate}
                         reducedMotion={reducedMotion}
@@ -633,7 +676,7 @@ export const Header = ({ isFirstVisit: _isFirstVisit = false }: HeaderProps) => 
 
                   </div>
 
-                  <NavConversion currentPath={location.pathname} onNavigate={requestNavigate} />
+                  <NavConversion currentPath={pathname} onNavigate={requestNavigate} />
                 </div>
               </div>
             </motion.div>

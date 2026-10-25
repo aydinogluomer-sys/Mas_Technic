@@ -120,7 +120,8 @@ export function ShellAction({
    carried is "there are four of them". The index row is a register line —
    sheet number, title, one line of scope, and the entry's own measured facts
    pulled from its detail page — so the reader can choose without opening four
-   pages first. */
+   pages first. Each row carries its place (`--i`) for the arrival grammar:
+   rows are printed in order, left to right (`shell-moments.css`). */
 export type ShellIndexItem = {
   /** A route. Rendered as a router `<Link>`. */
   to?: string;
@@ -181,7 +182,7 @@ export function ShellIndexList({
         );
 
         return (
-          <li key={(item.to ?? item.href ?? "") + item.title}>
+          <li key={(item.to ?? item.href ?? "") + item.title} style={{ "--i": i } as CSSProperties}>
             {item.to ? (
               <Link className="shell-index-row" to={item.to}>{body}</Link>
             ) : (
@@ -208,7 +209,9 @@ export function ShellIndexList({
 
    `numericFrom` marks the columns that carry measurements; those are set in
    the mono face with tabular figures and aligned right so the digits line up
-   down the column, which is the entire reason a specification is a table. */
+   down the column, which is the entire reason a specification is a table.
+   Rows carry their place (`--i`) for the arrival grammar: they resolve top to
+   bottom and the measured columns are written last (`shell-moments.css`). */
 export type ShellSpecTableProps = {
   caption: string;
   note?: string;
@@ -253,6 +256,7 @@ export function ShellSpecTable({
               <tr
                 key={rowKey ? rowKey(row, rowIndex) : rowIndex}
                 data-reference={highlight === rowIndex || undefined}
+                style={{ "--i": rowIndex } as CSSProperties}
               >
                 {row.map((cell, cellIndex) =>
                   cellIndex === 0 ? (

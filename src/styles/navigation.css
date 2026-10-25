@@ -141,6 +141,12 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Inner pages: the zone being read (band number + rail caption) is the live
+   part of the readout, so the page name gives way to it, never the reverse. */
+.tl-header-context .tl-header-zone {
+  flex: none;
+  color: var(--tl-on-dark-meta);
+}
 
 .tl-header-actions {
   grid-column: span 3;

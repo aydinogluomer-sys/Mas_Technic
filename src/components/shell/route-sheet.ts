@@ -35,7 +35,11 @@ const BRAND = "MAS TECHNIC";
 const within = (pathname: string, path: string) =>
   pathname === path || pathname.startsWith(`${path}/`);
 
-export function routeSheet(pathname: string): RouteSheet {
+export function routeSheet(rawPathname: string): RouteSheet {
+  /* The router hands over a percent-encoded path; `ia.ts` writes it as typed
+     (`/hizmetler/basinçli-dokum`). Compare the decoded form. */
+  let pathname = rawPathname;
+  try { pathname = decodeURI(rawPathname); } catch { /* malformed: compare as given */ }
   if (pathname === "/") return { family: BRAND, title: "Ana sayfa", sheet: { no: 1, of: LANDING_SHEETS } };
 
   for (const family of navigationItems) {

@@ -4,6 +4,7 @@ import { SiteFooter } from "./SiteFooter";
 import { railLabel } from "./rail-labels";
 import { useScrollableRegionAccess } from "./useScrollableRegionAccess";
 import { useProseReveal } from "@/hooks/useProseReveal";
+import { useShellArrival } from "@/hooks/useShellArrival";
 import "@/styles/shell.css";
 import "@/styles/polish.css";
 import "@/styles/polish-round2-surfaces.css";
@@ -98,6 +99,7 @@ export function PageShell({
   useScrollableRegionAccess(sheetRef);
   /* Inner pages only: the landing (`layout="bands"`) owns its own motion. */
   useProseReveal(layout === "band");
+  useShellArrival(sheetRef, layout === "band");
 
   return (
     <div

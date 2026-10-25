@@ -2,14 +2,17 @@
    SHELL MOMENTS — the landing's transitions and drawing motion, on the inner
    pages (Hizmetler · Kabiliyetler · Endüstriyel · Kurumsal)
 
-   Two things the landing has that the inner pages lacked:
+   What the landing has that the inner pages lacked:
      1. no hard edge between opposite grounds: the first paper band after a
         graphite hero runs the landing's warm ramp inside its own top;
      2. a plate that is read, not only shown: each menu family's plate is
         crossed by its own drawing line on the plate's view timeline
-        (`ShellPlate` `signature`).
-   CSS only. No script runs on scroll; reduced motion and engines without
-   scroll timelines get the drawn rest state.
+        (`ShellPlate` `signature`);
+     3. the process run drawn in reading order;
+     4. arrival: bands, tables and indexes arrive once, each in the grammar
+        of what it carries (`useShellArrival`).
+   1–3 are CSS only, with no script on scroll; reduced motion and engines
+   without scroll timelines get the drawn rest state.
    ══════════════════════════════════════════════════════════════════════════ */
 
 /* ── 1. From the hero to the first paper band ────────────────────────────
@@ -191,6 +194,92 @@
     }
   }
 }
+/* ── 4. Arrival — the landing's grammar on the shell's primitives ─────────
+   `useShellArrival` marks a band, a spec table or an index `data-arrived`
+   once, as its top crosses the reading line; the mark is never removed. Every
+   hidden first state below sits under `data-arrival="ready"` on screen media
+   with motion allowed, so print, reduced motion and the test lanes
+   (`data-arrival="rest"`, everything arrived) read the finished sheet. */
+
+/* Every band: its rail numeral is stamped as the sheet arrives, in the ground's
+   inverse — the landing's 431, through the surface roles, so a paper band and
+   a graphite one each stamp their own way. */
+.shell-sheet[data-arrival] main .tl-band[data-arrived] > .tl-band-index span {
+  color: var(--sf-on-invert);
+  background: var(--sf-invert);
+}
+/* The band after a graphite hero keeps its index on the ramp's dark top
+   (section 1): that numeral is stamped in paper. */
+.shell-root[data-shell-surface="graphite"] .shell-sheet[data-arrival] .shell-hero + .tl-band[data-band-tone="paper"][data-arrived] > .tl-band-index span {
+  color: var(--tl-black);
+  background: var(--tl-paper);
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* A first state is entered at once and only the arrival is animated: a
+     transition on the waiting state would fade the content OUT the moment
+     the sheet is armed. */
+  .shell-sheet[data-arrival="ready"] main .tl-band[data-arrived] > .tl-band-index span {
+    transition:
+      color var(--tl-dur-micro) var(--tl-ease-precision),
+      background-color var(--tl-dur-micro) var(--tl-ease-precision);
+  }
+
+  /* Mobile animates fewer things, not the same things slower (the landing's
+     rule): the table and the index arrive whole, in one quiet fade. */
+  .shell-sheet[data-arrival="ready"] :is(.shell-table, .shell-index):not([data-arrived]) { opacity: 0; }
+  .shell-sheet[data-arrival="ready"] :is(.shell-table, .shell-index)[data-arrived] {
+    transition: opacity var(--tl-dur-short) var(--tl-ease-out);
+  }
+
+  @media (min-width: 768px) {
+    .shell-sheet[data-arrival="ready"] :is(.shell-table, .shell-index):not([data-arrived]) { opacity: 1; }
+    .shell-sheet[data-arrival="ready"] :is(.shell-table, .shell-index)[data-arrived] { transition: none; }
+
+    /* G4 RESOLVE → VERIFY — a spec table. The ruled form is there first; its
+       rows resolve top to bottom, then the measured columns are written left
+       to right, last: the value is verified after the row it belongs to. */
+    .shell-sheet[data-arrival="ready"] .shell-table:not([data-arrived]) tbody tr { opacity: 0; }
+    .shell-sheet[data-arrival="ready"] .shell-table:not([data-arrived]) td[data-numeric] { clip-path: inset(0 100% 0 0); }
+    .shell-sheet[data-arrival="ready"] .shell-table[data-arrived] tbody tr {
+      transition: opacity var(--tl-dur-short) var(--tl-ease-out) calc(min(var(--i, 0), 8) * var(--tl-step));
+    }
+    .shell-sheet[data-arrival="ready"] .shell-table[data-arrived] td[data-numeric] {
+      clip-path: inset(-8px);
+      transition: clip-path var(--tl-dur-short) var(--tl-ease-out) calc(.28s + min(var(--i, 0), 8) * var(--tl-step));
+    }
+
+    /* G2 PRINT — an index of routes or documents is a register on paper. A
+       row is not flown in: it is printed where it stands, left to right along
+       the datum, with a 1px bronze edge riding the print head (the landing's
+       07). The clip ends outside the row so its focus ring is never cut. */
+    .shell-sheet[data-arrival="ready"] .shell-index > li { position: relative; }
+    .shell-sheet[data-arrival="ready"] .shell-index > li::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(var(--sf-accent), var(--sf-accent)) left top / 1px 100% no-repeat;
+      pointer-events: none;
+    }
+    .shell-sheet[data-arrival="ready"] .shell-index:not([data-arrived]) .shell-index-row { clip-path: inset(0 100% 0 0); }
+    .shell-sheet[data-arrival="ready"] .shell-index[data-arrived] .shell-index-row {
+      clip-path: inset(-8px);
+      transition:
+        clip-path var(--tl-in) var(--tl-ease-precision) calc(min(var(--i, 0), 8) * var(--tl-step)),
+        background-color var(--tl-dur-micro) var(--tl-ease-out);
+    }
+    /* The edge stops on the row's right edge, inside it: a transform past the
+       box would widen the page's scrollable overflow. */
+    .shell-sheet[data-arrival="ready"] .shell-index[data-arrived] > li::after {
+      opacity: 0;
+      transform: translateX(calc(100% - 1px));
+      transition:
+        transform var(--tl-in) var(--tl-ease-precision) calc(min(var(--i, 0), 8) * var(--tl-step)),
+        opacity var(--tl-dur-micro) linear calc(var(--tl-in) + min(var(--i, 0), 8) * var(--tl-step));
+    }
+  }
+}
+
 @keyframes shell-sig-sweep { from { transform: translateY(-100%); } to { transform: translateY(0%); } }
 @keyframes shell-sig-hold { from { transform: translateY(100%); } to { transform: translateY(0%); } }
 @keyframes shell-sig-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
