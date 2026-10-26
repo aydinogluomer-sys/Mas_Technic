@@ -206,15 +206,21 @@
   color: var(--tl-ink-soft);
 }
 
-/* ── Inner pages do NOT skip off-screen bands ─────────────────────────────
+/* ── Skipping off-screen bands: only where it is safe ─────────────────────
    `content-visibility: auto` (the landing's first-render fix, `landing-aa.css`)
-   was tried here and measured faster, and it broke three contracts: a skipped
-   band has no layout, so `useScrollableRegionAccess` found no overflowing
-   table and gave none a focus stop (qa-p08 table walk); a pasted `#clause`
-   URL landed 2959px off on placeholder heights (09b2); and the material
-   page's local CTA moved under focus (material-category-footer). Keyboard
-   access and fragment landing come first; do not reintroduce it without a
-   fix for all three. */
+   was first applied to every inner band, and broke three contracts:
+     · a skipped band has no layout, so `useScrollableRegionAccess` cannot know
+       whether a table inside it overflows, and gave it no focus stop (qa-p08);
+     · a pasted `#clause` URL landed ~3000px off on placeholder heights (09b2);
+     · the material page's local CTA moved under focus (material-category-footer).
+   So it is scoped. Only the two heavy templates opt in (`shell-skim`: the 48
+   detail and 15 category pages, which publish no fragment targets), and a
+   band that holds a scroll region is never skipped, so every table is
+   measured on first layout. The hero and the footer stay out as before. */
+.shell-root.shell-skim .tl-band:not(.shell-hero):not(.shell-footer):not(:has(.shell-table-scroll)) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
 
 /* ── Inner-page hero ──────────────────────────────────────────────────────
    One master row. Related to the landing hero — same band, same rail, same
@@ -948,14 +954,9 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
 }
 
 /* The pre-route loader lives outside any shell (it renders while the route
-   module is still resolving), so it carries its own ground. */
+   module is still resolving), so it carries its own ground. Its geometry is
+   in `shell-boot.css`, the first stylesheet: this one arrives with the route. */
 .shell-boot {
-  display: grid;
-  min-height: 100vh;
-  align-content: center;
-  justify-items: start;
-  gap: var(--tl-s3);
-  padding-inline: clamp(24px, 6vw, 96px);
   color: var(--tl-white);
   background: var(--tl-void);
   font-family: var(--tl-font-sans);

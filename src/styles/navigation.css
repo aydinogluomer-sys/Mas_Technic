@@ -28,15 +28,12 @@
 @import "./design-tokens.css";
 
 :root {
-  /* Height of the fixed bar. `.tl-sheet` reserves exactly this much so the
-     landing's first band is never covered — measured, not eyeballed. */
-  --gnav-h: 72px;
+  /* `--gnav-h`, the height of the fixed bar, is defined in `shell-boot.css`:
+     the route loader reserves it before this stylesheet has loaded.
+     `.tl-sheet` reserves exactly that much, so the landing's first band is
+     never covered — measured, not eyeballed. */
   --gnav-z: 10000;
   --gnav-menu-z: 10010;
-}
-
-@media (max-width: 767px) {
-  :root { --gnav-h: 64px; }
 }
 
 /* ── 01 · THE BAR ─────────────────────────────────────────────────────────*/

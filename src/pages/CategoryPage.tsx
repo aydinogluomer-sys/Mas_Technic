@@ -163,7 +163,7 @@ export const CategoryPage = () => {
   const plateImage = plateImageFor(plateKey, prefix);
 
   return (
-    <PageShell surface="graphite" rail={family.rail}>
+    <PageShell surface="graphite" rail={family.rail} className="shell-skim">
       <ShellPageHero
         no="01"
         label={family.rail.label}

@@ -202,7 +202,7 @@ export const ServiceDetail = () => {
   const no = () => String(++band).padStart(2, "0");
 
   return (
-    <PageShell surface="graphite" rail={family.rail}>
+    <PageShell surface="graphite" rail={family.rail} className="shell-skim">
       <JsonLdSchema
         type="service"
         name={page.title}

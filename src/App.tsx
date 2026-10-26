@@ -20,6 +20,8 @@ import { ShellLoading, ShellRouteBoundary } from "@/components/shell/ShellStates
 import { isHeroIntroActive } from "@/lib/hero-shell";
 import { ChatLauncher } from "@/components/shell/ChatLauncher";
 import { useAfterLoadIdle } from "@/hooks/useAfterLoadIdle";
+/* The route loader's geometry, in the first stylesheet (see the file). */
+import "@/styles/shell-boot.css";
 
 const Index = lazy(() => import("./pages/Index").then((m) => ({ default: m.Index })));
 const NotFound = lazy(() => import("./pages/NotFound").then((m) => ({ default: m.NotFound })));
@@ -98,8 +100,11 @@ const ScrollDebugPanel = lazy(() =>
    `prefers-reduced-motion` the sweep stops and the status line carries the
    whole message. `.shell-boot` is used because this renders BEFORE any
    `PageShell` exists, so it has to bring its own ground. */
-const PageLoader = () => (
-  <div className="shell-boot">
+/* `bare`: the route that resolves here mounts no shared header (the panels,
+   and the AuthLayout routes below), so the loader must not hold the header's
+   place open for it (`shell-boot.css`). */
+const PageLoader = ({ bare = false }: { bare?: boolean }) => (
+  <div className="shell-boot" data-bare={bare || undefined}>
     <ShellLoading label="YÜKLENİYOR" detail="Sayfa hazırlanıyor." fullHeight={false} />
   </div>
 );
@@ -118,9 +123,13 @@ const PageLoader = () => (
  * bağlı: eski hâlinde `#hero-shell` `/` rotasında hiç kaldırılmadığı için
  * Suspense fallback'i o rotada kalıcı olarak devre dışıydı.
  */
+/** Public routes rendered by `AuthLayout` (`navigation={false}`). */
+const BARE_PUBLIC_ROUTES = ["/giris", "/sifremi-unuttum", "/reset-password"];
+
 const PublicRouteLoader = () => {
+  const { pathname } = useLocation();
   if (isHeroIntroActive()) return null;
-  return <PageLoader />;
+  return <PageLoader bare={BARE_PUBLIC_ROUTES.includes(pathname)} />;
 };
 
 
@@ -134,7 +143,7 @@ const AnimatedRoutes = () => {
   }, [location.pathname]);
 
   const panelRoutes = (
-    <Suspense fallback={<PageLoader />}>
+    <Suspense fallback={<PageLoader bare />}>
       <Routes location={location}>
         <Route path="/admin/login" element={<AdminLogin />} />
         <Route
