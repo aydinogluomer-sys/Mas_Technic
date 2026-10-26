@@ -57,7 +57,7 @@ Sahip: "asıl amacım Hizmetler, Kabiliyetler, Endüstriyel ve Kurumsal altında
 **Sahibe ait yeni konu:** 10'daki Q-03 "OHSAS 18001" standardı 2021'de geri çekildi, yerini ISO 45001 aldı. Belge geçerliyse bile jüri ve müşteri eski bir standart görür. `USER_INPUTS.md` / `claims.ts` sahibin kararı; dokunulmadı.
 
 ### İç pafta seti — 1–4. adım (2026-10-25)
-Öneri: "İç Pafta Seti" (claude.ai/artifact/U9ekUQgWQPvw5SFeWXDkWF), sahip: "uygula". Altı adım: doğruluk, performans, sektör içeriği, gramer + konum, aile modülleri, Kurumsal modüller. 5–6 onay bekliyor: prototip claude.ai/artifact/JzBCgqonkMXYo7n3nyc9h7 (13 modül, sitenin kendi verisiyle). Sahibe açık konular: `docs/landing-redesign/15-icerik-dogrulama-listesi.md`.
+Öneri: "İç Pafta Seti" (claude.ai/artifact/U9ekUQgWQPvw5SFeWXDkWF), sahip: "uygula". Altı adım: doğruluk, performans, sektör içeriği, gramer + konum, aile modülleri, Kurumsal modüller. 5–6 onaylandı ve uygulandı (aşağıdaki bölüm). Sahibe açık konular: `docs/landing-redesign/15-icerik-dogrulama-listesi.md`.
 
 | Commit | Kapsam |
 | --- | --- |
@@ -77,6 +77,39 @@ Sahip: "asıl amacım Hizmetler, Kabiliyetler, Endüstriyel ve Kurumsal altında
 - landing ve navigasyon golden'ları değişmeden geçti.
 - iddia kapısı geçti (301 kontrol).
 - Performans: `reports/performance/inner-pafta-2026-10-25.md` ve 2026-10-26 eki. Aynı oturumda detay sayfası 72 → 77, CLS her koşuda 0. Kritik 176/176, landing bütçesi PASS.
+
+### İç pafta seti — 5–6. adım: aile ve Kurumsal modüller (2026-10-26)
+Sahip: "5. ve 6. pafatayı da onayla" (prototip claude.ai/artifact/JzBCgqonkMXYo7n3nyc9h7). On üç modül, her biri sayfanın kendi verisiyle:
+
+| Modül | Nerede | Ne yapıyor |
+|---|---|---|
+| M01 Pafta seti | 48 detay + 15 kategori | Ailede önceki / bu / sonraki pafta, plaka küçüğü, 2 yayımlanabilir değer; numara geçiş perdesiyle aynı; ← → odak taşır |
+| M02 Karşılaştırma | karşılaştırma tabloları | Sütun başlığı düğme: seçilen sütun öne, diğerleri meta mürekkebe (kontrast korunur); tablo her genişlikte tablo kalır (qa-p08 sayımı) |
+| M03 Çalışma zarfı | frezeleme, tornalama, mekanik yüzey | Teknik değer satırlarından ölçekli görünüşler; satır ↔ ölçü vurgusu |
+| M04 Operasyon şeması | 20 hizmet sayfası | Süreç adımları datum üzerinde; ölçüm adımı bronz çerçeve |
+| M05 Tolerans bandı | tolerans-hassasiyet | ISO 2768 tablosundan alet; ±0.01 mm standartla oran; tabloda okunan hücre işaretli |
+| M06 Kontrol zinciri | kalite-kontrol | Aşama tablosunun üstünde zincir (dekoratif; tablo kayıt olarak kalır) |
+| M07 Gereksinim sicili | 17 sektör | Sayfanın özellik satırları sicil; seçilenler teklif formuna düzenlenebilir not olarak gider (yalnız router state; URL ve depo yok) |
+| M08 Zarf kontrolü | zarfı olan hizmetler | Parça kutusu ↔ yayımlanan zarflar; "kabul değildir" notu; ölçüyle teklif bağlamı |
+| M09 Malzeme haritası | /malzemeler | Yapışık morph sahnesinin yerine tek grafik; aile kontrolüne bağlı; sayı basılmaz |
+| M10 Belge paftaları | kalite dosyası | Dört PDF A-serisi pafta olarak, gerçek dosyaya indirme |
+| M11 Okuma aleti | blog yazısı | Okunan bölüm, ilerleme, bağlantı kopyalama; telefonda yapışık şerit |
+| M12 Ölçüm zinciri | hakkımızda | Altı adım zincir; kayıt damgaları; resimde kapanır |
+| M13 Koordinat paftası | iletişim | Datum + yayımlı adres; harita yüklenmez; koordinat gelene kadar ölçek/kuzey yok |
+
+Hepsi `useShellArrival` gramerine bağlı (G1/G2/G4), azaltılmış harekette dinlenme hâlinde. Testler: `e2e/inner-pafta-modules.spec.ts` (147/147, her modülde axe, 320'de taşma denetimi).
+
+Commit'ler: d87a229 (modüller), 4260825 (testler), 484f4a1 (morph sahnesi, ön-yükleyicisi ve 80 karelik dizi silindi — hiçbir yerden bağlanmıyordu; tek commit, geri alınabilir; yarıçap sicili artık boş, `none` satırıyla), cad05b3 (20 golden, her biri beklenen|gerçek|fark olarak görüldü).
+
+**Doğrulama** (temiz snapshot, HEAD + kendi dosyalarım)
+- critical-1280/375: 176 geçti, 4 beklenen atlama.
+- Geniş regresyon (anlar, paylaşılan kabuk erişilebilirliği, kaydırma bölgeleri, kontrast, iddia taraması, RFQ formu, depolama, malzeme, footer, tipografi, yarıçap sicili): 440 geçti, 8 düştü — sekizi de önceki koşularda (s18/s21/s27) aynen olan ön-hatalar: footer-reveal "/" ×6, tipografi `p.shell-lede` 16.56/16 px ×2.
+- İddia kapısı: 0 doğrulanmamış iddia, 301 kontrol yeşil. `npm run build` geçti; e2e tip denetimi temiz (uygulama tip denetiminde tek hata dokunulmamış `src/components/admin/WBSView.tsx`).
+- Golden incelemesi M10'da iki kusur buldu, düzeltildi: 375'te "PDF · 101 KB" / "İNDİR ↓" kelime içinden kırılıyordu; 768'de iki sıra dev pafta sayfayı 1070→1628 px uzatıyordu (şimdi 600 px'ten itibaren tek sıra, 865 px).
+
+**Performans** (Lighthouse mobil, dönüşümlü A/B, `reports/performance/inner-pafta-2026-10-25.md`)
+- `/malzemeler` 65 → 72, LCP 5,2 → 4,0 s.
+- `/hizmetler/cnc-frezeleme` 70 → 65 (n=7, dağılımlar 59–79 / 60–78 neredeyse tümüyle örtüşüyor; yön, ölçülmüş kayıp değil). Kritik yolda ≈ +10 KB gz. Asıl kaldıraçlar değişmedi: `servicePages.ts` bölünmesi, başlık menüsündeki framer, fontlar.
 
 ## Önceki Program — Uzayan Bantlar (2026-10-19)
 **Branch:** `claude/uzayan-bantlar` (`claude/perde-yapisi` b3fbf8f'den) · plan ve prototip:

@@ -60,3 +60,20 @@ The machine was much less loaded than the day before (benchmark index ≈1500–
 - **Skipping.** It pays on the detail page, where most bands are skipped (+5…+8, TBT roughly halved). The category page is level: its bands are short and its index is the second band.
 - **Load shift.** The 0.078 / 0.132 runs were the route loader. It painted unstyled and moved once `shell.css` arrived, then the page moved down by the header's height. After e35495c no run shows a shift. A throttled cold load (4× CPU, 150 ms RTT, 1.6 Mbps) measures 0 on detail, category, about, `/giris` and `/`. `inner-pages-moments.spec.ts` now pins it.
 - **Still open.** Of the three levers above, the first and third remain: the route wave, then fonts. The mobile LCP of ~4 s is still the client-rendered lede waiting for the route's JavaScript.
+
+## Steps 5–6 (2026-10-26): thirteen modules, morph scene removed
+
+**Builds and method.** base = HEAD 86782fe (clean snapshot), against the same plus the steps 5–6 files (d87a229). The snapshot still carries the files 484f4a1 deletes; nothing imports them. Lighthouse 13.5.0, mobile profile, interleaved runs, medians. The materials page had 3 runs per build; the detail page had 7, because its first three disagreed.
+
+| route | base | steps 5–6 | LCP ms base → new | TBT ms base → new | spread base / new |
+|---|---:|---:|---|---|---|
+| `/malzemeler` | 65 | 72 | 5173 → 3959 | 486 → 493 | 60–66 / 63–76 |
+| `/hizmetler/cnc-frezeleme` | 70 | 65 | 4239 → 4872 | 442 → 519 | 59–79 / 60–78 |
+
+CLS was 0 in every run of both builds.
+
+**Reading.**
+
+- **Materials page.** Better on score, LCP and Speed Index; TBT is level. The pinned 300vh morph scene and its 80-frame preloader are gone; the material map that replaced it is one inline SVG.
+- **Detail page.** The median is 5 points lower, but the spreads overlap almost completely, so this is a direction, not a measured loss. The LCP element is the same text lede in both builds, and its observed render delay is in the same band (567–812 ms base, 623–852 ms new). What did change is the bytes on the route's critical path: the route chunk grows 3.2 → 8.1 KB gz, the sheet set adds 4.0 KB gz (it now carries the plate-image table the route used to import), and the shell stylesheet grows 20.8 → 25.1 KB gz. All of it is preloaded in parallel; the chain is no deeper.
+- **Still open.** The levers above dwarf these ~10 KB: `servicePages.ts` (53 KB gz) in every detail and category route, framer in the header menu (45 KB), and the fonts in the owner's `index.html`. If the detail page's direction holds, the module stylesheet can move out of the shell stylesheet into the route chunk, so pages without modules stop paying for it.
