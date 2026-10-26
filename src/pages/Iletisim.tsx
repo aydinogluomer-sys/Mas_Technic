@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { upper } from "@/i18n/upper";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
-import { PageShell, ShellBreadcrumb } from "@/components/shell";
+import { PageShell, ShellBreadcrumb, ShellSurfaceBand, ShellTitleBlock } from "@/components/shell";
+import { ShellCoordSheet } from "@/components/shell/ShellCoordSheet";
 import { JsonLdSchema } from "@/components/JsonLdSchema";
 import { BookingDialog, BOOKING_LINK } from "@/components/contact/BookingDialog";
 import { usePageMeta } from "@/hooks/use-page-meta";
@@ -189,6 +190,23 @@ export const Iletisim = () => {
           </aside>
         </div>
       </section>
+
+      {/* M13: where the company is, drawn on a sheet instead of an embedded
+          map — no third party loads, no consent is asked. */}
+      <ShellSurfaceBand no="02" label="KONUM" tone="paper" labelledBy="iletisim-konum">
+        <div className="shell-span-read">
+          <ShellTitleBlock id="iletisim-konum" title={t("Konum paftası")} standfirst={t("Yayımlı adres ve iletişim hattı tek pafta üzerinde; yol tarifi dış bağlantıdır.")} />
+        </div>
+        <div className="shell-span-full">
+          <ShellCoordSheet
+            lines={PUBLIC_ADDRESS_LINES}
+            contact={[
+              { label: t("E-posta"), value: SALES_EMAIL },
+              { label: t("Telefon"), value: PUBLIC_PHONE },
+            ]}
+          />
+        </div>
+      </ShellSurfaceBand>
 
       <BookingDialog open={bookingOpen} onClose={closeBooking} />
     </PageShell>

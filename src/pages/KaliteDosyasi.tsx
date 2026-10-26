@@ -12,6 +12,7 @@ import {
   ShellSurfaceBand,
   ShellTitleBlock,
 } from "@/components/shell";
+import { ShellDocSheets } from "@/components/shell/ShellDocSheets";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import {
   CERTIFICATIONS,
@@ -159,16 +160,16 @@ export const KaliteDosyasi = () => {
             standfirst="Dört doküman indirilebilir. Yanlarındaki boyutlar, sunulan dosyadan ölçülür — yazılmaz."
           />
         </div>
+        {/* M10: the four documents filed as sheets, each the link to its file. */}
         <div className="shell-span-full">
-          <ShellIndexList
+          <ShellDocSheets
             ariaLabel="Yayımlanan kalite dokümanları"
             items={QUALITY_RESOURCES.map((resource, index) => ({
               href: resource.href,
-              download: true,
-              index: `D${index + 1}`,
+              code: `D${index + 1}`,
               title: resource.title,
-              description: DOCUMENT_SUBJECTS[resource.title],
-              meta: [resource.size],
+              subject: DOCUMENT_SUBJECTS[resource.title],
+              size: resource.size,
             }))}
           />
         </div>

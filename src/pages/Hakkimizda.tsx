@@ -5,11 +5,11 @@ import {
   ShellIndexList,
   ShellNextStep,
   ShellPageHero,
-  ShellRun,
   ShellSurfaceBand,
   ShellTitleBlock,
 } from "@/components/shell";
 import { JsonLdSchema } from "@/components/JsonLdSchema";
+import { ShellChain, type ShellChainItem } from "@/components/shell/ShellChain";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { categoryPages } from "@/data/categoryPages";
 import {
@@ -63,10 +63,14 @@ import {
 /* Six steps, written as MECHANISM. Step 05 states the CONDITION on measurement
    coverage (`CMM_COVERAGE`) rather than a universal one: §D records coordinate
    measurement as third-party accredited and provided on demand. */
-const WORKFLOW = [
+/* M12 — read as a measurement chain. A link's stamp names the record the
+   step's own sentence says it leaves; the drawing is the datum the chain
+   starts from and closes on. */
+const WORKFLOW: ShellChainItem[] = [
   {
     title: "Talep ve teknik resim",
     detail: "2B teknik resim veya 3B model, adet ve malzeme bilgisiyle birlikte alınır.",
+    stamp: "Datum",
   },
   {
     title: "Üretilebilirlik incelemesi",
@@ -75,6 +79,7 @@ const WORKFLOW = [
   {
     title: "Kontrol planı",
     detail: "Hangi kotenin hangi aşamada, hangi ölçüm yöntemiyle doğrulanacağı imalattan önce yazılır.",
+    stamp: "Kontrol planı",
   },
   {
     title: "İmalat",
@@ -83,10 +88,12 @@ const WORKFLOW = [
   {
     title: "Boyutsal doğrulama",
     detail: `Kontrol planında tanımlanan koteler ölçülür. ${CMM_COVERAGE} olarak eklenir.`,
+    stamp: "Ölçüm kaydı",
   },
   {
     title: "Teslim dosyası",
     detail: "Ölçüm kayıtları ve malzeme parti bilgisi sevkiyatla birlikte iletilir.",
+    stamp: "Teslim dosyası",
   },
 ];
 
@@ -192,7 +199,13 @@ export const Hakkimizda = () => {
             standfirst="Talepten teslim dosyasına altı adım. Sıralama işten işe değişmez; içeriği parçaya göre yazılır."
           />
         </div>
-        <ShellRun items={WORKFLOW} ariaLabel="Üretim akışı" />
+        <div className="shell-span-full">
+          <ShellChain
+            items={WORKFLOW}
+            ariaLabel="Üretim akışı"
+            closing="05 → 01 · Ölçülen koteler teknik resimle karşılaştırılır; zincir resimde kapanır."
+          />
+        </div>
       </ShellSurfaceBand>
 
       {/* ── 04 — scope, as a real index into the three route families ── */}

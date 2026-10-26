@@ -12,6 +12,7 @@ import {
 } from "@/components/shell";
 import { categoryPages, type CategoryPageData } from "@/data/categoryPages";
 import { getPageBySlug } from "@/data/servicePages";
+import { ShellSheetSet } from "@/components/shell/ShellSheetSet";
 import { coverSizes } from "@/components/BlurImage";
 import { PLATE_FULL_WIDTHS, PLATE_IMAGE_HEIGHT, PLATE_POSITION, plateImageFor } from "@/components/shell/plate-images";
 import { usePageMeta } from "@/hooks/use-page-meta";
@@ -237,16 +238,20 @@ export const CategoryPage = () => {
         </div>
       </ShellSurfaceBand>
 
-      {siblings.length > 0 && (
-        <ShellSurfaceBand no="03" label="AİLE" tone="paper" labelledBy="kategori-aile">
-          <div className="shell-span-read">
-            <ShellTitleBlock
-              id="kategori-aile"
-              index="03"
-              title={`${family.label} — diğer başlıklar`}
-              standfirst="Aradığınız iş bu kategoride değilse, aynı ailenin geri kalanı burada."
-            />
-          </div>
+      <ShellSurfaceBand no="03" label="AİLE" tone="paper" labelledBy="kategori-aile">
+        <div className="shell-span-read">
+          <ShellTitleBlock
+            id="kategori-aile"
+            index="03"
+            title={`${family.label} — diğer başlıklar`}
+            standfirst="Aradığınız iş bu kategoride değilse, aynı ailenin geri kalanı burada."
+          />
+        </div>
+        {/* The family's sheets around this one (M01). */}
+        <div className="shell-span-full">
+          <ShellSheetSet />
+        </div>
+        {siblings.length > 0 && (
           <div className="shell-span-full">
             <ShellIndexList
               compact
@@ -258,8 +263,8 @@ export const CategoryPage = () => {
               }))}
             />
           </div>
-        </ShellSurfaceBand>
-      )}
+        )}
+      </ShellSurfaceBand>
 
       <ShellNextStep
         no="04"

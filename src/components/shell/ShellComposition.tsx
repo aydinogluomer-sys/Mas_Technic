@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
@@ -73,6 +73,8 @@ export function ShellBreadcrumb({ trail }: { trail: ShellCrumb[] }) {
    that grows is a CTA that moves the text under the reader's finger. */
 export type ShellActionProps = {
   to?: string;
+  /** Router navigation state for `to` (the RFQ context, `rfq-context.ts`). */
+  state?: unknown;
   href?: string;
   type?: "button" | "submit";
   variant?: "primary" | "ghost" | "quiet";
@@ -85,6 +87,7 @@ export type ShellActionProps = {
 
 export function ShellAction({
   to,
+  state,
   href,
   type = "button",
   variant = "ghost",
@@ -102,7 +105,7 @@ export function ShellAction({
     </>
   );
 
-  if (to) return <Link className={cls} to={to}>{body}</Link>;
+  if (to) return <Link className={cls} to={to} state={state}>{body}</Link>;
   if (href) return <a className={cls} href={href}>{body}</a>;
   return (
     <button className={cls} type={type} onClick={onClick} disabled={disabled}>
@@ -211,7 +214,16 @@ export function ShellIndexList({
    the mono face with tabular figures and aligned right so the digits line up
    down the column, which is the entire reason a specification is a table.
    Rows carry their place (`--i`) for the arrival grammar: they resolve top to
-   bottom and the measured columns are written last (`shell-moments.css`). */
+   bottom and the measured columns are written last (`shell-moments.css`).
+
+   `compare` makes a comparison table a decision tool (iç pafta seti, M02):
+   every column after the first (an option, or a property when the rows are
+   the options) has a button for a header, and pressing it brings that
+   column forward while the others recede to the meta ink — a colour that
+   still passes contrast, because a receding value is still read. The
+   table stays a table at every width: the route census and the scroll-region
+   guard (qa-p08) count it, and the header buttons are the focus stops that
+   carry a keyboard reader across a horizontally scrolled region. */
 export type ShellSpecTableProps = {
   caption: string;
   note?: string;
@@ -223,6 +235,11 @@ export type ShellSpecTableProps = {
   highlight?: number;
   /** Per-row key, when rows are re-ordered or filtered. */
   rowKey?: (row: ReactNode[], index: number) => string;
+  /** Option columns (every column after the first) can be brought forward. */
+  compare?: boolean;
+  /** One cell, `[row, column]`, marked as the reading an instrument above is
+   *  showing (the tolerance band, M05). */
+  marked?: [number, number];
 };
 
 export function ShellSpecTable({
@@ -233,20 +250,37 @@ export function ShellSpecTable({
   numericFrom = 1,
   highlight,
   rowKey,
+  compare = false,
+  marked,
 }: ShellSpecTableProps) {
+  const [picked, setPicked] = useState<number | null>(null);
+  const columnState = (index: number) => {
+    if (!compare || picked === null || index === 0) return {};
+    return index === picked ? { "data-picked": "" } : { "data-recede": "" };
+  };
   return (
-    <figure className="shell-table">
+    <figure className="shell-table" data-compare={compare || undefined}>
       <figcaption>
         <span className="shell-table-caption">{caption}</span>
         {note && <span className="shell-table-note">{note}</span>}
+        {compare && <span className="shell-table-hint">Bir sütunu öne çıkarmak için başlığına basın.</span>}
       </figcaption>
       <div className="shell-table-scroll">
         <table aria-label={caption}>
           <thead>
             <tr>
               {headers.map((header, i) => (
-                <th key={header + i} scope="col" data-numeric={i >= numericFrom || undefined}>
-                  {header}
+                <th key={header + i} scope="col" data-numeric={i >= numericFrom || undefined} {...columnState(i)}>
+                  {compare && i > 0 ? (
+                    <button
+                      type="button"
+                      className="shell-table-pick"
+                      aria-pressed={picked === i}
+                      onClick={() => setPicked((current) => (current === i ? null : i))}
+                    >
+                      {header}
+                    </button>
+                  ) : header}
                 </th>
               ))}
             </tr>
@@ -262,7 +296,14 @@ export function ShellSpecTable({
                   cellIndex === 0 ? (
                     <th key={cellIndex} scope="row">{cell}</th>
                   ) : (
-                    <td key={cellIndex} data-numeric={cellIndex >= numericFrom || undefined}>{cell}</td>
+                    <td
+                      key={cellIndex}
+                      data-numeric={cellIndex >= numericFrom || undefined}
+                      data-marked={(marked && marked[0] === rowIndex && marked[1] === cellIndex) || undefined}
+                      {...columnState(cellIndex)}
+                    >
+                      {cell}
+                    </td>
                   ),
                 )}
               </tr>

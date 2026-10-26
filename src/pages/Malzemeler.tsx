@@ -1,10 +1,9 @@
-import { lazy, Suspense, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   PageShell,
   ShellAction,
   ShellBand,
   ShellEmpty,
-  ShellLoading,
   ShellNextStep,
   ShellPageHero,
   ShellSpecTable,
@@ -13,13 +12,12 @@ import {
 } from "@/components/shell";
 import { JsonLdSchema } from "@/components/JsonLdSchema";
 import { MaterialRegister } from "@/components/pages/MaterialRegister";
+import { MaterialMap } from "@/components/pages/MaterialMap";
 import { PRICE_BAND } from "@/components/pages/material-figures";
 import { materialCategories, materialsData, type Material } from "@/data/materialsData";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { MINIMUM_TOLERANCE, QUOTE_RESPONSE_TIME } from "@/content/claims";
 
-const MaterialMorphScroll = lazy(() =>
-  import("@/components/MaterialMorphScroll").then((module) => ({ default: module.MaterialMorphScroll })));
 
 /* ══════════════════════════════════════════════════════════════════════════
    MALZEMELER — the material register
@@ -62,10 +60,12 @@ const MaterialMorphScroll = lazy(() =>
       typed — because that is a response to a query rather than a statement
       about the company.
 
-   `MaterialMorphScroll` is kept and stays where it was. It is a real piece of
-   the site's creative work, it already paints on the graphite ground, and on
-   this page it now sits between two surfaces of the same family instead of
-   between a teal gradient and a grid of white cards.
+   4. THE MATERIAL MAP REPLACED THE PINNED MORPH STAGE (iç pafta seti, M09).
+      `MaterialMorphScroll` pinned the reader for 300vh and streamed an
+      80-frame image sequence; the map (`MaterialMap.tsx`) shows every
+      record on one chart, follows the family control below the hero and
+      adds no request. The component file is kept for the radius register
+      (`e2e/visual/radius-census.ts`) and is no longer mounted.
    ══════════════════════════════════════════════════════════════════════════ */
 
 const SORT_OPTIONS = [
@@ -161,10 +161,6 @@ export const Malzemeler = () => {
         }
       />
 
-      <Suspense fallback={<ShellLoading label="GÖRSEL DİZİ YÜKLENİYOR" />}>
-        <MaterialMorphScroll />
-      </Suspense>
-
       <ShellSurfaceBand no="02" label="AİLE" labelledBy="malzeme-aile">
         <div className="shell-span-read shell-stack">
           <ShellTitleBlock
@@ -215,6 +211,11 @@ export const Malzemeler = () => {
               {activeFamilyPage.name} teknik sayfası
             </ShellAction>
           )}
+        </div>
+        {/* M09: the whole record on one chart; the family above brings its
+            members forward. */}
+        <div className="shell-span-full">
+          <MaterialMap materials={materialsData} activeKey={activeFamilyPage?.subcategoryKey ?? null} />
         </div>
       </ShellSurfaceBand>
 

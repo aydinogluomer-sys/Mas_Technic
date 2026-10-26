@@ -4,7 +4,6 @@ import {
   PageShell,
   ShellAction,
   ShellBreadcrumb,
-  ShellContents,
   ShellDocSection,
   ShellIndexList,
   ShellNextStep,
@@ -13,6 +12,7 @@ import {
   ShellSpecTable,
   ShellSurfaceBand,
 } from "@/components/shell";
+import { ShellReading, ShellReadingBar } from "@/components/shell/ShellReading";
 import { JsonLdSchema } from "@/components/JsonLdSchema";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { blogPosts } from "@/data/blogData";
@@ -230,6 +230,13 @@ export const BlogDetail = () => {
       <ShellSurfaceBand no="02" label="METİN" tone="paper" ariaLabel={`${post.title} — yazı metni`}>
         <div className="shell-doc">
           <div className="shell-doc-main">
+            <ShellReadingBar
+              items={post.sections.map((section, index) => ({
+                id: section.id,
+                no: String(index + 1).padStart(2, "0"),
+                label: section.heading,
+              }))}
+            />
             <ShellPlate
               plate="PLAKA 01"
               caption={post.imageCaption}
@@ -279,7 +286,9 @@ export const BlogDetail = () => {
           </div>
 
           <aside className="shell-doc-aside" data-sticky>
-            <ShellContents
+            {/* M11: the contents read as an instrument — the section being
+                read, how much of the article is read, the link to copy. */}
+            <ShellReading
               label="BÖLÜMLER"
               ariaLabel={`${post.title} bölümleri`}
               items={post.sections.map((section, index) => ({

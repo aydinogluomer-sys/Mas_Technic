@@ -29,6 +29,7 @@ const RAIL_EN: Record<string, string> = {
   "YAKLAŞIM": "APPROACH",
   "KAPSAM": "SCOPE",
   "İLETİŞİM": "CONTACT",
+  "KONUM": "LOCATION",
   "YÖNLENDİRME": "ROUTING",
   "TOPLANTI": "MEETING",
   "PROFİL": "PROFILE",

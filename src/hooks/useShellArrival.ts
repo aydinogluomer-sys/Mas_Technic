@@ -12,6 +12,14 @@ import { useEffect, type RefObject } from "react";
      .shell-table        G4 RESOLVE → VERIFY: rows resolve, values are written
      .shell-index        G2 PRINT: each register row is printed where it
                          stands, left to right, a bronze edge on the head
+     .shell-set          G2 PRINT: the family's sheets, previous first
+     .shell-envelope     G1 DRAW → LOCK: the envelope, then its dimensions
+     .shell-ops          G1 DRAW → LOCK: steps settle, connectors drawn in order
+     .shell-chain        G1 DRAW → LOCK: the rail, the links, then each stamp
+     .shell-register     G2 PRINT: the sector's requirement lines, in order
+     .shell-docs         G2 PRINT: the published documents, sheet by sheet
+     .shell-map          G1 + G2: the material map's axes, then its marks
+     .shell-coord        G1 DRAW → LOCK: the datum cross, then the address
 
    (G1 DRAW → LOCK, the process run, and the plate signatures already run on
    their own view timelines in `shell-moments.css`.)
@@ -30,7 +38,7 @@ import { useEffect, type RefObject } from "react";
    states exist only under `data-arrival="ready"` (`shell-moments.css`), so
    nothing is hidden without the code that will show it.
    ══════════════════════════════════════════════════════════════════════════ */
-const UNIT_SELECTOR = "main .tl-band, main .shell-table, main .shell-index";
+const UNIT_SELECTOR = "main .tl-band, main .shell-table, main .shell-index, main .shell-set, main .shell-envelope, main .shell-ops, main .shell-chain, main .shell-register, main .shell-docs, main .shell-map, main .shell-coord";
 
 export function useShellArrival(sheetRef: RefObject<HTMLElement>, enabled: boolean) {
   useEffect(() => {

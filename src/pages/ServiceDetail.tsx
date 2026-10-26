@@ -15,6 +15,13 @@ import {
 import { getPageBySlug, getPagesByCategory } from "@/data/servicePages";
 import { categoryPages } from "@/data/categoryPages";
 import { JsonLdSchema } from "@/components/JsonLdSchema";
+import { ShellSheetSet } from "@/components/shell/ShellSheetSet";
+import { ShellEnvelope } from "@/components/shell/ShellEnvelope";
+import { ShellOpChart } from "@/components/shell/ShellOpChart";
+import { envelopesOf } from "@/components/shell/envelope";
+import { ShellToleranceBand } from "@/components/shell/ShellToleranceBand";
+import { ShellChain, type ShellChainItem } from "@/components/shell/ShellChain";
+import { ShellRegister } from "@/components/shell/ShellRegister";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { MINIMUM_TOLERANCE, QUOTE_RESPONSE_TIME, isWithheldSpec, publishableSpecValues } from "@/content/claims";
 import { coverSizes } from "@/components/BlurImage";
@@ -102,6 +109,22 @@ function splitFeature(feature: string) {
   return parts.length > 1
     ? { title: parts[0], detail: parts.slice(1).join(" — ") }
     : { title: feature };
+}
+
+/* A control-stage table read as a chain (M06): the stage is the link, the
+   control point its detail, method and frequency its meta, the record it
+   leaves its stamp. Columns are found by their headers, not by position. */
+function chainFrom(table: { headers: string[]; rows: string[][] }, recordColumn: number): ShellChainItem[] {
+  const column = (pattern: RegExp) => table.headers.findIndex((header) => pattern.test(header));
+  const detail = column(/Kontrol Noktası/i);
+  const method = column(/Yöntem/i);
+  const frequency = column(/Sıklık/i);
+  return table.rows.map((row) => ({
+    title: row[0].replace(/^\d+\.\s*/, ""),
+    detail: detail > 0 ? row[detail] : undefined,
+    meta: [method, frequency].filter((at) => at > 0).map((at) => row[at]).join(" · ") || undefined,
+    stamp: row[recordColumn],
+  }));
 }
 
 export const ServiceDetail = () => {
@@ -193,6 +216,8 @@ export const ServiceDetail = () => {
      withholds (`isWithheldSpec`): the decision is the ledger's, not the view's. */
   const specs = (page.technicalSpecs ?? []).filter((spec) => !isWithheldSpec(spec));
   const materialRows = page.materials ?? [];
+  /* The work envelopes this page publishes in its own spec rows (M03/M08). */
+  const envelopes = envelopesOf(specs);
   const heroImage = plateImageFor(page.heroImage, page.category);
 
   /* Band numbers are assigned in render order, so a page without comparison
@@ -307,12 +332,16 @@ export const ServiceDetail = () => {
                     : "Hizmetin kapsadığı kabiliyetler ve çalışma aralıkları."
                 }
               />
-              {page.features && page.features.length > 0 && (
+              {/* M07: a sector's capability lines are the register of what
+                  that sector asks, each one addable to the quote's note. */}
+              {page.features && page.features.length > 0 && (isSector ? (
+                <ShellRegister sector={page.title} items={page.features.map(splitFeature)} />
+              ) : (
                 <ShellRun
                   ariaLabel={`${page.title} kabiliyetleri`}
                   items={page.features.map(splitFeature)}
                 />
-              )}
+              ))}
             </div>
 
             {specs.length > 0 && (
@@ -327,6 +356,11 @@ export const ServiceDetail = () => {
               </div>
             )}
           </div>
+          {envelopes.length > 0 && (
+            <div className="shell-span-full">
+              <ShellEnvelope envelopes={envelopes} title={page.title} />
+            </div>
+          )}
         </ShellSurfaceBand>
       )}
 
@@ -340,11 +374,19 @@ export const ServiceDetail = () => {
               standfirst={`Sıra sabittir; içerik parçaya göre yazılır. Standart çalışma aralığımız ${MINIMUM_TOLERANCE}.`}
             />
           </div>
-          <ShellRun
-            flow
-            ariaLabel={`${page.title} süreç adımları`}
-            items={page.processSteps.map((step) => ({ title: step }))}
-          />
+          {/* Hizmetler read their steps as an operation chart on the datum
+              (M04); the other families keep the drawn run. */}
+          {page.category === "hizmetler" ? (
+            <div className="shell-span-full">
+              <ShellOpChart steps={page.processSteps} ariaLabel={`${page.title} süreç adımları`} />
+            </div>
+          ) : (
+            <ShellRun
+              flow
+              ariaLabel={`${page.title} süreç adımları`}
+              items={page.processSteps.map((step) => ({ title: step }))}
+            />
+          )}
         </ShellSurfaceBand>
       )}
 
@@ -426,18 +468,33 @@ export const ServiceDetail = () => {
               standfirst="Seçenekler yan yana; hangisinin hangi koşulda anlamlı olduğu tabloların kendi notlarında."
             />
           </div>
-          {page.comparisonTables.map((table, index) => (
-            <div className="shell-span-full" key={table.title}>
-              <ShellSpecTable
-                caption={table.title}
-                note={table.description}
-                headers={table.headers}
-                rows={table.rows}
-                highlight={table.highlight}
-                rowKey={(_, rowIndex) => `${index}-${rowIndex}`}
-              />
-            </div>
-          ))}
+          {page.comparisonTables.map((table, index) => {
+            /* M05: the ISO 2768 class table becomes the tolerance instrument.
+               M06: a table that names the record each stage leaves gets the
+               control chain drawn over it; the table stays the record. */
+            const isIso = /ISO 2768/.test(table.headers[0] ?? "");
+            const recordColumn = table.headers.findIndex((header) => /Bıraktığı Kayıt/i.test(header));
+            return (
+              <div className="shell-span-full" key={table.title}>
+                {isIso ? (
+                  <ShellToleranceBand table={table} standard={MINIMUM_TOLERANCE} />
+                ) : (
+                  <>
+                    {recordColumn > 0 && <ShellChain decorative items={chainFrom(table, recordColumn)} />}
+                    <ShellSpecTable
+                      caption={table.title}
+                      note={table.description}
+                      headers={table.headers}
+                      rows={table.rows}
+                      highlight={table.highlight}
+                      rowKey={(_, rowIndex) => `${index}-${rowIndex}`}
+                      compare
+                    />
+                  </>
+                )}
+              </div>
+            );
+          })}
         </ShellSurfaceBand>
       )}
 
@@ -471,6 +528,11 @@ export const ServiceDetail = () => {
                 : "Aynı aileden, birlikte sorulan başlıklar."
             }
           />
+        </div>
+        {/* The family's sheets around this one (M01): the order and numbers
+            the route curtain and the header print. */}
+        <div className="shell-span-full">
+          <ShellSheetSet />
         </div>
         {related.length > 0 && (
           <div className="shell-span-full">

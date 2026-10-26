@@ -227,14 +227,114 @@
 
   /* Mobile animates fewer things, not the same things slower (the landing's
      rule): the table and the index arrive whole, in one quiet fade. */
-  .shell-sheet[data-arrival="ready"] :is(.shell-table, .shell-index):not([data-arrived]) { opacity: 0; }
-  .shell-sheet[data-arrival="ready"] :is(.shell-table, .shell-index)[data-arrived] {
+  .shell-sheet[data-arrival="ready"] :is(.shell-table, .shell-index, .shell-set, .shell-envelope, .shell-ops, .shell-chain, .shell-register, .shell-docs, .shell-map, .shell-coord):not([data-arrived]) { opacity: 0; }
+  .shell-sheet[data-arrival="ready"] :is(.shell-table, .shell-index, .shell-set, .shell-envelope, .shell-ops, .shell-chain, .shell-register, .shell-docs, .shell-map, .shell-coord)[data-arrived] {
     transition: opacity var(--tl-dur-short) var(--tl-ease-out);
   }
 
   @media (min-width: 768px) {
-    .shell-sheet[data-arrival="ready"] :is(.shell-table, .shell-index):not([data-arrived]) { opacity: 1; }
-    .shell-sheet[data-arrival="ready"] :is(.shell-table, .shell-index)[data-arrived] { transition: none; }
+    .shell-sheet[data-arrival="ready"] :is(.shell-table, .shell-index, .shell-set, .shell-envelope, .shell-ops, .shell-chain, .shell-register, .shell-docs, .shell-map, .shell-coord):not([data-arrived]) { opacity: 1; }
+    .shell-sheet[data-arrival="ready"] :is(.shell-table, .shell-index, .shell-set, .shell-envelope, .shell-ops, .shell-chain, .shell-register, .shell-docs, .shell-map, .shell-coord)[data-arrived] { transition: none; }
+
+    /* G1 DRAW → LOCK — the work envelope (M03): the body is drawn, then the
+       dimensions are struck on its ends. */
+    .shell-sheet[data-arrival="ready"] .shell-envelope:not([data-arrived]) :is(.shell-env-body, .shell-env-dim) { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    .shell-sheet[data-arrival="ready"] .shell-envelope:not([data-arrived]) .shell-env-dim-text { opacity: 0; }
+    .shell-sheet[data-arrival="ready"] .shell-envelope[data-arrived] :is(.shell-env-body, .shell-env-dim) {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset var(--tl-in) var(--tl-ease-precision);
+    }
+    .shell-sheet[data-arrival="ready"] .shell-envelope[data-arrived] .shell-env-dim { transition-delay: .3s; }
+    .shell-sheet[data-arrival="ready"] .shell-envelope[data-arrived] .shell-env-dim-text { transition: opacity var(--tl-dur-short) var(--tl-ease-out) .62s; }
+
+    /* G1 DRAW → LOCK — the operation chart (M04): each step settles, then
+       the connector to the next one is drawn, in order. */
+    .shell-sheet[data-arrival="ready"] .shell-ops:not([data-arrived]) .shell-ops-list > li { opacity: 0; }
+    .shell-sheet[data-arrival="ready"] .shell-ops:not([data-arrived]) .shell-ops-list > li::after { transform: scale(0); }
+    .shell-sheet[data-arrival="ready"] .shell-ops[data-arrived] .shell-ops-list > li {
+      transition: opacity var(--tl-dur-short) var(--tl-ease-out) calc(min(var(--i, 0), 8) * 140ms);
+    }
+    .shell-sheet[data-arrival="ready"] .shell-ops[data-arrived] .shell-ops-list > li::after {
+      transition: transform var(--tl-dur-short) var(--tl-ease-precision) calc(.2s + min(var(--i, 0), 8) * 140ms);
+    }
+
+    /* G1 DRAW → LOCK — the chain (M06/M12): the rail is drawn through the
+       links, each link settles in order, and its record is stamped last. */
+    .shell-sheet[data-arrival="ready"] .shell-chain:not([data-arrived]) .shell-chain-list::before { transform: scaleY(0); }
+    .shell-sheet[data-arrival="ready"] .shell-chain:not([data-arrived]) .shell-chain-list > li > :not(.shell-chain-dot) { opacity: 0; }
+    .shell-sheet[data-arrival="ready"] .shell-chain:not([data-arrived]) .shell-chain-stamp { transform: rotate(-2deg) scale(1.25); }
+    .shell-sheet[data-arrival="ready"] .shell-chain[data-arrived] .shell-chain-list::before {
+      transition: transform calc(var(--tl-in) * 2) var(--tl-ease-precision);
+    }
+    .shell-sheet[data-arrival="ready"] .shell-chain[data-arrived] .shell-chain-list > li > :not(.shell-chain-dot) {
+      transition: opacity var(--tl-dur-short) var(--tl-ease-out) calc(.25s + min(var(--i, 0), 8) * 230ms);
+    }
+    .shell-sheet[data-arrival="ready"] .shell-chain[data-arrived] .shell-chain-stamp {
+      transition:
+        opacity var(--tl-dur-micro) linear calc(.55s + min(var(--i, 0), 8) * 230ms),
+        transform var(--tl-dur-micro) var(--tl-ease-precision) calc(.55s + min(var(--i, 0), 8) * 230ms);
+    }
+    @media (min-width: 1024px) {
+      .shell-sheet[data-arrival="ready"] .shell-chain:not([data-arrived]) .shell-chain-list::before { transform: scaleX(0); }
+    }
+
+    /* G2 PRINT — the requirement register (M07): each line printed where
+       it stands, in order, like the index. */
+    .shell-sheet[data-arrival="ready"] .shell-register:not([data-arrived]) .shell-register-list > li { clip-path: inset(0 100% 0 0); }
+    .shell-sheet[data-arrival="ready"] .shell-register[data-arrived] .shell-register-list > li {
+      clip-path: inset(-8px);
+      transition: clip-path var(--tl-in) var(--tl-ease-precision) calc(min(var(--i, 0), 8) * var(--tl-step));
+    }
+
+    /* G2 PRINT — the document sheets (M10): each sheet is printed left to
+       right under a paper curtain with the bronze head, in order. */
+    .shell-sheet[data-arrival="ready"] .shell-docs:not([data-arrived]) .shell-doc-sheet { clip-path: inset(0 100% 0 0); }
+    .shell-sheet[data-arrival="ready"] .shell-docs[data-arrived] .shell-doc-sheet {
+      clip-path: inset(-8px);
+      transition:
+        clip-path var(--tl-in) var(--tl-ease-precision) calc(min(var(--i, 0), 8) * 110ms),
+        border-color var(--tl-dur-micro) var(--tl-ease-out);
+    }
+
+    /* G1 + G2 — the material map (M09): the axes are drawn, then the marks
+       are printed onto the chart. */
+    .shell-sheet[data-arrival="ready"] .shell-map:not([data-arrived]) .shell-map-axis { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    .shell-sheet[data-arrival="ready"] .shell-map:not([data-arrived]) .shell-map-marks { opacity: 0; }
+    .shell-sheet[data-arrival="ready"] .shell-map[data-arrived] .shell-map-axis {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset var(--tl-in) var(--tl-ease-precision);
+    }
+    .shell-sheet[data-arrival="ready"] .shell-map[data-arrived] .shell-map-marks {
+      transition: opacity var(--tl-dur-short) var(--tl-ease-out) .4s;
+    }
+
+    /* G1 DRAW → LOCK — the coordinate sheet (M13): the datum cross is drawn,
+       then the address is struck beside it. */
+    .shell-sheet[data-arrival="ready"] .shell-coord:not([data-arrived]) .shell-coord-datum { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    .shell-sheet[data-arrival="ready"] .shell-coord:not([data-arrived]) :is(.shell-coord-ring, .shell-coord-title, .shell-coord-text) { opacity: 0; }
+    .shell-sheet[data-arrival="ready"] .shell-coord[data-arrived] .shell-coord-datum {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset var(--tl-in) var(--tl-ease-precision);
+    }
+    .shell-sheet[data-arrival="ready"] .shell-coord[data-arrived] :is(.shell-coord-ring, .shell-coord-title, .shell-coord-text) {
+      transition: opacity var(--tl-dur-short) var(--tl-ease-out) .5s;
+    }
+
+    /* G2 PRINT — the sheet set (M01): the three sheets are printed left to
+       right in reading order, previous first. */
+    .shell-set-card[data-dir="prev"] { --set-i: 0; }
+    .shell-set-card[data-dir="now"] { --set-i: 1; }
+    .shell-set-card[data-dir="next"] { --set-i: 2; }
+    .shell-sheet[data-arrival="ready"] .shell-set:not([data-arrived]) .shell-set-card { clip-path: inset(0 100% 0 0); }
+    .shell-sheet[data-arrival="ready"] .shell-set[data-arrived] .shell-set-card {
+      clip-path: inset(-8px);
+      transition:
+        clip-path var(--tl-in) var(--tl-ease-precision) calc(var(--set-i, 0) * 110ms),
+        background-color var(--tl-dur-micro) var(--tl-ease-out);
+    }
 
     /* G4 RESOLVE → VERIFY — a spec table. The ruled form is there first; its
        rows resolve top to bottom, then the measured columns are written left

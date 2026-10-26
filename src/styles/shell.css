@@ -1329,6 +1329,701 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
   .shell-index-row { gap: var(--tl-s3); padding-inline: 0; }
 }
 
+/* ── Sheet set (iç pafta seti M01) ────────────────────────────────────────
+   The family's sheets around the one being read. Three cells on one rule;
+   the current sheet is raised and its line set in the accent. The plates are
+   cut to one height so the three titles share a baseline. */
+.shell-set { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--tl-s3); }
+.shell-set-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--tl-s2);
+  margin: 0;
+  color: var(--sf-meta);
+  font: 500 10px/1.4 var(--tl-font-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.shell-set-line strong { color: var(--sf-ink); font-weight: 600; }
+.shell-set-ticks {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  align-items: end;
+  gap: 3px;
+  height: 20px;
+}
+.shell-set-ticks i { height: 10px; border-left: var(--tl-rule-size) solid var(--sf-rule); }
+.shell-set-ticks i[data-kind="category"] { height: 20px; border-left-color: var(--sf-ink); }
+.shell-set-ticks i[data-at] { height: 20px; border-left: 3px solid var(--sf-accent); }
+.shell-set-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
+  border: var(--tl-rule-size) solid var(--sf-rule);
+}
+.shell-set-card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+.shell-set-card[data-dir="prev"], .shell-set-end[data-dir="prev"] { order: -1; }
+.shell-set-card[data-dir="now"] {
+  border-inline: var(--tl-rule-size) solid var(--sf-rule);
+  background: var(--sf-raise);
+}
+.shell-set-plate {
+  position: relative;
+  display: block;
+  height: clamp(120px, 11vw, 168px);
+  overflow: hidden;
+  background: var(--sf-field);
+}
+.shell-set-plate img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.shell-set-plate::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: var(--tl-rule-size) solid var(--sf-rule);
+  pointer-events: none;
+}
+.shell-set-text { display: grid; align-content: start; gap: var(--tl-s2); padding: var(--tl-s4); }
+.shell-set-dir { color: var(--sf-meta); font: 600 9px/1.4 var(--tl-font-mono); letter-spacing: .14em; }
+.shell-set-card[data-dir="now"] .shell-set-dir { color: var(--sf-accent); }
+.shell-set-title { color: var(--sf-ink); font-size: clamp(16px, 1.35vw, 20px); font-weight: 600; letter-spacing: -.015em; }
+.shell-set-values { display: flex; flex-wrap: wrap; gap: var(--tl-s2); }
+.shell-set-values > span {
+  border: var(--tl-rule-size) solid var(--sf-rule);
+  padding: 3px var(--tl-s2);
+  color: var(--sf-meta);
+  font: 500 10px/1.4 var(--tl-font-mono);
+}
+a.shell-set-card { transition: background-color var(--tl-dur-micro) var(--tl-ease-out); }
+a.shell-set-card:hover { background: var(--sf-hover); }
+a.shell-set-card:hover .shell-set-title { text-decoration: underline; text-underline-offset: 4px; }
+a.shell-set-card:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+.shell-set-end {
+  display: grid;
+  place-content: center;
+  padding: var(--tl-s5);
+  color: var(--sf-meta);
+  font: 500 10px/1.4 var(--tl-font-mono);
+  letter-spacing: .14em;
+}
+@media (max-width: 767px) {
+  .shell-set-cards { grid-template-columns: minmax(0, 1fr); }
+  .shell-set-card[data-dir="prev"], .shell-set-end[data-dir="prev"] { order: 0; }
+  .shell-set-card[data-dir="now"] { border-inline: 0; }
+  .shell-set-cards > :not(:first-child) { border-top: var(--tl-rule-size) solid var(--sf-rule); }
+  .shell-set-end { display: none; }
+  /* The neighbours read as rows under the current sheet: a small plate beside
+     the text, so three full plates do not stack a screen and a half tall. */
+  .shell-set-card:not([data-dir="now"]) { grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: none; }
+  .shell-set-card:not([data-dir="now"]) .shell-set-plate { height: auto; min-height: 112px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  a.shell-set-card { transition: none; }
+}
+
+/* ── Work envelope + check (iç pafta seti M03 / M08) ──────────────────────
+   Views on hairline frames; the selected envelope in the ink, the others of
+   the same shape dashed behind it on one scale. A lit axis is the accent in
+   the drawing and a raised row in the list. */
+.shell-envelope {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--tl-s4);
+  margin-top: var(--tl-s6);
+  padding-top: var(--tl-s5);
+  border-top: var(--tl-rule-size) solid var(--sf-rule);
+}
+.shell-env-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--tl-s3); }
+.shell-env-seg { display: flex; flex-wrap: wrap; gap: var(--tl-s2); }
+.shell-env-pick {
+  min-height: 44px;
+  padding: 0 var(--tl-s4);
+  border: var(--tl-rule-size) solid var(--sf-control-rule);
+  background: transparent;
+  color: var(--sf-ink);
+  font: 500 11px/1 var(--tl-font-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.shell-env-pick:hover { background: var(--sf-hover); }
+.shell-env-pick[aria-pressed="true"] { border-color: var(--sf-invert); background: var(--sf-invert); color: var(--sf-on-invert); }
+.shell-env-pick:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.shell-env-body-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(220px, 1fr);
+  align-items: start;
+  gap: var(--tl-s5);
+}
+/* Views stop at 280px: the drawing's type scales with its box, and a turning
+   envelope's two views would otherwise set their figures larger than a
+   box's three. */
+.shell-env-views { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 280px)); gap: var(--tl-s3); }
+.shell-env-view {
+  display: grid;
+  gap: var(--tl-s2);
+  margin: 0;
+  padding: var(--tl-s3);
+  border: var(--tl-rule-size) solid var(--sf-rule);
+}
+.shell-env-view figcaption { color: var(--sf-meta); font: 600 9px/1 var(--tl-font-mono); letter-spacing: .14em; }
+.shell-env-view svg { display: block; width: 100%; height: auto; overflow: visible; }
+.shell-env-body { fill: none; stroke: var(--sf-ink); stroke-width: 1.2; }
+.shell-env-ghost { fill: none; stroke: var(--sf-meta); stroke-width: 1; stroke-dasharray: 3 3; }
+.shell-env-axis { fill: none; stroke: var(--sf-meta); stroke-width: .8; stroke-dasharray: 8 3 2 3; }
+.shell-env-dim { fill: none; stroke: var(--sf-meta); stroke-width: 1; }
+.shell-env-dim-text { fill: var(--sf-meta); font: 500 9px var(--tl-font-mono); }
+.shell-envelope :is(.shell-env-dim, .shell-env-dim-text, .shell-env-rows li) {
+  transition:
+    stroke var(--tl-dur-micro) var(--tl-ease-out),
+    fill var(--tl-dur-micro) var(--tl-ease-out),
+    background-color var(--tl-dur-micro) var(--tl-ease-out);
+}
+:is(
+  .shell-envelope[data-hot="x"] [data-axis="x"],
+  .shell-envelope[data-hot="y"] [data-axis="y"],
+  .shell-envelope[data-hot="z"] [data-axis="z"],
+  .shell-envelope[data-hot="d"] [data-axis="d"],
+  .shell-envelope[data-hot="l"] [data-axis="l"]
+) .shell-env-dim { stroke: var(--sf-accent); stroke-width: 2; }
+:is(
+  .shell-envelope[data-hot="x"] [data-axis="x"],
+  .shell-envelope[data-hot="y"] [data-axis="y"],
+  .shell-envelope[data-hot="z"] [data-axis="z"],
+  .shell-envelope[data-hot="d"] [data-axis="d"],
+  .shell-envelope[data-hot="l"] [data-axis="l"]
+) .shell-env-dim-text { fill: var(--sf-accent); }
+.shell-env-rows { margin: 0; padding: 0; list-style: none; border-top: var(--tl-rule-size) solid var(--sf-rule); }
+.shell-env-rows li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--tl-s3);
+  padding: var(--tl-s3) var(--tl-s1);
+  border-bottom: var(--tl-rule-size) solid var(--sf-rule-soft);
+}
+.shell-envelope[data-hot="x"] .shell-env-rows li[data-axis="x"],
+.shell-envelope[data-hot="y"] .shell-env-rows li[data-axis="y"],
+.shell-envelope[data-hot="z"] .shell-env-rows li[data-axis="z"],
+.shell-envelope[data-hot="d"] .shell-env-rows li[data-axis="d"],
+.shell-envelope[data-hot="l"] .shell-env-rows li[data-axis="l"] { background: var(--sf-raise); }
+.shell-env-rows li > span:first-child { color: var(--sf-meta); font: 500 11px/1.4 var(--tl-font-mono); letter-spacing: .06em; }
+.shell-env-rows li > span:last-child { color: var(--sf-ink); font: 600 14px/1.4 var(--tl-font-mono); font-variant-numeric: tabular-nums; }
+.shell-env-source { margin: var(--tl-s3) 0 0; color: var(--sf-body); font: 500 11px/1.5 var(--tl-font-mono); overflow-wrap: anywhere; }
+.shell-env-source > span { margin-right: var(--tl-s2); color: var(--sf-meta); letter-spacing: .12em; }
+
+.shell-env-check {
+  display: grid;
+  grid-template-columns: minmax(220px, .9fr) minmax(0, 1.4fr);
+  align-items: start;
+  gap: var(--tl-s4) var(--tl-s5);
+  padding-top: var(--tl-s5);
+  border-top: var(--tl-rule-size) solid var(--sf-rule-soft);
+}
+.shell-env-form { display: grid; gap: var(--tl-s3); }
+/* Inputs share a bottom line even when a label wraps to two (Z · YÜKSEKLİK
+   at 375). */
+.shell-env-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: var(--tl-s2); }
+.shell-env-fields[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.shell-env-fields label { display: grid; gap: var(--tl-s1); color: var(--sf-meta); font: 600 9px/1.3 var(--tl-font-mono); letter-spacing: .1em; }
+.shell-env-fields input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--tl-s3);
+  border: var(--tl-rule-size) solid var(--sf-control-rule);
+  background: var(--sf-field);
+  color: var(--sf-ink);
+  font: 500 15px/1 var(--tl-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.shell-env-fields input:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.shell-env-how { margin: 0; color: var(--sf-meta); font-size: 12px; line-height: 1.5; }
+.shell-env-results { display: grid; gap: var(--tl-s2); margin: 0; padding: 0; list-style: none; }
+.shell-env-results li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tl-s2) var(--tl-s4);
+  padding: var(--tl-s3) var(--tl-s4);
+  border: var(--tl-rule-size) solid var(--sf-rule);
+}
+.shell-env-results .shell-env-wait { color: var(--sf-meta); font-size: 13px; }
+.shell-env-result-name { color: var(--sf-ink); font: 600 12px/1.4 var(--tl-font-mono); }
+.shell-env-verdict { padding: 3px var(--tl-s2); font: 600 11px/1.3 var(--tl-font-mono); letter-spacing: .08em; text-transform: uppercase; }
+.shell-env-results li[data-fit="in"] .shell-env-verdict { background: var(--sf-invert); color: var(--sf-on-invert); }
+.shell-env-results li[data-fit="out"] .shell-env-verdict { border: 1.5px solid var(--sf-danger); color: var(--sf-danger); }
+.shell-env-note { grid-column: 1 / -1; max-width: 72ch; margin: 0; color: var(--sf-body); font-size: 13px; line-height: 1.6; }
+.shell-env-check > .shell-action { grid-column: 1 / -1; justify-self: start; }
+@media (max-width: 900px) {
+  .shell-env-body-grid, .shell-env-check { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell-envelope :is(.shell-env-dim, .shell-env-dim-text, .shell-env-rows li) { transition: none; }
+}
+
+/* ── Operation chart (iç pafta seti M04) ──────────────────────────────────
+   Boxes on a datum. Wide, the datum is the list's bottom rule and each box
+   drops a line to it; narrow, it is the left rule. Connectors are one-colour
+   arrows cut with a polygon, so the arrival can draw them with a transform. */
+.shell-ops { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--tl-s3); }
+.shell-ops-list {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 26px;
+  margin: 0;
+  padding: 0 0 0 var(--tl-s5);
+  list-style: none;
+  border-left: var(--tl-rule-size) solid var(--sf-rule);
+}
+.shell-ops-list > li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--tl-s2);
+  min-height: 72px;
+  padding: var(--tl-s3) var(--tl-s4);
+  border: 1.5px solid var(--sf-ink);
+  background: var(--sf-ground);
+}
+.shell-ops-list > li[data-measure] { border: 2px solid var(--sf-accent); }
+.shell-ops-no { color: var(--sf-accent); font: 600 10px/1 var(--tl-font-mono); letter-spacing: .1em; }
+.shell-ops-title { color: var(--sf-ink); font-size: 15px; font-weight: 600; line-height: 1.3; }
+/* drop line to the datum */
+.shell-ops-list > li::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: var(--tl-s5);
+  height: var(--tl-rule-size);
+  margin-right: 1.5px;
+  background: var(--sf-rule);
+}
+/* connector to the next step */
+.shell-ops-list > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 10px;
+  height: 26px;
+  margin-left: -5px;
+  background: var(--sf-ink);
+  clip-path: polygon(4.4px 0, 5.6px 0, 5.6px 19px, 10px 19px, 5px 26px, 0 19px, 4.4px 19px);
+  transform-origin: top;
+}
+.shell-ops-datum { margin: 0; color: var(--sf-meta); font: 600 9px/1 var(--tl-font-mono); letter-spacing: .14em; }
+@media (min-width: 1181px) {
+  .shell-ops-list {
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    column-gap: 26px;
+    padding: 0 0 var(--tl-s5);
+    border-left: 0;
+    border-bottom: var(--tl-rule-size) solid var(--sf-rule);
+  }
+  .shell-ops-list > li::before { top: 100%; right: auto; left: 50%; width: var(--tl-rule-size); height: var(--tl-s5); margin: 1.5px 0 0; }
+  .shell-ops-list > li:not(:last-child)::after {
+    top: 50%;
+    left: 100%;
+    width: 26px;
+    height: 10px;
+    margin: -5px 0 0;
+    clip-path: polygon(0 4.4px, 19px 4.4px, 19px 0, 26px 5px, 19px 10px, 19px 5.6px, 0 5.6px);
+    transform-origin: left;
+  }
+}
+
+/* ── Requirement register (iç pafta seti M07) ─────────────────────────────
+   Register lines like the index: number, requirement, the page's answer,
+   and the pick at the end of the line; the context strip under it is the
+   quote note being built. */
+.shell-register { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--tl-s5); margin-top: var(--tl-s5); }
+.shell-register-list { margin: 0; padding: 0; list-style: none; border-top: var(--tl-rule-size) solid var(--sf-rule); }
+.shell-register-list > li {
+  display: grid;
+  grid-template-columns: 3.5ch minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--tl-s4);
+  padding: var(--tl-s4) 0;
+  border-bottom: var(--tl-rule-size) solid var(--sf-rule-soft);
+}
+.shell-register-no { color: var(--sf-accent); font: 500 11px/1.6 var(--tl-font-mono); letter-spacing: .06em; }
+.shell-register-text { display: grid; gap: var(--tl-s1); min-width: 0; }
+.shell-register-title { color: var(--sf-ink); font-size: 15px; font-weight: 600; line-height: 1.35; }
+.shell-register-detail { max-width: 60ch; color: var(--sf-body); font-size: 14px; line-height: 1.55; }
+.shell-register-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tl-s2);
+  min-height: 44px;
+  color: var(--sf-meta);
+  font: 500 10px/1 var(--tl-font-mono);
+  letter-spacing: .06em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.shell-register-pick input { width: 18px; height: 18px; margin: 0; accent-color: var(--sf-accent); cursor: pointer; }
+.shell-register-pick input:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.shell-register-context {
+  display: grid;
+  justify-items: start;
+  gap: var(--tl-s3);
+  padding: var(--tl-s4);
+  border: var(--tl-rule-size) dashed var(--sf-accent);
+}
+.shell-register-context ul { display: flex; flex-wrap: wrap; gap: var(--tl-s2); margin: 0; padding: 0; list-style: none; }
+.shell-register-context li {
+  padding: 3px var(--tl-s2);
+  border: var(--tl-rule-size) solid var(--sf-rule);
+  color: var(--sf-ink);
+  font: 500 11px/1.4 var(--tl-font-mono);
+}
+.shell-register-empty { margin: 0; color: var(--sf-meta); font-size: 13px; }
+@media (max-width: 640px) {
+  .shell-register-list > li { grid-template-columns: 3ch minmax(0, 1fr); }
+  .shell-register-pick { grid-column: 2; }
+}
+
+/* ── Reading instrument (iç pafta seti M11) ───────────────────────────────
+   A rule beside the contents fills with the share read; the section being
+   read is set in the ink. Below 768 one line is held under the header. */
+.shell-reading-run { position: relative; padding-left: var(--tl-s3); }
+.shell-reading-rule { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; background: var(--sf-rule-soft); }
+.shell-reading-rule::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--sf-accent);
+  transform: scaleY(var(--p, 0));
+  transform-origin: top;
+}
+.shell-reading a[aria-current="location"] { color: var(--sf-ink); font-weight: 600; }
+.shell-reading a[aria-current="location"] > span:first-child { color: var(--sf-accent); }
+.shell-reading-pct { margin: var(--tl-s3) 0 0; color: var(--sf-meta); font: 500 11px/1.4 var(--tl-font-mono); font-variant-numeric: tabular-nums; }
+.shell-reading-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tl-s3); margin-top: var(--tl-s3); }
+.shell-reading-copy {
+  min-height: 44px;
+  padding: 0 var(--tl-s3);
+  border: var(--tl-rule-size) solid var(--sf-control-rule);
+  background: transparent;
+  color: var(--sf-ink);
+  font: 500 11px/1 var(--tl-font-mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.shell-reading-copy:hover { background: var(--sf-hover); }
+.shell-reading-copy:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.shell-reading-copied { color: var(--sf-accent); font: 500 10px/1 var(--tl-font-mono); letter-spacing: .06em; }
+.shell-reading-bar { display: none; }
+@media (max-width: 767px) {
+  .shell-reading-bar {
+    position: sticky;
+    top: calc(var(--gnav-h) + var(--shell-safe-top, 0px));
+    z-index: 1; /* Z.content */
+    display: flex;
+    gap: var(--tl-s3);
+    margin-bottom: var(--tl-s4);
+    padding: var(--tl-s2) 0;
+    border-bottom: var(--tl-rule-size) solid var(--sf-rule);
+    background: var(--sf-ground);
+    color: var(--sf-ink);
+    font: 500 11px/1.4 var(--tl-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .shell-reading-bar > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .shell-reading-bar::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: -1px;
+    left: 0;
+    height: 2px;
+    background: var(--sf-accent);
+    transform: scaleX(var(--p, 0));
+    transform-origin: left;
+  }
+}
+
+/* ── Coordinate sheet (iç pafta seti M13) ─────────────────────────────────
+   A grid, a datum cross and two rings on the left; the title block with the
+   published address and lines on the right. */
+.shell-coord {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(240px, 1fr);
+  border: var(--tl-rule-size) solid var(--sf-rule);
+}
+.shell-coord-drawing { display: block; width: 100%; height: auto; border-right: var(--tl-rule-size) solid var(--sf-rule); }
+.shell-coord-grid { fill: none; stroke: var(--sf-rule-soft); stroke-width: 1; }
+.shell-coord-datum { fill: none; stroke: var(--sf-ink); stroke-width: 1.2; }
+.shell-coord-ring { fill: none; stroke: var(--sf-accent); stroke-width: 1.5; }
+.shell-coord-ring[data-outer] { stroke-dasharray: 4 4; }
+.shell-coord-title { fill: var(--sf-ink); font: 600 11px var(--tl-font-mono); letter-spacing: .08em; }
+.shell-coord-text { fill: var(--sf-meta); font: 500 9px var(--tl-font-mono); letter-spacing: .06em; }
+.shell-coord-side { display: grid; align-content: start; }
+.shell-coord-block { margin: 0; }
+.shell-coord-block > div { padding: var(--tl-s3) var(--tl-s4); border-bottom: var(--tl-rule-size) solid var(--sf-rule-soft); }
+.shell-coord-block dt { color: var(--sf-meta); font: 600 9px/1 var(--tl-font-mono); letter-spacing: .14em; text-transform: uppercase; }
+.shell-coord-block dd { display: grid; margin: var(--tl-s2) 0 0; color: var(--sf-ink); font: 500 13px/1.5 var(--tl-font-mono); }
+.shell-coord-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tl-s3); padding: var(--tl-s4); }
+.shell-coord-copy {
+  min-height: 44px;
+  padding: 0 var(--tl-s3);
+  border: var(--tl-rule-size) solid var(--sf-control-rule);
+  background: transparent;
+  color: var(--sf-ink);
+  font: 500 11px/1 var(--tl-font-mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.shell-coord-copy:hover { background: var(--sf-hover); }
+.shell-coord-copy:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.shell-coord-copied { color: var(--sf-accent); font: 500 10px/1 var(--tl-font-mono); letter-spacing: .06em; }
+@media (max-width: 640px) {
+  .shell-coord-title { font-size: 17px; }
+  .shell-coord-text { font-size: 14px; }
+}
+@media (max-width: 900px) {
+  .shell-coord { grid-template-columns: minmax(0, 1fr); }
+  .shell-coord-drawing { border-right: 0; border-bottom: var(--tl-rule-size) solid var(--sf-rule); }
+}
+
+/* ── Document sheets (iç pafta seti M10) ──────────────────────────────────
+   A-series proportion (1 : √2), a frame inset from the edge, ruled lines and
+   a title block, on the raised paper. */
+.shell-docs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--tl-s5); margin: 0; padding: 0; list-style: none; }
+.shell-doc { display: grid; gap: var(--tl-s2); color: inherit; text-decoration: none; }
+.shell-doc-sheet {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  aspect-ratio: 1 / 1.414;
+  max-width: 100%;
+  padding: 10% 10% 0;
+  overflow: hidden;
+  border: var(--tl-rule-size) solid var(--sf-rule);
+  background: var(--sf-field);
+  transition: border-color var(--tl-dur-micro) var(--tl-ease-out);
+}
+.shell-doc-sheet::before { content: ""; position: absolute; inset: 5%; border: var(--tl-rule-size) solid var(--sf-rule); pointer-events: none; }
+.shell-doc-head { color: var(--sf-ink); font: 600 10px/1.3 var(--tl-font-mono); letter-spacing: .06em; }
+.shell-doc-rules { display: grid; align-content: start; gap: 8px; padding-top: 12%; }
+.shell-doc-rules i { height: 2px; background: var(--sf-rule-soft); }
+.shell-doc-rules i:nth-child(3n) { width: 72%; }
+.shell-doc-rules i:nth-child(4n) { width: 48%; }
+.shell-doc-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin: 0 -4.5% 6%;
+  border-top: var(--tl-rule-size) solid var(--sf-rule);
+  color: var(--sf-meta);
+  font: 500 8px/1.3 var(--tl-font-mono);
+}
+.shell-doc-block > span { padding: 5% 4%; }
+.shell-doc-block > span + span { border-left: var(--tl-rule-size) solid var(--sf-rule); }
+.shell-doc-title { color: var(--sf-ink); font-size: 14px; font-weight: 600; line-height: 1.3; }
+.shell-doc-subject { color: var(--sf-body); font-size: 13px; line-height: 1.5; }
+/* Size and action never break inside themselves; on a narrow sheet the
+   action drops below the size instead. */
+.shell-doc-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px var(--tl-s3); color: var(--sf-meta); font: 500 10px/1.4 var(--tl-font-mono); letter-spacing: .06em; }
+.shell-doc-meta > * { white-space: nowrap; }
+.shell-doc:hover .shell-doc-sheet { border-color: var(--sf-ink); }
+.shell-doc:hover .shell-doc-title { text-decoration: underline; text-underline-offset: 4px; }
+.shell-doc:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+/* Four sheets stay one row down to tablet width — two rows of tablet-sized
+   sheets read as a wall of paper. Phones take them two by two. */
+@media (max-width: 599px) {
+  .shell-docs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell-doc-sheet { transition: none; }
+}
+
+/* ── Material map (iç pafta seti M09) ─────────────────────────────────────
+   Marks in three shapes, sized by machinability; the chosen family stays in
+   full ink and the rest are set back. The read-out sits beside the chart. */
+.shell-map {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
+  align-items: start;
+  gap: var(--tl-s5);
+  margin: var(--tl-s5) 0 0;
+}
+.shell-map-frame { padding: var(--tl-s3); border: var(--tl-rule-size) solid var(--sf-rule); }
+.shell-map-frame svg { display: block; width: 100%; height: auto; overflow: visible; }
+.shell-map-grid { fill: none; stroke: var(--sf-rule-soft); stroke-width: 1; }
+.shell-map-axis { fill: none; stroke: var(--sf-ink); stroke-width: 1; }
+.shell-map-tick { fill: var(--sf-meta); font: 500 10px var(--tl-font-mono); }
+.shell-map-axis-label { fill: var(--sf-ink); font: 600 10px var(--tl-font-mono); letter-spacing: .08em; }
+.shell-map-mark { stroke: var(--sf-ink); stroke-width: 1.2; cursor: pointer; transition: opacity var(--tl-dur-short) var(--tl-ease-out); }
+.shell-map-mark[data-class="metal"] { fill: var(--sf-accent); }
+.shell-map-mark[data-class="plastic"] { fill: var(--sf-field); }
+.shell-map-mark[data-class="composite"] { fill: var(--sf-danger); }
+.shell-map-mark[data-dim] { opacity: .14; }
+.shell-map-mark[data-picked] { stroke: var(--sf-danger); stroke-width: 3; opacity: 1; }
+.shell-map-side { display: grid; align-content: start; gap: var(--tl-s4); }
+.shell-map-legend { display: flex; flex-wrap: wrap; gap: var(--tl-s2) var(--tl-s4); margin: 0; padding: 0; list-style: none; color: var(--sf-meta); font: 500 10px/1.4 var(--tl-font-mono); }
+.shell-map-legend li[data-class]::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: var(--tl-s2);
+  border: var(--tl-rule-size) solid var(--sf-ink);
+  vertical-align: -1px;
+}
+/* clip-path, not border-radius: the site carries no radius (radius census). */
+.shell-map-legend li[data-class="metal"]::before { border: 0; background: var(--sf-accent); clip-path: circle(50%); }
+.shell-map-legend li[data-class="plastic"]::before { background: var(--sf-field); }
+.shell-map-legend li[data-class="composite"]::before { border: 0; background: var(--sf-danger); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.shell-map-read { padding: var(--tl-s4); border-left: 2px solid var(--sf-accent); background: var(--sf-raise); }
+.shell-map-read-name { margin: 0 0 var(--tl-s3); color: var(--sf-ink); font-size: 16px; font-weight: 600; }
+.shell-map-read dl { display: grid; gap: var(--tl-s2); margin: 0; }
+.shell-map-read dl > div { display: flex; justify-content: space-between; gap: var(--tl-s3); }
+.shell-map-read dt { color: var(--sf-meta); font: 500 10px/1.5 var(--tl-font-mono); letter-spacing: .06em; text-transform: uppercase; }
+.shell-map-read dd { margin: 0; color: var(--sf-ink); font: 600 12px/1.5 var(--tl-font-mono); text-align: right; }
+.shell-map-read-empty { margin: 0; color: var(--sf-body); font-size: 13px; line-height: 1.55; }
+.shell-map-family { color: var(--sf-ink); font: 600 11px/1.4 var(--tl-font-mono); letter-spacing: .06em; text-underline-offset: 4px; }
+.shell-map-family:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (max-width: 900px) {
+  .shell-map { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell-map-mark { transition: none; }
+}
+
+/* ── Tolerance band (iç pafta seti M05) ───────────────────────────────────
+   Two choice rows, a three-value readout, the band to scale over its axis,
+   and the class table with the shown cell inverted. */
+/* Every one-column module grid names its track `minmax(0, 1fr)`: an implicit
+   track grows to its widest child's min-content (the class table here), the
+   R3-1 mechanism `ServiceDetail.tsx` records, and pushed the phone page wide. */
+.shell-tol { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--tl-s5); }
+.shell-tol-controls { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--tl-s3) var(--tl-s5); }
+.shell-tol-control-label { color: var(--sf-meta); font: 600 9px/1 var(--tl-font-mono); letter-spacing: .14em; }
+.shell-tol-seg { display: flex; flex-wrap: wrap; gap: var(--tl-s2); }
+.shell-tol-pick {
+  min-height: 40px;
+  padding: 0 var(--tl-s3);
+  border: var(--tl-rule-size) solid var(--sf-control-rule);
+  background: transparent;
+  color: var(--sf-ink);
+  font: 500 11px/1 var(--tl-font-mono);
+  letter-spacing: .04em;
+  cursor: pointer;
+}
+.shell-tol-pick:hover { background: var(--sf-hover); }
+.shell-tol-pick[aria-pressed="true"] { border-color: var(--sf-invert); background: var(--sf-invert); color: var(--sf-on-invert); }
+.shell-tol-pick:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.shell-tol-read {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  border-block: var(--tl-rule-size) solid var(--sf-rule);
+}
+.shell-tol-read > div { padding: var(--tl-s3) var(--tl-s4) var(--tl-s3) 0; }
+.shell-tol-read > div + div { padding-left: var(--tl-s4); border-left: var(--tl-rule-size) solid var(--sf-rule-soft); }
+.shell-tol-read dt { color: var(--sf-meta); font: 500 10px/1.3 var(--tl-font-mono); letter-spacing: .08em; text-transform: uppercase; }
+.shell-tol-read dd { margin: var(--tl-s1) 0 0; color: var(--sf-ink); font: 600 22px/1.1 var(--tl-font-mono); font-variant-numeric: tabular-nums; }
+.shell-tol-drawing { display: block; width: 100%; height: auto; overflow: visible; }
+.shell-tol-axis { fill: none; stroke: var(--sf-ink); stroke-width: 1; }
+.shell-tol-tick { fill: none; stroke: var(--sf-meta); stroke-width: 1; }
+.shell-tol-tick-text { fill: var(--sf-meta); font: 500 10px var(--tl-font-mono); }
+.shell-tol-hatch { stroke: var(--sf-accent); stroke-width: 1.4; }
+.shell-tol-band { stroke: var(--sf-accent); stroke-width: 1.5; }
+.shell-tol-ref { fill: var(--sf-ink); }
+.shell-tol-nominal { fill: none; stroke: var(--sf-ink); stroke-width: 1.5; stroke-dasharray: 6 3; }
+.shell-tol-label { fill: var(--sf-ink); font: 600 11px var(--tl-font-mono); }
+.shell-tol-note { fill: var(--sf-meta); font: 500 10px var(--tl-font-mono); }
+.shell-table td[data-marked] { background: var(--sf-invert); color: var(--sf-on-invert); font-weight: 600; }
+@media (max-width: 640px) {
+  /* The drawing's units shrink with its box; its type is set larger so it
+     still reads at phone width. */
+  .shell-tol-tick-text, .shell-tol-note { font-size: 18px; }
+  .shell-tol-label { font-size: 20px; }
+  .shell-tol-controls { grid-template-columns: minmax(0, 1fr); }
+  .shell-tol-read { grid-template-columns: minmax(0, 1fr); }
+  .shell-tol-read > div + div { padding-left: 0; border-left: 0; border-top: var(--tl-rule-size) solid var(--sf-rule-soft); }
+}
+
+/* ── Chain (iç pafta seti M06 / M12) ──────────────────────────────────────
+   A rail through numbered links; a link that leaves a record closes with a
+   stamp in the danger ink, set a degree off true like a hand stamp. Wide,
+   the rail runs across under the dots; narrow, down the left. */
+.shell-chain { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--tl-s4); }
+.shell-chain-list {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shell-chain-list::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 11px;
+  width: 2px;
+  background: var(--sf-accent);
+  transform-origin: top;
+}
+.shell-chain-list > li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--tl-s2);
+  padding: 0 0 var(--tl-s5) var(--tl-s7);
+  min-width: 0;
+}
+.shell-chain-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--sf-accent);
+  background: var(--sf-ground);
+  color: var(--sf-ink);
+  font: 600 10px/1 var(--tl-font-mono);
+}
+.shell-chain-title { color: var(--sf-ink); font-size: 16px; font-weight: 600; line-height: 1.25; }
+.shell-chain-detail { max-width: 46ch; color: var(--sf-body); font-size: 14px; line-height: 1.55; }
+.shell-chain-meta { color: var(--sf-meta); font: 500 10px/1.45 var(--tl-font-mono); letter-spacing: .04em; }
+.shell-chain-stamp {
+  margin-top: var(--tl-s1);
+  padding: 4px var(--tl-s2);
+  border: 1.5px solid var(--sf-danger);
+  color: var(--sf-danger);
+  font: 600 10px/1.15 var(--tl-font-mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+}
+.shell-chain-closing { margin: 0; color: var(--sf-meta); font: 500 11px/1.5 var(--tl-font-mono); }
+@media (min-width: 1024px) {
+  .shell-chain-list {
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    border-top: var(--tl-rule-size) solid var(--sf-rule);
+  }
+  /* through the dots: the links pad var(--tl-s6) above a 24px dot */
+  .shell-chain-list::before { top: calc(var(--tl-s6) + 11px); bottom: auto; left: 0; right: 0; width: auto; height: 2px; transform-origin: left; }
+  .shell-chain-list > li { padding: var(--tl-s6) var(--tl-s4) var(--tl-s5) 0; }
+  .shell-chain-list > li + li { padding-left: var(--tl-s4); border-left: var(--tl-rule-size) solid var(--sf-rule-soft); }
+  .shell-chain-dot { position: relative; top: auto; left: auto; }
+}
+
 /* ── Spec table ───────────────────────────────────────────────────────────
    Measurements line up down the column in the mono face with tabular figures,
    which is the entire reason a specification is a table and not a list. */
@@ -1374,6 +2069,47 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
 }
 .shell-table tbody tr:last-child :is(th, td) { border-bottom: 0; }
 .shell-table tbody tr[data-reference] { background: var(--sf-raise); }
+
+/* Comparison (`compare`, iç pafta seti M02). The header cell's padding moves
+   onto its button, so the whole cell is the hit target; the picked column is
+   ruled in the accent at the top and set in the ink, the others recede to the
+   meta ink, which still passes contrast on both grounds. */
+.shell-table-hint {
+  display: block;
+  margin-top: var(--tl-s2);
+  color: var(--sf-meta);
+  font: 500 10px/1.4 var(--tl-font-mono);
+  letter-spacing: .06em;
+}
+.shell-table[data-compare] thead th:not(:first-child) { padding: 0; }
+.shell-table-pick {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--tl-s3) var(--tl-s4);
+  border: 0;
+  border-top: 2px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+  transition:
+    color var(--tl-dur-micro) var(--tl-ease-out),
+    background-color var(--tl-dur-micro) var(--tl-ease-out),
+    border-color var(--tl-dur-micro) var(--tl-ease-out);
+}
+.shell-table-pick:hover { color: var(--sf-ink); background: var(--sf-hover); }
+.shell-table-pick:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+.shell-table-pick[aria-pressed="true"] { border-top-color: var(--sf-accent); color: var(--sf-ink); }
+.shell-table :is(th, td)[data-picked] { background: var(--sf-raise); }
+.shell-table td[data-picked] { color: var(--sf-ink); font-weight: 600; }
+.shell-table td[data-recede] { color: var(--sf-meta); }
+@media (prefers-reduced-motion: reduce) {
+  .shell-table-pick { transition: none; }
+}
 
 /* ── Numbered run ─────────────────────────────────────────────────────────
    Process steps read as one measured run. Every interior boundary is a master

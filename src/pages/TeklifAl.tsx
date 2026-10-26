@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { upper } from "@/i18n/upper";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { readRfqContext } from "@/components/rfq/rfq-context";
 import { legalLinks } from "@/components/navigation/ia";
 import {
   PageShell,
@@ -88,7 +89,15 @@ export const TeklifAl = () => {
   const { t, i18n } = useTranslation();
   const [currentStep, setCurrentStep] = useState(1);
   const [furthestStep, setFurthestStep] = useState(1);
-  const [draft, setDraft] = useState<RfqDraft>(EMPTY_RFQ_DRAFT);
+  /* A page can hand over context (a sector's chosen requirements, a part's
+     size against a work envelope) through navigation state; it starts the
+     critical-features note, which the reader can edit or clear
+     (`rfq-context.ts`). */
+  const location = useLocation();
+  const [draft, setDraft] = useState<RfqDraft>(() => {
+    const note = readRfqContext(location.state);
+    return note ? { ...EMPTY_RFQ_DRAFT, criticalFeatures: note } : EMPTY_RFQ_DRAFT;
+  });
   const [errors, setErrors] = useState<RfqFieldErrors>({});
   const [formError, setFormError] = useState<{ title: string; detail: string } | null>(null);
   const [focusTarget, setFocusTarget] = useState<RfqFieldName | null>(null);
