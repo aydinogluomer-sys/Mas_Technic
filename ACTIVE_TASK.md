@@ -68,13 +68,15 @@ Sahip: "asıl amacım Hizmetler, Kabiliyetler, Endüstriyel ve Kurumsal altında
 | 2be2b78 | CMM ifadeleri iddia defterine eşitlendi (4 yer; "Optik CMM 0.1µm" doğrulanmamıştı). |
 | cb8b8d5 | 4. Gramer + konum: `useShellArrival` (ray damgası, G4 tablo, G2 dizin), header'da `PAFTA nn/NN · aile › sayfa · bant`. Kodlanmış yol düzeltmesi (basınçlı döküm "PAFTA DIŞI" idi). |
 | 9ffffef | Anlar testi (123/123), 53 iç golden yeniden alındı ve her genişlikte incelendi. |
+| e35495c | Performans: detay ve kategori şablonları ekran dışı bantları güvenle atlıyor; tablo bandı, hukuk ve malzeme sayfaları kapsam dışı. Rota yükleyicisi artık hiçbir şeyi kaydırmıyor: soğuk yüklemede CLS 0.132 → 0. |
+| 38a4106 | İlk çizim testleri: atlama kapsamı ve kısılmış ortamda kayma < 0.01. Sonraki-adım golden'ı kararlı hale geldi. |
 
 **Doğrulama** (temiz snapshot, HEAD + kendi dosyalarım)
 - iç sayfa anları 123/123 (13 beklenen atlama); 75 iç rotada bant numaraları 01…N.
 - geniş regresyon (584): yeni hata yok. Önceden var olanlar, b2cf8e4'te de düşüyor: `footer-reveal /` mobil, 09b2 kararsız, `design-system-typography` (`p.shell-lede` 16.56/16 px). Yükte kararsız: menü axe, 94 rota sözleşmesi, footer azaltılmış hareket (tek başına geçiyor), çerez taraması (ağ).
 - landing ve navigasyon golden'ları değişmeden geçti.
 - iddia kapısı geçti (301 kontrol).
-- Performans: `reports/performance/inner-pafta-2026-10-25.md`.
+- Performans: `reports/performance/inner-pafta-2026-10-25.md` ve 2026-10-26 eki. Aynı oturumda detay sayfası 72 → 77, CLS her koşuda 0. Kritik 176/176, landing bütçesi PASS.
 
 ## Önceki Program — Uzayan Bantlar (2026-10-19)
 **Branch:** `claude/uzayan-bantlar` (`claude/perde-yapisi` b3fbf8f'den) · plan ve prototip:
