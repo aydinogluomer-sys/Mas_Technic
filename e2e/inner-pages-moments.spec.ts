@@ -139,7 +139,9 @@ test.describe("inner pages carry the landing's moments", () => {
   });
 
   test("the process steps are drawn in reading order", async ({ page }) => {
-    await gotoAndSettle(page, "/hizmetler/cnc-frezeleme");
+    /* Hizmetler read their steps as an operation chart (M04,
+       inner-pafta-modules.spec.ts); the other families keep the drawn run. */
+    await gotoAndSettle(page, "/endustriyel/havacilik-uzay");
     const run = page.locator(".shell-run[data-flow]");
     await expect(run).toHaveCount(1);
     const order = await run.locator("> li").evaluateAll((items) =>
