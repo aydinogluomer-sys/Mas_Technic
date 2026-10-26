@@ -324,3 +324,55 @@ test.describe("inner pages at rest under reduced motion", () => {
     }
   });
 });
+
+/* ══════════════════════════════════════════════════════════════════════════
+   FIRST RENDER — what the inner pages do to load fast must not move or hide
+   anything (`shell.css` § skipping, `shell-boot.css`).
+   ══════════════════════════════════════════════════════════════════════════ */
+test.describe("inner pages load without moving anything", () => {
+  test("only the two heavy templates skip off-screen bands, and never a band with a scroll region", async ({ page }) => {
+    const read = () => page.evaluate(() => [...document.querySelectorAll<HTMLElement>("main .tl-band")].map((band) => ({
+      skips: getComputedStyle(band).contentVisibility === "auto",
+      hero: band.classList.contains("shell-hero"),
+      scrolls: !!band.querySelector(".shell-table-scroll"),
+    })));
+    for (const path of ["/hizmetler/cnc-frezeleme", "/hizmetler/kategori/talasli-imalat"]) {
+      await gotoAndSettle(page, path);
+      await page.locator("main .tl-band").nth(2).waitFor();
+      const bands = await read();
+      expect(bands.some((band) => band.skips), `${path} skips its off-screen bands`).toBe(true);
+      expect(bands.filter((band) => band.skips && (band.hero || band.scrolls)), `${path}: no hero, no table band skipped`).toEqual([]);
+    }
+    for (const path of ["/hakkimizda", "/malzemeler/aluminyum", "/kvkk"]) {
+      await gotoAndSettle(page, path);
+      await page.locator("main .tl-band").first().waitFor();
+      expect((await read()).filter((band) => band.skips), `${path} publishes fragments or a moving CTA: nothing skipped`).toEqual([]);
+    }
+  });
+
+  test("a cold load under mobile throttling shifts nothing", async ({ page, browserName }) => {
+    test.skip(browserName !== "chromium", "throttling through the Chrome DevTools Protocol");
+    test.skip((page.viewportSize()?.width ?? 0) < 768, "one lane is enough; the loader is the same at every width");
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Network.enable");
+    await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: 1.6 * 1024 * 1024 / 8, uploadThroughput: 750 * 1024 / 8 });
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    await page.addInitScript(() => {
+      (window as unknown as { __shifts: number[] }).__shifts = [];
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) {
+          if (!entry.hadRecentInput) (window as unknown as { __shifts: number[] }).__shifts.push(entry.value);
+        }
+      }).observe({ type: "layout-shift", buffered: true });
+    });
+    /* Measured before the fix: the loader painted unstyled and jumped when
+       shell.css arrived (0.055), then the page moved down by the header's
+       height (0.078) — 0.132 on every cold inner-page load. */
+    for (const path of ["/hizmetler/cnc-frezeleme", "/hakkimizda", "/giris"]) {
+      await page.goto(path, { waitUntil: "load", timeout: 120_000 });
+      await page.waitForTimeout(3000);
+      const cls = await page.evaluate(() => (window as unknown as { __shifts: number[] }).__shifts.reduce((a, b) => a + b, 0));
+      expect(cls, `${path}: layout shift on a cold load`).toBeLessThan(0.01);
+    }
+  });
+});

@@ -133,6 +133,19 @@ test.describe("inner-page golden screenshots", () => {
 
       const next = page.locator(".shell-next");
       await expect(next).toHaveCount(1);
+      /* The detail and category templates skip off-screen bands
+         (`shell.css`), so the bands above this one take their real height
+         only as the scroll reaches them, and the band settled at an offset
+         that varied between runs: by a pixel row, and far enough at 1440 and
+         768 for the fixed bar and the scroll-top control to land in the crop.
+         This golden compares the band's look, not first-render skipping
+         (`inner-pages-moments.spec.ts` pins that), so the page is laid out
+         whole first and the fixed controls, pinned by `shell-golden.spec.ts`,
+         are hidden. */
+      await page.addStyleTag({
+        content: ".tl-band { content-visibility: visible !important; }"
+          + " [data-fullscreen-header], .floating-scroll-top { visibility: hidden !important; }",
+      });
       await next.scrollIntoViewIfNeeded();
       await expect(next).toBeVisible();
       await expect(next).toHaveScreenshot(`inner-next-${route.slug}.png`, {
