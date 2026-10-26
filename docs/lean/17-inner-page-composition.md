@@ -138,19 +138,25 @@ the register: the cursor layers now live in `<body>` and stay parked at
 vanishing over the header and the menu. The census never moves the pointer, so
 an unarmed cursor paints nothing and both cursor rows are gone. Their radius is
 still `borderRadius: "50%"` inline in `CustomCursor.tsx`; it is simply not
-painted by an unmoved pointer any more.) Not one of them belongs to a page file:
+painted by an unmoved pointer any more.)
+
+**No source** (iç pafta 5–6, 2026-10-26 — the PAGES changed, not the register:
+`/malzemeler` no longer mounts `MaterialMorphScroll`. The material map (M09)
+replaced the pinned 300vh scene, and the component, its image preloader and
+its 80-frame sequence were deleted, so the step meter and the two property
+meters — the three rows the round-2 table carried, all `9999px` hairline caps
+on `/malzemeler` only — are gone with it.) At rest, at every width, the six
+rebuilt routes now paint no radius at all:
 
 | element | 375 | 768 | 1280 | radius | box | source |
 |---|---|---|---|---|---|---|
-| `step meter` | 20 | – | – | `9999px` | 375: 17×6 | `MaterialMorphScroll.tsx:228` |
-| `property-meter track` | – | 4 | 4 | `9999px` | 768: 238×4 · 1280: 238×4 | `MaterialMorphScroll.tsx:357` |
-| `property-meter fill` | – | 4 | 4 | `9999px` | 768: 143×4, 190×4, 238×4 · 1280: 143×4, 190×4, 238×4 | `MaterialMorphScroll.tsx:359` |
+| none | – | – | – | – | – | – |
 
-The three meters are `/malzemeler` only, and they are two different meters
-rather than one that resizes: the step meter is the narrow layout and the
-property meters are the wide one, and the switch is between 375 and 768. Both cursor layers
-mount on all six routes at 768 and at 1280 (none at 375), but since round 2
-they paint only after the pointer has moved.
+An empty register is written as that one `none` row, never as an empty table:
+the parser in `e2e/visual/radius-census.ts` treats a table with no rows as a
+parse failure, so a broken table cannot pass for a clean one. Both cursor
+layers still mount on all six routes at 768 and at 1280 (none at 375), but
+since round 2 they paint only after the pointer has moved.
 
 **768 was missing from v3, and its absence was not neutral — it moved four of
 the six rows.** The property meters were recorded as 1280-only when they have
@@ -198,14 +204,14 @@ that used it to vouch for a DECLARATION had to be split in two. (Round 2 edited 
 declarations to lines 212-225 and 228-241; they are no longer in the table
 because they no longer paint for an unmoved pointer.)
 
-**Excluded, as a decision rather than a miss:** two further radius sites exist
+**Excluded, as a decision rather than a miss:** further radius sites exist
 in the same components but paint in states this census does not enter — the
-`w-10 h-10 rounded-full` loading spinner at `MaterialMorphScroll.tsx:278`, and
-the avatar/chip radii inside the chat panel (`ChatBot.tsx:383, 395, 407, 433,
+avatar/chip radii inside the chat panel (`ChatBot.tsx:383, 395, 407, 433,
 466, 472` — six declarations, not the one range the earlier text implied), which
-require the panel to be open. Neither is reachable at rest on any of the six
-routes; if a future phase makes either reachable at rest, it belongs in the
-table.
+require the panel to be open. (The `w-10 h-10 rounded-full` loading spinner
+that was listed here left with `MaterialMorphScroll`.) None is reachable at
+rest on any of the six routes; if a future phase makes one reachable at rest,
+it belongs in the table.
 
 If a future page needs a radius, the exception is written next to the
 declaration with its reason, and it is listed here — and so is anything a

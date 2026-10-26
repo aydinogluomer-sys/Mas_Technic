@@ -30,12 +30,13 @@ import { hideForeignOverlays } from "./overlays";
    -------------------------------
    Two reasons, both measured rather than aesthetic.
 
-   1. `/malzemeler` mounts `MaterialMorphScroll`, a 300vh scroll-driven canvas
-      backed by an 80-frame image sequence. A full-page capture there means
+   1. `/malzemeler` mounted `MaterialMorphScroll`, a 300vh scroll-driven canvas
+      backed by an 80-frame image sequence. A full-page capture there meant
       driving the whole sequence and waiting on 80 network images, which is the
       exact class of nondeterminism `helpers.freezeVisualState` was written to
-      contain — and containing it costs a full-document scroll pass per
-      capture, per viewport.
+      contain — and containing it cost a full-document scroll pass per
+      capture, per viewport. (2026-10-26: the scene was replaced by the
+      material map; the element-level contract stays, for reason 2.)
 
    2. A golden that fails on every copy edit teaches people to run
       `--update-snapshots` without looking, which `IMPLEMENTATION.md` §12

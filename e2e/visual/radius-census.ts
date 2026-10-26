@@ -125,27 +125,12 @@ export const RADIUS_SOURCES: {
   file: string;
   lines: string;
 }[] = [
-  {
-    label: "step meter",
-    matches: (signature) => signature === "div.h-1.5.flex-1.rounded-full",
-    file: "src/components/MaterialMorphScroll.tsx",
-    lines: "228",
-  },
-  {
-    label: "property-meter track",
-    matches: (signature) => signature === "div.h-1.rounded-full.overflow-hidden",
-    file: "src/components/MaterialMorphScroll.tsx",
-    lines: "357",
-  },
-  {
-    label: "property-meter fill",
-    matches: (signature) => signature === "div.h-full.rounded-full",
-    file: "src/components/MaterialMorphScroll.tsx",
-    lines: "359",
-  },
   /* The cursor dot and ring (`CustomCursor.tsx:212-225`, `228-241`) left
      the register in round 2: parked at opacity 0 until the first
-     pointermove, they paint nothing for the census's unmoved pointer. */
+     pointermove, they paint nothing for the census's unmoved pointer.
+     The three `MaterialMorphScroll` meters left it on 2026-10-26, when the
+     material map (iç pafta M09) replaced the scene and the component was
+     deleted. */
 ];
 
 export type RegisterRow = {
@@ -229,6 +214,9 @@ export function parseRegisterTable(markdown: string): string[] {
     rows.push(line.replace(/^\|\s*/, "").replace(/\s*\|$/, "").split("|").map((cell) => cell.trim()).join(" | "));
   }
   if (!rows.length) throw new Error("docs/lean/17 §4: the register table has no rows");
+  /* An empty register is written as one `none` row, so a table whose rows
+     failed to parse can never pass for a register with nothing in it. */
+  if (rows.length === 1 && rows[0].startsWith("none |")) return [];
   return rows;
 }
 
