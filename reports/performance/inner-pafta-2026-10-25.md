@@ -40,3 +40,23 @@ Three levers, ordered by expected effect:
    - a hash navigation turns skipping off for the page;
    - the material CTA band stays out of the rule.
 3. **Discover fonts early.** This lever lives in `index.html`, which is the owner's file.
+
+## Follow-up (2026-10-26): e35495c, scoped skipping and the route loader
+
+**Builds and method.** base = HEAD 46adadd, against the same plus e35495c. Lighthouse 13.5.0 with the mobile profile, three interleaved runs per build and route, medians.
+
+The machine was much less loaded than the day before (benchmark index ≈1500–1600), so absolute scores sit higher than in the table above. Only the A/B within one sitting is comparable.
+
+| run | route | base | e35495c | TBT ms base → new | CLS (worst run) base → new |
+|---|---|---:|---:|---|---|
+| A (skipping only) | detail | 69 | 77 | 565 → 275 | 0.132 → 0 |
+| | category | 80 | 80 | 204 → 235 | 0 → 0.078 |
+| B (skipping + loader) | detail | 72 | 77 | 422 → 302 | 0.078 → 0 |
+| | category | 83 | 82 | 161 → 180 | 0.078 → 0 |
+| | about | 83 | 84 | 288 → 252 | 0 → 0 |
+
+**Reading.**
+
+- **Skipping.** It pays on the detail page, where most bands are skipped (+5…+8, TBT roughly halved). The category page is level: its bands are short and its index is the second band.
+- **Load shift.** The 0.078 / 0.132 runs were the route loader. It painted unstyled and moved once `shell.css` arrived, then the page moved down by the header's height. After e35495c no run shows a shift. A throttled cold load (4× CPU, 150 ms RTT, 1.6 Mbps) measures 0 on detail, category, about, `/giris` and `/`. `inner-pages-moments.spec.ts` now pins it.
+- **Still open.** Of the three levers above, the first and third remain: the route wave, then fonts. The mobile LCP of ~4 s is still the client-rendered lede waiting for the route's JavaScript.
