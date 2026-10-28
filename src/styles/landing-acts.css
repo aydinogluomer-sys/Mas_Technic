@@ -27,7 +27,8 @@
 
    The text changes side at the bronze step, where both inks clear 3:1 for
    maxi type (paper-white 3.95:1, ink 4.0:1). 05, 08 and 12 open acts II–IV;
-   on `/` the footer takes a lead too, so the sheet's last edge is a ramp.
+   the footer takes a lead too, on `/` and on every page with the site footer
+   (`band-lead.css`), so the sheet's last edge is a ramp.
    ══════════════════════════════════════════════════════════════════════════ */
 
 /* ── ACT II — 06 NEXUS joins the paper act ────────────────────────────────

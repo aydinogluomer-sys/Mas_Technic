@@ -219,7 +219,7 @@ export const Malzemeler = () => {
         </div>
       </ShellSurfaceBand>
 
-      <ShellBand no="03" label="KAYIT" id="kayit" ariaLabel="Malzeme kaydı">
+      <ShellBand no="03" label="KAYIT" id="kayit" tone="paper" ariaLabel="Malzeme kaydı">
         <div className="tl-grid shell-surface-body">
           {/* One block container, so the sticky bar travels the register's
               whole height and releases before the next band — the contract

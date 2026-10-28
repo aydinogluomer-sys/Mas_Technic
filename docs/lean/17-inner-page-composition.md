@@ -76,15 +76,44 @@ The roles are re-bound once per ground:
 
 The third case is the reason for the change. The Phase 04 form was
 `.shell-root[data-shell-surface="paper"] .x { … }`, a descendant selector that
-can never match a paper band inside a graphite root — and graphite field with
-paper evidence bands is exactly the alternation the landing is built on. Five
-compatibility lines finish the job for the Phase 04 atoms, which still key
-their ground off the root.
+can never match a paper band inside a graphite root — and a graphite page
+whose body is paper is what every inner page is. Five compatibility lines
+finish the job for the Phase 04 atoms, which still key their ground off the
+root.
 
 **Surface choice for the six pages: `graphite`.** They open on the landing's
 own field, and evidence bands (`tone="paper"`) carry specification tables,
 alloy registers and the FAQ. `PageShell`'s default stays `paper` for the pages
 Phase 08 owns; those bodies are still written against the light theme.
+
+**Acts, not alternation (2026-10-28).** The landing is read in four acts, each
+on ONE ground, and its ground changes only inside a warm ramp
+(`landing-acts.css`). An inner page is read the same way, in three:
+
+| act | bands | ground |
+|---|---|---|
+| I | the hero (`ShellPageHero`, İletişim's `.contact-studio`) | graphite |
+| II | every body band | paper — one ground, all of them |
+| — | the footer | graphite |
+
+* The ground changes twice, and both times inside a ramp: the first body band
+  opens on the hero's graphite and runs the warm ramp into paper
+  (`shell-moments.css` §1), and the footer's lead runs `4-1` back to graphite
+  (`band-lead.css`).
+* Bands inside act II are told apart by the hairline and the rail index, as
+  the landing's process · NEXUS · profiles are. No band takes a second paper
+  tone: the cool fog that used to alternate every other paper band put a hard
+  edge between each pair, and is gone.
+* Every body band is `tone="paper"` — the materials register (`/malzemeler`
+  `KAYIT`) included; a graphite band inside act II would be two hard edges.
+* A page whose body never leaves graphite (404) has no act II: its footer lead
+  stands on graphite instead of ramping from a paper that is not there.
+* No third, bronze act on the long detail pages: the M01–M13 modules are drawn
+  and contrast-checked on paper, there is no `--sf-*` role set for a bronze
+  band, and their band order changes per route, so where the act would open
+  would be arbitrary.
+
+`e2e/inner-grounds.spec.ts` measures every footered shell route against this.
 
 ---
 

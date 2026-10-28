@@ -187,16 +187,11 @@
      5.1:1 on `--tl-paper` and 5.6:1 on `--tl-paper-raised`. */
   --tl-molten: #e8610a;
   --tl-molten-ink: #a3420a;
-  /* Cool accents for the paper-dominant inner pages: a steel ink for indexes
-     and datum marks (7.9:1 on paper) and a fog ground for alternating bands. */
+  /* A cool steel ink for indexes and datum marks (7.9:1 on paper). Revision 3
+     moved the inner pages to neutral greys, so steel stays for the landing's
+     certificate/sector marks only. */
   --tl-steel: #3a4a5c;
   --tl-steel-light: #8fa3b8;
-  /* Revision 3: inner pages drop the steel blue for neutral greys. The fog
-     ground is the solid form of the Related rows' hover (4% ink over paper),
-     and `--tl-fog-hover` one step deeper for rows sitting on it. Steel stays
-     for the landing's certificate/sector marks only. */
-  --tl-fog: #e5e1d6;
-  --tl-fog-hover: #dcd7cb;
   --tl-stamp: #8a4030;
   --tl-stamp-light: #e18570;
 
@@ -228,9 +223,10 @@
   /* The A-A reading line, as a fraction of the small viewport height. */
   --aa-line: 75svh;
   /* PERDE YAPISI — the landing is read in four acts, each with one ground
-     (`landing-acts.css`). Grounds are derived from existing colours, never
-     new literals: III is graphite warmed with the bronze, so the sheet is
-     not a black/white alternation. */
+     (`landing-acts.css`), an inner page in three: graphite hero, one paper
+     body, graphite footer (`docs/lean/17` §3). Grounds are derived from
+     existing colours, never new literals: III is graphite warmed with the
+     bronze, so the sheet is not a black/white alternation. */
   --tl-ground-graphite: var(--tl-black);
   --tl-ground-paper: var(--tl-paper);
   --tl-ground-bronze: color-mix(in oklab, var(--tl-black) 78%, var(--tl-bronze));
@@ -239,11 +235,11 @@
      legs that end on the deep bronze ground. */
   --tl-ramp-deep-bronze: color-mix(in oklab, var(--tl-ground-bronze), var(--tl-bronze));
   /* Band leads — a band's own heading read across the screen while its
-     ground arrives (`landing-acts.css`). The only maxi type on the sheet
+     ground arrives (`band-lead.css`). The only maxi type on the sheet
      besides the manifesto; one size, serif, as the headings it carries. */
   --tl-type-lead: clamp(64px, 15vw, 300px);
   /* Above 1180px: small enough that a line's reading travel stays at about
-     the scroll's own speed (`landing-acts.css`, RUNNING). */
+     the scroll's own speed (`band-lead.css`, RUNNING). */
   --tl-type-lead-wide: clamp(64px, 12.5vw, 300px);
   --tl-type-lead-static: clamp(48px, 10vw, 200px);
 

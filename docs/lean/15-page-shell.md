@@ -41,7 +41,9 @@ PageShell                       src/components/shell/PageShell.tsx
    from `src/components/navigation/ia.ts` in
    `src/components/shell/footer-groups.ts`.
 5. **Corner radius is zero**, gradients/glows/glass are out, and every colour
-   comes from a `--tl-*` token.
+   comes from a `--tl-*` token. The one gradient is the warm ramp where the
+   ground changes act (`docs/lean/17` §3): after the hero and in the
+   footer's lead, nowhere else.
 
 ## Primitives available to page bodies
 
@@ -52,7 +54,9 @@ From `@/components/shell`:
   band, eyebrow, hairline, measure), deliberately without its reserved
   viewport height, image stage, dimension overlay or scroll choreography. The
   landing hero is the site's climax; an inner page gets its quieter relative.
-- `ShellSurfaceBand` — paper/graphite band alternation.
+- `ShellSurfaceBand` — a body band on the page's one paper ground (paper by
+  default; bands are told apart by rule and index, never by alternating
+  grounds — `docs/lean/17` §3).
 - `ShellTitleBlock` — index + serif headline + standfirst.
 - `ShellMetaRow` — mono `label`/`value` technical metadata.
 - `ShellEvidence` — a framed reading whose `source` prop is REQUIRED, so an

@@ -16,30 +16,32 @@
    ══════════════════════════════════════════════════════════════════════════ */
 
 /* ── 1. From the hero to the first paper band ────────────────────────────
-   The band opens on the hero's ground and runs graphite → deep bronze →
-   bronze → sand → paper. With a plate first, paper arrives at the plate's
-   middle, so the picture bridges the two grounds (its template marks such
-   a band `shell-opens-plate`). Otherwise the band grows by the ramp's
-   height and its content starts on paper. The dark stops are
-   held long enough that the rail index (its 8px label ends ~70px down) reads
-   on a ground darker than bronze. */
-.shell-root[data-shell-surface="graphite"] .shell-hero + .tl-band[data-band-tone="paper"] {
+   The page's one act change inside `main` (`docs/lean/17` §3); İletişim's
+   studio is its hero and opens the same way. The band opens on the hero's
+   own ground (`--tl-ground-graphite`, where the landing's ramps start) and
+   runs graphite → deep bronze → bronze → sand → paper. With a plate first,
+   paper arrives at the plate's middle, so the picture bridges the two
+   grounds (its template marks such a band `shell-opens-plate`). Otherwise
+   the band grows by the ramp's height and its content starts on paper. The
+   dark stops are held long enough that the rail index (its 8px label ends
+   ~70px down) reads on a ground darker than bronze. */
+.shell-root[data-shell-surface="graphite"] :is(.shell-hero, .contact-studio) + .tl-band[data-band-tone="paper"] {
   /* Whole pixels: a fractional growth would put every later band on a
      sub-pixel offset. */
   --after-hero: clamp(136px, round(22svh, 1px), 220px);
   --after-hero-ramp: calc(var(--after-hero) + var(--tl-s7) / 2);
   background:
-    linear-gradient(to bottom, var(--tl-void), var(--tl-ground-bronze) 36%, var(--tl-bronze) 62%, var(--tl-bronze-light) 84%, var(--tl-paper)) 0 0 / 100% var(--after-hero-ramp) no-repeat,
+    linear-gradient(to bottom, var(--tl-ground-graphite), var(--tl-ground-bronze) 36%, var(--tl-bronze) 62%, var(--tl-bronze-light) 84%, var(--tl-paper)) 0 0 / 100% var(--after-hero-ramp) no-repeat,
     var(--tl-paper);
 }
-.shell-root[data-shell-surface="graphite"] .shell-hero + .tl-band[data-band-tone="paper"].shell-opens-plate {
+.shell-root[data-shell-surface="graphite"] :is(.shell-hero, .contact-studio) + .tl-band[data-band-tone="paper"].shell-opens-plate {
   --after-hero-ramp: calc(var(--tl-s7) + clamp(200px, 33vw, 420px) / 2);
 }
-.shell-root[data-shell-surface="graphite"] .shell-hero + .tl-band[data-band-tone="paper"]:not(.shell-opens-plate) > .shell-surface-body {
+.shell-root[data-shell-surface="graphite"] :is(.shell-hero, .contact-studio) + .tl-band[data-band-tone="paper"]:not(.shell-opens-plate) > .shell-surface-body {
   padding-top: calc(var(--tl-s7) + var(--after-hero));
 }
-.shell-root[data-shell-surface="graphite"] .shell-hero + .tl-band[data-band-tone="paper"] > .tl-band-index,
-.shell-root[data-shell-surface="graphite"] .shell-hero + .tl-band[data-band-tone="paper"] > .tl-band-index span {
+.shell-root[data-shell-surface="graphite"] :is(.shell-hero, .contact-studio) + .tl-band[data-band-tone="paper"] > .tl-band-index,
+.shell-root[data-shell-surface="graphite"] :is(.shell-hero, .contact-studio) + .tl-band[data-band-tone="paper"] > .tl-band-index span {
   color: var(--tl-white);
 }
 
@@ -210,7 +212,7 @@
 }
 /* The band after a graphite hero keeps its index on the ramp's dark top
    (section 1): that numeral is stamped in paper. */
-.shell-root[data-shell-surface="graphite"] .shell-sheet[data-arrival] .shell-hero + .tl-band[data-band-tone="paper"][data-arrived] > .tl-band-index span {
+.shell-root[data-shell-surface="graphite"] .shell-sheet[data-arrival] :is(.shell-hero, .contact-studio) + .tl-band[data-band-tone="paper"][data-arrived] > .tl-band-index span {
   color: var(--tl-black);
   background: var(--tl-paper);
 }

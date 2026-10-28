@@ -141,3 +141,15 @@
    against it. */
 .shell-root .tl-band:has(> .tl-lead:is([data-ramp="1-2"], [data-ramp="3-4"])) > .tl-band-index { color: var(--tl-white); }
 .shell-root .tl-band:has(> .tl-lead:is([data-ramp="2-3"], [data-ramp="4-1"])) > .tl-band-index { color: var(--tl-ink); }
+
+/* NO PAPER ACT — the footer's lead is `4-1` on every page, but a sheet whose
+   body never leaves graphite (404) has no act to change: a ramp from paper
+   there would be the page's only hard edge. The lead keeps its lines and
+   their glide and stands on graphite, in paper-white. The landing's paper
+   bands carry no `data-band-tone`, so its `bands` layout is excluded by name. */
+.shell-sheet:not(:has(> .shell-main[data-shell-layout="bands"], .tl-band[data-band-tone="paper"])) .tl-lead[data-ramp="4-1"] {
+  color: var(--tl-white);
+  background: var(--lead-rule), var(--tl-ground-graphite);
+  animation: none;
+}
+.shell-sheet:not(:has(> .shell-main[data-shell-layout="bands"], .tl-band[data-band-tone="paper"])) .tl-band:has(> .tl-lead[data-ramp="4-1"]) > .tl-band-index { color: var(--tl-white); }
