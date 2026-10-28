@@ -12,7 +12,7 @@ Sıra:
 2. Gerçek Lighthouse ✅
 3. Sizin parçanız ✅
 4. Performans — sıradaki
-5. İç sayfalar — iç pafta seti 1–4 ✅, 5–6 prototip onayı bekliyor (aşağıda)
+5. İç sayfalar — iç pafta seti 1–6 ✅, zemin perdeleri ✅ (aşağıda)
 6. Hero'da 3B A-A (bayrak arkasında, 4'ten sonra)
 
 Yapılmayanlar: 09 nokta bulutu, ses, ham kütükten talaş, Rust.
@@ -110,6 +110,35 @@ Commit'ler: d87a229 (modüller), 4260825 (testler), 484f4a1 (morph sahnesi, ön-
 **Performans** (Lighthouse mobil, dönüşümlü A/B, `reports/performance/inner-pafta-2026-10-25.md`)
 - `/malzemeler` 65 → 72, LCP 5,2 → 4,0 s.
 - `/hizmetler/cnc-frezeleme` 70 → 65 (n=7, dağılımlar 59–79 / 60–78 neredeyse tümüyle örtüşüyor; yön, ölçülmüş kayıp değil). Kritik yolda ≈ +10 KB gz. Asıl kaldıraçlar değişmedi: `servicePages.ts` bölünmesi, başlık menüsündeki framer, fontlar.
+
+### İç sayfa zeminleri — zebra yerine perdeler (2026-10-28)
+Sahip: "Landing page dışındaki tüm sayfalarda section renkleri landing page'deki gibi olsun. açık-koyu, açık-koyu… bölünmüş duruyor." Önce/sonra paftası "İç Sayfa Perdeleri" (claude.ai/artifact/3GYsugvTcquGbAb2ENW8Gu), sahip: "Bunu uygula".
+
+**Kural** (`docs/lean/17` §3): iç sayfa üç perde — grafit hero · TEK kâğıt gövde · grafit footer. Zemin yalnız rampada değişir: ilk gövde bandının tepesi ve footer lead'i. Bantları kıl çizgisi ve ray numarası ayırır.
+
+| Ne | Nerede |
+|---|---|
+| Sis paritesi silindi (her çift kâğıt bant `--tl-fog`); `--tl-fog`/`--tl-fog-hover` token'ları da | `polish-round2-surfaces.css`, `design-tokens.css` |
+| `/malzemeler` KAYIT bandı `tone="paper"` (kâğıt perdenin ortasındaki tek grafit bant) | `Malzemeler.tsx` |
+| İletişim stüdyosu da hero sonrası rampayı açıyor; rampa `--tl-void` yerine hero'nun kendi grafitiyle başlıyor | `shell-moments.css` §1 |
+| Kâğıt perdesi olmayan sayfada (404) footer lead'i düz grafit, beyaz mürekkep; landing `bands` yerleşimiyle hariç | `band-lead.css` |
+
+Commit'ler: 9e4d54f (değişiklik + belgeler), 733d00a (`e2e/inner-grounds.spec.ts`), 74ce683 (35 golden).
+
+**Doğrulama** (temiz snapshot, HEAD + kendi dosyalarım)
+- Yeni sözleşme: 94 rota (her footer'lı kabuk rotası, `/` hariç, + 404), 1440, azaltılmış hareket: 94/94. HEAD'de örnek altı rotanın altısında da düşüyor ve zebrayı basıyor.
+- Kritik 1280/375: 176 geçti, 4 beklenen atlama (landing-acts dahil; 404 kuralı landing'e değmiyor).
+- Geniş regresyon (13 spec, 804 test): 483 geçti, 11 düştü. Hepsi ön-hata ya da yük kararsızlığı:
+  - footer-reveal `/` ×6 ve tipografi `p.shell-lede` ×2: bilinen ön-hatalar.
+  - 94 rota sözleşmesi: tek başına geçti.
+  - footer-reveal `/malzemeler` mobil-375: tek başına 3/3 geçti.
+  - `qa-09b1-golden-drift`: HEAD'de de düşüyor. Spec `/` için `hideForeignOverlays({ require: false })` çağırıyor, `overlays.ts` bunu yasaklıyor (2026-10-01'den beri); seri mod yüzünden 9 vakası koşmuyor. Sahibe/sonraki işe not.
+- Golden'lar: yalnız 5 yakalama düştü (sis ile kâğıt arasındaki ~9 birimlik fark 0.2 eşiğinin altında). Bu yüzden hepsi temiz derlemeden yeniden yazıldı ve HEAD ile piksel piksel karşılaştırıldı: 35'i bu değişikliğin izi (bankaya), 24'ü gürültü / landing başlığının zamanlamaya bağlı pafta göstergesi (geri alındı). Seçilmiş kümeyle beş görsel suite 80/80.
+- `npm run build` geçti, e2e tip denetimi temiz, landing bütçesi 162,8/172 KiB gz (değişmedi).
+
+**Performans:** Lighthouse mobil, dönüşümlü A/B, n=6. Makine bugün yavaştı: taban 52/58, önceki günlerde 65–72.
+- Detay sayfası 52 → 50; malzemeler 58 → 56. Dağılımlar örtüşüyor.
+- Lighthouse'un stil kalemi malzemelerde +355 ms gösterdi. Chrome'un kendi sayaçlarıyla 10 çift ölçüldü (4x CPU, sonuna kadar kaydırma): stil 2663 → 2726 ms; çift farkların medyanı +15 ms, −313 ile +780 arasında iki yöne dağılıyor; stil hesabı sayısı ve DOM düğüm sayısı aynı. Ölçülebilir maliyet yok.
 
 ## Önceki Program — Uzayan Bantlar (2026-10-19)
 **Branch:** `claude/uzayan-bantlar` (`claude/perde-yapisi` b3fbf8f'den) · plan ve prototip:
