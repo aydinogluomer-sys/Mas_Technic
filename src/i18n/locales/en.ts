@@ -660,7 +660,24 @@ const dictionary: Record<string, string> = {
   "ÜÇGEN": "TRIANGLES",
   "Bu biçim birim taşımaz; değerler mm kabul edilir.": "This format carries no units; values are read as mm.",
   "TAKIM YOLU": "TOOLPATH",
-  "TARAMA": "SCAN"
+  "TARAMA": "SCAN",
+  /* 2026-10-29 — the sheet-set navigator, the contact studio's chat line, the menu's sheet note, the quote studio's header action. */
+  "SOHBET": "CHAT",
+  "Soru sor": "Ask a question",
+  "Görüşme planla": "Book a call",
+  "ATÖLYE · İZMİR": "WORKSHOP · İZMİR",
+  "Atölye": "Workshop",
+  "Tarayıcınız gömülü takvimi engelledi. Aynı takvim Google Calendar üzerinde açılır; saat seçtiğinizde Google Meet daveti e-postanıza gelir.": "Your browser blocked the embedded calendar. The same calendar opens on Google Calendar; once you pick a time, the Google Meet invitation arrives by e-mail.",
+  "Malzeme adı *": "Material name *",
+  "Malzeme adını yazınız": "Enter the material name",
+  "pafta seti": "sheet set",
+  "BU PAFTA": "THIS SHEET",
+  "ÖNCEKİ": "PREVIOUS",
+  "SETİN BAŞI": "START OF SET",
+  "SONRAKİ": "NEXT",
+  "SETİN SONU": "END OF SET",
+  "Konum paftası": "Location sheet",
+  "Yayımlı adres ve iletişim hattı tek pafta üzerinde; yol tarifi dış bağlantıdır.": "The published address and the direct line on one sheet; directions are an external link."
 };
 
 export default dictionary;

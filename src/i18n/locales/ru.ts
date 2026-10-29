@@ -660,7 +660,24 @@ const dictionary: Record<string, string> = {
   "ÜÇGEN": "ТРЕУГОЛЬНИКИ",
   "Bu biçim birim taşımaz; değerler mm kabul edilir.": "Этот формат не содержит единиц; значения считаются в мм.",
   "TAKIM YOLU": "ТРАЕКТОРИЯ ИНСТРУМЕНТА",
-  "TARAMA": "СКАНИРОВАНИЕ"
+  "TARAMA": "СКАНИРОВАНИЕ",
+  /* 2026-10-29 — the sheet-set navigator, the contact studio's chat line, the menu's sheet note, the quote studio's header action. */
+  "SOHBET": "ЧАТ",
+  "Soru sor": "Задать вопрос",
+  "Görüşme planla": "Назначить звонок",
+  "ATÖLYE · İZMİR": "ЦЕХ · ИЗМИР",
+  "Atölye": "Цех",
+  "Tarayıcınız gömülü takvimi engelledi. Aynı takvim Google Calendar üzerinde açılır; saat seçtiğinizde Google Meet daveti e-postanıza gelir.": "Браузер заблокировал встроенный календарь. Тот же календарь откроется в Google Calendar; после выбора времени приглашение Google Meet придёт на почту.",
+  "Malzeme adı *": "Название материала *",
+  "Malzeme adını yazınız": "Введите название материала",
+  "pafta seti": "комплект листов",
+  "BU PAFTA": "ЭТОТ ЛИСТ",
+  "ÖNCEKİ": "ПРЕДЫДУЩИЙ",
+  "SETİN BAŞI": "НАЧАЛО КОМПЛЕКТА",
+  "SONRAKİ": "СЛЕДУЮЩИЙ",
+  "SETİN SONU": "КОНЕЦ КОМПЛЕКТА",
+  "Konum paftası": "Лист расположения",
+  "Yayımlı adres ve iletişim hattı tek pafta üzerinde; yol tarifi dış bağlantıdır.": "Опубликованный адрес и прямая линия на одном листе; маршрут — внешняя ссылка."
 };
 
 export default dictionary;

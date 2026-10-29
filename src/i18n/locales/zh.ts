@@ -660,7 +660,24 @@ const dictionary: Record<string, string> = {
   "ÜÇGEN": "三角面",
   "Bu biçim birim taşımaz; değerler mm kabul edilir.": "该格式不含单位；数值按毫米读取。",
   "TAKIM YOLU": "刀具路径",
-  "TARAMA": "扫描"
+  "TARAMA": "扫描",
+  /* 2026-10-29 — the sheet-set navigator, the contact studio's chat line, the menu's sheet note, the quote studio's header action. */
+  "SOHBET": "聊天",
+  "Soru sor": "提问",
+  "Görüşme planla": "预约会谈",
+  "ATÖLYE · İZMİR": "车间 · 伊兹密尔",
+  "Atölye": "车间",
+  "Tarayıcınız gömülü takvimi engelledi. Aynı takvim Google Calendar üzerinde açılır; saat seçtiğinizde Google Meet daveti e-postanıza gelir.": "您的浏览器阻止了嵌入式日历。同一日历将在 Google 日历中打开；选择时间后，Google Meet 邀请会发送到您的邮箱。",
+  "Malzeme adı *": "材料名称 *",
+  "Malzeme adını yazınız": "请输入材料名称",
+  "pafta seti": "图纸集",
+  "BU PAFTA": "本图纸",
+  "ÖNCEKİ": "上一张",
+  "SETİN BAŞI": "图纸集开头",
+  "SONRAKİ": "下一张",
+  "SETİN SONU": "图纸集结尾",
+  "Konum paftası": "位置图纸",
+  "Yayımlı adres ve iletişim hattı tek pafta üzerinde; yol tarifi dış bağlantıdır.": "已公布的地址和直线联系方式集中在一张图纸上；路线为外部链接。"
 };
 
 export default dictionary;
