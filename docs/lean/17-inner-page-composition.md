@@ -595,3 +595,26 @@ retry is now registered per host — `https://fonts.googleapis.com/**` and
 `awaitRealFaces()` fails if either count is zero. A silent no-op is what went
 wrong here, so the repair is not a better glob, it is a glob that cannot fail
 quietly.
+
+## Datum signatures, the triptych plate and the document sheets (2026-10-29)
+
+Three inner-page surfaces stopped being generic in the 47-item audit (b455fb3):
+
+- **The datum line signs the family.** `ShellPageHero` takes `signature` (the
+  `PlateSignature` its plate is already read with) and draws it on the rule under
+  the title: a service's rule is a raster of toolpath passes, a capability's is
+  swept once by a scan on arrival (not under reduced motion), a sector's is the
+  A-A cut line with its end ticks, a company sheet's rule ends in frame corners.
+  The drawing word (TAKIM YOLU · TARAMA · KESİT A-A · PAFTA) stands beside
+  "DATUM A" and steps aside below 480px so the rule keeps its length. Paint
+  only: the element is `aria-hidden`. Rules in `polish.css`.
+- **A category's plate is a triptych.** Up to three distinct pictures of the
+  category's own pages, left to right in the index's order, a hairline between
+  them, in the frame's own box (`.shell-plate-triptych`, no parallax room). A
+  category whose pages share one picture keeps the single plate; on a phone the
+  first panel alone, the others never fetched.
+- **A document sheet shows the document.** `ShellDocSheet.thumb` is the served
+  PDF's first page (`public/belgeler/thumbs/<file>.webp`, 600×849), rendered from
+  the file itself; the drawn rules are the fallback for a sheet without one.
+  The title block stays as the sheet's foot.
+

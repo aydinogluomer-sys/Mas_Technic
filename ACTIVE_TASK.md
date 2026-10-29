@@ -171,6 +171,25 @@ Sahip: "Toleransı siz yazın" kaybolmasın; üste çarpsın, aşağı sürükle
 - Bağlanma adımı 166 ms stil tutuyordu. Neden `.tl-footer:has(> .tl-lead[…])` kuralıydı: Chrome, özniteliği değişince neredeyse bütün sayfayı yeniden stillendiriyordu (tek başına 126 ms). Hücreye konan `data-held` ile değiştirildi; adım 28 ms stil + 59 ms script (modül ve yol hesabı, bir kez).
 - Son hal, sonuna kadar kaydırma: stil 2011 → 2025 ms, çift farkların medyanı +85, 10 çiftin 5'i pozitif. Ölçülebilir maliyet yok. Yerleşim −4 ms.
 
+### Awwwards mikro-denetim — 47 madde (2026-10-29)
+Sahip: "projenin bütününü incele, SOTD seviyesinde olmaması gereken mikro hataları tek tek listele" → 47 numaralı madde (A–E) + F fikirleri → "47 maddenin hepsini uygula". Jüri ölçütleri: Design 40 / Usability 30 / Creativity 20 / Content 10; tat: thenewindustrials, bb-b, terminal-industries. F bölümü kapsam dışı.
+
+| Commit | Kapsam (madde) |
+| --- | --- |
+| 7da637d | Baş: rota başına canonical/og/twitter (vercel origin), 404 başlığı + noindex, favicon/apple-touch/og-default, sitemap + robots, landing'e özel preload (1–8, 42–46). |
+| be02049 | Krom: yüzen widget yok (sohbet akış içi `ChatEntry`, "yukarı çık" yok), başlıkta NEXUS yok, `/teklif-al`'da "Görüşme planla", menüde pafta notu (saat/adres), legal satır tek satır (36–39). |
+| ffc8822 | Dört dilde yeni anahtarlar. |
+| e9c4b2b | Yazım (apostrof, NBSP+birim, en dash), sayılan gerçekler (blog/SSS/malzeme/kategori), 16/18/20 okuma token'ları, 44px dokunma hedefleri, her bağlantıda hover, `@media (hover: hover)`, mobil hero (9, 11–22, 25, 29, 32, 33, 35, 41). |
+| b455fb3 | Landing: kanıt şeridi ve NEXUS numaralı sicil (ikon yok), NEXUS basılı iş emri paftası (karartma barları, telefonda bloklar), sektör lead'inde plaka; iç sayfalar: datum çizgisi aileyi imzalıyor (takım yolu/tarama/kesit A-A/pafta), kategori plakası triptik, belge paftaları gerçek ilk sayfa; 7–8px kalıntıları 9/10px (23, 24, 26, 28, 30, 31, 34). |
+| 8d900e0 | Fontlar kendi sunucudan (36 WOFF2, aynı unicode-range'ler, sembol alt kümesi önce, Space Grotesk tek değişken dosya), index.html'de iki preload, Google istekleri yok; KVKK/Gizlilik/Çerez "yalnızca Çince seçilince Google"; font bekçileri aynı-kaynak; `vercel.json` /fonts immutable (10, 47). |
+| f80906a | Temiz build regresyonunun yedi düzeltmesi: lead plakası yalnızca koşarken, satırlar sütunda ortada dinleniyor (320'de axe beyaz zemin okuyordu), dinlenmede 38svh, menü legal/not bağlantıları 44px, menü axe taramaları girişi bekliyor, iki sözleşme veriyi izliyor (NBSP, sabit olmayan launcher). |
+
+**Uygulanmayan:** 40 (OHSAS 18001 → ISO 45001) — `USER_INPUTS.md` OHSAS 18001 diyor; ISO 45001 uydurulamaz, sahip kararı.
+
+**Doğrulama:** her commit öncesi `npm run build`; tsc yalnızca bilinen WBSView hatası. Temiz snapshot (HEAD + düzeltmeler, 4197→4199) üzerinde: 11 spec regresyonu 618 geçti / 30 kırmızı → düzeltmeler (f80906a) → yeniden koşular 110/6 ve 111/3 → kalan kırmızılar aşağıdaki ön-var olanlar; menü axe 9/9. Golden'lar temiz snapshot'tan yeniden bankalandı: 112 yakalamanın 108'i değişti (hepsi programın yaptığı değişiklikler; `golddiff` sınıflandırması scratchpad'de), 375 hero'ları datum kelimesi düzeltmesiyle ikinci kez. Yükleme ölçümü (`scripts/perf-landing.mjs`, 3 soğuk koşu medyanı, `reports/performance/landing-audit-*`): mobil FCP 980→912 ms, LCP 1352→1484, TBT≈ 1334→1266; masaüstü FCP 256→268, LCP 416→408, TBT≈ 880→835; yüklemeden önceki JS masaüstünde 228→117 KiB. İki font ön yüklemesi mobilde LCP görseliyle yarıştığı için (FCP +150, LCP +230) kaldırıldı.
+
+**Bilinen/ön-var olan kırmızılar:** `i18n-switch` "header actions" (1440'ta `.lang-switch--header` yok) ve ona bağlı dil testleri; `design-system-typography` "delivery failure" testi dev sunucuda çalışmaz (chunk adı); `landing-acts` landscape-844'te iki marjinal eşik (0.258 ≥ 0.26; başlık altı 58 < 96).
+
 ## Önceki Program — Uzayan Bantlar (2026-10-19)
 **Branch:** `claude/uzayan-bantlar` (`claude/perde-yapisi` b3fbf8f'den) · plan ve prototip:
 `docs/landing-redesign/12-uzayan-bantlar-plani.md`, `12-uzayan-bantlar-prototip.html` (sahibin izlenmeyen

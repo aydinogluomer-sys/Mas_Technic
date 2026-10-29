@@ -173,6 +173,11 @@
   .shell-root .shell-hero-datum[data-signature="scan"] i::after { animation: pl-sweep 1.6s var(--pl-ease) .6s both; }
 }
 @keyframes pl-sweep { from { transform: translateX(0); } to { transform: translateX(455%); } }
+/* On a phone the drawing word would leave the rule a 40px stub between the
+   readout and the label; the mark on the rule says it, the word steps aside. */
+@media (max-width: 480px) {
+  .shell-root .shell-hero-datum-word { display: none; }
+}
 
 .shell-root .shell-hero-foot {
   grid-column: 1 / span 7;

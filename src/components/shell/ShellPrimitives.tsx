@@ -92,7 +92,7 @@ export function ShellPageHero({
         <div className="shell-hero-datum" data-signature={signature} aria-hidden="true">
           <span>0.000</span>
           <i />
-          <span>{t(DATUM_WORD[signature])} · DATUM A</span>
+          <span><span className="shell-hero-datum-word">{t(DATUM_WORD[signature])} · </span>DATUM A</span>
         </div>
         <div className="shell-hero-foot">
           {lede && <p className="shell-lede">{lede}</p>}

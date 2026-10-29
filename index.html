@@ -167,11 +167,12 @@
          the same WOFF2 subsets Google served, the symbol subset declared first). The two Google
          stylesheets, the `rel` flip after `document.fonts.ready` and the preconnects are gone,
          and with them the third-party request the privacy texts had to disclose on every page.
-         The sans face the first paint sets is preloaded in its two Turkish subsets; every other
-         face arrives by `unicode-range` as the text needs it. The Chinese face alone is still
-         fetched from Google, only when Chinese is chosen (`src/i18n/index.ts`). -->
-    <link rel="preload" href="/fonts/space-grotesk-400to700-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/space-grotesk-400to700-normal-latin-ext.woff2" as="font" type="font/woff2" crossorigin />
+         Every face arrives by `unicode-range` as the text needs it, after the stylesheet, with
+         `font-display: swap` over the size-adjusted fallbacks: no face is preloaded. Two preloads
+         of the sans face (44 KB) were measured competing with the hero image, the LCP element,
+         on the throttled mobile profile (FCP +150 ms, LCP +230 ms, `scripts/perf-landing.mjs`,
+         reports/performance/landing-audit-*). The Chinese face alone is still fetched from
+         Google, only when Chinese is chosen (`src/i18n/index.ts`). -->
   </head>
 
   <body>
