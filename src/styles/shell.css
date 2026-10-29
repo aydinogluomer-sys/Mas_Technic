@@ -649,7 +649,8 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
    ══════════════════════════════════════════════════════════════════════════ */
 
 /* The conversion rule. One row, two cells on master lines, hairlines only:
-   the two `rounded-2xl` glass slabs it replaces are gone. */
+   the two `rounded-2xl` glass slabs it replaces are gone. The first cell is
+   the closing statement's seat (`lead-travel.ts`), empty in the markup. */
 .shell-footer-conversion {
   grid-column: 1 / -1;
   display: grid;
@@ -665,29 +666,11 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
   .shell-footer-conversion { grid-template-columns: repeat(var(--tl-cols), minmax(0, 1fr)); }
 }
 
-.shell-footer-journal {
+.shell-footer-seat {
   grid-column: 1 / span 6;
-  display: flex;
   min-width: 0;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--tl-s2) var(--tl-s5);
   padding: var(--tl-s4);
 }
-
-.shell-footer-journal .shell-eyebrow { margin: 0; }
-
-.shell-footer-journal a {
-  display: inline-flex;
-  min-height: 32px;
-  align-items: center;
-  gap: var(--tl-s2);
-  color: var(--tl-on-dark-body);
-  font-size: 12px;
-  text-decoration: none;
-}
-.shell-footer-journal a svg { width: 14px; height: 14px; stroke-width: 1.5; }
-.shell-footer-journal a:hover { color: var(--tl-white); }
 
 .shell-footer-actions {
   grid-column: 7 / -1;
@@ -750,7 +733,7 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
    the actions cell wrapped to a second row (measured: the conversion rule was
    193px tall at 768). Halves of the six-column field instead. */
 @media (max-width: 1180px) {
-  .shell-footer-journal { grid-column: 1 / span 3; }
+  .shell-footer-seat { grid-column: 1 / span 3; }
   .shell-footer-actions { grid-column: 4 / -1; }
 }
 
@@ -770,9 +753,8 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
      first — the two files are imported from different entry points. */
   .shell-footer .tl-footer-body > nav { display: none; }
   .shell-footer-conversion { order: 3; grid-template-columns: 1fr; }
-  .shell-footer-journal,
+  .shell-footer-seat,
   .shell-footer-actions { grid-column: 1 / -1; padding: var(--tl-s3) var(--tl-s4); }
-  .shell-footer-journal { justify-content: space-between; gap: var(--tl-s3); }
   .shell-footer-actions {
     flex-wrap: nowrap;
     justify-content: stretch;

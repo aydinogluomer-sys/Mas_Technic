@@ -142,6 +142,68 @@
 .shell-root .tl-band:has(> .tl-lead:is([data-ramp="1-2"], [data-ramp="3-4"])) > .tl-band-index { color: var(--tl-white); }
 .shell-root .tl-band:has(> .tl-lead:is([data-ramp="2-3"], [data-ramp="4-1"])) > .tl-band-index { color: var(--tl-ink); }
 
+/* TRAVEL — the footer's closing statement (`lead-travel.ts`). Where its
+   script runs (motion allowed, a `ViewTimeline` engine), the lines leave the
+   glide above: the lead's own timeline carries each through touch, carry,
+   fit and seat, so their CSS animations stand down. Origin top left: the
+   line's top is the edge that meets the datum. The first line carries the
+   hairline drawn where it touched, in its ink, its thickness kept at one
+   rule through the line's scale. The seat size is registered so the script
+   reads it resolved: it caps the statement in its seat, the conversion
+   row's first cell (`.shell-footer-seat`). */
+@property --lead-seat-size { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.shell-root .tl-lead:is([data-travel], [data-seated]) { --lead-seat-size: var(--tl-type-lead-seat); }
+.shell-root .tl-lead[data-travel] .tl-lead-line {
+  animation: none;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+}
+.shell-root .tl-lead[data-travel] .tl-lead-line:first-child { position: relative; }
+.shell-root .tl-lead[data-travel] .tl-lead-line:first-child::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--tl-rule-size) / var(--lead-fit, 1));
+  background: currentColor;
+  opacity: 0;
+  transform: scaleX(0);
+}
+
+/* SEATED — where the statement does not travel (reduced motion, no
+   `ViewTimeline`), the script places it in the same seat with no motion. The
+   lead keeps only the ramp between the acts: its lines leave its height
+   (the title collapses, they stand on one line each) and the ramp runs once,
+   with no plateau left to hold them. */
+.shell-root .tl-lead[data-seated] {
+  padding-block: 20svh;
+  background:
+    var(--lead-rule),
+    linear-gradient(to bottom, var(--lead-0), var(--lead-1) 25%, var(--tl-bronze) 50%, var(--lead-3) 75%, var(--lead-4));
+}
+.shell-root .tl-lead[data-seated] .tl-lead-title { height: 0; }
+.shell-root .tl-lead[data-seated] .tl-lead-line { width: max-content; white-space: nowrap; transform-origin: 0 0; }
+/* Placed, not moved: under reduced motion every style change is otherwise a
+   .01ms transition (`index.css`), which leaves the lead a frame behind the
+   seat it is measured against and shows "running" transitions in a footer
+   where nothing moves. */
+.shell-root .tl-lead[data-seated],
+.shell-root .tl-lead[data-seated] :is(.tl-lead-title, .tl-lead-line) { transition-property: none; }
+
+/* Beside the actions (above 1180px) the seated statement takes the actions'
+   height: its two lines span the two buttons. Where the cells stack, the
+   seat holds room for two lines at seat size above the buttons; with no
+   script the seat is just the cell's padding. The script marks the seat
+   itself (`data-held`): a `.tl-footer:has(> .tl-lead[…])` rule made setting
+   the lead's attribute a near-whole-page style pass (measured 126 ms at 4x
+   CPU, against 0 for an attribute no rule reads). */
+@media (max-width: 1180px) {
+  .shell-root .shell-footer-seat[data-held]::before {
+    content: "";
+    display: block;
+    height: calc(2 * .98 * var(--tl-type-lead-seat));
+  }
+}
+
 /* NO PAPER ACT — the footer's lead is `4-1` on every page, but a sheet whose
    body never leaves graphite (404) has no act to change: a ramp from paper
    there would be the page's only hard edge. The lead keeps its lines and

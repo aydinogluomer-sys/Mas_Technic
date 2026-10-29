@@ -187,24 +187,26 @@ export function SiteFooter({ no = "14", label = "FOOTER" }: { no?: string; label
       >
         {/* The closing statement is the footer's lead on every page: the last
             change of ground (paper → graphite) runs through it instead of
-            meeting the footer at a hard edge (`band-lead.css`). */}
-        <BandLead as="p" ramp="4-1" first="Toleransı siz yazın," second="gerisini ölçelim." />
+            meeting the footer at a hard edge (`band-lead.css`). Its lines
+            travel: the first touches the datum under the header, is dragged
+            down, takes the second and seats in the conversion row, beside
+            the actions (`lead-travel.ts`). */}
+        <BandLead as="p" ramp="4-1" first="Toleransı siz yazın," second="gerisini ölçelim." travel />
         {/* The subgrid is attached by class in `shell.css`, never in markup —
             a band body does not get to half-adopt the master grid. */}
         <div className="tl-footer-body">
           {/* THE CLOSING SCENE (polish run). The conversion rule used to be a
               thin strip squeezed between the link columns and the legal line;
               it is now the footer's first row and the last statement a reader
-              meets on every page. `data-footer-newsletter` / `data-footer-cta`
-              are unchanged contract markers — neither element animates. */}
+              meets on every page. Its first cell is the closing statement's
+              seat: the lead's two lines travel into it and stay, beside the
+              actions (`lead-travel.ts`). It is empty in the markup — the
+              statement is the lead's own text, read once — and it took the
+              place of the "SONRAKİ ADIM / Yazıları incele" link, whose page
+              the KURUMSAL column already lists. `data-footer-cta` is an
+              unchanged contract marker; neither cell animates. */}
           <div className="shell-footer-conversion">
-            <div className="shell-footer-journal" data-footer-newsletter>
-              <span className="shell-eyebrow">{t("SONRAKİ ADIM")}</span>
-              <Link to="/blog">
-                {t("Yazıları incele")}
-                <ArrowRight aria-hidden="true" />
-              </Link>
-            </div>
+            <div className="shell-footer-seat" data-footer-seat aria-hidden="true" />
             <div className="shell-footer-actions" data-footer-cta>
               <Link className="shell-footer-primary" to={rfqLink.path}>
                 {t("Hemen Teklif Al")}

@@ -1,4 +1,6 @@
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
 import "@/styles/band-lead.css";
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -15,6 +17,15 @@ import "@/styles/band-lead.css";
    It is the band's real heading — the same `h2` (or, in the footer, the same
    closing statement) a reader and a screen reader met before — so the
    document outline and the copy do not change.
+
+   `travel` (the footer's lead only): the lines do not glide off the screen;
+   they touch, are carried, fit and seat in the conversion row
+   (`lead-travel.ts`). Where that cannot run — reduced motion, no
+   `ViewTimeline` — they are placed in the same seat with no motion. Either
+   is attached only once the lead comes within a screen of the viewport:
+   measured at mount it forced extra full-page style passes during load
+   (measured +270 ms of style at 4x CPU), work every reader paid and most
+   never reached.
    ══════════════════════════════════════════════════════════════════════════ */
 
 /** From-act and to-act of the ramp: 1 graphite · 2 paper · 3 bronze · 4 paper. */
@@ -26,6 +37,7 @@ export function BandLead({
   first,
   second,
   as: Title = "h2",
+  travel = false,
 }: {
   /** The id the band's `aria-labelledby` points at. */
   id?: string;
@@ -34,10 +46,35 @@ export function BandLead({
   first: string;
   second: string;
   as?: "h2" | "p";
+  travel?: boolean;
 }) {
   const { t } = useTranslation();
+  const ref = useRef<HTMLDivElement>(null);
+  const reducedMotion = usePrefersReducedMotion();
+
+  useEffect(() => {
+    const lead = ref.current;
+    if (!travel || !lead) return;
+    let detach: (() => void) | undefined;
+    let cancelled = false;
+    const near = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      near.disconnect();
+      void import("./lead-travel").then(({ attachLeadTravel, attachLeadSeat }) => {
+        if (cancelled) return;
+        detach = (!reducedMotion && attachLeadTravel(lead)) || attachLeadSeat(lead);
+      });
+    }, { rootMargin: "100% 0px" });
+    near.observe(lead);
+    return () => {
+      cancelled = true;
+      near.disconnect();
+      detach?.();
+    };
+  }, [travel, reducedMotion]);
+
   return (
-    <div className="tl-lead" data-ramp={ramp}>
+    <div ref={ref} className="tl-lead" data-ramp={ramp}>
       <Title id={id} className="tl-lead-title">
         <span className="tl-lead-line">{t(first)}</span>{" "}
         <span className="tl-lead-line"><em>{t(second)}</em></span>

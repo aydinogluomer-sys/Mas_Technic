@@ -392,14 +392,10 @@
 .shell-root .tl-title-block::before { content: none; }
 
 .shell-root .shell-footer-conversion { border-top: 0; border-bottom: var(--tl-rule-size) solid var(--tl-rule); }
-.shell-root .shell-footer-journal {
+.shell-root .shell-footer-seat {
   grid-column: 1 / span 8;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--tl-s5);
   padding: clamp(56px, 8vw, 128px) var(--pl-gutter) clamp(40px, 5vw, 72px);
 }
-.shell-root .shell-footer-journal a { font-size: 13px; letter-spacing: .02em; }
 .shell-root .shell-footer-actions {
   grid-column: 9 / -1;
   flex-direction: column;
@@ -465,7 +461,7 @@
   .shell-root .shell-footer-disclosures { order: 3; }
   .pl-wordmark { order: 8; }
   .shell-root .tl-title-block { order: 9; }
-  .shell-root .shell-footer-journal { grid-column: 1 / -1; padding-bottom: var(--tl-s5); }
+  .shell-root .shell-footer-seat { grid-column: 1 / -1; padding-bottom: var(--tl-s5); }
   .shell-root .shell-footer-actions { grid-column: 1 / -1; border-left: 0; flex-direction: row; flex-wrap: wrap; padding-top: 0; }
   .shell-root .shell-footer-actions > a { flex: 1 1 240px; }
 }

@@ -242,6 +242,10 @@
      the scroll's own speed (`band-lead.css`, RUNNING). */
   --tl-type-lead-wide: clamp(64px, 12.5vw, 300px);
   --tl-type-lead-static: clamp(48px, 10vw, 200px);
+  /* The footer's closing statement in its seat, once it has travelled
+     (`lead-travel.ts`): the cap. Beside the actions the two buttons' span
+     sets it; it is never larger than the size at which it fits. */
+  --tl-type-lead-seat: clamp(36px, 7vw, 128px);
 
   /* ── SPACING (4px base) ─────────────────────────────────────────────────*/
   --tl-s1: 4px;
