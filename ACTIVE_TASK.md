@@ -183,6 +183,7 @@ Sahip: "projenin bütününü incele, SOTD seviyesinde olmaması gereken mikro h
 | b455fb3 | Landing: kanıt şeridi ve NEXUS numaralı sicil (ikon yok), NEXUS basılı iş emri paftası (karartma barları, telefonda bloklar), sektör lead'inde plaka; iç sayfalar: datum çizgisi aileyi imzalıyor (takım yolu/tarama/kesit A-A/pafta), kategori plakası triptik, belge paftaları gerçek ilk sayfa; 7–8px kalıntıları 9/10px (23, 24, 26, 28, 30, 31, 34). |
 | 8d900e0 | Fontlar kendi sunucudan (36 WOFF2, aynı unicode-range'ler, sembol alt kümesi önce, Space Grotesk tek değişken dosya), index.html'de iki preload, Google istekleri yok; KVKK/Gizlilik/Çerez "yalnızca Çince seçilince Google"; font bekçileri aynı-kaynak; `vercel.json` /fonts immutable (10, 47). |
 | f80906a | Temiz build regresyonunun yedi düzeltmesi: lead plakası yalnızca koşarken, satırlar sütunda ortada dinleniyor (320'de axe beyaz zemin okuyordu), dinlenmede 38svh, menü legal/not bağlantıları 44px, menü axe taramaları girişi bekliyor, iki sözleşme veriyi izliyor (NBSP, sabit olmayan launcher). |
+| f514ee4 | Golden bankası temiz snapshot'tan yeniden (108/112), datum kelimesi telefonda çekiliyor, font ön yüklemeleri kaldırıldı (mobilde LCP görseliyle yarışıyordu), drift kontrolü sahibi spec'in hazırlığını izliyor (10/10), ölçüm raporları `reports/performance/landing-audit-*`, bu bölüm ve `docs/lean/17`. |
 
 **Uygulanmayan:** 40 (OHSAS 18001 → ISO 45001) — `USER_INPUTS.md` OHSAS 18001 diyor; ISO 45001 uydurulamaz, sahip kararı.
 
