@@ -186,6 +186,43 @@ ama tek jeste iner (başlığın satır açılışı).
 KARŞILAŞTIRMAYLA sabitler; eşik, ikisi birbirine yaklaşırken bile geçmeye
 devam ederdi.
 
+### Footer kapanışı — Temas → Taşıma → Geçme → Oturma (2026-10-29)
+
+Sahibin isteği: "Toleransı siz yazın" kaybolmasın; üste çarpsın, aşağı
+sürüklensin, "gerisini ölçelim"i alsın ve footer'daki yerine otursun.
+Footer lead'inin iki satırı, öbür lead'ler gibi kayıp ekrandan çıkmaz; her
+sayfada (`/` dahil) cümlenin kendisini yapar:
+
+| An | Ne olur |
+|---|---|
+| TEMAS | İlk satır okunarak yükselir, sabit header'ın hemen altındaki datuma değer, altına hiç girmez. Değme onu sütuna sıkıştırır (maksi → iki satırın sığdığı boy). Datuma karşı kısa bir basılma olur, değdiği yere kıl çizgisi çizilir. |
+| TAŞIMA | Sayfa akmaya devam ederken satır aşağı çekilir; hızı kaydırmanın 0,45'i. |
+| GEÇME | Yükselen ikinci satır gelip altına oturur; o andan sonra ikisi tek blok. |
+| OTURMA | Footer'ın dönüşüm satırı bloğun altına yükselir ve blok satırın ilk hücresine (`.shell-footer-seat`) oturur. Eski "SONRAKİ ADIM / Yazıları incele" o hücredeydi; sahibin isteğiyle kaldırıldı, `/blog` KURUMSAL sütununda. Butonların yanında (>1180px) iki satır iki butonu boydan boya kaplar: üst kenar "Hemen Teklif Al"ın üstünde, alt kenar "Bize Ulaşın"ın altında. Hücreler alt alta geldiğinde blok butonların hemen üstünde, sol kenarlarıyla aynı hizada durur. Oradan sayfayla birlikte gider. |
+
+- **Nasıl:** `src/components/shell/lead-travel.ts`.
+  - Lead'in `cover` aralığında tek bir `ViewTimeline` var; yol buradan örneklenip keyframe'e çevrilir.
+  - Animasyonu tarayıcı kaydırmaya karşı koşar (Chromium'da compositor), bu yüzden datumda tutulan satır dokunmatik kaydırmada titremez. Kaydırmada script çalışmaz; geri kaydırınca yol geri sarılır.
+  - Zemin ve mürekkep lead'in kendi rampasıdır: lead ekranı kapladığı sürece tek renktir, satırlar nerede olursa olsun onu miras alır.
+  - Bağlanma, lead görüş alanına bir ekran kalınca olur (IntersectionObserver, `100%` marj). Yüklemede bağlanınca, sayfa yerleşmeden ölçüm yapıp fazladan tam sayfa stil geçişi zorluyordu: 4x CPU'da yüklemeye +270 ms stil (16 çiftin 13'ü). Ertelenince fark gürültüye indi.
+  - Keyframe'ler doğrusal kesimlerden ayıklanır (≤0,3 px sapma): iz başına ~300 yerine ~30–50.
+  - Oturma hücresinin rezervasyonu `:has()` ile değil, hücreye konan `data-held` ile seçilir. `.tl-footer:has(> .tl-lead[…])` kuralı, lead'in özniteliği her değiştiğinde neredeyse bütün sayfayı yeniden stillendiriyordu: 4x CPU'da 126 ms; kimsenin okumadığı bir öznitelikte bu 0 ms. Bağlanma adımının stil maliyeti 166 → 28 ms (4x) indi. Kural: çalışırken değişen bir öznitelik `:has()` argümanına konmaz.
+- **Kapı:** yolculuk yalnız hareket serbestse ve `ViewTimeline` ile CSS scroll zaman çizelgesi varsa koşar.
+  - Azaltılmış harekette ve Firefox'ta cümle aynı koltuğa hareketsiz yerleştirilir (`attachLeadSeat`), lead yalnız perdeler arası rampa olarak kalır (`band-lead.css` SEATED). Footer herkes için aynı biter.
+  - Görsel golden'lar azaltılmış hareketle alınır; bu yüzden bu son hali gösterirler.
+  - `index.css` azaltılmış harekette her stil değişikliğini .01 ms'lik bir geçişe çevirir. Oturmuş lead'de `transition-property: none` vardır; yoksa ölçüm bir kare geride kalır. Gözlemci border-box izler, çünkü padding değişikliği içerik kutusunu değiştirmez.
+- **Zirve değil:** 02 / 09 / 13 zirve olarak kalır. Bu, footer lead'inin okunma biçimidir: yeni bant, yeni metin ya da yeni iddia yok.
+- **Test:** `e2e/footer-lead-travel.spec.ts`. Lead adım adım yürünür ve şunlar denetlenir:
+  - header'ın altına girmez;
+  - datuma kadar çıkar ve orada tutulur;
+  - en az 0,1 vh aşağı çekilir;
+  - ikinci satır bloğa alınır;
+  - butonlarla hizalı oturur;
+  - geri sarılır;
+  - azaltılmış harekette yolculuk yoktur.
+
+  Landing'deki kayma testi (`landing-acts`) footer'ı artık saymaz.
+
 ---
 
 ## Performans Kuralları

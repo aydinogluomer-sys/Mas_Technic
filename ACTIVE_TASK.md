@@ -12,7 +12,7 @@ Sıra:
 2. Gerçek Lighthouse ✅
 3. Sizin parçanız ✅
 4. Performans — sıradaki
-5. İç sayfalar — iç pafta seti 1–6 ✅, zemin perdeleri ✅ (aşağıda)
+5. İç sayfalar — iç pafta seti 1–6 ✅, zemin perdeleri ✅, footer kapanışı ✅ (aşağıda)
 6. Hero'da 3B A-A (bayrak arkasında, 4'ten sonra)
 
 Yapılmayanlar: 09 nokta bulutu, ses, ham kütükten talaş, Rust.
@@ -139,6 +139,37 @@ Commit'ler: 9e4d54f (değişiklik + belgeler), 733d00a (`e2e/inner-grounds.spec.
 **Performans:** Lighthouse mobil, dönüşümlü A/B, n=6. Makine bugün yavaştı: taban 52/58, önceki günlerde 65–72.
 - Detay sayfası 52 → 50; malzemeler 58 → 56. Dağılımlar örtüşüyor.
 - Lighthouse'un stil kalemi malzemelerde +355 ms gösterdi. Chrome'un kendi sayaçlarıyla 10 çift ölçüldü (4x CPU, sonuna kadar kaydırma): stil 2663 → 2726 ms; çift farkların medyanı +15 ms, −313 ile +780 arasında iki yöne dağılıyor; stil hesabı sayısı ve DOM düğüm sayısı aynı. Ölçülebilir maliyet yok.
+
+### Footer kapanışı — cümle butonların yanına oturuyor (2026-10-29)
+Sahip: "Toleransı siz yazın" kaybolmasın; üste çarpsın, aşağı sürüklensin, "gerisini ölçelim"i alsın ve footer'daki yerine otursun. Fikir sohbette anlatıldı ("Temas → Taşıma → Geçme → Oturma"), sahip: "Uygula". Ardından: "SONRAKİ ADIM ve Yazıları İncele olmasın, o araya girsin; Hemen Teklif Al ve Bize Ulaşın ile hizalansın."
+
+| An | Ne olur |
+|---|---|
+| Temas | İlk satır header'ın hemen altındaki datuma değer, altına hiç girmez; sütuna sıkışır, kısa bir basılma ve değdiği yerde kıl çizgisi. |
+| Taşıma | Sayfa akarken satır aşağı çekilir (kaydırmanın 0,45'i). |
+| Geçme | Yükselen ikinci satır altına oturur, tek blok olurlar. |
+| Oturma | Dönüşüm satırının ilk hücresine (`.shell-footer-seat`) oturur. Butonların yanında (>1180px) üst kenar "Hemen Teklif Al"ın, alt kenar "Bize Ulaşın"ın hizasında. Hücreler alt alta gelince butonların hemen üstünde, sol kenarlarıyla aynı hizada. |
+
+- **Nasıl:** `src/components/shell/lead-travel.ts`. Lead'in `cover` aralığında tek `ViewTimeline`, yol keyframe'e örneklenir. Tarayıcı kaydırmaya karşı koşar (compositor), kaydırmada script çalışmaz, geri kaydırınca geri sarılır. Modül tembel yüklenir (2,4 KiB gz).
+- **Hareket azaltma / Firefox:** cümle aynı yere hareketsiz yerleşir (`attachLeadSeat`), lead yalnız rampa kalır. Footer herkes için aynı biter.
+- **Kaldırılan:** "SONRAKİ ADIM / Yazıları incele". `/blog` KURUMSAL sütununda (Teknik Günlük) duruyor.
+- **Belgeler:** `docs/lean/07` "Footer kapanışı" bölümü.
+
+**Doğrulama** (temiz snapshot t3, HEAD + kendi dosyalarım)
+- Yeni sözleşme `e2e/footer-lead-travel.spec.ts`: 7 genişlik × 4 test, 28/28.
+- Kritik 1280/375: 176 geçti, 4 beklenen atlama.
+- Kabuk (anlar, footer-reveal, malzeme footer'ı, zeminler, kabuk erişilebilirliği, kontrast, tipografi; 4 genişlik): 246 geçti, 7 düştü. Hiçbiri bu değişiklikten değil:
+  - footer-reveal `/` ×2 ve tipografi ×2: HEAD derlemesinde de düşüyor.
+  - footer-reveal `/malzemeler` 375: tek başına 3/3 geçti.
+  - 94 rota sözleşmesi: `/kvkk` istekleri yük altında zamanında bitmedi.
+  - Kabuk erişilebilirliğinde "footer'da hiçbir şey oynamaz": yakalanan, tema kenarlık rengi geçişleri (`border-*-color`). HEAD'de de 8 yüklemenin 2'sinde 331 geçiş görüldü; önceden var olan bir yarış, dokunulmadı. Aynı testteki yukarı-çık okuması React çizmeden yapılıyordu (HEAD'de de); artık butonu bekliyor.
+- Golden'lar: temiz derlemeden yeniden çekildi, HEAD ile piksel piksel karşılaştırıldı. 24'ü bu değişikliğin izi (beş footer çekimi ve landing tam sayfa, dört genişlikte; rampa kısaldığı için hepsi 430–620 px kısaldı); 16'sı gürültü / header zamanlaması, geri alındı. Görsel suite 78/80: biri yazı tipi ağ koruması, biri profile-scope bandında tek satır; ikisi de tek başına geçti.
+- `npm run build` geçti; landing bütçesi 163,0/172 KiB gz (önce 162,8).
+
+**Performans** (Chrome sayaçları, `/sss`, 412 px telefon profili, 4× CPU, dönüşümlü A/B, HEAD'in temiz derlemesine karşı)
+- İlk hal yüklemede bağlanıyordu: yüklemedeki stil +270 ms (16 çiftin 13'ü). Bağlanma, lead bir ekran yaklaşınca yapılacak şekilde ertelendi (IntersectionObserver); fark gürültüye indi (+77, 16'nın 10'u).
+- Bağlanma adımı 166 ms stil tutuyordu. Neden `.tl-footer:has(> .tl-lead[…])` kuralıydı: Chrome, özniteliği değişince neredeyse bütün sayfayı yeniden stillendiriyordu (tek başına 126 ms). Hücreye konan `data-held` ile değiştirildi; adım 28 ms stil + 59 ms script (modül ve yol hesabı, bir kez).
+- Son hal, sonuna kadar kaydırma: stil 2011 → 2025 ms, çift farkların medyanı +85, 10 çiftin 5'i pozitif. Ölçülebilir maliyet yok. Yerleşim −4 ms.
 
 ## Önceki Program — Uzayan Bantlar (2026-10-19)
 **Branch:** `claude/uzayan-bantlar` (`claude/perde-yapisi` b3fbf8f'den) · plan ve prototip:
