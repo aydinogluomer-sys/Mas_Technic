@@ -54,7 +54,9 @@ export function TechnicalHero() {
             alt={t("Koyu bir ölçüm masası üzerindeki hassas işlenmiş metal hidrolik manifold")}
             width="1672"
             height="941"
-            fetchPriority="high"
+            /* React 18 forwards the attribute only in its DOM spelling; the
+               camel-cased prop reached the element and logged a warning. */
+            {...{ fetchpriority: "high" }}
           />
           {/* Revision 4: every picture leads somewhere — the sample part
               opens the capability profiles, where parts like it are read. */}

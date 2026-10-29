@@ -842,19 +842,24 @@ body::after {
   font-family: "IBM Plex Mono", monospace !important;
 }
 
-/* ── Selection color ── */
+/* ── Selection colour: paper on graphite, the pair the shell and the landing
+   already use (`shell.css`, `technical-landing.css`). The old molten orange
+   survived here and showed on every surface outside those roots. ── */
 ::selection {
-  background: var(--heat-molten);
-  color: var(--text-primary);
+  background: var(--tl-paper);
+  color: var(--tl-black);
 }
 
-/* ── Scrollbar hidden globally (Lenis handles scroll) ── */
+/* ── Scrollbar: thin and in the sheet's own rule colour. It used to be hidden
+   outright, which left no sense of the page's length; the header's sheet
+   readout says where you are, this says how far there is to go. ── */
 html {
-  scrollbar-width: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--tl-steel) transparent;
 }
-html::-webkit-scrollbar {
-  display: none;
-}
+html::-webkit-scrollbar { width: 6px; }
+html::-webkit-scrollbar-track { background: transparent; }
+html::-webkit-scrollbar-thumb { background: var(--tl-steel); }
 
 /* ── Marquee ticker animations ── */
 @keyframes marquee-scroll {

@@ -39,18 +39,19 @@ function heroPreloadPlugin(): Plugin {
           }
           href = `${ctx.path.replace(/[^/]*$/, "")}${emitted}`.replace(/\/{2,}/g, "/");
         }
+        /* Tek `index.html` her rotaya servis edilir; statik bir `<link>` her
+           iç sayfaya da landing fotoğrafını indirtiyordu ("preloaded but not
+           used" uyarısı, ~100 KB boşa). Etiket yalnız `/` üzerinde, parser'ın
+           o noktasında yazılır: tarayıcının ön yükleyicisi scripti geçemez,
+           dolayısıyla zamanlama statik etiketle aynıdır. `hero-shell`'in satır
+           içi scripti aynı etiketi `link[rel="preload"][as="image"]` ile bulur. */
+        const link = `<link rel="preload" as="image" type="image/webp" href="${href}" fetchpriority="high">`;
         return {
           html,
           tags: [
             {
-              tag: "link",
-              attrs: {
-                rel: "preload",
-                as: "image",
-                type: "image/webp",
-                href,
-                fetchpriority: "high",
-              },
+              tag: "script",
+              children: `if(location.pathname==="/"||location.pathname==="/index.html")document.write('${link}')`,
               injectTo: "head",
             },
           ],

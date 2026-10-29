@@ -1,5 +1,6 @@
 import { useLocation } from "react-router-dom";
 import { useEffect, useMemo, useRef } from "react";
+import { usePageMeta } from "@/hooks/use-page-meta";
 import { PageShell } from "@/components/shell/PageShell";
 import { ShellMetaRow } from "@/components/shell/ShellPrimitives";
 import { ShellAction, ShellIndexList } from "@/components/shell/ShellComposition";
@@ -184,6 +185,13 @@ export const NotFound = ({ shell = true }: { shell?: boolean }) => {
   const location = useLocation();
   const requested = location.pathname;
   const suggestions = useMemo(() => nearestRoutes(requested), [requested]);
+  /* Its own title — it carried the front page's — and `noindex`, the one
+     mitigation a soft-404 can apply from inside the route (see above). */
+  usePageMeta({
+    title: "Sayfa bulunamadı",
+    description: "İstenen yol bu sitenin sayfa dizininde bir konuma karşılık gelmiyor. En yakın kayıtlar sayfada listelenir.",
+    noindex: true,
+  });
 
   useEffect(() => {
     console.error("404 Error:", requested);

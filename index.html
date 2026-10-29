@@ -6,7 +6,7 @@
     <title>Mas Technic | Yüksek Hassasiyetli CNC Üretim & Talaşlı İmalat</title>
     <meta
       name="description"
-      content="CNC Freze, Torna ve Talaşlı İmalatta ±0.01mm hassasiyet. ISO 9001 sertifikalı, proses kontrollü üretim ve DFM analizi. Ölçüm kayıtlı, izlenebilir hassas imalat."
+      content="CNC Freze, Torna ve Talaşlı İmalatta ±0.01 mm hassasiyet. ISO 9001 sertifikalı, proses kontrollü üretim ve DFM analizi. Ölçüm kayıtlı, izlenebilir imalat."
     />
     <meta name="author" content="Mas Technic" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
@@ -14,23 +14,30 @@
       name="keywords"
       content="CNC frezeleme, CNC tornalama, talaşlı imalat, hassas işleme, 5 eksen CNC, prototip üretim, seri üretim, ISO 9001, DFM analizi, Türkiye CNC"
     />
-    <link rel="canonical" href="https://mas-technic-precision.lovable.app/" />
+    <!-- The canonical is written per route by `src/hooks/use-page-meta.ts`; a
+         static one here named the front page on every inner page. The origin
+         is `src/lib/site.ts`. -->
+    <link rel="canonical" href="https://mas-technic.vercel.app/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="geo.region" content="TR" />
     <meta name="geo.placename" content="İzmir" />
-    <meta name="theme-color" content="#0688AD" />
+    <!-- The sheet's graphite (`--tl-black`), so the browser chrome on a phone
+         matches the page; the old value was the retired teal. -->
+    <meta name="theme-color" content="#070b0d" />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://mas-technic-precision.lovable.app/" />
+    <meta property="og:url" content="https://mas-technic.vercel.app/" />
     <meta property="og:locale" content="tr_TR" />
     <meta property="og:site_name" content="Mas Technic" />
     <meta property="og:title" content="Mas Technic | Yüksek Hassasiyetli CNC Üretim & Talaşlı İmalat" />
     <meta
       property="og:description"
-      content="CNC Freze, Torna ve Talaşlı İmalatta ±0.01mm hassasiyet. ISO 9001 sertifikalı, proses kontrollü ve ölçüm kayıtlı hassas imalat."
+      content="CNC Freze, Torna ve Talaşlı İmalatta ±0.01 mm hassasiyet. ISO 9001 sertifikalı, proses kontrollü ve ölçüm kayıtlı hassas imalat."
     />
-    <meta
-      property="og:image"
-      content="https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/f18b2857-1ebe-4c0c-bfb7-8fd05557b921/id-preview-64739496--e3e5d4c7-7bc0-463c-b68d-d1aa3bbf65ff.lovable.app-1771685445710.png"
-    />
+    <!-- Self-hosted share image (`public/og-default.png`); the old one lived
+         on a Lovable preview bucket that may disappear with the preview. -->
+    <meta property="og:image" content="https://mas-technic.vercel.app/og-default.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
 
@@ -38,12 +45,9 @@
     <meta name="twitter:title" content="Mas Technic | Yüksek Hassasiyetli CNC Üretim & Talaşlı İmalat" />
     <meta
       name="twitter:description"
-      content="CNC Freze, Torna ve Talaşlı İmalatta ±0.01mm hassasiyet. ISO 9001 sertifikalı, proses kontrollü ve ölçüm kayıtlı hassas imalat."
+      content="CNC Freze, Torna ve Talaşlı İmalatta ±0.01 mm hassasiyet. ISO 9001 sertifikalı, proses kontrollü ve ölçüm kayıtlı hassas imalat."
     />
-    <meta
-      name="twitter:image"
-      content="https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/f18b2857-1ebe-4c0c-bfb7-8fd05557b921/id-preview-64739496--e3e5d4c7-7bc0-463c-b68d-d1aa3bbf65ff.lovable.app-1771685445710.png"
-    />
+    <meta name="twitter:image" content="https://mas-technic.vercel.app/og-default.png" />
 
     <!-- LCP hero görseli için preload BURADA STATİK OLARAK YAZILAMAZ: Vite
          `src/assets/technical-landing/hero-manifold-v1.webp` dosyasını içerik

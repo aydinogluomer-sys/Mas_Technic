@@ -985,7 +985,7 @@ export const servicePages: ServicePageData[] = [
        `USER_INPUTS.md`. The colours themselves are a real offering and are
        still named; what goes is the number in front of them. ΔE ≤ 2.0 is a
        measured homogeneity tolerance and stays. */
-    metaDescription: "Tip I, II ve III anodizasyon. 5-100µm kaplama, 60-70 HRC sertlik, ASTM B117 tuz spreyi testi ile korozyon direnci doğrulaması. Organik ve inorganik boyalarla renklendirme, havacılık ve medikal uygulamalar.",
+    metaDescription: "Tip I, II ve III anodizasyon: 5–100 µm kaplama, 60–70 HRC sertlik, ASTM B117 tuz spreyi ile doğrulanmış korozyon direnci. Havacılık ve medikal uygulamalar.",
     description:
       "Tip I kromik asit, Tip II sülfürik asit ve Tip III sert anodizasyon ile korozyon direnci, aşınma dayanımı, elektriksel yalıtım ve dekoratif kaplama.",
     heroImage: "hero-anodizasyon",
@@ -1775,7 +1775,7 @@ export const servicePages: ServicePageData[] = [
     title: "Malzeme Kütüphanesi",
     metaTitle: "Malzeme Kütüphanesi | İzlenebilir Tedarik | Mas Technic",
     metaDescription:
-      "Alüminyumdan titanyuma, PEEK'ten Inconel'e geniş malzeme yelpazesi. Parti ve döküm kaydıyla izlenebilir tedarik; malzeme sertifikası talebe bağlı olarak sağlanır.",
+      "Alüminyumdan titanyuma, PEEK’ten Inconel’e geniş malzeme yelpazesi. Parti ve döküm kaydıyla izlenebilir tedarik; malzeme sertifikası talebe bağlı.",
     description:
       "Alüminyumdan titanyuma, plastikten kompozitlere kadar geniş bir malzeme yelpazesi ile projenize uygun çözümü sunuyoruz. Malzeme sertifikası ve lot bazlı kayıt talebe bağlı olarak sağlanır.",
     heroImage: "hero-malzeme-kutuphanesi",
@@ -2111,7 +2111,7 @@ export const servicePages: ServicePageData[] = [
        bağlanması gerçek bir SEO bulgusudur ve SEO fazına aittir; bir içerik
        düzeltmesinde karara bağlanmaz. */
     metaDescription:
-      "Design for Manufacturing (DFM/DFA) analizi ile tasarımlarınızı optimize edin. CNC ve enjeksiyon DFM kuralları, üretilebilirlik incelemesi, parça bazında maliyet kaldıraçları.",
+      "DFM/DFA analizi ile tasarımınızı üretime hazırlayın: CNC ve enjeksiyon DFM kuralları, üretilebilirlik incelemesi, parça bazında maliyet kaldıraçları.",
     description:
       "DFM/DFA analizi ile tasarımlarınızı üretilebilirlik açısından optimize ediyoruz. Üretim maliyetlerini düşüren, kaliteyi artıran ve süreyi kısaltan mühendislik desteği.",
     heroImage: "blog-dfm",
@@ -2233,7 +2233,7 @@ export const servicePages: ServicePageData[] = [
     title: "Yüzey İşlemleri Rehberi",
     metaTitle: "Yüzey İşlemleri Rehberi | Anodizasyon, Nitrürleme, Toz Boya | Mas Technic",
     metaDescription:
-      "Korozyon korumasından estetik kaplamaya yüzey işlem seçim rehberi. Anodizasyon (10-75µm), toz boya (60-120µm), nikelaj, elektropolish. Ra 0.1-12.5µm yüzey kalitesi.",
+      "Korozyon korumasından estetik kaplamaya yüzey işlem seçim rehberi: anodizasyon (10–75 µm), toz boya (60–120 µm), nikelaj, elektropolish; Ra 0.1–12.5 µm.",
     description:
       "Korozyon korumasından elektriksel yalıtıma, dekoratif görünümden tribolojik özelliklere kadar uygulamanıza en uygun yüzey işlem yöntemini belirlemenize yardımcı oluyoruz.",
     heroImage: "hero-yuzey-islemleri",
