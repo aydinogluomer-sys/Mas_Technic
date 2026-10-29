@@ -27,7 +27,7 @@ import {
    KALİTE DOSYASI — THE DOCUMENT AND EVIDENCE SURFACE
 
    ── WHAT EXISTED, AND WHY IT WAS NOT ENOUGH ──────────────────────────────
-   The landing's band 10 (`KALİTE DOSYASI`, `FinalSections.tsx`) shows three
+   The landing’s band 10 (`KALİTE DOSYASI`, `FinalSections.tsx`) shows three
    certificate cards and three document-shaped graphics, and band 12 hangs the
    four real PDFs off a `KAYNAKLAR` list. That is a good landing band and it is
    not a document surface: the four PDFs are offered with a title and a byte
@@ -74,7 +74,7 @@ import {
    `ia.ts`, `/#kalite`, verified against the DOM by
    `e2e/landing/landing-anchors.spec.ts`). Two destinations differing only by a
    `#` is an addressing trap for readers and for whoever maintains the IA next.
-   The route takes the band's own full name instead.
+   The route takes the band’s own full name instead.
    ══════════════════════════════════════════════════════════════════════════ */
 
 /**
@@ -82,7 +82,7 @@ import {
  *
  * The titles and sizes come from `claims.ts` (§H); these lines describe what
  * the reader will find inside and are the only thing on this page written
- * here rather than lifted from the ledger. They describe the document's
+ * here rather than lifted from the ledger. They describe the document’s
  * SUBJECT — they do not summarise or restate its contents, which would be a
  * second, unversioned copy of a controlled document.
  */

@@ -24,17 +24,17 @@ import { measureMesh, type MeshMetrics } from "./meshMetrics";
 /* ══════════════════════════════════════════════════════════════════════════
    THE CAD STAGE — "SİZİN PARÇANIZ"
 
-   The landing's RFQ band says the next measurement point is the reader's
-   part; this is where that part is read. It is drawn in the landing's own
+   The landing’s RFQ band says the next measurement point is the reader’s
+   part; this is where that part is read. It is drawn in the landing’s own
    drawing language — orthographic views, ink edges, an A-A section the reader
    moves, hatched at 45° — and measured: bounding box, surface area and, for a
    closed surface, volume (`meshMetrics.ts`). Every accepted format is read
-   here: STEP and IGES by OCCT (WebAssembly), STL, OBJ and 3MF by three's
+   here: STEP and IGES by OCCT (WebAssembly), STL, OBJ and 3MF by three’s
    loaders. Nothing leaves the browser for the preview; the quote upload is a
    separate step.
 
    THE ONLY module on the public route that imports `three` (with one opt-in
-   exception: the landing's flagged section stage,
+   exception: the landing’s flagged section stage,
    `technical-landing/webgl/section-stage/`, reached only by a dynamic
    `import()` behind `data-stage="three"` — see its `host.ts`). `/teklif-al`
    reaches it through `CadStageHost`'s `React.lazy`, so the renderer is
@@ -60,10 +60,10 @@ export type CadStageProps = {
 };
 
 type Part = {
-  /** Display space: centred, the file's +Z turned to three's +Y. */
+  /** Display space: centred, the file’s +Z turned to three’s +Y. */
   geometry: THREE.BufferGeometry;
   edges: THREE.EdgesGeometry | null;
-  /** File-space centre and size, so a section reads in the file's own coordinates. */
+  /** File-space centre and size, so a section reads in the file’s own coordinates. */
   centre: THREE.Vector3;
   size: THREE.Vector3;
   metrics: MeshMetrics;
@@ -167,7 +167,7 @@ async function readPart(file: File, kind: CadPreviewKind): Promise<Part> {
 }
 
 /* ── Tokens ───────────────────────────────────────────────────────────────
-   The drawing takes the plate's own surface tokens, so it is ink on paper on
+   The drawing takes the plate’s own surface tokens, so it is ink on paper on
    a paper surface and light lines on graphite on a dark one. Each value is
    resolved by the browser (a token may be a `color-mix()`), then read back as
    sRGB through a 1×1 canvas. */
@@ -245,8 +245,8 @@ void main() {
 }`;
 
 /* Section hatching as a draughtsman draws it: 45° lines at a fixed pitch on
-   the sheet, whatever the part's size or zoom — so the pitch is in device
-   pixels, read from the fragment's own window position. */
+   the sheet, whatever the part’s size or zoom — so the pitch is in device
+   pixels, read from the fragment’s own window position. */
 const HATCH_FRAGMENT = /* glsl */ `
 uniform vec3 uInk;
 uniform vec3 uField;
@@ -276,7 +276,7 @@ const stencilCounter = (side: THREE.Side, operation: THREE.StencilOp, plane: THR
 /* The A-A cap. Back faces behind the plane add one to the stencil, front faces
    take one away, so the count is non-zero exactly where the plane passes
    through material; the hatched cap is drawn only there and resets the count.
-   This is three's own clipping-stencil technique (webgl_clipping_stencil). */
+   This is three’s own clipping-stencil technique (webgl_clipping_stencil). */
 function SectionCap({
   part,
   plane,
@@ -287,7 +287,7 @@ function SectionCap({
   part: Part;
   plane: THREE.Plane;
   axis: Axis;
-  /** Where the plane cuts the file axis, measured from the part's centre. */
+  /** Where the plane cuts the file axis, measured from the part’s centre. */
   offset: number;
   palette: Palette;
 }) {

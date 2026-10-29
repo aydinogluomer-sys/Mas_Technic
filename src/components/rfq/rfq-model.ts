@@ -28,10 +28,10 @@ import { CAD_ACCEPTED_EXTENSIONS, CAD_MAX_FILE_SIZE, type CadExtension } from "@
    here to remove.
 
    ── TWO PUBLISHED LEAD-TIME BANDS ARE GONE ──────────────────────────────
-   The delivery selector shipped "Standart · 10-12 Gün" and "Ekspres · 3-5
+   The delivery selector shipped "Standart · 10–12 Gün" and "Ekspres · 3–5
    Gün", and the review step and the live summary repeated them — four
    renderings of a production lead time that `USER_INPUTS.md` does not
-   contain. §J supplies `QUOTE_SLA: 1-3 Days` and nothing else; there is no
+   contain. §J supplies `QUOTE_SLA: 1–3 Days` and nothing else; there is no
    `PRODUCTION_LEAD_TIME` field at all. Phase 08 removed the same class of
    claim from the sidebar panel of this very page and left a note saying so
    (`src/pages/TeklifAl.tsx`, "This block published three production lead-time
@@ -44,8 +44,8 @@ import { CAD_ACCEPTED_EXTENSIONS, CAD_MAX_FILE_SIZE, type CadExtension } from "@
 export type Dimensions = { x: number; y: number; z: number };
 
 /** How the CAD viewer reads each accepted format. Every accepted format has a
- *  reader: STEP and IGES are tessellated by OCCT, the mesh formats by three's
- *  loaders. The record is keyed by the validator's own list, so a format added
+ *  reader: STEP and IGES are tessellated by OCCT, the mesh formats by three’s
+ *  loaders. The record is keyed by the validator’s own list, so a format added
  *  there without a reader here is a type error. */
 export type CadPreviewKind = "stl" | "obj" | "3mf" | "step" | "iges";
 
@@ -73,7 +73,7 @@ export const RFQ_SERVICES: readonly RfqOption[] = [
 ];
 
 export const RFQ_SURFACE_FINISHES: readonly RfqOption[] = [
-  { id: "machined", label: "İşlenmiş yüzey", detail: "Ra 3.2 µm" },
+  { id: "machined", label: "İşlenmiş yüzey", detail: "Ra 3.2 µm" },
   { id: "bead", label: "Kumlama", detail: "Mat yüzey" },
   { id: "anodized", label: "Anodizasyon", detail: "Tip II / III" },
   { id: "powder", label: "Toz boya", detail: "Kaplama" },
@@ -89,12 +89,12 @@ export const RFQ_PRIORITIES: readonly RfqOption[] = [
   { id: "priority", label: "Öncelikli", detail: "Aciliyet notu teklife işlenir" },
 ];
 
-/** The tightest entry is the ledger's published capability, not a second
+/** The tightest entry is the ledger’s published capability, not a second
  *  hand-written figure that could drift away from it. */
 export const RFQ_TOLERANCES: readonly string[] = [
   MINIMUM_TOLERANCE,
-  "±0.02 mm",
-  "±0.05 mm",
+  "±0.02 mm",
+  "±0.05 mm",
   "Teknik resme göre",
 ];
 
@@ -187,7 +187,7 @@ export const EMPTY_RFQ_DRAFT: RfqDraft = {
  * The free-text `notes` column the edge function writes.
  *
  * `docs/supabase-full-setup.sql:347` constrains it to 2000 characters, and a
- * violation surfaces to the reader as a bare 500. The schema's per-field caps
+ * violation surfaces to the reader as a bare 500. The schema’s per-field caps
  * (`rfq-schema.ts`) are sized so the joined string cannot reach it — that is
  * what those numbers are for, not arbitrary tidiness.
  */
@@ -206,7 +206,7 @@ export function buildRfqNotes(draft: RfqDraft): string {
  *
  * `rfqs.id` is a client-supplied primary key: this string is what
  * `supabase/functions/rfq-rate-limit/index.ts` inserts, what it returns in
- * `{ rfq: … }` on 201, what the admin register prints as the row's identity
+ * `{ rfq: … }` on 201, what the admin register prints as the row’s identity
  * (`src/components/admin/RFQManager.tsx:426`) and what staff quote back to the
  * customer (`:151`, "… numaralı teklifiniz"). The success screen therefore
  * shows a value the system already stores and already uses — never one this

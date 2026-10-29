@@ -5,9 +5,9 @@ import { rfqContextState } from "@/components/rfq/rfq-context";
 /* ══════════════════════════════════════════════════════════════════════════
    REQUIREMENT REGISTER (iç pafta seti, M07)
 
-   A sector page's own capability lines, read as the register of what that
-   sector will ask: the requirement, and the page's answer to it. Nothing is
-   written for the module; the rows are the page's `features`
+   A sector page’s own capability lines, read as the register of what that
+   sector will ask: the requirement, and the page’s answer to it. Nothing is
+   written for the module; the rows are the page’s `features`
    ("Başlık — açıklama").
 
    A reader ticks the requirements their part carries, and the quote link

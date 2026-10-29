@@ -246,6 +246,13 @@
      (`lead-travel.ts`): the cap. Beside the actions the two buttons' span
      sets it; it is never larger than the size at which it fits. */
   --tl-type-lead-seat: clamp(36px, 7vw, 128px);
+  /* Reading sizes — four steps, no `vw`. The body used to resolve to five
+     near-identical sizes across routes (13 / 14 / 15 / 15.12 / 16.56px,
+     fractional from viewport clamps); one step each now (2026-10-29). */
+  --tl-type-body: 16px;
+  --tl-type-large: 18px;
+  --tl-type-title: 18px;
+  --tl-type-lede: 20px;
 
   /* ── SPACING (4px base) ─────────────────────────────────────────────────*/
   --tl-s1: 4px;
@@ -375,4 +382,16 @@
     --tl-rail: 42px;
     --tl-cols: 4;
   }
+}
+
+/* ── Touch ────────────────────────────────────────────────────────────────
+   No grey tap flash over a control (the iOS/Android default); a pressed
+   control dims instead, on every pointer. Hover states that only make sense
+   with a pointer are written inside `@media (hover: hover)` in the sheets,
+   so a tap on a phone never leaves a control stuck in its hover colour. */
+a, button, summary, [role="button"], input[type="checkbox"], input[type="radio"] {
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: none) {
+  :is(a, button, summary, [role="button"]):active { opacity: .78; }
 }

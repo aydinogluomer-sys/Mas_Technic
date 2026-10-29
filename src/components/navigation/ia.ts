@@ -235,7 +235,7 @@ export const navigationItems: NavigationItem[] = [
     ],
   },
   /* Revision 4: the company and reference pages are a family of their own,
-     listed flat — they have no categories. They replace the menu's former
+     listed flat — they have no categories. They replace the menu’s former
      "Ana sayfa bölümleri" / "Kaynaklar" / "Kurumsal" directory columns. */
   {
     label: "Kurumsal",
@@ -253,7 +253,7 @@ export const navigationItems: NavigationItem[] = [
   },
 ];
 
-/* ── SECTIONS — the landing sheet's own anchors ───────────────────────────
+/* ── SECTIONS — the landing sheet’s own anchors ───────────────────────────
    These are the seven ids the production landing really publishes; the list
    is verified against the DOM by `e2e/landing/landing-anchors.spec.ts` and is
    the same set as `LANDING_SCENE_IDS` in `e2e/helpers.ts`.

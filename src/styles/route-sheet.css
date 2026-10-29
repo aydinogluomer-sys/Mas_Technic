@@ -40,7 +40,7 @@
   right: var(--tl-s4, 16px);
   bottom: var(--tl-s5, 24px);
   color: var(--tl-ink-faint, var(--text-inverse-muted));
-  font: 500 9px/1 var(--tl-font-mono, ui-monospace, monospace);
+  font: 500 10px/1 var(--tl-font-mono, ui-monospace, monospace);
   letter-spacing: .3em;
 }
 

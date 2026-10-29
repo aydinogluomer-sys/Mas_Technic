@@ -6,7 +6,7 @@ import type { SectionStage } from "./sectionStage";
 
    The shipped definition of done is the CSS/SVG stage. The WebGL stage is an
    OPT-IN behind `data-stage="three"` on <html>, so it can be measured on a
-   desktop (Lighthouse) before the landing's "no canvas on /" lock is lifted.
+   desktop (Lighthouse) before the landing’s "no canvas on /" lock is lifted.
    It is switched on by the owner in `index.html`, or for one visit with
    `?stage=three`.
 

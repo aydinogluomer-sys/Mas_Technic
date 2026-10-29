@@ -4,7 +4,7 @@ import { legalLinks, navigationItems, rfqLink, accountLink, type NavigationLink 
    ROUTE SHEET — what the route curtain prints while it is closed.
 
    A-A redesign, "pafta değişimi": the curtain is a sheet of drawing paper
-   laid over the old one, and what it reads out is the destination's place
+   laid over the old one, and what it reads out is the destination’s place
    in the drawing set — `PAFTA 03/24 · HİZMETLER` over the page title — not
    a free-floating page name. The numbering is DERIVED from `ia.ts`, the
    single source of the public IA, so a page added to a family renumbers the
@@ -13,8 +13,8 @@ import { legalLinks, navigationItems, rfqLink, accountLink, type NavigationLink 
      · deep families (Hizmetler / Kabiliyetler / Endüstriyel): each category
        sheet followed by its detail sheets, in menu order;
      · the flat family (Kurumsal): its pages in menu order; a page beneath one
-       of them (`/blog/:slug`, `/malzemeler/:slug`) reads as that page's sheet;
-     · `/`: sheet 01 of the landing's 14 bands, the same count the header and
+       of them (`/blog/:slug`, `/malzemeler/:slug`) reads as that page’s sheet;
+     · `/`: sheet 01 of the landing’s 14 bands, the same count the header and
        the footer title block print;
      · legal, RFQ, sign-in: outside the numbered set, so no number is shown
        rather than an invented one.
@@ -23,7 +23,7 @@ import { legalLinks, navigationItems, rfqLink, accountLink, type NavigationLink 
 export interface RouteSheet {
   /** Family the sheet belongs to — a Turkish IA label, translated at render. */
   family: string;
-  /** The page's own title — a Turkish IA label, translated at render. */
+  /** The page’s own title — a Turkish IA label, translated at render. */
   title: string;
   /** 1-based position and set size, or null outside the numbered set. */
   sheet: { no: number; of: number } | null;

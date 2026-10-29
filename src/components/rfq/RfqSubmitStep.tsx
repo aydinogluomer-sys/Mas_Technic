@@ -23,7 +23,7 @@ import type { RfqSubmissionState } from "./useRfqSubmission";
    quote register (`src/components/admin/RFQManager.tsx`), where staff answer
    it from the address `USER_INPUTS.md` §J names. That is what the copy says.
 
-   ── AND THE REFERENCE IS THE SERVER'S, OR THERE IS NONE ──────────────────
+   ── AND THE REFERENCE IS THE SERVER’S, OR THERE IS NONE ──────────────────
    `reference` is whatever the 201 response echoed back as `rfq.id` — the
    primary key of the row that now exists. If the response carries none, the
    panel below simply has no reference line. `IMPLEMENTATION.md` §13 forbids a
@@ -31,7 +31,7 @@ import type { RfqSubmissionState } from "./useRfqSubmission";
    row that may not have been written is exactly that.
 
    ── NO PRODUCTION LEAD TIME IS SHOWN, HERE OR ANYWHERE ───────────────────
-   The summary used to print "Teslimat · Ekspres (3-5 Gün)". §J supplies a
+   The summary used to print "Teslimat · Ekspres (3–5 Gün)". §J supplies a
    quote SLA and no production lead time at all, so the summary shows the
    priority the reader asked for and the SLA that is authorised.
    ══════════════════════════════════════════════════════════════════════════ */

@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
 /* ══════════════════════════════════════════════════════════════════════════
-   THE SHELL'S KEYBOARD CONTRACT FOR SCROLLABLE REGIONS
+   THE SHELL’S KEYBOARD CONTRACT FOR SCROLLABLE REGIONS
 
    WHY THIS BELONGS TO THE SHELL AND NOT TO A PAGE
    -----------------------------------------------
@@ -10,7 +10,7 @@ import { useEffect } from "react";
    technical rail, so every body it frames reads a NARROWER field than the
    pre-shell `container-industrial` did. A body that used to fit can now
    overflow, and an overflowing `overflow:auto` box that neither takes focus
-   nor contains a focus stop is unreachable by keyboard — WCAG 2.1.1, and axe's
+   nor contains a focus stop is unreachable by keyboard — WCAG 2.1.1, and axe’s
    `scrollable-region-focusable` (serious).
 
    MEASURED DEFECT THIS FIXES: on `/hizmetler/cnc-frezeleme` at 1280 the shell
@@ -18,7 +18,7 @@ import { useEffect } from "react";
    which pushed a 776px table past its container. `scrollable-region-focusable`
    went 1 node -> 2 nodes. At 1344 (= 1280 + the rail) only 1 node remained,
    which attributes the second one to the rail. The same page body at 787px did
-   not overflow, so this is the shell's regression to carry, not the body's.
+   not overflow, so this is the shell’s regression to carry, not the body’s.
 
    WHY NOT WIDEN THE FIELD BACK
    ----------------------------
@@ -37,7 +37,7 @@ import { useEffect } from "react";
    no focus stop of its own, it adds:
        tabindex="0"      the missing focus stop (arrow keys then scroll it)
        role="group"      a container role, so the name below is exposed
-       aria-label        derived from the region's own heading/caption
+       aria-label        derived from the region’s own heading/caption
    and removes all three again the moment the element stops overflowing (a
    wider viewport, a filtered table), so no dead tab stop is left behind.
 
@@ -47,7 +47,7 @@ import { useEffect } from "react";
      author left unset — an element that already declares `tabindex`, `role`
      or `aria-label` keeps every one of them.
    · No layout property is read or written, so no golden image can move.
-   · Page content is never rewritten; Phases 07-08 still own these bodies.
+   · Page content is never rewritten; Phases 07–08 still own these bodies.
    ══════════════════════════════════════════════════════════════════════════ */
 
 /** Marks the nodes this hook, and only this hook, is responsible for. */
@@ -88,7 +88,7 @@ function isAlreadyFocusable(element: Element): boolean {
 }
 
 /**
- * The region's own name, in order of how specific it is to that region:
+ * The region’s own name, in order of how specific it is to that region:
  * a table caption, then the nearest heading above it inside the same block,
  * then what kind of thing it is.
  */

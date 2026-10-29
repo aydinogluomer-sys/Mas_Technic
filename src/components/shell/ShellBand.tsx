@@ -2,7 +2,7 @@ import type { ElementType, ReactNode } from "react";
 import { railLabel } from "./rail-labels";
 
 /* ══════════════════════════════════════════════════════════════════════════
-   THE BAND — the public site's one horizontal unit
+   THE BAND — the public site’s one horizontal unit
 
    Every public surface is a stack of bands. A band is:
 

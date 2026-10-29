@@ -10,7 +10,7 @@ import { ArrowRight } from "lucide-react";
    the spec grid and body copy at 375; with the back-to-top square on the
    other side the site carried two widgets on every screen. The launcher is
    gone. The chat opens from the SSS hero ("Soru sor") and the contact
-   studio's direct line, as an ordinary action in the page's own flow.
+   studio’s direct line, as an ordinary action in the page’s own flow.
 
    The chat chunk (markdown renderer, FAQ matcher, Framer panel) is still
    loaded on intent: fetched when a pointer arrives on the entry or it takes
@@ -31,9 +31,9 @@ export function ChatEntry({
   mark = true,
 }: {
   children: ReactNode;
-  /** The entry's own classes; the default is the shell's ghost action. */
+  /** The entry’s own classes; the default is the shell’s ghost action. */
   className?: string;
-  /** The action's arrow mark; off for entries that carry their own icon. */
+  /** The action’s arrow mark; off for entries that carry their own icon. */
   mark?: boolean;
 }) {
   const [open, setOpen] = useState(false);
@@ -52,7 +52,7 @@ export function ChatEntry({
       >
         {mark ? <><span>{children}</span><ArrowRight className="shell-action-mark" aria-hidden="true" /></> : children}
       </button>
-      {/* Through a portal: the chat's panel is `position: fixed`, and the
+      {/* Through a portal: the chat’s panel is `position: fixed`, and the
           entry sits inside a band whose arrival animation leaves a transform
           on an ancestor — rendered in place, the panel was fixed to the hero
           and clipped to a strip. On `body` it is fixed to the viewport. */}

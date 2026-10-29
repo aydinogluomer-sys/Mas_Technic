@@ -222,3 +222,21 @@
    lines and the manifesto scrim pass the pointer through to the link. */
 .tl-part-frame .tl-dimension-lines,
 .tl-manifesto-body::after { pointer-events: none; }
+
+/* ── Hover feedback on the landing's picture links and tile links (2026-10-29) ──
+   The invisible `.tl-image-link` over a picture and the `→` links in the
+   project tiles changed nothing under the pointer. The picture brightens
+   (never a transform: the hero image carries its own), the arrow shifts. */
+@media (hover: hover) {
+  .tl-part-frame:has(> .tl-image-link:hover) > img,
+  .shell-plate-frame:has(> .tl-image-link:hover) img { filter: brightness(1.1); }
+  .tl-report-no a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .tl-hero-copy > a:hover { background: var(--tl-white); }
+  .tl-hero-copy > a:hover svg { transform: translateX(6px); }
+}
+.tl-part-frame > img, .shell-plate-frame img { transition: filter .3s ease; }
+.tl-hero-copy > a svg { transition: transform var(--tl-dur-short, .35s) var(--tl-ease-out, ease); }
+/* Touch: a tile's `→` link is a 44px target. */
+@media (max-width: 767px) {
+  .tl-report-no a { display: inline-flex; min-height: 44px; align-items: center; }
+}

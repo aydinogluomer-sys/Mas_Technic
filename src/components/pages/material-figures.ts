@@ -11,7 +11,7 @@ import type { Material } from "@/data/materialsData";
 
    THE RANGES ARE DERIVED, NOT AUTHORED
    ------------------------------------
-   `familyRanges()` computes the family's property envelope from the alloys the
+   `familyRanges()` computes the family’s property envelope from the alloys the
    page is already listing. That makes the hero metadata on a category page
    evidence in the strict sense used by this project: every figure in it can be
    checked against the table further down the SAME page. Nothing is asserted
@@ -36,13 +36,13 @@ export const PRICE_BAND: Record<Material["priceCategory"], string> = {
  * `2,65–2,83 g/cm³` while the alloy table twelve lines below it printed
  * `2.65` — the same figure with two different decimal separators on one page,
  * because the table renders the raw number and the hero went through the
- * Turkish locale. The site's own convention is the dot (`±0.01 mm`, from
+ * Turkish locale. The site’s own convention is the dot (`±0.01 mm`, from
  * `MINIMUM_TOLERANCE`), so the derived ranges follow the table rather than the
  * locale.
  */
 const decimal = (value: number, digits = 0) => value.toFixed(digits);
 
-/** `165–572 MPa`, or `7.85 g/cm³` when the family has one value. */
+/** `165–572 MPa`, or `7.85 g/cm³` when the family has one value. */
 export function range(values: number[], unit: string, digits = 0): string {
   if (values.length === 0) return "—";
   const low = Math.min(...values);

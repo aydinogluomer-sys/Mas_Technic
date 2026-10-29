@@ -45,7 +45,7 @@ import { useRfqSubmission } from "@/components/rfq/useRfqSubmission";
 
    PHASE 04 mounted `PageShell` here and deliberately left the body alone
    ("The form body is untouched — Phase 09 owns the RFQ"). PHASE 08 built
-   `ShellNotice tone="error"` for this page's two unbranded failures and
+   `ShellNotice tone="error"` for this page’s two unbranded failures and
    recorded that it could not wire them (`PROGRESS.md` A20), and measured the
    body as the last public surface still in the old language: 16 legacy-teal
    `rgb(10,125,138)` nodes, 3 Radix tablists and 1 shell primitive inside
@@ -89,7 +89,7 @@ export const TeklifAl = () => {
   const { t, i18n } = useTranslation();
   const [currentStep, setCurrentStep] = useState(1);
   const [furthestStep, setFurthestStep] = useState(1);
-  /* A page can hand over context (a sector's chosen requirements, a part's
+  /* A page can hand over context (a sector’s chosen requirements, a part’s
      size against a work envelope) through navigation state; it starts the
      critical-features note, which the reader can edit or clear
      (`rfq-context.ts`). */
@@ -114,9 +114,15 @@ export const TeklifAl = () => {
   const sent = submission.state.status === "sent";
   const fileName = cad.selection?.file.name ?? cad.handoff?.name ?? null;
 
+  /* Which fields the reader has set. The running record shows a default as
+     "—" until then: a record that reads "Alüminyum 6061-T6 · 25 adet" before
+     anything was chosen looked like data no one entered. */
+  const [touched, setTouched] = useState<ReadonlySet<RfqFieldName>>(() => new Set());
+
   const setField = useCallback((field: RfqFieldName, value: string | number) => {
     setDraft((current) => ({ ...current, [field]: value }) as RfqDraft);
-    /* Clear the field's own message as soon as it is edited: leaving a stale
+    setTouched((current) => (current.has(field) ? current : new Set(current).add(field)));
+    /* Clear the field’s own message as soon as it is edited: leaving a stale
        error under a control the reader has just fixed is how a form ends up
        looking broken while being valid. */
     setErrors((current) => {
@@ -221,6 +227,7 @@ export const TeklifAl = () => {
   const restart = useCallback(() => {
     submission.reset();
     setDraft(EMPTY_RFQ_DRAFT);
+    setTouched(new Set());
     setErrors({});
     setFormError(null);
     setDimensions(null);
@@ -254,7 +261,7 @@ export const TeklifAl = () => {
           <ShellBreadcrumb trail={[{ label: t("Ana sayfa"), to: "/" }, { label: t("Teklif al") }]} />
           <p className="shell-eyebrow">{upper(t("TEKLİF · 3 ADIM · {{time}} DÖNÜŞ", { time: t(QUOTE_RESPONSE_TIME) }), i18n.resolvedLanguage)}</p>
           {/* The heading string is a measured contract: `e2e/qa-p08-scroll-region
-             -reach.spec.ts:207` reads it as this route's anti-404 surface. */}
+             -reach.spec.ts:207` reads it as this route’s anti-404 surface. */}
           <h1 id="shell-page-title">{t("Hassas Fiyat Teklifi Alın")}</h1>
           <dl className="rfq-head-meta">
             {heroMeta.map((item) => (
@@ -278,7 +285,7 @@ export const TeklifAl = () => {
                 <li><a href={SALES_EMAIL_HREF}>{SALES_EMAIL}</a></li>
               </ul>
               {/* No site footer on this task surface, so the legal texts the
-                  form's data handling refers to stay one click away here. */}
+                  form’s data handling refers to stay one click away here. */}
               <p className="rfq-legal">
                 {legalLinks.map((link) => <Link key={link.path} to={link.path}>{t(link.label)}</Link>)}
               </p>
@@ -359,11 +366,11 @@ export const TeklifAl = () => {
                         the SAME `<button>` element and only rewrites its
                         attributes — and it does that synchronously, inside the
                         dispatch of the very click that advanced the step. So by
-                        the time the browser evaluated the click's default
+                        the time the browser evaluated the click’s default
                         action, the element it had just dispatched on was a
                         submit button, and the form posted. Measured with every
                         non-loopback request logged and aborted, so nothing left
-                        the machine: one click on step 2's "İleri" produced
+                        the machine: one click on step 2’s "İleri" produced
                         `POST /storage/v1/object/cad-uploads/anonymous/RFQ-…`
                         with no second click anywhere. It reproduced in two runs
                         out of three, which is exactly the kind of intermittent
@@ -391,7 +398,7 @@ export const TeklifAl = () => {
           </div>
 
           <div className="rfq-summary">
-            <RfqAside draft={draft} fileName={fileName} />
+            <RfqAside draft={draft} fileName={fileName} touched={touched} />
           </div>
         </div>
       </section>

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 /* ══════════════════════════════════════════════════════════════════════════
    05 SÜREÇ — FOUR SCHEMATIC PANELS (A-A redesign)
 
-   The band's photograph (a milling spindle under coolant) is replaced by the
+   The band’s photograph (a milling spindle under coolant) is replaced by the
    four steps drawn as a draughtsman would: the part read (ANALİZ), its
    toolpath planned (TASARIM), the tool in the cut (ÜRETİM), the probe on the
    datum (KALİTE & TESLİMAT). Two reasons, one of each kind:

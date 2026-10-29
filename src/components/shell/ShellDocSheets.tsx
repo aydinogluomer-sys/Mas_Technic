@@ -4,14 +4,14 @@ import type { CSSProperties } from "react";
    DOCUMENT SHEETS (iç pafta seti, M10)
 
    Published documents filed as sheets, not listed as downloads: an A-series
-   sheet with a frame and a title block, the document's own title, what it
+   sheet with a frame and a title block, the document’s own title, what it
    is about, and its size measured from the served file (`claims.ts`, §H).
    Each sheet is the download link to the real file. On arrival the sheets
    are printed left to right with the bronze head (G2, `shell-moments.css`);
    paper does not fly.
 
    The ruled lines are drawing, hidden from assistive tech; the link reads
-   as the document's title, subject and size.
+   as the document’s title, subject and size.
    ══════════════════════════════════════════════════════════════════════════ */
 
 export type ShellDocSheet = {

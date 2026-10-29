@@ -14,7 +14,7 @@ export const categoryPages: CategoryPageData[] = [
     title: "Talaşlı İmalat",
     description: "CNC frezeleme, tornalama ve hassas mikro işleme ile yüksek toleranslı üretim çözümleri.",
     links: [
-      { label: "CNC Frezeleme", path: "/hizmetler/cnc-frezeleme", description: "3, 4 ve 5 eksenli CNC frezeleme ile ±0.01 mm standart tolerans aralığında üretim." },
+      { label: "CNC Frezeleme", path: "/hizmetler/cnc-frezeleme", description: "3, 4 ve 5 eksenli CNC frezeleme ile ±0.01 mm standart tolerans aralığında üretim." },
       { label: "CNC Tornalama", path: "/hizmetler/cnc-tornalama", description: "Çok eksenli torna merkezleri ile mil, somun ve karmaşık döner parçalar." },
       { label: "Hassas Mikro İşleme", path: "/hizmetler/hassas-mikro-isleme", description: "Küçük çaplı takımlarla mikro frezeleme ve tornalama." },
       { label: "Derin Delik & Raybalama", path: "/hizmetler/derin-delik-raybalama", description: "Derin delik delme ve raybalama ile hassas delik geometrileri." },
@@ -86,7 +86,7 @@ export const categoryPages: CategoryPageData[] = [
     description: "ISO 9001:2015 kapsamında tanımlı kalite kontrol süreçleri ve ölçüm kayıtları.",
     links: [
       { label: "Kalite Kontrol", path: "/kabiliyetler/kalite-kontrol", description: "CMM, optik ve yüzey ölçüm sistemleri." },
-      { label: "Tolerans & Hassasiyet", path: "/kabiliyetler/tolerans-hassasiyet", description: "±0.01 mm standart tolerans aralığında üretim ve kontrol." },
+      { label: "Tolerans & Hassasiyet", path: "/kabiliyetler/tolerans-hassasiyet", description: "±0.01 mm standart tolerans aralığında üretim ve kontrol." },
     ],
   },
   {

@@ -14,7 +14,7 @@ interface NavDirectoryProps {
  * The secondary directory: page SECTIONS on the left, ROUTES on the right.
  *
  * This is where the anchor/route distinction is made legible instead of being
- * silently mixed. Section entries carry the sheet's own band numbers and a `§`
+ * silently mixed. Section entries carry the sheet’s own band numbers and a `§`
  * mark, are set in mono, and read as "somewhere on the home sheet". Route
  * entries carry no number, are set in the interface face, and read as "another
  * page". Same rule system, same rhythm — two clearly different objects.

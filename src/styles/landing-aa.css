@@ -81,7 +81,7 @@
   .tl-ps-panel { height: auto; aspect-ratio: 140 / 136; padding: var(--tl-s3); border-bottom: var(--tl-rule-size) solid var(--tl-paper-rule); }
   .tl-ps-panel:nth-child(2n) { border-right: 0; }
   .tl-ps-panel:nth-child(n + 3) { border-bottom: 0; }
-  .tl-ps .tl-ps-label { font-size: 9px; letter-spacing: .08em; }
+  .tl-ps .tl-ps-label { font-size: 10px; letter-spacing: .08em; }
 }
 @media (hover: hover) and (pointer: fine) {
   .tl-process-body:has(ol li:nth-child(1):hover) .tl-ps-panel:nth-child(1) .tl-ps-draw,
@@ -119,7 +119,7 @@
   margin-top: var(--tl-s2);
   padding-left: var(--tl-s4);
   color: var(--tl-bronze-ink);
-  font: 600 9px/1.4 var(--tl-font-mono);
+  font: 600 10px/1.4 var(--tl-font-mono);
   letter-spacing: .12em;
 }
 .tl-rfq-probe > span { white-space: nowrap; }
@@ -208,7 +208,7 @@
     padding: var(--tl-s3) var(--tl-s4);
   }
   .tl-hero-titleblock p:last-child { border-right: 0; }
-  .tl-hero-titleblock span { color: var(--tl-on-dark-meta); font: 500 9px/1 var(--tl-font-mono); letter-spacing: .12em; }
+  .tl-hero-titleblock span { color: var(--tl-on-dark-meta); font: 500 10px/1 var(--tl-font-mono); letter-spacing: .12em; }
   .tl-hero-titleblock b { overflow: hidden; color: var(--tl-white); font: 500 13px/1.2 var(--tl-font-mono); font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
   .tl-hero-titleblock .tl-hero-cue b { color: var(--tl-bronze-light); }
 
@@ -643,4 +643,19 @@
 @keyframes tl-aa-pulse {
   0% { transform: scaleX(1.9); }
   100% { transform: scaleX(1); }
+}
+
+/* ── 02 HERO on a phone: the part larger, two callouts, not five ───────────
+   At 375 the frame is 343px wide and the photographed part ~150px; five
+   dimension boxes and a datum crowded it. The part is scaled up inside its
+   frame (the frame keeps its ratio, so nothing below moves); the bore and
+   the finish stay as the two callouts, the datum stays, the rest waits for
+   a wider screen. */
+@media (max-width: 767px) {
+  .tl-root .tl-part-frame > img { transform: scale(1.32); transform-origin: 56% 52%; animation: none; }
+  .tl-measure-left, .tl-fcf { display: none; }
+  .tl-root .tl-measure-finish { display: block; } /* the base sheet hid it for the old trio */
+  .tl-measure-top { top: 8%; left: 14%; transform: none; }
+  .tl-measure-finish { top: auto; bottom: 8%; left: auto; right: 6%; transform: none; }
+  .tl-datum { top: auto; bottom: 10%; left: 6%; }
 }

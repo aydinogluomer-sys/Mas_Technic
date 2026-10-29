@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 /* ══════════════════════════════════════════════════════════════════════════
    OPERATION CHART (iç pafta seti, M04)
 
-   A service page's process steps, in the page's own order, as an operation
+   A service page’s process steps, in the page’s own order, as an operation
    chart: boxes on a datum, joined by connectors drawn one after another on
    arrival (G1, `shell-moments.css`). The step that measures the part is
    framed in the accent, so the chart shows where in the work the

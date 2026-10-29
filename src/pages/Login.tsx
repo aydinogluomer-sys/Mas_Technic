@@ -27,7 +27,7 @@ import {
 
    PHASE 04 mounted `PageShell` here and left the body alone. PHASE 08 measured
    this route as one of the last three public surfaces still in the
-   pre-overhaul language; re-measured with this phase's own instrument
+   pre-overhaul language; re-measured with this phase’s own instrument
    (`reports/09b1/design-membership-before.json`) it carried 93 legacy-teal
    `rgb(10,125,138)` nodes inside `<main>` and not one shell primitive. This is
    that phase.
@@ -42,7 +42,7 @@ import {
    floating message that named one problem and then left. A message that
    leaves cannot be re-read, is not next to the control it is about, and is
    gone by the time a screen-reader user reaches it. Everything is
-   `ShellNotice`/`.shell-form-error` now — the site's one inline message block,
+   `ShellNotice`/`.shell-form-error` now — the site’s one inline message block,
    already built in Phase 08 and measured by QA at 7.33:1 on graphite. No
    fourth error idiom was introduced.
 
@@ -69,12 +69,12 @@ import {
    The sign-in failure message stays GENERIC. "E-posta veya şifre doğrulanamadı"
    does not say which, on purpose: a message that distinguishes them tells an
    attacker which addresses have accounts. The sign-up path still surfaces the
-   server's own message, exactly as before — that is a pre-existing
+   server’s own message, exactly as before — that is a pre-existing
    account-enumeration disclosure and changing it is a security decision, not
    a design one, so it is reported rather than quietly altered here.
    ══════════════════════════════════════════════════════════════════════════ */
 
-const HCAPTCHA_SITE_KEY = "95ae4f14-f512-4a34-ad44-8e04ce323240";
+const HCAPTCHA_SITE_KEY = "95ae4f14-f512–4a34-ad44–8e04ce323240";
 
 type Mode = "login" | "signup";
 type FormNotice = { label: string; title: string; detail?: string };
@@ -159,7 +159,7 @@ export const Login = () => {
   const set = (field: keyof typeof EMPTY) => (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value;
     setValues((current) => ({ ...current, [field]: value }));
-    /* Clear the field's own message as soon as it is edited: a stale error
+    /* Clear the field’s own message as soon as it is edited: a stale error
        under a control the reader has just fixed makes a valid form look
        broken. */
     setErrors((current) => {
@@ -322,7 +322,7 @@ export const Login = () => {
       <div>
         {/* The heading string is a measured contract:
             `e2e/qa-p08-scroll-region-reach.spec.ts:204` reads it as this
-            route's anti-404 surface. */}
+            route’s anti-404 surface. */}
         <h1 className="shell-auth-title">{isLogin ? "Giriş Yapın" : "Hesap Oluşturun"}</h1>
         <p className="shell-auth-lede">
           {isLogin
@@ -334,8 +334,8 @@ export const Login = () => {
       {/* Above the buttons, not floating over the page and not at the bottom
           of the form: a message about a control belongs next to that control,
           and this is the first thing after the heading a returning reader
-          meets. The server's own prose is never shown — `oauth-return.ts`
-          carries the reason — so what is here is this site's copy plus a
+          meets. The server’s own prose is never shown — `oauth-return.ts`
+          carries the reason — so what is here is this site’s copy plus a
           sanitised reference code. */}
       {socialNotice && (
         <ShellNotice tone="error" label={socialNotice.label} title={socialNotice.title}>

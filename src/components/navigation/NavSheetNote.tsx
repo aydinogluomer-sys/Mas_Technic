@@ -9,11 +9,11 @@ import {
 } from "@/content/claims";
 
 /* ══════════════════════════════════════════════════════════════════════════
-   THE MENU'S SHEET NOTE — the workshop, live, under the family index
+   THE MENU’S SHEET NOTE — the workshop, live, under the family index
 
-   The fullscreen menu's left column held the four families and then half a
-   column of nothing. A drawing's title block says where and when it was
-   read; this is that block: the workshop's local time (it ticks by the
+   The fullscreen menu’s left column held the four families and then half a
+   column of nothing. A drawing’s title block says where and when it was
+   read; this is that block: the workshop’s local time (it ticks by the
    minute, so the sheet is visibly current), the published address and the
    direct line. Every figure comes from `src/content/claims.ts`.
 

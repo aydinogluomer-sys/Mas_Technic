@@ -64,10 +64,10 @@ import heroYuzeyIslemleri960 from "@/assets/hero-yuzey-islemleri-960.webp";
    different things.
 
    ── TABLES ───────────────────────────────────────────────────────────────
-   A section may carry a `table`, rendered through the site's one
+   A section may carry a `table`, rendered through the site’s one
    `ShellSpecTable`: tabular figures, right-aligned measurement columns, and a
    caption outside the scroll container so a narrow viewport scrolls the data
-   and keeps the table's name in place.
+   and keeps the table’s name in place.
 
    ── THE COMMENT FORM IS GONE ─────────────────────────────────────────────
    It kept comments in `useState`. Nothing was posted anywhere, nothing was
@@ -100,7 +100,7 @@ const SHARE_TARGETS = [
 ] as const;
 
 /* The corpus (`blogData.ts`) stores a bundled URL per post; this map adds the
-   asset's intrinsic size and its 640/960 ladder (`scripts/assets/make-derivatives.mjs`),
+   asset’s intrinsic size and its 640/960 ladder (`scripts/assets/make-derivatives.mjs`),
    keyed by that same URL — Vite resolves one asset to one URL, so the key is
    the import. A post whose image is not listed here renders without a ladder
    or a reserved box; add it when the corpus changes. */
@@ -108,12 +108,12 @@ const plateSources = new Map<string, ResponsiveImage>([
   [blog5eksen, responsive(1600, 896, blog5eksen, [blog5eksen640, 640], [blog5eksen960, 960])],
   [blogMalzeme, responsive(1600, 896, blogMalzeme, [blogMalzeme640, 640], [blogMalzeme960, 960])],
   [blogDfm, responsive(1600, 896, blogDfm, [blogDfm640, 640], [blogDfm960, 960])],
-  /* 10-2b: `service-cnc-freze` (blue-tinted stock, 800px) fails the campaign's
+  /* 10–2b: `service-cnc-freze` (blue-tinted stock, 800px) fails the campaign’s
      graphite mood; the torna/freze post opens on the spindle-and-coolant hero
      its own alt text describes. */
   [heroCncFrezeleme, responsive(1600, 896, heroCncFrezeleme, [heroCncFrezeleme640, 640], [heroCncFrezeleme960, 960])],
   [qualityControl, responsive(1600, 682, qualityControl, [qualityControl640, 640], [qualityControl960, 960])],
-  /* 10-2b: the surface-treatment guide no longer opens on `cnc-workshop` (a wide
+  /* 10–2b: the surface-treatment guide no longer opens on `cnc-workshop` (a wide
      machine hall — a facility implication `USER_INPUTS.md` §I forbids, and a
      picture its own caption "dört farklı yüzey bitişi" did not describe); it
      opens on the bead-blasted / brushed macro the caption is about. */
@@ -242,7 +242,7 @@ export const BlogDetail = () => {
               caption={post.imageCaption}
               signature="frame"
               media={
-                /* The route's first picture: eager, no `fetchpriority` (Phase 12 owns LCP). */
+                /* The route’s first picture: eager, no `fetchpriority` (Phase 12 owns LCP). */
                 plate ? (
                   <img
                     src={plate.src}

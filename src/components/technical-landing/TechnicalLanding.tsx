@@ -17,8 +17,8 @@ import { whenIntroDone } from "@/lib/hero-shell";
  * Geliştirme-yalnız master ızgara bindirmesi.
  *
  * `import.meta.env.DEV` üretimde derleme zamanı sabiti `false` olduğu için bu
- * üçlü ifade ölü bir dal bırakır: Rollup ne dinamik import'u ne de bindirme
- * bileşenini/CSS'ini `dist/` içine alır. `src/routes/DevRoutes.tsx` ile aynı
+ * üçlü ifade ölü bir dal bırakır: Rollup ne dinamik import’u ne de bindirme
+ * bileşenini/CSS’ini `dist/` içine alır. `src/routes/DevRoutes.tsx` ile aynı
  * desen. Aç/kapa: CTRL+ALT+G.
  */
 const MasterGridOverlay = import.meta.env.DEV
@@ -26,7 +26,7 @@ const MasterGridOverlay = import.meta.env.DEV
   : null;
 
 /**
- * The A-A layer's JavaScript, for the rich profile only (`aa-profile.ts`).
+ * The A-A layer’s JavaScript, for the rich profile only (`aa-profile.ts`).
  *
  * Requested after the entry cover has handed off and the browser has had an
  * idle slice, so it never competes with the first paint and is outside the
@@ -72,9 +72,9 @@ function useLandingRich(rootRef: React.RefObject<HTMLElement>, enabled: boolean)
  *
  * `layout="bands"` keeps `<main>` a plain block: every child here is already a
  * band with its own rail and master columns, so the shell must not add a
- * second grid on top. `className="tl-root"` and `rootRef` keep the landing's
+ * second grid on top. `className="tl-root"` and `rootRef` keep the landing’s
  * motion layer attached to the same element it always was — every
- * `.tl-root[data-motion="ready"]` rule still applies, including the footer's,
+ * `.tl-root[data-motion="ready"]` rule still applies, including the footer’s,
  * because the footer is still a descendant of this root.
  */
 export function TechnicalLanding() {
@@ -83,8 +83,8 @@ export function TechnicalLanding() {
   useTechnicalLandingMotion(rootRef);
   useLandingRich(rootRef, rich);
 
-  /* `data-intro="done"` releases the hero's paused G1 entrance and the
-     instrument's pen-down (`landing-aa.css`) once the entry cover has gone. */
+  /* `data-intro="done"` releases the hero’s paused G1 entrance and the
+     instrument’s pen-down (`landing-aa.css`) once the entry cover has gone. */
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;

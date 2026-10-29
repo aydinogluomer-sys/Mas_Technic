@@ -42,13 +42,13 @@ import { MINIMUM_TOLERANCE, QUOTE_RESPONSE_TIME } from "@/content/claims";
    THREE FUNCTIONAL DECISIONS WORTH NAMING
    ---------------------------------------
    1. PAGINATION IS GONE. It existed because cards are tall. Rows are not, and
-      pagination was also the page's loudest disclosure of how large the
+      pagination was also the page’s loudest disclosure of how large the
       library is (page count × page size), which §D MATERIAL_COUNT_VISIBILITY
       marks `PRIVATE_DO_NOT_DISCLOSE`. Removing it removed four controls, a
       `window.scrollTo` jump and a policy problem at once.
 
    2. THE TWO DIALOGS ARE GONE. Both were shadcn `Dialog`s portalled to
-      `document.body` — outside `.shell-root`, so neither inherited the page's
+      `document.body` — outside `.shell-root`, so neither inherited the page’s
       ground. The per-material detail is now an inline disclosure inside its
       own row, and the comparison is a band on the page.
 
@@ -150,8 +150,8 @@ export const Malzemeler = () => {
         lede="CNC işlemede sık kullanılan metaller, mühendislik plastikleri ve kompozitler için karşılaştırmalı teknik kayıt. Aileyi seçin, değerleri yan yana okuyun, seçtiğiniz malzemeyle teklif dosyası açın."
         meta={[
           { label: "Kayıt türü", value: "Karşılaştırmalı teknik referans" },
-          { label: "Standart tolerans", value: MINIMUM_TOLERANCE },
-          { label: "Teklif dönüşü", value: QUOTE_RESPONSE_TIME },
+          { label: "Aile", value: String(materialCategories.length) },
+          { label: "Malzeme", value: String(materialsData.length) },
         ]}
         actions={
           <>
@@ -171,7 +171,7 @@ export const Malzemeler = () => {
           />
         </div>
         {/* Same `shell-span-full shell-stack` shape that lost a column on ten
-            other routes (R3-1 — see `ServiceDetail.tsx:423` for the mechanism
+            other routes (R3–1 — see `ServiceDetail.tsx:423` for the mechanism
             and the numbers). This one measured inside its column at every
             width, 320 through 1440, so it is left as it is. Worth knowing that
             its survival is thinner than it looks: the register below is
@@ -221,7 +221,7 @@ export const Malzemeler = () => {
 
       <ShellBand no="03" label="KAYIT" id="kayit" tone="paper" ariaLabel="Malzeme kaydı">
         <div className="tl-grid shell-surface-body">
-          {/* One block container, so the sticky bar travels the register's
+          {/* One block container, so the sticky bar travels the register’s
               whole height and releases before the next band — the contract
               `e2e/malzemeler-sticky.spec.ts` measures. A grid item cannot do
               this: its containing block is its own grid area, one row tall. */}

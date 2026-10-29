@@ -1,8 +1,8 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   LEAD TRAVEL — the footer's closing statement: touch, carry, fit, seat
+   LEAD TRAVEL — the footer’s closing statement: touch, carry, fit, seat
    (`band-lead.css` TRAVEL; docs/lean/07)
 
-   The footer's lead is the sheet's last sentence: "Toleransı siz yazın, /
+   The footer’s lead is the sheet’s last sentence: "Toleransı siz yazın, /
    gerisini ölçelim." Its two maxi lines used to glide across the screen and
    leave it one after the other. Now they do what the sentence says:
 
@@ -14,18 +14,18 @@
      TAŞIMA   the page scrolls on and the line is dragged down against it;
      GEÇME    the second line, rising, meets it and is taken: from then on
               the two are one block;
-     OTURMA   the footer's conversion row rises under the block and it
-              settles in its seat, the row's first cell: beside the actions
+     OTURMA   the footer’s conversion row rises under the block and it
+              settles in its seat, the row’s first cell: beside the actions
               its two lines span the two buttons (top with "Hemen Teklif Al",
               bottom with "Bize Ulaşın"); where the cells stack it sits on the
               buttons' edge just above them. From there it leaves with the page.
 
    HOW: one `ViewTimeline` on the lead (its `cover` range). The path is
-   sampled into keyframes here, from the lead's own geometry, and the browser
+   sampled into keyframes here, from the lead’s own geometry, and the browser
    runs them against the scroll — on the compositor in Chromium, so the line
    held at the datum does not shake under a touch scroll, and no script runs
    on scroll. Scrolling back rewinds it. The ground and the ink are the
-   lead's own ramp (`band-lead.css`), which the lines inherit wherever they
+   lead’s own ramp (`band-lead.css`), which the lines inherit wherever they
    are: the lead is one flat colour while it covers the screen.
 
    Rebuilt on resize, font swap and language change (the lines' sizes).
@@ -34,19 +34,19 @@
    (`attachLeadSeat`), so the footer ends the same for every reader.
    ══════════════════════════════════════════════════════════════════════════ */
 
-/** The path's proportions, as shares of the screen's height (vh) unless noted. */
+/** The path’s proportions, as shares of the screen’s height (vh) unless noted. */
 export const TRAVEL = {
-  /** The datum's distance below the fixed header's bottom edge. */
+  /** The datum’s distance below the fixed header’s bottom edge. */
   datumGap: 0.03,
   /** Scroll over which the touch presses the line into the column. */
   press: 0.12,
-  /** The squash at the touch, as a share of the line's height. */
+  /** The squash at the touch, as a share of the line’s height. */
   squash: 0.07,
-  /** Softening of the touch's corner (it stays a corner: a touch). */
+  /** Softening of the touch’s corner (it stays a corner: a touch). */
   touchSoft: 0.012,
   /** Scroll over which the drag gathers its speed. */
   pull: 0.22,
-  /** The drag's speed, as a share of the scroll's. */
+  /** The drag’s speed, as a share of the scroll’s. */
   drag: 0.45,
   /** Softening where the second line is taken. */
   takeSoft: 0.05,
@@ -59,28 +59,28 @@ export const TRAVEL = {
 } as const;
 
 export interface TravelGeometry {
-  /** The scrollport's height. */
+  /** The scrollport’s height. */
   vh: number;
-  /** Screen y of the datum the first line's top stops at. */
+  /** Screen y of the datum the first line’s top stops at. */
   datum: number;
   leadH: number;
-  /** The column: the title's content-box width. */
+  /** The column: the title’s content-box width. */
   col: number;
-  /** Each line's natural top, from the lead's top. */
+  /** Each line’s natural top, from the lead’s top. */
   top: readonly [number, number];
-  /** Each line's box at maxi size. */
+  /** Each line’s box at maxi size. */
   w: readonly [number, number];
   h: readonly [number, number];
-  /** The seated block's scale (never above the fit). */
+  /** The seated block’s scale (never above the fit). */
   seatScale: number;
-  /** The seated block's top, from the lead's top. */
+  /** The seated block’s top, from the lead’s top. */
   seatTop: number;
-  /** The seated block's left edge, from the column's. */
+  /** The seated block’s left edge, from the column’s. */
   seatX: number;
 }
 
 export interface LineState {
-  /** Transform, from the line's own box (origin top left). */
+  /** Transform, from the line’s own box (origin top left). */
   x: number;
   y: number;
   sx: number;
@@ -112,16 +112,16 @@ const smin = (a: number, b: number, k: number) => {
   return Math.min(a, b) - (h * h * k) / 4;
 };
 
-/** Scale at which both lines fit the column, and the seated block's scale. */
+/** Scale at which both lines fit the column, and the seated block’s scale. */
 export function travelScales(g: TravelGeometry) {
   const fit = Math.min(1, g.col / g.w[0], g.col / g.w[1]);
   return { fit, seat: Math.min(fit, g.seatScale) };
 }
 
 /* The glide every lead line runs (`tl-lead-drift` / `tl-lead-read` in
-   `band-lead.css`), as a function of the line's top on the screen `n`:
+   `band-lead.css`), as a function of the line’s top on the screen `n`:
    below the screen it rests right-aligned; it enters 12% of the column to
-   the right and dim, stands on the column's left edge once fully on screen
+   the right and dim, stands on the column’s left edge once fully on screen
    (contain 8%), and has read across to its last letter by contain 78%.
    Here it does not leave: past contain 78% it holds there. */
 function glide(g: TravelGeometry, n: number, w: number, h: number) {
@@ -135,7 +135,7 @@ function glide(g: TravelGeometry, n: number, w: number, h: number) {
   return { x, opacity: n > g.vh - h ? lerp(0.22, 1, (g.vh - n) / h) : 1 };
 }
 
-/** The state at scroll `p`, measured from the lead's top (its top is on the screen at −p). */
+/** The state at scroll `p`, measured from the lead’s top (its top is on the screen at −p). */
 export function travelAt(g: TravelGeometry, p: number): TravelState {
   const { vh, datum, col } = g;
   const { fit, seat } = travelScales(g);
@@ -144,7 +144,7 @@ export function travelAt(g: TravelGeometry, p: number): TravelState {
   const natural1 = g.top[0] - p;
   const natural2 = g.top[1] - p;
 
-  // TEMAS — the first line's top meets the datum; TAŞIMA — then it is dragged down.
+  // TEMAS — the first line’s top meets the datum; TAŞIMA — then it is dragged down.
   const since = p - (g.top[0] - datum);
   const t = clamp01(since / press);
   const pressed = easeOut(t);
@@ -152,15 +152,15 @@ export function travelAt(g: TravelGeometry, p: number): TravelState {
   const drag = TRAVEL.drag * (dragging < pull ? (dragging * dragging) / (2 * pull) : dragging - pull / 2);
   const free = smax(natural1, datum + drag, TRAVEL.touchSoft * vh);
 
-  // OTURMA — the seat (the conversion row's first cell) rises under the block.
+  // OTURMA — the seat (the conversion row’s first cell) rises under the block.
   const seatTop = g.seatTop - p;
   const seated = smooth(clamp01(1 - (seatTop - free) / (TRAVEL.seatReach * vh)));
   const top1 = smin(free, seatTop, TRAVEL.seatSoft * vh);
   const scale1 = lerp(lerp(1, fit, pressed), seat, seated);
   const squash = 1 - TRAVEL.squash * (27 / 4) * t * (1 - t) ** 2;
   const glide1 = glide(g, Math.max(natural1, datum), g.w[0], g.h[0]);
-  // Pressed with its right edge held, then the block's left edge is the
-  // column's, and in its seat the seat's (never past the column).
+  // Pressed with its right edge held, then the block’s left edge is the
+  // column’s, and in its seat the seat’s (never past the column).
   const seatX = Math.min(Math.max(0, g.seatX), col - seat * Math.max(g.w[0], g.w[1]));
   const x1 = lerp(lerp(lerp(glide1.x, col - fit * g.w[0], pressed), 0, smooth(clamp01(dragging / pull))), seatX, seated);
 
@@ -191,7 +191,7 @@ const TOLERANCE = [0.3, 0.3, 0.002, 0.002, 0.01];
    pass, and the sampled path is ~300 of them per track, most on straight
    stretches (the approach, the hold, the seated end). Keep only the samples
    a straight run between their neighbours cannot reproduce within the
-   tolerance: the path's corners and curves. */
+   tolerance: the path’s corners and curves. */
 function simplify(offsets: number[], values: number[][]) {
   const keep = [0];
   let anchor = 0;
@@ -207,16 +207,16 @@ function simplify(offsets: number[], values: number[][]) {
   return keep;
 }
 
-/** The path sampled over the lead's `cover` range, as keyframes for the two lines and the hairline. */
+/** The path sampled over the lead’s `cover` range, as keyframes for the two lines and the hairline. */
 export function travelKeyframes(g: TravelGeometry) {
   const from = -g.vh;
   const span = g.leadH + g.vh;
   const marks: number[] = [];
   for (let i = 0; i <= SAMPLES; i += 1) marks.push(from + (span * i) / SAMPLES);
-  // The touch is the path's one corner: sample it densely.
+  // The touch is the path’s one corner: sample it densely.
   const touch = g.top[0] - g.datum;
   for (let p = touch - 0.02 * g.vh; p <= touch + TRAVEL.press * g.vh; p += 2) marks.push(p);
-  // Each line takes up its glide where it crosses the screen's bottom edge,
+  // Each line takes up its glide where it crosses the screen’s bottom edge,
   // a jump the reader cannot see: two marks a hair apart.
   for (const top of g.top) marks.push(top - g.vh, top - g.vh + 0.01);
   const points = [...new Set(marks.filter((p) => p >= from && p <= from + span))].sort((a, b) => a - b);
@@ -246,7 +246,7 @@ interface LeadParts {
   title: HTMLElement;
   lines: [HTMLElement, HTMLElement];
   header: HTMLElement | null;
-  /** The seat: the conversion row's first cell, and the actions beside or under it. */
+  /** The seat: the conversion row’s first cell, and the actions beside or under it. */
   seat: HTMLElement | null;
   actions: HTMLElement | null;
 }
@@ -265,7 +265,7 @@ function leadParts(lead: HTMLElement): LeadParts | null {
   };
 }
 
-/** The lead's geometry and its seat, from the layout as it stands (transforms do not count). */
+/** The lead’s geometry and its seat, from the layout as it stands (transforms do not count). */
 function measureLead({ lead, title, lines, header, seat, actions }: LeadParts): TravelGeometry | null {
   const box = lead.getBoundingClientRect();
   const titleStyle = getComputedStyle(title);
@@ -278,7 +278,7 @@ function measureLead({ lead, title, lines, header, seat, actions }: LeadParts): 
   const h = [lines[0].offsetHeight, lines[1].offsetHeight] as const;
   const colLeft = title.getBoundingClientRect().left + parseFloat(titleStyle.paddingLeft);
   let scale = Math.min(1, col / w[0], col / w[1], seatSize > 0 ? seatSize / size : 1);
-  // No seat on the page: the block settles at the lead's own bottom.
+  // No seat on the page: the block settles at the lead’s own bottom.
   let seatTop = box.height - scale * (h[0] + h[1]);
   let seatX = 0;
   const cell = seat?.getBoundingClientRect();
@@ -296,7 +296,7 @@ function measureLead({ lead, title, lines, header, seat, actions }: LeadParts): 
       scale = Math.min(scale, span / (h[0] + h[1]));
       seatTop = first.top + (span - scale * (h[0] + h[1])) / 2 - box.top;
     } else {
-      // Stacked: on the buttons' edge, just above them (the cell's content bottom).
+      // Stacked: on the buttons' edge, just above them (the cell’s content bottom).
       seatTop = cell.bottom - parseFloat(cellStyle.paddingBottom) - scale * (h[0] + h[1]) - box.top;
     }
     seatX = left - colLeft;

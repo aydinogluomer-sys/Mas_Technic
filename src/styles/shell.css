@@ -289,7 +289,7 @@
 .shell-root[data-shell-surface="paper"] .shell-meta-row > div { border-bottom-color: var(--tl-paper-rule-soft); }
 
 .shell-meta-row dt {
-  font: 500 9px/1.2 var(--tl-font-mono);
+  font: 500 10px/1.2 var(--tl-font-mono);
   letter-spacing: .12em;
   text-transform: uppercase;
 }
@@ -356,7 +356,7 @@
   left: var(--tl-s4);
   padding-inline: var(--tl-s2);
   color: var(--tl-bronze-light);
-  font: 600 9px/1.4 var(--tl-font-mono);
+  font: 600 10px/1.4 var(--tl-font-mono);
   letter-spacing: .14em;
 }
 .shell-root[data-shell-surface="paper"] .shell-evidence-kind { color: var(--tl-bronze-ink); }
@@ -369,7 +369,7 @@
   margin-top: var(--tl-s4);
   padding-top: var(--tl-s3);
   border-top: var(--tl-rule-size) solid var(--tl-rule-soft);
-  font: 500 9px/1.4 var(--tl-font-mono);
+  font: 500 10px/1.4 var(--tl-font-mono);
   letter-spacing: .1em;
 }
 .shell-root[data-shell-surface="paper"] .shell-evidence-source { border-top-color: var(--tl-paper-rule-soft); color: var(--tl-ink-faint); }
@@ -397,7 +397,7 @@
   position: absolute;
   top: var(--tl-s2);
   left: var(--tl-s3);
-  font: 500 9px/1 var(--tl-font-mono);
+  font: 500 10px/1 var(--tl-font-mono);
   letter-spacing: .12em;
 }
 .shell-root[data-shell-surface="paper"] .shell-divider-reading { color: var(--tl-ink-faint); }
@@ -463,13 +463,13 @@
    must not move, or the address stops measuring as two columns. */
 .tl-footer address .tl-addr-cont span { margin-left: calc(14px + var(--tl-s2)); }
 .tl-footer address svg { width: 14px; flex: none; margin-top: 2px; stroke-width: 1.4; }
-.tl-footer address a { color: inherit; text-decoration: none; }
+.tl-footer address a { display: inline-flex; min-height: 44px; align-items: center; color: inherit; text-decoration: none; }
 .tl-footer address a:hover { text-decoration: underline; text-underline-offset: 3px; }
 /* Four link columns, two master columns each, over master columns 5–12. */
 .tl-footer nav { grid-column: 5 / -1; align-content: start; padding-block: var(--tl-s4) var(--tl-s5); }
 .tl-footer nav div { grid-column: span 2; min-width: 0; border-left: 1px solid var(--tl-rule); padding-left: var(--tl-s4); }
 .tl-footer nav div:last-child { padding-right: var(--tl-s4); }
-.tl-footer nav h3 { margin-bottom: var(--tl-s3); font: 600 9px/1 var(--tl-font-mono); letter-spacing: .1em; }
+.tl-footer nav h3 { margin-bottom: var(--tl-s3); font: 600 10px/1 var(--tl-font-mono); letter-spacing: .1em; }
 .tl-footer nav a { display: block; margin-top: 6px; color: var(--tl-on-dark-body); font-size: 11px; text-decoration: none; transition: color .25s ease; }
 .tl-footer nav a:hover { color: var(--tl-white); }
 /* The watermark is centred on the gap between "TARİH" in the meta run and the
@@ -519,13 +519,13 @@
    (`--tl-black`), so the graphite token is the right one and is always
    defined. These are 26px icon-only links — the box IS the target, and it
    measured 2.16:1 in `reports/09b1c1/control-boundary-before.json`. */
-.tl-social a { display: grid; width: 26px; height: 26px; place-items: center; border: 1px solid var(--tl-control-rule); color: var(--tl-muted); transition: color .25s ease, border-color .25s ease; }
+.tl-social a { display: grid; width: 40px; height: 40px; place-items: center; border: 1px solid var(--tl-control-rule); color: var(--tl-muted); transition: color .25s ease, border-color .25s ease; }
 .tl-social a:hover { border-color: var(--tl-white); color: var(--tl-white); }
 .tl-social svg { width: 15px; stroke-width: 1.5; }
 .tl-meta-run { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tl-s5); min-height: 32px; padding-inline: var(--tl-s4); }
-.tl-meta-run span { color: var(--tl-on-dark-meta); font: 500 9px/1 var(--tl-font-mono); letter-spacing: .06em; }
+.tl-meta-run span { color: var(--tl-on-dark-meta); font: 500 10px/1 var(--tl-font-mono); letter-spacing: .06em; }
 .tl-legal { display: flex; height: 100%; align-items: center; gap: var(--tl-s4); border-left: 1px solid var(--tl-rule); padding-inline: var(--tl-s4); }
-.tl-legal a { color: var(--tl-on-dark-meta); font: 500 9px/1 var(--tl-font-mono); letter-spacing: .06em; text-decoration: none; }
+.tl-legal a { display: inline-flex; min-height: 44px; align-items: center; color: var(--tl-on-dark-meta); font: 500 10px/1 var(--tl-font-mono); letter-spacing: .06em; text-decoration: none; }
 .tl-legal a:hover { color: var(--tl-white); }
 .tl-crosshair { width: 16px; fill: none; stroke: var(--tl-on-dark-dim); stroke-width: 1; }
 
@@ -1098,11 +1098,11 @@
    not px, so it stays a reading measure at every type size — including the
    200 % text size the shell accessibility contract exercises. */
 .shell-prose { display: grid; gap: var(--tl-s5); max-width: 68ch; margin: 0; }
-.shell-prose > p { margin: 0; color: var(--sf-body); font-size: clamp(15px, 1.05vw, 17px); line-height: 1.72; }
+.shell-prose > p { margin: 0; color: var(--sf-body); font-size: var(--tl-type-body); line-height: 1.72; }
 .shell-prose > p > strong { color: var(--sf-ink); font-weight: 600; }
 .shell-prose[data-lead] > p:first-child {
   color: var(--sf-ink);
-  font-size: clamp(18px, 1.6vw, 23px);
+  font-size: var(--tl-type-lede);
   line-height: 1.48;
   letter-spacing: -.01em;
 }
@@ -1263,13 +1263,13 @@
 .shell-index-body { display: grid; gap: var(--tl-s2); min-width: 0; }
 .shell-index-eyebrow {
   color: var(--sf-faint);
-  font: 600 9px/1 var(--tl-font-mono);
+  font: 600 10px/1 var(--tl-font-mono);
   letter-spacing: .16em;
   text-transform: uppercase;
 }
 .shell-index-title {
   color: var(--sf-ink);
-  font-size: clamp(16px, 1.35vw, 20px);
+  font-size: var(--tl-type-title);
   font-weight: 600;
   letter-spacing: -.015em;
 }
@@ -1358,9 +1358,9 @@
   pointer-events: none;
 }
 .shell-set-text { display: grid; align-content: start; gap: var(--tl-s2); padding: var(--tl-s4); }
-.shell-set-dir { color: var(--sf-meta); font: 600 9px/1.4 var(--tl-font-mono); letter-spacing: .14em; }
+.shell-set-dir { color: var(--sf-meta); font: 600 10px/1.4 var(--tl-font-mono); letter-spacing: .14em; }
 .shell-set-card[data-dir="now"] .shell-set-dir { color: var(--sf-accent); }
-.shell-set-title { color: var(--sf-ink); font-size: clamp(16px, 1.35vw, 20px); font-weight: 600; letter-spacing: -.015em; }
+.shell-set-title { color: var(--sf-ink); font-size: var(--tl-type-title); font-weight: 600; letter-spacing: -.015em; }
 .shell-set-values { display: flex; flex-wrap: wrap; gap: var(--tl-s2); }
 .shell-set-values > span {
   border: var(--tl-rule-size) solid var(--sf-rule);
@@ -1420,7 +1420,7 @@ a.shell-set-card:focus-visible { outline: 2px solid currentColor; outline-offset
   text-transform: uppercase;
   cursor: pointer;
 }
-.shell-env-pick:hover { background: var(--sf-hover); }
+@media (hover: hover) { .shell-env-pick:hover { background: var(--sf-hover); } }
 .shell-env-pick[aria-pressed="true"] { border-color: var(--sf-invert); background: var(--sf-invert); color: var(--sf-on-invert); }
 .shell-env-pick:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .shell-env-body-grid {
@@ -1444,13 +1444,13 @@ a.shell-set-card:focus-visible { outline: 2px solid currentColor; outline-offset
   padding: var(--tl-s3);
   border: var(--tl-rule-size) solid var(--sf-rule);
 }
-.shell-env-view figcaption { color: var(--sf-meta); font: 600 9px/1 var(--tl-font-mono); letter-spacing: .14em; }
+.shell-env-view figcaption { color: var(--sf-meta); font: 600 10px/1 var(--tl-font-mono); letter-spacing: .14em; }
 .shell-env-view svg { display: block; width: 100%; height: auto; overflow: visible; }
 .shell-env-body { fill: none; stroke: var(--sf-ink); stroke-width: 1.2; }
 .shell-env-ghost { fill: none; stroke: var(--sf-meta); stroke-width: 1; stroke-dasharray: 3 3; }
 .shell-env-axis { fill: none; stroke: var(--sf-meta); stroke-width: .8; stroke-dasharray: 8 3 2 3; }
 .shell-env-dim { fill: none; stroke: var(--sf-meta); stroke-width: 1; }
-.shell-env-dim-text { fill: var(--sf-meta); font: 500 9px var(--tl-font-mono); }
+.shell-env-dim-text { fill: var(--sf-meta); font: 500 10px var(--tl-font-mono); }
 .shell-envelope :is(.shell-env-dim, .shell-env-dim-text, .shell-env-rows li) {
   transition:
     stroke var(--tl-dur-micro) var(--tl-ease-out),
@@ -1502,7 +1502,7 @@ a.shell-set-card:focus-visible { outline: 2px solid currentColor; outline-offset
    at 375). */
 .shell-env-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: var(--tl-s2); }
 .shell-env-fields[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.shell-env-fields label { display: grid; gap: var(--tl-s1); color: var(--sf-meta); font: 600 9px/1.3 var(--tl-font-mono); letter-spacing: .1em; }
+.shell-env-fields label { display: grid; gap: var(--tl-s1); color: var(--sf-meta); font: 600 10px/1.3 var(--tl-font-mono); letter-spacing: .1em; }
 .shell-env-fields input {
   width: 100%;
   min-height: 44px;
@@ -1591,7 +1591,7 @@ a.shell-set-card:focus-visible { outline: 2px solid currentColor; outline-offset
   clip-path: polygon(4.4px 0, 5.6px 0, 5.6px 19px, 10px 19px, 5px 26px, 0 19px, 4.4px 19px);
   transform-origin: top;
 }
-.shell-ops-datum { margin: 0; color: var(--sf-meta); font: 600 9px/1 var(--tl-font-mono); letter-spacing: .14em; }
+.shell-ops-datum { margin: 0; color: var(--sf-meta); font: 600 10px/1 var(--tl-font-mono); letter-spacing: .14em; }
 @media (min-width: 1181px) {
   .shell-ops-list {
     grid-template-columns: repeat(var(--n), minmax(0, 1fr));
@@ -1738,11 +1738,11 @@ a.shell-set-card:focus-visible { outline: 2px solid currentColor; outline-offset
 .shell-coord-ring { fill: none; stroke: var(--sf-accent); stroke-width: 1.5; }
 .shell-coord-ring[data-outer] { stroke-dasharray: 4 4; }
 .shell-coord-title { fill: var(--sf-ink); font: 600 11px var(--tl-font-mono); letter-spacing: .08em; }
-.shell-coord-text { fill: var(--sf-meta); font: 500 9px var(--tl-font-mono); letter-spacing: .06em; }
+.shell-coord-text { fill: var(--sf-meta); font: 500 10px var(--tl-font-mono); letter-spacing: .06em; }
 .shell-coord-side { display: grid; align-content: start; }
 .shell-coord-block { margin: 0; }
 .shell-coord-block > div { padding: var(--tl-s3) var(--tl-s4); border-bottom: var(--tl-rule-size) solid var(--sf-rule-soft); }
-.shell-coord-block dt { color: var(--sf-meta); font: 600 9px/1 var(--tl-font-mono); letter-spacing: .14em; text-transform: uppercase; }
+.shell-coord-block dt { color: var(--sf-meta); font: 600 10px/1 var(--tl-font-mono); letter-spacing: .14em; text-transform: uppercase; }
 .shell-coord-block dd { display: grid; margin: var(--tl-s2) 0 0; color: var(--sf-ink); font: 500 13px/1.5 var(--tl-font-mono); }
 .shell-coord-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tl-s3); padding: var(--tl-s4); }
 .shell-coord-copy {
@@ -1880,7 +1880,7 @@ a.shell-set-card:focus-visible { outline: 2px solid currentColor; outline-offset
    R3-1 mechanism `ServiceDetail.tsx` records, and pushed the phone page wide. */
 .shell-tol { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--tl-s5); }
 .shell-tol-controls { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--tl-s3) var(--tl-s5); }
-.shell-tol-control-label { color: var(--sf-meta); font: 600 9px/1 var(--tl-font-mono); letter-spacing: .14em; }
+.shell-tol-control-label { color: var(--sf-meta); font: 600 10px/1 var(--tl-font-mono); letter-spacing: .14em; }
 .shell-tol-seg { display: flex; flex-wrap: wrap; gap: var(--tl-s2); }
 .shell-tol-pick {
   min-height: 40px;
@@ -1892,7 +1892,7 @@ a.shell-set-card:focus-visible { outline: 2px solid currentColor; outline-offset
   letter-spacing: .04em;
   cursor: pointer;
 }
-.shell-tol-pick:hover { background: var(--sf-hover); }
+@media (hover: hover) { .shell-tol-pick:hover { background: var(--sf-hover); } }
 .shell-tol-pick[aria-pressed="true"] { border-color: var(--sf-invert); background: var(--sf-invert); color: var(--sf-on-invert); }
 .shell-tol-pick:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .shell-tol-read {
@@ -2023,7 +2023,7 @@ a.shell-set-card:focus-visible { outline: 2px solid currentColor; outline-offset
 .shell-table thead th {
   border-bottom-color: var(--sf-rule);
   color: var(--sf-meta);
-  font: 600 9px/1.4 var(--tl-font-mono);
+  font: 600 10px/1.4 var(--tl-font-mono);
   /* `font:` is a shorthand and resets `font-variant-numeric` to `normal`, so
      the table-level declaration above does not reach this cell. Restated. */
   font-variant-numeric: tabular-nums;
@@ -2180,7 +2180,7 @@ a.shell-set-card:focus-visible { outline: 2px solid currentColor; outline-offset
   gap: var(--tl-s2) var(--tl-s4);
   padding-top: var(--tl-s2);
 }
-.shell-plate-no { color: var(--sf-accent); font: 600 9px/1.5 var(--tl-font-mono); letter-spacing: .18em; }
+.shell-plate-no { color: var(--sf-accent); font: 600 10px/1.5 var(--tl-font-mono); letter-spacing: .18em; }
 .shell-plate-caption { color: var(--sf-meta); font: 500 11px/1.5 var(--tl-font-mono); letter-spacing: .02em; }
 
 /* ── Next step (RFQ continuation) ─────────────────────────────────────────*/
@@ -2211,7 +2211,7 @@ a.shell-set-card:focus-visible { outline: 2px solid currentColor; outline-offset
 .shell-field { display: grid; gap: var(--tl-s2); min-width: 0; }
 .shell-field > label {
   color: var(--sf-meta);
-  font: 600 9px/1.4 var(--tl-font-mono);
+  font: 600 10px/1.4 var(--tl-font-mono);
   letter-spacing: .16em;
   text-transform: uppercase;
 }
@@ -2359,7 +2359,7 @@ a.shell-set-card:focus-visible { outline: 2px solid currentColor; outline-offset
     background-color var(--tl-dur-micro) var(--tl-ease-out),
     border-color var(--tl-dur-micro) var(--tl-ease-out);
 }
-.shell-segment:hover { color: var(--sf-ink); background: var(--sf-hover); }
+@media (hover: hover) { .shell-segment:hover { color: var(--sf-ink); background: var(--sf-hover); } }
 .shell-segment[aria-pressed="true"] {
   position: relative;
   z-index: 1;
@@ -2394,7 +2394,7 @@ a.shell-set-card:focus-visible { outline: 2px solid currentColor; outline-offset
   min-height: 56px;
   padding: var(--tl-s3) var(--tl-s4);
   color: var(--sf-ink);
-  font-size: clamp(15px, 1.2vw, 17px);
+  font-size: var(--tl-type-body);
   font-weight: 600;
   line-height: 1.35;
   cursor: pointer;
@@ -2489,13 +2489,18 @@ a.shell-set-card:focus-visible { outline: 2px solid currentColor; outline-offset
   padding-inline: var(--tl-s3);
   color: var(--sf-body);
   background: transparent;
-  font: 600 9px/1 var(--tl-font-mono);
+  font: 600 10px/1 var(--tl-font-mono);
   letter-spacing: .12em;
   text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
 }
-.shell-row-toggle:hover { color: var(--sf-ink); border-color: var(--sf-ink); }
+@media (hover: hover) { .shell-row-toggle:hover { color: var(--sf-ink); border-color: var(--sf-ink); } }
+/* Touch: the register's detail toggle and compare pick reach 44px. */
+@media (max-width: 767px) {
+  .shell-row-toggle { min-height: 44px; }
+  .shell-register-pick { min-height: 44px; align-items: center; }
+}
 
 .shell-disclosure-panel {
   border-top: var(--tl-rule-size) solid var(--sf-rule-soft);
@@ -2513,7 +2518,7 @@ a.shell-set-card:focus-visible { outline: 2px solid currentColor; outline-offset
 }
 .shell-detail-figures dt {
   color: var(--sf-meta);
-  font: 600 9px/1.4 var(--tl-font-mono);
+  font: 600 10px/1.4 var(--tl-font-mono);
   letter-spacing: .14em;
   text-transform: uppercase;
 }
@@ -2570,7 +2575,7 @@ a.shell-set-card:focus-visible { outline: 2px solid currentColor; outline-offset
 .shell-doc-section > h2 {
   margin: 0;
   color: var(--sf-ink);
-  font-size: clamp(19px, 1.5vw, 23px);
+  font-size: var(--tl-type-lede);
   font-weight: 600;
   line-height: 1.24;
   letter-spacing: -.012em;
@@ -2663,7 +2668,7 @@ a.shell-set-card:focus-visible { outline: 2px solid currentColor; outline-offset
 .shell-notice-label {
   margin: 0;
   color: var(--sf-meta);
-  font: 600 9px/1.4 var(--tl-font-mono);
+  font: 600 10px/1.4 var(--tl-font-mono);
   letter-spacing: .18em;
   text-transform: uppercase;
 }
@@ -2771,7 +2776,7 @@ a.shell-set-card:focus-visible { outline: 2px solid currentColor; outline-offset
 .shell-auth-mark-name > b { color: var(--sf-ink); font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
 .shell-auth-mark-name > small {
   color: var(--sf-meta);
-  font: 500 9px/1.4 var(--tl-font-mono);
+  font: 500 10px/1.4 var(--tl-font-mono);
   letter-spacing: .18em;
   text-transform: uppercase;
 }
@@ -2860,7 +2865,7 @@ a.shell-set-card:focus-visible { outline: 2px solid currentColor; outline-offset
 .shell-auth-rule::after { content: ""; height: var(--tl-rule-size); background: var(--sf-rule); }
 .shell-auth-rule > span {
   color: var(--sf-meta);
-  font: 600 9px/1 var(--tl-font-mono);
+  font: 600 10px/1 var(--tl-font-mono);
   letter-spacing: .18em;
   text-transform: uppercase;
 }
@@ -2902,7 +2907,7 @@ a.shell-set-card:focus-visible { outline: 2px solid currentColor; outline-offset
 .shell-auth-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--tl-s3); }
 .shell-auth-label-row > label {
   color: var(--sf-meta);
-  font: 600 9px/1.4 var(--tl-font-mono);
+  font: 600 10px/1.4 var(--tl-font-mono);
   letter-spacing: .16em;
   text-transform: uppercase;
 }
@@ -3000,4 +3005,13 @@ a.shell-set-card:focus-visible { outline: 2px solid currentColor; outline-offset
   .shell-contents a,
   .shell-auth-social > button,
   .shell-segment { transition-duration: .01ms; }
+}
+
+/* ── Hover feedback where the audit found none (2026-10-29) ───────────────
+   Inline links in the legal texts carried no underline and no hover, so a
+   reader could not tell them from the sentence; every pointer-only state
+   lives under `@media (hover: hover)` (touch keeps the pressed dim). */
+.shell-doc-main p a { color: inherit; text-decoration: underline; text-decoration-color: var(--sf-rule); text-underline-offset: 3px; transition: color var(--tl-dur-micro) var(--tl-ease-out), text-decoration-color var(--tl-dur-micro) var(--tl-ease-out); }
+@media (hover: hover) {
+  .shell-doc-main p a:hover { color: var(--sf-ink); text-decoration-color: currentColor; }
 }

@@ -3,10 +3,10 @@ import { useEffect, useState, type CSSProperties } from "react";
 /* ══════════════════════════════════════════════════════════════════════════
    READING INSTRUMENT (iç pafta seti, M11)
 
-   A long technical article's contents, made an instrument: the section being
+   A long technical article’s contents, made an instrument: the section being
    read is marked (`aria-current="location"`), a rule beside the list fills
-   as the article is read, the share of it read and the section's name read
-   out under it, and the page's link can be copied in one press.
+   as the article is read, the share of it read and the section’s name read
+   out under it, and the page’s link can be copied in one press.
 
    The aside is sticky from 768 up; below that it falls after the article, so
    `ShellReadingBar` carries the same reading as one line held at the top of

@@ -20,7 +20,7 @@ import { RFQ_MATERIAL_OTHER, type RfqDraft } from "./rfq-model";
    than the 400 the source would return. Fifteen requests in under a minute
    from one address produced no 429 either. So as things stand the rules below
    are not a mirror of a server check; on that project they are currently the
-   ONLY check before the database's own constraints. That is a Phase 09b
+   ONLY check before the database’s own constraints. That is a Phase 09b
    security finding, not something this file can fix — `supabase/**` is
    read-only here and deploying is a stop condition — and it is recorded at
    the point where somebody would otherwise trust the mirror.
@@ -35,7 +35,7 @@ import { RFQ_MATERIAL_OTHER, type RfqDraft } from "./rfq-model";
        notes     —    db ≤ 2000; the two free-text fields below are capped so
                       `buildRfqNotes()` cannot reach it
 
-   The e-mail pattern is the server's own, character for character. A stricter
+   The e-mail pattern is the server’s own, character for character. A stricter
    client regex would reject addresses the backend accepts, which is a worse
    failure than a lax one: the server still refuses what it refuses.
    ══════════════════════════════════════════════════════════════════════════ */
@@ -121,7 +121,7 @@ export function rfqFieldId(field: RfqFieldName): string {
   return `rfq-${field}`;
 }
 
-/** DOM id of a field's error paragraph — the `aria-describedby` target. */
+/** DOM id of a field’s error paragraph — the `aria-describedby` target. */
 export function rfqErrorId(field: RfqFieldName): string {
   return `rfq-${field}-error`;
 }

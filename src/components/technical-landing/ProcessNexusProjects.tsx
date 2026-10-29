@@ -30,7 +30,7 @@ const caseStudyImages: Record<CaseStudyImageKey, ResponsiveImage> = {
 };
 
 /* `.tl-project-featured` is 264px tall (216 on mobile) and its image spans
-   master columns 1-6 of 12 (1-3 of 6 on tablet, full width on mobile). The
+   master columns 1–6 of 12 (1–3 of 6 on tablet, full width on mobile). The
    source is square, so the box is always the wider axis. */
 const FEATURED_SIZES = coverSizes(1, "264px", [
   ["(max-width: 767px)", "calc(100vw - 43px)", "216px"],
@@ -46,12 +46,12 @@ export function TechnicalProcess() {
   const { t } = useTranslation();
   return (
     <TechnicalSectionFrame id="surec" no="05" label="SÜREÇ" className="tl-process" labelledBy="tl-process-title">
-      {/* Perde II opens here: the heading is the band's lead (`BandLead`),
+      {/* Perde II opens here: the heading is the band’s lead (`BandLead`),
           and the schematics take the row it used to share. */}
       <BandLead id="tl-process-title" ramp="1-2" first="Karardan parçaya," second="kanıtla ilerleyen üretim." />
       <div className="tl-process-body">
         {/* A-A: the photograph became the four steps drawn in reading order
-            (`ProcessSchematics`); the band's reverse-scroll parallax left with
+            (`ProcessSchematics`); the band’s reverse-scroll parallax left with
             it — the landing has no parallax layer any more. */}
         <figure>
           <ProcessSchematics />
@@ -72,7 +72,7 @@ export function TechnicalProcess() {
 }
 
 /**
- * 06 — NEXUS: the customer portal's interface, shown as a customer would have
+ * 06 — NEXUS: the customer portal’s interface, shown as a customer would have
  * to show it.
  *
  * The band used to carry a `DEMO İÇERİK` stamp over four invented KPIs, six
@@ -94,7 +94,7 @@ export function NexusEvidence() {
               opened with the first quote request. */}
           <div className="tl-nexus-cta">
             <Link to={accountLink.path} className="tl-nexus-login" data-testid="nexus-login">
-              {t("NEXUS'A GİRİŞ YAP")}
+              {t("NEXUS’A GİRİŞ YAP")}
               <ArrowRight aria-hidden="true" />
             </Link>
             <p>{t("Hesap ilk teklif talebinizle açılır.")}</p>
@@ -187,7 +187,7 @@ export function MeasuredProjects() {
             const figure = caseStudyImages[study.gallery[0].image];
             return (
             <article className={index === 0 ? "tl-project-featured" : ""} key={study.slug}>
-              {/* PHASE 10-3 — `alt=""`: each tile's picture sits over an
+              {/* PHASE 10–3 — `alt=""`: each tile’s picture sits over an
                   `<h3>` that names the part family and its material, and the
                   render illustrates that family rather than adding to it.
                   `study.gallery[0].alt` is still the plate caption on

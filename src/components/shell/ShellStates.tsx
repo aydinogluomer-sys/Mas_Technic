@@ -10,7 +10,7 @@ import { Link } from "react-router-dom";
    `ErrorBoundary` card for a route crash. None of them belonged to the design
    language and none of them told the reader anything.
 
-   The grammar here is the site's own: a hairline frame, a mono status line,
+   The grammar here is the site’s own: a hairline frame, a mono status line,
    and — for loading — a datum sweep along a rule. Measurement, not a spinner.
    Under `prefers-reduced-motion` the sweep stops and the rule simply sits
    there; the status text carries the whole message, so nothing is lost.
@@ -60,7 +60,7 @@ export function ShellEmpty({
  *
  * `ShellEmpty` above renders its title as a `<p>` because it is a FRAGMENT: it
  * appears inside a page that has already published an `<h1>` from
- * `ShellPageHero`. Phase 07's correction F3 established that split, after an
+ * `ShellPageHero`. Phase 07’s correction F3 established that split, after an
  * earlier version used `ShellEmpty` as a whole not-found BODY and so shipped
  * three routes with no `<h1>` at all.
  *
@@ -70,7 +70,7 @@ export function ShellEmpty({
  * `<p>` has no `<h1>`. The title is an `<h1>` now. `role="alert"` stays on the
  * status label, so the failure is announced rather than merely drawn.
  *
- * `reason` is the shell's own mono status readout. An exception message or a
+ * `reason` is the shell’s own mono status readout. An exception message or a
  * stack trace is deliberately NOT offered to the reader; `componentDidCatch`
  * below logs those to the console, which is where they belong.
  */
@@ -108,7 +108,7 @@ export function ShellRouteError({
 }
 
 /* ── Route error boundary ─────────────────────────────────────────────────
-   Scoped to the routed subtree so one page's crash cannot take the header,
+   Scoped to the routed subtree so one page’s crash cannot take the header,
    the footer or the navigation down with it. Reset is keyed on the route by
    the caller (`resetKey`), so leaving a broken page is enough to recover —
    the reader never has to reload. */

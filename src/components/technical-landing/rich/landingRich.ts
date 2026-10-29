@@ -3,7 +3,7 @@ import { AA_RICH_QUERY } from "../aa-profile";
 import { setupSectionStage } from "../webgl/section-stage/host";
 
 /* ══════════════════════════════════════════════════════════════════════════
-   LANDING-RICH — the A-A layer's only JavaScript
+   LANDING-RICH — the A-A layer’s only JavaScript
 
    An async chunk, imported by `TechnicalLanding` only when `AA_RICH_QUERY`
    matches (≥1181 × ≥720, motion allowed), after the entry cover has handed
@@ -13,11 +13,11 @@ import { setupSectionStage } from "../webgl/section-stage/host";
 
    WHAT IT OWNS — and nothing else:
      · the hero scrub: `--cut` (section line descends) and `--dock` (the
-       drawing lands in the passport), plus the title block's depth DRO;
+       drawing lands in the passport), plus the title block’s depth DRO;
      · the instrument: sheet depth readout, the ground it sits on, the pulse
        when a band crosses the line;
-     · the hero's pointer sway (one plane, ±3° / ±2°, gone during the dock);
-     · the marquee's breathing with scroll velocity;
+     · the hero’s pointer sway (one plane, ±3° / ±2°, gone during the dock);
+     · the marquee’s breathing with scroll velocity;
      · the gates of the opt-in WebGL stage (`webgl/section-stage/host.ts`),
        which loads `three` in a chunk of its own only behind the flag.
 
@@ -31,7 +31,7 @@ import { setupSectionStage } from "../webgl/section-stage/host";
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 const ramp = (value: number, from: number, to: number) => clamp01((value - from) / (to - from));
 
-/* The act each band belongs to decides the instrument's ground
+/* The act each band belongs to decides the instrument’s ground
    (`landing-acts.css`): II and IV are paper, III is bronze graphite. */
 const PAPER_BANDS = ["tl-process", "tl-nexus", "tl-projects", "tl-faq-band", "tl-rfq"];
 const BRONZE_BANDS = ["tl-sectors", "tl-manifesto", "tl-quality", "tl-references"];
@@ -41,7 +41,7 @@ const CUT_FROM = 0.1;
 const CUT_TO = 0.65;
 const DOCK_FROM = 0.65;
 const DOCK_TO = 0.95;
-/** The example part's front-view height in the drawing, mm (passport ÖLÇÜLER). */
+/** The example part’s front-view height in the drawing, mm (passport ÖLÇÜLER). */
 const PART_HEIGHT_MM = 72;
 
 export type LandingRichHandle = () => void;
@@ -91,8 +91,8 @@ function setupHero(root: HTMLElement, local: Array<() => void>) {
   let lastDro = "";
   let dockProgress = 0;
 
-  /* Dock geometry: where the cut layer's drawing must go to sit exactly on
-     the passport's drawing. Measured with the dock at rest; both boxes live in
+  /* Dock geometry: where the cut layer’s drawing must go to sit exactly on
+     the passport’s drawing. Measured with the dock at rest; both boxes live in
      the sticky stage, so their relative position is constant while it holds. */
   const measureDock = () => {
     const previous = hero.style.getPropertyValue("--dock");
@@ -125,7 +125,7 @@ function setupHero(root: HTMLElement, local: Array<() => void>) {
       hero.toggleAttribute("data-docked", dockProgress >= 0.98);
       if (dro) {
         /* Zero-padded, unitless: the label cell names the quantity, and a
-           rendered "0.000 mm" would read as a tolerance (claims gate). */
+           rendered "0.000 mm" would read as a tolerance (claims gate). */
         const z = (PART_HEIGHT_MM * (1 - cutValue)).toFixed(3).padStart(7, "0");
         const text = `Z ${z}`;
         if (text !== lastDro) { dro.textContent = text; lastDro = text; }
@@ -135,7 +135,7 @@ function setupHero(root: HTMLElement, local: Array<() => void>) {
   local.push(() => trigger.kill());
   measureDock();
 
-  /* Pointer sway — the part's plane turns a few degrees toward the pointer,
+  /* Pointer sway — the part’s plane turns a few degrees toward the pointer,
      never during the dock (the dock is measured in an unrotated frame). */
   if (window.matchMedia("(pointer: fine)").matches) {
     const rotateY = gsap.quickTo(holder, "rotationY", { duration: 0.35, ease: "power2.out" });
@@ -162,7 +162,7 @@ function setupHero(root: HTMLElement, local: Array<() => void>) {
 /* ── THE INSTRUMENT ───────────────────────────────────────────────────────── */
 /** A band that reads something other than depth while it is under the line
     owns an override; overrides are keyed by band so one band clearing its
-    own never erases another's. The most recent owner wins. */
+    own never erases another’s. The most recent owner wins. */
 type Instrument = { setReading: (owner: string, text: string | null) => void };
 
 function setupInstrument(root: HTMLElement, local: Array<() => void>): Instrument {
@@ -206,8 +206,8 @@ function setupInstrument(root: HTMLElement, local: Array<() => void>): Instrumen
      0.1%-tall observation strip at 75% of the viewport. */
   let pulseTimer = 0;
   /* Over a band lead (`landing-acts.css`) the ground is the act the lead
-     has reached: it flips once the lead's midpoint has passed the middle of
-     the screen, together with the lead's text. A ScrollTrigger keeps that
+     has reached: it flips once the lead’s midpoint has passed the middle of
+     the screen, together with the lead’s text. A ScrollTrigger keeps that
      rule, not an observer: a lead is two screens tall, so a jump inside it
      (its end to its start) carries the midpoint from above the screen to
      below it without crossing any observed edge. A lead is observed after
@@ -320,7 +320,7 @@ function setupManifesto(root: HTMLElement, local: Array<() => void>, instrument:
   const setOpen = gsap.quickSetter(band, "--mp") as (value: number) => void;
   /* Closed until the hold begins, open by the middle of it; the second half
      of the hold is reading time. The band holds while its top is above the
-     header line and its bottom below the viewport's. */
+     header line and its bottom below the viewport’s. */
   const trigger = ScrollTrigger.create({
     trigger: band,
     start: () => `top ${window.innerHeight * 0.75}px`,
@@ -332,7 +332,7 @@ function setupManifesto(root: HTMLElement, local: Array<() => void>, instrument:
   local.push(() => { trigger.kill(); band.style.removeProperty("--mp"); });
 }
 
-/* ── 13 RFQ — the probe's rule reaches the drop zone ──────────────────────── */
+/* ── 13 RFQ — the probe’s rule reaches the drop zone ──────────────────────── */
 function setupRfq(root: HTMLElement, local: Array<() => void>) {
   const band = root.querySelector<HTMLElement>(".tl-rfq");
   if (!band) return;

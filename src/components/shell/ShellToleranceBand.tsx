@@ -6,7 +6,7 @@ import { ShellSpecTable } from "./ShellComposition";
 
    The ISO 2768 table the page publishes, made into an instrument: pick the
    nominal size range and the class, and the ± band is drawn to scale with
-   the page's own standard working range (`MINIMUM_TOLERANCE`) beside it on
+   the page’s own standard working range (`MINIMUM_TOLERANCE`) beside it on
    the same scale, their ratio read out. The table below marks the cell the
    instrument is showing; the table stays the full, accessible record.
 
@@ -63,7 +63,7 @@ function Drawing({ tolerance, standard, label }: { tolerance: number | null; sta
         <text className="shell-tol-note" x={CX} y={70} textAnchor="middle">Bu aralıkta bu sınıf tanımlı değil</text>
       )}
       <rect className="shell-tol-ref" x={CX - refWidth / 2} y={76} width={refWidth} height={20} />
-      {/* The standard's key sits under the axis, inside the drawing at every width. */}
+      {/* The standard’s key sits under the axis, inside the drawing at every width. */}
       <rect className="shell-tol-ref" x={CX - 92} y={146} width={8} height={8} />
       <text className="shell-tol-note" x={CX - 78} y={154}>{`= ±${format(standard)} mm standart`}</text>
       <path className="shell-tol-nominal" d={`M${CX} 22V104`} />

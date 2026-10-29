@@ -1,7 +1,7 @@
 /* The plate pictures of the service, capability and sector pages, with their
    640/960(/1600) ladders, the plate geometry `coverSizes` needs, and the 375
-   art direction. Shared by `ServiceDetail` (each page's own plate) and
-   `CategoryPage` (the plate of the category's first entry). */
+   art direction. Shared by `ServiceDetail` (each page’s own plate) and
+   `CategoryPage` (the plate of the category’s first entry). */
 import { responsive, type ResponsiveImage } from "@/components/BlurImage";
 import qualityControl from "@/assets/quality-control.webp";
 import qualityControl640 from "@/assets/quality-control-640.webp";
@@ -133,9 +133,9 @@ import industryMining960 from "@/assets/industry-mining-960.webp";
    `scripts/assets/make-derivatives.mjs`. `responsive()` keeps the source as the
    widest candidate, so a 900-wide source (`hero-cnc-tornalama`) never upscales.
 
-   PHASE 10-2b — `USER_INPUTS.md` §I (`FACILITY_PHOTOS: NONE`, `MACHINE_PHOTOS:
+   PHASE 10–2b — `USER_INPUTS.md` §I (`FACILITY_PHOTOS: NONE`, `MACHINE_PHOTOS:
    NONE`, `TEAM_PHOTOS: NONE`, "never falsify the facility"): no plate may show a
-   hall or legible staff as MAS's own. `cnc-workshop` (a wide empty machine hall,
+   hall or legible staff as MAS’s own. `cnc-workshop` (a wide empty machine hall,
    the fallback hero of every sector page) and `hero-makine-parkuru` (a hall with
    rows of machining centres and people, under a page titled "Makine Parkuru")
    are retired from this route; the sector fallback is `hero-seri-uretim` (rows
@@ -175,7 +175,7 @@ export const heroImageMap: Record<string, ResponsiveImage> = {
   "hero-tedarik-zinciri": responsive(1600, 896, heroTedarikZinciri, [heroTedarikZinciri640, 640], [heroTedarikZinciri960, 960]),
   "hero-operasyonel-verimlilik": responsive(1020, 574, heroOperasyonelVerimlilik, [heroOperasyonelVerimlilik640, 640], [heroOperasyonelVerimlilik960, 960]),
   "hero-seri-uretim": responsive(1600, 896, heroSeriUretim, [heroSeriUretim640, 640], [heroSeriUretim960, 960]),
-  /* Sector plates: the square sector photographs the landing's sector index
+  /* Sector plates: the square sector photographs the landing’s sector index
      already uses (1200×1200; hydraulic is the 750×750 crop with no 960). */
   "industry-defense": responsive(1200, 1200, industryDefense, [industryDefense640, 640], [industryDefense960, 960]),
   "industry-medical": responsive(1200, 1200, industryMedical, [industryMedical640, 640], [industryMedical960, 960]),
@@ -206,7 +206,7 @@ export const PLATE_FULL_WIDTHS = [
   [null, "min(calc(100vw - 68px), 1532px)"],
 ] as const;
 
-/* PHASE 10-2b — 375 ART DIRECTION. Cover-fitted by height, a 16:9 source
+/* PHASE 10–2b — 375 ART DIRECTION. Cover-fitted by height, a 16:9 source
    shows only its central 58% of width in the 331×318 plate box at 375 (x
    21–79%), 81% at 768, all of it from 1181 up. `object-position` moves that
    window without touching the picture; a subject that is off-centre is
@@ -214,7 +214,7 @@ export const PLATE_FULL_WIDTHS = [
    (`reports/10/asset-inventory.md` §5.2) found a MARGINAL crop that a shift
    actually fixes; the others are recorded, with the reason a shift cannot
    help, in `reports/10/art-direction.md`. Vertical position is left at 50%:
-   at 375 the box already shows the source's full height, so only the frame's
+   at 375 the box already shows the source’s full height, so only the frame’s
    own 200-of-318 window and the parallax decide what is seen. */
 export const PLATE_POSITION: Record<string, string> = {
   /* Caliper sits at x 55–95% of the 2400px source; 90% puts the window at
@@ -244,7 +244,7 @@ export const PLATE_POSITION: Record<string, string> = {
   "industry-mining": "50% 42%",
 };
 
-/** A page's plate: its own picture, else its family's shared fallback. */
+/** A page’s plate: its own picture, else its family’s shared fallback. */
 export function plateImageFor(
   heroImage: string | undefined,
   family: "hizmetler" | "kabiliyetler" | "endustriyel",

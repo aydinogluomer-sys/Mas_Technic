@@ -111,7 +111,7 @@ export function TechnicalHero() {
                   Yol, 72.000 ölçü çizgisinin alt okunun altından geçer. */}
               <path className="tl-dim--perp" d="M243 516H330L486 498" markerEnd="url(#tl-dot)" />
 
-              {/* Ra 0.4 µm — parçanın daraldığı alt hizada, kutudan sola nokta */}
+              {/* Ra 0.4 µm — parçanın daraldığı alt hizada, kutudan sola nokta */}
               <path className="tl-dim--finish" d="M764 501L716 478" markerEnd="url(#tl-dot)" />
 
               {/* A datumu — kutudan yukarı, datum yüzeyinde ok ile biter */}
@@ -124,17 +124,17 @@ export function TechnicalHero() {
               bilgileri BİRBİRİNE bağlayan bir zenginleştirmedir — işaretçisi
               olmayan kullanıcı hiçbir şey kaybetmez. */}
           {/* Every printed tolerance is the verified floor from
-              `src/content/claims.ts` (§D ±0.01 mm). The hero used to carry
+              `src/content/claims.ts` (§D ±0.01 mm). The hero used to carry
               ±0.005 in three places — twice the capability MAS TECHNIC has —
-              and a surface-finish value (`Ra 0.4 µm`) that `USER_INPUTS.md`
+              and a surface-finish value (`Ra 0.4 µm`) that `USER_INPUTS.md`
               never supplies at all. The third leader now names a datum
               feature: drawing vocabulary, asserting nothing about capability. */}
           <span className="tl-measure tl-measure-top" data-dim="bore">Ø 28.000 ±0.010</span>
           <span className="tl-measure tl-measure-left" data-dim="height"><b>72.000</b><b>±0.010</b></span>
-          <span className="tl-measure tl-measure-finish" data-dim="finish">Ra 0.4 µm</span>
+          <span className="tl-measure tl-measure-finish" data-dim="finish">Ra 0.4 µm</span>
 
           {/* Tolerans çerçeveleri: referansta hücrelere bölünmüş kutular */}
-          {/* U+2300 ⌀ IBM Plex Mono'da yok ve minik bir yedeğe düşüyordu;
+          {/* U+2300 ⌀ IBM Plex Mono’da yok ve minik bir yedeğe düşüyordu;
               U+00D8 Ø hem grotesk hem yedek yüzlerde tam cap yüksekliğinde. */}
           <span className="tl-fcf tl-fcf-top" data-dim="tol" aria-hidden="true"><i>Ø</i><b>0.010</b></span>
           <span className="tl-fcf tl-fcf-bottom" data-dim="perp" aria-hidden="true"><i>⊥</i><b>0.010</b><b>A</b></span>
@@ -176,7 +176,7 @@ export function TechnicalHero() {
 
       {/* THE TITLE BLOCK — under the A-A line, the strip a drawing sheet
           keeps at its foot. Desktop rich profile only (`display:none`
-          elsewhere). It repeats the passport's example framing, so it is
+          elsewhere). It repeats the passport’s example framing, so it is
           `aria-hidden`: a screen reader already has every value once. The
           depth cell is the section DRO, written by the rich layer; its
           resting text is the uncut part. */}
@@ -185,7 +185,7 @@ export function TechnicalHero() {
         <p><span>{t("ÖLÇEK")}</span><b>1:2</b></p>
         <p><span>{t("KESİT")}</span><b>A-A</b></p>
         <p><span>{t("DERİNLİK")}</span><b className="tl-hero-dro">Z 072.000</b></p>
-        <p><span>{t("MALZEME")}</span><b>{t("17-4 PH Paslanmaz Çelik")}</b></p>
+        <p><span>{t("MALZEME")}</span><b>{t("17–4 PH Paslanmaz Çelik")}</b></p>
         <p className="tl-hero-cue"><span>{t("KAYDIRIN")}</span><b>{t("KESİT İNER")} ↓</b></p>
       </div>
       </div>

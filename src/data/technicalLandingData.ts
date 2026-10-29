@@ -10,7 +10,7 @@ import {
 } from "@/content/claims";
 
 /* ══════════════════════════════════════════════════════════════════════════
-   THE LANDING'S FACTS NOW COME FROM ONE PLACE
+   THE LANDING’S FACTS NOW COME FROM ONE PLACE
 
    Every figure below that a buyer could act on is imported from
    `src/content/claims.ts`, which carries the `USER_INPUTS.md` field that
@@ -66,21 +66,21 @@ export const marqueeItems = [
  * specific part, with a tolerance the company cannot hold and an inspection
  * report number for a report that does not exist — under a caption admitting
  * the part was only illustrative. Nothing about the pictured part is verified,
- * so the panel now explains the drawing's own vocabulary, which is what the
+ * so the panel now explains the drawing’s own vocabulary, which is what the
  * hero is really about (`PRIMARY_CREATIVE_THESIS:
  * MEASUREMENT_IS_THE_INTERACTION_MODEL`). Every value here is printed on the
  * drawing beside it, so the panel cannot be wrong about anything.
  */
-/* The hero's part card reads an EXAMPLE drawing (it is captioned so). Every
-   value is drawing vocabulary for that example: the tolerance is the site's
-   verified floor (`src/content/claims.ts` §D ±0.01 mm), and the drawing number
+/* The hero’s part card reads an EXAMPLE drawing (it is captioned so). Every
+   value is drawing vocabulary for that example: the tolerance is the site’s
+   verified floor (`src/content/claims.ts` §D ±0.01 mm), and the drawing number
    is explicitly an example code, never a report number (`claims-gate` blocks
    `MT-20xx-nnnn`, the fabricated-record shape). */
 export const heroPartFacts = [
-  ["ÖLÇÜLER", "120.00 × 72.00 × 68.00 mm"],
-  ["TOLERANS", "±0.010 mm"],
-  ["YÜZEY", "Ra 0.4 µm"],
-  ["MALZEME", "17-4 PH Paslanmaz Çelik"],
+  ["ÖLÇÜLER", "120.00 × 72.00 × 68.00 mm"],
+  ["TOLERANS", "±0.010 mm"],
+  ["YÜZEY", "Ra 0.4 µm"],
+  ["MALZEME", "17–4 PH Paslanmaz Çelik"],
   ["ÇİZİM NO", "MT-ÖRNEK-01"],
 ] as const;
 
@@ -112,7 +112,7 @@ export const nexusKpis = [
   { value: "SEVKİYAT", label: "TESLİMAT PLANI", icon: "chart" },
 ] as const;
 
-/** Identifying fields are masked; the status vocabulary is the portal's real one. */
+/** Identifying fields are masked; the status vocabulary is the portal’s real one. */
 export const nexusOrders = [
   ["MT-••••-••12", "Braket", "Alüminyum", "••", "••.••.••••", "ÜRETİMDE"],
   ["MT-••••-••11", "Valf Gövdesi", "Paslanmaz Çelik", "••", "••.••.••••", "ÜRETİMDE"],
@@ -166,7 +166,7 @@ export const rfqSteps = [
 ] as const;
 
 /**
- * The drawing footer's four columns.
+ * The drawing footer’s four columns.
  *
  * TWO MIS-TARGETED ENTRIES WERE CORRECTED HERE (Phase 03, task 9 / B14).
  * `["Vizyon & Misyon", "/hakkimizda"]` and `["Kariyer", "/iletisim"]` both

@@ -21,7 +21,7 @@ import { ShellBand } from "./ShellBand";
 /* ── Inner-page hero ──────────────────────────────────────────────────────
    RELATED TO THE LANDING HERO, NOT A COPY OF IT.
 
-   The landing hero is the site's climax: 4/6/2, a photographed part on a
+   The landing hero is the site’s climax: 4/6/2, a photographed part on a
    granite plate, dimension lines, a part passport, ~460px minimum height and a
    scroll choreography. Repeating that on `/kvkk` would flatten the whole
    hierarchy — `mas-design-language`: "not every band is a climax".
@@ -46,7 +46,7 @@ export function ShellPageHero({
   no?: string;
   label?: string;
   /**
-   * The trail, ABOVE the title and inside the hero's own flow (Phase 07).
+   * The trail, ABOVE the title and inside the hero’s own flow (Phase 07).
    *
    * Every deep page needs it, and the three that had one each put it
    * somewhere different: `CategoryPage` above the hero in a
@@ -88,7 +88,7 @@ export function ShellPageHero({
 }
 
 /* ── Technical metadata row ───────────────────────────────────────────────
-   The site's one way of stating measured facts: mono label above, value below,
+   The site’s one way of stating measured facts: mono label above, value below,
    separated by hairlines, never inside a card. */
 export function ShellMetaRow({
   items,
@@ -159,7 +159,7 @@ export function ShellEvidence({
 }
 
 /* ── Measured divider ─────────────────────────────────────────────────────
-   A rule with a datum tick and an optional reading — the shell's only
+   A rule with a datum tick and an optional reading — the shell’s only
    horizontal separator. */
 export function ShellDivider({ reading }: { reading?: string }) {
   return (

@@ -12,7 +12,7 @@ import {
 } from "three";
 
 /* ══════════════════════════════════════════════════════════════════════════
-   THE EXAMPLE PART — the passport's ÖRNEK PARÇA, built from its own numbers
+   THE EXAMPLE PART — the passport’s ÖRNEK PARÇA, built from its own numbers
 
    120 × 72 front face, 68 deep, a Ø28 through-bore and four Ø6 holes: the
    dimensions the passport already prints (ÖLÇÜLER, Ø 28.000) and the front

@@ -124,7 +124,7 @@
   align-self: start;
   padding-top: var(--tl-s6);
 }
-.shell-root .shell-hero-foot .shell-lede { margin-top: 0; max-width: 52ch; font-size: clamp(16px, 1.15vw, 19px); }
+.shell-root .shell-hero-foot .shell-lede { margin-top: 0; max-width: 52ch; font-size: var(--tl-type-large); }
 .shell-root .shell-hero-meta {
   grid-column: 8 / -1;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -198,7 +198,7 @@
   background: currentColor;
   opacity: .6;
 }
-.shell-root .shell-title-block > p { font-size: clamp(15px, 1.05vw, 17px); max-width: 58ch; }
+.shell-root .shell-title-block > p { font-size: var(--tl-type-body); max-width: 58ch; }
 
 /* Legibility floor. Awwwards scores usability; 7–9px mono labels were the
    single largest readability loss on the sheet. Nothing informational drops
@@ -368,7 +368,7 @@
   .nf-stage { min-height: 0; gap: var(--tl-s6); padding-top: var(--tl-s5); }
   .nf-top { flex-direction: column; gap: var(--tl-s3); }
   .nf-code { font-size: 33vw; }
-  .nf-hole-dim b { font-size: 9px; letter-spacing: .1em; }
+  .nf-hole-dim b { font-size: 10px; letter-spacing: .1em; }
 }
 
 /* ── P5 · FOOTER — THE CLOSING SCENE ──────────────────────────────────────
@@ -476,7 +476,7 @@
   line-height: .92;
   letter-spacing: -.035em;
 }
-.shell-root .tl-hero-copy > p { font-size: clamp(16px, 1.2vw, 19px); }
+.shell-root .tl-hero-copy > p { font-size: var(--tl-type-large); }
 @media (max-width: 767px) {
   .shell-root .tl-hero-copy h1 { width: auto; max-width: none; font-size: clamp(38px, 11vw, 52px); }
 }
@@ -484,7 +484,7 @@
 /* Process runs: more air per step, titles at reading size. */
 .shell-root .shell-run > li { padding-block: var(--tl-s6); gap: var(--tl-s3); }
 .shell-root .shell-run-no { font-size: 11px; }
-.shell-root .shell-run-title { font-size: clamp(16px, 1.2vw, 19px); letter-spacing: -.01em; }
+.shell-root .shell-run-title { font-size: var(--tl-type-large); letter-spacing: -.01em; }
 
 /* ── P7b · LANDING READING SIZES (second pass) ────────────────────────────
    The middle of the sheet was still set for a drawing viewed at 50%: 9px
@@ -508,7 +508,7 @@
    the cap height; at line-height .9 the İ of one line struck the Ş of the
    line above. One full line of leading keeps the block tight and legible. */
 .shell-root .tl-manifesto h2 { line-height: 1; letter-spacing: -.04em; }
-.shell-root .tl-manifesto p { font-size: clamp(16px, 1.2vw, 19px); }
+.shell-root .tl-manifesto p { font-size: var(--tl-type-large); }
 
 /* 10 — quality file: titles and captions at reading size. */
 .shell-root .tl-cert h3 { font-size: 14px; letter-spacing: .02em; }

@@ -4,21 +4,21 @@ import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
 import "@/styles/band-lead.css";
 
 /* ══════════════════════════════════════════════════════════════════════════
-   BAND LEAD — a band's own heading, read across the screen while the band's
-   ground arrives (`src/styles/band-lead.css`; the footer's lead is on every
+   BAND LEAD — a band’s own heading, read across the screen while the band’s
+   ground arrives (`src/styles/band-lead.css`; the footer’s lead is on every
    page that has the site footer)
 
    The landing reads in four acts. The band that opens an act does not get a
    separate interstitial in front of it (those were sheets outside the
    fourteen); it grows: its heading becomes two maxi lines, set wider than
-   the screen, with a long gap between them, and the band's top runs through
+   the screen, with a long gap between them, and the band’s top runs through
    the warm ramp from the act behind it to its own.
 
-   It is the band's real heading — the same `h2` (or, in the footer, the same
+   It is the band’s real heading — the same `h2` (or, in the footer, the same
    closing statement) a reader and a screen reader met before — so the
    document outline and the copy do not change.
 
-   `travel` (the footer's lead only): the lines do not glide off the screen;
+   `travel` (the footer’s lead only): the lines do not glide off the screen;
    they touch, are carried, fit and seat in the conversion row
    (`lead-travel.ts`). Where that cannot run — reduced motion, no
    `ViewTimeline` — they are placed in the same seat with no motion. Either
@@ -39,7 +39,7 @@ export function BandLead({
   as: Title = "h2",
   travel = false,
 }: {
-  /** The id the band's `aria-labelledby` points at. */
+  /** The id the band’s `aria-labelledby` points at. */
   id?: string;
   ramp: LeadRamp;
   /** Turkish keys of the two parts; the second is set in italic. */

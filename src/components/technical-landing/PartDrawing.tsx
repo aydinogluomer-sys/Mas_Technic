@@ -1,5 +1,5 @@
 /**
- * The example part's orthographic sheet — FRONT VIEW (left) and RIGHT VIEW
+ * The example part’s orthographic sheet — FRONT VIEW (left) and RIGHT VIEW
  * (right), third angle, 1:2 — drawn once and used twice:
  *
  *   `tl-pp`  inside the hero passport, where the four groups are the

@@ -53,12 +53,12 @@ import { PLATE_FULL_WIDTHS, PLATE_IMAGE_HEIGHT, PLATE_POSITION, plateImageFor } 
    (`ShellPlate`). No caption length at any viewport can be clipped by a frame
    that contains no caption. The `<h1>` is a plain, always-visible heading with
    no reveal at all: a page title must not depend on an IntersectionObserver,
-   which is I4's real lesson. `e2e/landing/motion-grammar.spec.ts` asserts the
-   heading's opacity is monotonic non-decreasing across scroll; a constant 1
+   which is I4’s real lesson. `e2e/landing/motion-grammar.spec.ts` asserts the
+   heading’s opacity is monotonic non-decreasing across scroll; a constant 1
    satisfies it by construction rather than by timing.
 
-   The plate's motion is CSS (`shell-moments.css`): the reveal and the
-   family signature run on the plate's own view timeline. The framer scale
+   The plate’s motion is CSS (`shell-moments.css`): the reveal and the
+   family signature run on the plate’s own view timeline. The framer scale
    settle and the ±60px scroll parallax were removed — a scroll listener and
    a per-frame transform on every detail page, for a drift the signature
    already gives the plate.
@@ -69,8 +69,8 @@ import { PLATE_FULL_WIDTHS, PLATE_IMAGE_HEIGHT, PLATE_POSITION, plateImageFor } 
    feature titles and the sidebar labels. Phase 04 measured the chip at
    4.025:1 against its true composited ancestor `rgb(249,248,245)`. None of
    that chrome exists any more. Every text run on this page now resolves from
-   the shell's ink ladder against the graphite ground, which is where the
-   ladder's steps were chosen and measured. Ratios are reported from rendered
+   the shell’s ink ladder against the graphite ground, which is where the
+   ladder’s steps were chosen and measured. Ratios are reported from rendered
    pixels in the phase report, not asserted here.
 
    ── THE GHOST VIDEO IS GONE ──────────────────────────────────────────────
@@ -83,7 +83,7 @@ import { PLATE_FULL_WIDTHS, PLATE_IMAGE_HEIGHT, PLATE_POSITION, plateImageFor } 
    The same bands, framed as the question a sector visitor is actually asking.
    Section titles change ("Bu sektörde ne üretiyoruz", "Sektör kabiliyet
    kaydı", "Sektör akışı"), and the closing index adds the SERVICE families
-   the sector's parts are produced with — so a sector page ends in capability
+   the sector’s parts are produced with — so a sector page ends in capability
    evidence and a route into it, rather than in more sector links.
    ══════════════════════════════════════════════════════════════════════════ */
 
@@ -213,7 +213,7 @@ export const ServiceDetail = () => {
     && category.links.some((link) => link.path === `/${page.category}/${page.slug}`));
   const serviceFamilies = categoryPages.filter((category) => category.prefix === "hizmetler");
   /* The page prints its whole specification sheet, minus every class §0/§D
-     withholds (`isWithheldSpec`): the decision is the ledger's, not the view's. */
+     withholds (`isWithheldSpec`): the decision is the ledger’s, not the view’s. */
   const specs = (page.technicalSpecs ?? []).filter((spec) => !isWithheldSpec(spec));
   const materialRows = page.materials ?? [];
   /* The work envelopes this page publishes in its own spec rows (M03/M08). */
@@ -251,7 +251,6 @@ export const ServiceDetail = () => {
             ]}
           />
         }
-        eyebrow={page.categoryLabel}
         title={page.title}
         lede={page.description}
         meta={specs.slice(0, 4).map((spec) => ({
@@ -273,14 +272,14 @@ export const ServiceDetail = () => {
             caption={page.categoryLabel}
             signature={family.signature}
             media={
-              /* PHASE 10-3 — `alt=""`, not `alt={page.title}`. The plate sits
+              /* PHASE 10–3 — `alt=""`, not `alt={page.title}`. The plate sits
                  directly under the `<h1>` that carries `page.title`, and the
                  figcaption prints it a second time in the plate designation;
                  a third reading of the same words was the "title, twice"
-                 failure. What the picture shows is the page's own subject
+                 failure. What the picture shows is the page’s own subject
                  (the milling spindle under "CNC Frezeleme", the caliper under
-                 "Tolerans ve Hassasiyet", the sector's own part under each
-                 sector) — decorative under the Phase 10-3 rule either way.
+                 "Tolerans ve Hassasiyet", the sector’s own part under each
+                 sector) — decorative under the Phase 10–3 rule either way.
                  `reports/10/alt-text.md` lists all 48 routes. */
               <img
                 src={heroImage.src}
@@ -332,8 +331,8 @@ export const ServiceDetail = () => {
                     : "Hizmetin kapsadığı kabiliyetler ve çalışma aralıkları."
                 }
               />
-              {/* M07: a sector's capability lines are the register of what
-                  that sector asks, each one addable to the quote's note. */}
+              {/* M07: a sector’s capability lines are the register of what
+                  that sector asks, each one addable to the quote’s note. */}
               {page.features && page.features.length > 0 && (isSector ? (
                 <ShellRegister sector={page.title} items={page.features.map(splitFeature)} />
               ) : (
@@ -400,11 +399,11 @@ export const ServiceDetail = () => {
               standfirst="Bu sayfada sık kullanılan malzemeler. Ailenin tamamı malzeme kaydındadır."
             />
           </div>
-          {/* R3-1's SURFACE, AND THE TRACK IS THE FIX — PHASE 08 CORRECTION #5.
+          {/* R3–1’s SURFACE, AND THE TRACK IS THE FIX — PHASE 08 CORRECTION #5.
 
               `.shell-stack` is `display: grid` with an IMPLICIT column, so the
-              track is `auto` and its automatic minimum is the widest item's
-              min-content. `figure.shell-table`'s min-content is the table's —
+              track is `auto` and its automatic minimum is the widest item’s
+              min-content. `figure.shell-table`'s min-content is the table’s —
               unbreakable material codes and property strings — so the figure
               grew PAST the wrapper it was given. `.shell-table-scroll`'s
               `overflow-x: auto` then had nothing to do (its box was already as
@@ -426,12 +425,12 @@ export const ServiceDetail = () => {
               295.078. After: 278 / 333 / 348, scroll region live, tabindex 0.
 
               WHY NOT `.shell-stack > * { min-width: 0 }` IN shell.css, which
-              C4's comment proposed and which I measured as SAFE (375 records:
+              C4’s comment proposed and which I measured as SAFE (375 records:
               it moved geometry only inside the defective figures, and nothing
               at all at 768/844/1280/1440 or on any golden surface)? Because
               `e2e/qa-p08-scroll-region-reach.spec.ts`'s live control restores
               the pre-C4 `shell-stack` markup on `/cerez-politikasi` and
-              REQUIRES the guard to go red on it. Fixing the class makes R2-1
+              REQUIRES the guard to go red on it. Fixing the class makes R2–1
               impossible to express, the control goes green, and the guard
               fails — measured: `containerClientWidth` 276 against
               `scrollWidth` 584, `forcedScrollLeft` 308, `tabindex="0"`, zero
@@ -529,7 +528,7 @@ export const ServiceDetail = () => {
             }
           />
         </div>
-        {/* The family's sheets around this one (M01): the order and numbers
+        {/* The family’s sheets around this one (M01): the order and numbers
             the route curtain and the header print. */}
         <div className="shell-span-full">
           <ShellSheetSet />

@@ -46,7 +46,7 @@ import { CMM_COVERAGE, MINIMUM_TOLERANCE, QUOTE_RESPONSE_TIME } from "@/content/
    corpus grows past a screen, `/sss` is the pattern.
 
    ── THE INDEX IS A REGISTER, NOT A CARD GRID ─────────────────────────────
-   Each row carries the profile's own material and tolerance, so two profiles
+   Each row carries the profile’s own material and tolerance, so two profiles
    can be compared without opening both (`docs/lean/17` §6.3).
    ══════════════════════════════════════════════════════════════════════════ */
 

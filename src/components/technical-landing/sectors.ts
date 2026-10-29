@@ -38,7 +38,7 @@ import mining640 from "@/assets/industry-mining-640.webp";
 import mining960 from "@/assets/industry-mining-960.webp";
 import { responsive, type ResponsiveImage } from "@/components/BlurImage";
 
-/* ROUND 2 — every sector, not four. The list is the Endüstriyel family's own
+/* ROUND 2 — every sector, not four. The list is the Endüstriyel family’s own
    sector routes (`src/components/navigation/ia.ts`), minus the "Üretim
    Çözümleri" group, which lists production modes rather than industries.
    Every sector has its own photograph (1200×1200, one aspect for the whole
@@ -51,7 +51,7 @@ import { responsive, type ResponsiveImage } from "@/components/BlurImage";
    (`SectorIndex.tsx`). Each photograph now carries a 640/960 ladder
    (`scripts/assets/make-derivatives.mjs`); neither reader shows one larger
    than ~400 CSS px, so the 1200 source is only ever a 3× candidate.
-   `industry-hydraulic` is the 10-2b `crop=750:750:180:450` and has no 960. */
+   `industry-hydraulic` is the 10–2b `crop=750:750:180:450` and has no 960. */
 export type Sector = { title: string; href: string; image?: ResponsiveImage };
 
 export const sectors: Sector[] = [

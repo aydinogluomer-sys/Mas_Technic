@@ -8,7 +8,7 @@ import { Z } from "@/styles/z-index";
    THE BOOKING DIALOG — Google Calendar appointment page, embedded
 
    Availability, the Meet link and the reminder e-mails all belong to Google
-   Calendar; this site owns only the frame. Two URLs, both from the owner's
+   Calendar; this site owns only the frame. Two URLs, both from the owner’s
    appointment schedule:
 
      BOOKING_EMBED_URL  the resolved schedule URL with `?gv=true`, the form

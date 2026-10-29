@@ -1,7 +1,7 @@
 import { companyLinks, navigationItems, resourceLinks } from "@/components/navigation/ia";
 
 /* ══════════════════════════════════════════════════════════════════════════
-   THE FOOTER'S FOUR COLUMNS — DERIVED, NEVER HAND-MAINTAINED
+   THE FOOTER’S FOUR COLUMNS — DERIVED, NEVER HAND-MAINTAINED
 
    Before Phase 04 the site shipped THREE footers with THREE link sets:
 
@@ -22,11 +22,11 @@ import { companyLinks, navigationItems, resourceLinks } from "@/components/navig
    WHY FOUR COLUMNS AND NOT FIVE
    -----------------------------
    `.tl-footer nav` occupies master columns 5–12 and each column spans two of
-   them (`src/styles/technical-landing.css`). Four columns is the master grid's
+   them (`src/styles/technical-landing.css`). Four columns is the master grid’s
    answer, not a layout preference; a fifth would put every interior boundary
    off-axis and `scripts/grid-axis-probe.mjs` would fail.
 
-   LINK PARITY — WHAT HAPPENED TO THE LANDING FOOTER'S OWN ENTRIES
+   LINK PARITY — WHAT HAPPENED TO THE LANDING FOOTER’S OWN ENTRIES
    ---------------------------------------------------------------
    `footerColumns` hand-picked four DETAIL pages (`/hizmetler/cnc-frezeleme`,
    `/kabiliyetler/tolerans-hassasiyet`, `/kabiliyetler/yuzey-islemleri-
@@ -35,10 +35,10 @@ import { companyLinks, navigationItems, resourceLinks } from "@/components/navig
 
      · all four detail pages are published in the global menu, under the
        category page that is now in the footer one line above them;
-     · both anchors are landing SECTIONS and are published in the menu's
+     · both anchors are landing SECTIONS and are published in the menu’s
        section rail (`landingSections` in `ia.ts`);
-     · `/teklif-al` and `/iletisim` are the footer's conversion row;
-     · the legal three are the title block's legal run.
+     · `/teklif-al` and `/iletisim` are the footer’s conversion row;
+     · the legal three are the title block’s legal run.
 
    The footer stops publishing an arbitrary subset of detail pages and starts
    publishing the complete category-level map instead.
@@ -70,7 +70,7 @@ import { companyLinks, navigationItems, resourceLinks } from "@/components/navig
 
      HİZMETLER      5   the five `Hizmetler` categories
      KABİLİYETLER   6   the five `Kabiliyetler` categories + the reference
-                        index that carries the family's own name
+                        index that carries the family’s own name
      ENDÜSTRİYEL    5   the five `Endüstriyel` categories
      KURUMSAL       6   the two company links + the four remaining reference
                         surfaces
@@ -96,7 +96,7 @@ import { companyLinks, navigationItems, resourceLinks } from "@/components/navig
      1180   tallest(row 1) + tallest(row 2), so it is 12 rows here against 6
             at 1280, which is exactly why the 768 goldens moved by one pitch
             when 1280/1440 moved by two.
-     1181   `grid-template-rows: 150px` — the single row this file's
+     1181   `grid-template-rows: 150px` — the single row this file’s
      1440   arithmetic assumes. Band 297 px; ratio 0.2515 at 1181, 0.2320 at
             1280, 0.2063 at 1440.
 
@@ -105,11 +105,11 @@ import { companyLinks, navigationItems, resourceLinks } from "@/components/navig
    subgrid of the master tracks. Round 2 put this boundary at 1024; measured,
    1024 is `150px 150px`, identical to 768. It is 1181.
 
-   WHAT MOVED, AND WHY IT IS THE FOOTER'S DECISION AND NOT THE IA'S
+   WHAT MOVED, AND WHY IT IS THE FOOTER’S DECISION AND NOT THE IA’S
    ----------------------------------------------------------------
    `ia.ts` is untouched. `resourceLinks` is also read by
-   `NavDirectory.tsx:47-53`, which prints `resourceLinks.length` as the
-   fullscreen menu's zero-padded KAYNAKLAR index, and by `NotFound.tsx:150,164`,
+   `NavDirectory.tsx:47–53`, which prints `resourceLinks.length` as the
+   fullscreen menu’s zero-padded KAYNAKLAR index, and by `NotFound.tsx:150,164`,
    whose directory is `navigationItems.length + resourceLinks.length` entries.
    Dropping an entry there to save a footer row would silently edit the menu
    and the 404. So what changed is how these four columns COMPOSE the IA, not
@@ -121,17 +121,17 @@ import { companyLinks, navigationItems, resourceLinks } from "@/components/navig
    See `FAMILY_RESOURCES`.
 
      · `/kabiliyet-profilleri` -> KABİLİYETLER. It is the index over
-       `src/content/caseStudies.ts` and carries the family's own name — the
+       `src/content/caseStudies.ts` and carries the family’s own name — the
        same name landing band 07 carries. A reference surface filed under the
-       family column it continues reads as that family's evidence; filed under
+       family column it continues reads as that family’s evidence; filed under
        KURUMSAL it read as company boilerplate, which it is not.
      · `/kalite-dosyasi` STAYS in KURUMSAL, with the other reference surfaces.
        It is not a machining service and does not belong in a column of
        `Hizmetler` categories.
      · `Ana Sayfa` LEAVES the footer column. It was the third home affordance
-       on every page — the fixed header's brand link (`Header.tsx:489`) and the
-       fullscreen menu's (`Header.tsx:552`) are the other two, both present at
-       every width. The menu's own KURUMSAL column (`NavDirectory.tsx:68`) has
+       on every page — the fixed header’s brand link (`Header.tsx:489`) and the
+       fullscreen menu’s (`Header.tsx:552`) are the other two, both present at
+       every width. The menu’s own KURUMSAL column (`NavDirectory.tsx:68`) has
        never listed it: it renders `companyLinks` and nothing else, so the
        footer is now the same statement the menu already makes. `homeLink`
        stays in `ia.ts` and in `navigationTargets()`, so reachability is
@@ -163,10 +163,10 @@ const FAMILY_COLUMNS = ["Hizmetler", "Kabiliyetler", "Endüstriyel"] as const;
  * trigger makes this look harmless. It reported "rename `Kabiliyetler` in
  * `ia.ts` and the link appears zero times". Run it: the link still appears
  * exactly once. `footerGroups` passed `family("Kabiliyetler")` as a STRING
- * LITERAL of this file's own, so the map was looked up with THIS file's
+ * LITERAL of this file’s own, so the map was looked up with THIS file’s
  * spelling and an `ia.ts` rename never reached it — all it did was empty the
  * column of its five categories. What actually zeroed the link was the NEXT
- * edit: updating this map's key to follow that rename, which is exactly what a
+ * edit: updating this map’s key to follow that rename, which is exactly what a
  * careful person does while chasing a rename through the codebase. Measured,
  * old code against new, over the three cases:
  *
@@ -190,7 +190,7 @@ const FAMILY_RESOURCES: Record<string, string> = {
 
 /**
  * The family column that adopts `path`, or `undefined` if none does — because
- * the path is not mapped, because the mapped family is not one of this file's
+ * the path is not mapped, because the mapped family is not one of this file’s
  * columns, or because `ia.ts` no longer publishes that label.
  */
 const adoptingColumn = (path: string): string | undefined => {

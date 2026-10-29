@@ -3,7 +3,7 @@
 
    WHY THIS FILE EXISTS
    --------------------
-   Before Phase 06 a claim like "AS9100D" or "±0.005 mm" was a string literal
+   Before Phase 06 a claim like "AS9100D" or "±0.005 mm" was a string literal
    copied into fourteen different files. There was no place to ask "is this
    true?" and no place at all to ask the second, harder question:
    "is this PUBLISHABLE?".
@@ -49,7 +49,7 @@
      undefined. A runtime edge from the data layer to the validator therefore
      takes down spec COLLECTION for the whole `critical-1280` project:
      `TypeError: Cannot read properties of undefined (reading
-     'VITE_SUPABASE_URL')`. Measured, not predicted.
+     “VITE_SUPABASE_URL”)`. Measured, not predicted.
 
    There is no runtime path from `servicePages.ts` to that constant which does
    not load `env.ts`. So the list is restated ONCE, here, and PINNED to the
@@ -79,7 +79,7 @@
    join them back into `"STEP, … ve 3MF"` and compare it. The binding has to
    be made on the VALUES, and the third instrument makes it:
    `scripts/claims-gate.mjs` imports this file — which it can, precisely
-   because the only import here is an `import type` that Node's type stripping
+   because the only import here is an `import type` that Node’s type stripping
    erases — reads `CAD_UPLOAD_FORMATS` and `CAD_UPLOAD_EXTENSIONS` as values,
    and compares them to the canonical rendering of `CAD_ACCEPTED_EXTENSIONS`.
 
@@ -88,7 +88,7 @@
    is decided, and `cadUpload.ts` is still where the list is TRUE.
    ------------------------------------------------------------------------ */
 // This module is also loaded by the Node test runtime, which does not see the
-// app tsconfig's `types`; the reference keeps `import.meta.env` typed there.
+// app tsconfig’s `types`; the reference keeps `import.meta.env` typed there.
 // eslint-disable-next-line @typescript-eslint/triple-slash-reference
 /// <reference path="../vite-env.d.ts" />
 import type { CAD_ACCEPTED_EXTENSIONS } from "@/utils/cadFiles";
@@ -165,7 +165,7 @@ export type Certification = { code: string; name: string };
  * The complete set of certifications MAS TECHNIC may name publicly.
  *
  * AS9100D and IATF 16949 were removed site-wide in Phase 06: `USER_INPUTS.md`
- * §C records both as `NONE`. ISO 13485, NADCAP and NIST 800-171 appear nowhere
+ * §C records both as `NONE`. ISO 13485, NADCAP and NIST 800–171 appear nowhere
  * in `USER_INPUTS.md` at all and were pure invention, as were the certifying
  * bodies (TÜV SÜD / SGS / Bureau Veritas) once printed next to them.
  */
@@ -196,38 +196,38 @@ export const CERTIFYING_BODIES = withhold({
 /* ── §D — capability figures ────────────────────────────────────────────── */
 
 /**
- * The tightest tolerance the site may print. `±0.005 mm` appeared in ~50 places
+ * The tightest tolerance the site may print. `±0.005 mm` appeared in ~50 places
  * and claimed twice the verified capability.
  */
 export const MINIMUM_TOLERANCE = publish({
-  value: "±0.01 mm",
+  value: "±0.01 mm",
   visibility: "PUBLIC_CORE",
   source:
-    "USER_INPUTS.md §D — MINIMUM_TOLERANCE_INTERNAL: ±0.01 mm, " +
+    "USER_INPUTS.md §D — MINIMUM_TOLERANCE_INTERNAL: ±0.01 mm, " +
     "MINIMUM_TOLERANCE_VISIBILITY: PUBLIC_IF_VERIFIED_AND_STRATEGIC",
 });
 
 /** Compact form for tables and inline copy. */
 export const MINIMUM_TOLERANCE_COMPACT = publish({
-  value: "±0.01mm",
+  value: "±0.01 mm",
   visibility: "PUBLIC_CORE",
-  source: "USER_INPUTS.md §D — MINIMUM_TOLERANCE_INTERNAL: ±0.01 mm",
+  source: "USER_INPUTS.md §D — MINIMUM_TOLERANCE_INTERNAL: ±0.01 mm",
 });
 
 /** Quote turnaround. The site promised 48 h; the verified SLA is wider. */
 export const QUOTE_RESPONSE_TIME = publish({
-  value: "1-3 iş günü",
+  value: "1–3 iş günü",
   visibility: "PUBLIC_CORE",
   source:
-    "USER_INPUTS.md §D QUOTE_RESPONSE_TIME_INTERNAL: 1-3 Days; " +
-    "§J QUOTE_SLA: 1-3 Days",
+    "USER_INPUTS.md §D QUOTE_RESPONSE_TIME_INTERNAL: 1–3 Days; " +
+    "§J QUOTE_SLA: 1–3 Days",
 });
 
 /** Uppercase display form for the proof strip. */
 export const QUOTE_RESPONSE_TIME_DISPLAY = publish({
-  value: "1-3 İŞ GÜNÜ",
+  value: "1–3 İŞ GÜNÜ",
   visibility: "PUBLIC_CORE",
-  source: "USER_INPUTS.md §D QUOTE_RESPONSE_TIME_INTERNAL: 1-3 Days",
+  source: "USER_INPUTS.md §D QUOTE_RESPONSE_TIME_INTERNAL: 1–3 Days",
 });
 
 /* ── PRODUCTION LEAD TIME — the fact directly above is not this one ────────
@@ -240,12 +240,12 @@ export const QUOTE_RESPONSE_TIME_DISPLAY = publish({
    How long MAKING THE PART takes is a different fact, and no field anywhere in
    `USER_INPUTS.md` supplies it. §D lists tolerance, quote response, material
    count, CMM coverage, on-time delivery and the four scale figures — there is
-   no lead-time, turnaround, termin or delivery-window entry, and §J's
-   `QUOTE_SLA` is explicitly the quote's clock, not the job's.
+   no lead-time, turnaround, termin or delivery-window entry, and §J’s
+   `QUOTE_SLA` is explicitly the quote’s clock, not the job’s.
 
    The two were being conflated across the tree: `servicePages.ts` published
-   `3-5 iş günü`, `7-15 iş günü`, `24 saat`, `24-72 saat`, `2-3 hafta` and
-   `4-8 hafta` as delivery commitments on eleven pages, and `chatFaqData.ts`
+   `3–5 iş günü`, `7–15 iş günü`, `24 saat`, `24–72 saat`, `2–3 hafta` and
+   `4–8 hafta` as delivery commitments on eleven pages, and `chatFaqData.ts`
    stated two of them to a visitor as company policy. None had an authority.
    `ON_TIME_DELIVERY` below is the closest §D gets, and it is WITHHELD — a site
    that may not print its delivery-performance rate cannot print the delivery
@@ -258,7 +258,7 @@ export const PRODUCTION_LEAD_TIME = withhold({
   visibility: "REMOVE_IF_UNVERIFIED",
   source:
     "USER_INPUTS.md §D — no lead-time / turnaround / termin field exists; " +
-    "§J QUOTE_SLA: 1-3 Days is the quote's clock, not the part's",
+    "§J QUOTE_SLA: 1–3 Days is the quote’s clock, not the part’s",
   reason:
     "A production or delivery window is a commitment, and §D authorises " +
     "capability figures rather than commitments. The mechanism is publishable; " +
@@ -278,7 +278,7 @@ export const LEAD_TIME_STATEMENT = publish({
     "Termin; malzeme tedariki, operasyon sayısı ve kapasite planı incelendikten sonra teklifle birlikte verilir.",
   visibility: "PUBLIC_SUPPORTING",
   source:
-    "USER_INPUTS.md §J QUOTE_SLA: 1-3 Days — the quote is where the termin is " +
+    "USER_INPUTS.md §J QUOTE_SLA: 1–3 Days — the quote is where the termin is " +
     "stated; §D supplies no field that would let the site state it earlier",
 });
 
@@ -286,7 +286,7 @@ export const LEAD_TIME_STATEMENT = publish({
 export const LEAD_TIME_SHORT = publish({
   value: "Teklifle birlikte",
   visibility: "PUBLIC_SUPPORTING",
-  source: "USER_INPUTS.md §J QUOTE_SLA: 1-3 Days — same fact, cell-sized",
+  source: "USER_INPUTS.md §J QUOTE_SLA: 1–3 Days — same fact, cell-sized",
 });
 
 /**
@@ -323,7 +323,7 @@ export const ON_TIME_DELIVERY = withhold({
   visibility: "REMOVE_IF_UNVERIFIED",
   source: "USER_INPUTS.md §D ON_TIME_DELIVERY_INTERNAL: 95% (PUBLIC_IF_VERIFIED_AND_STRATEGIC)",
   reason:
-    "The published rate exceeded the verified one, and the 'AND_STRATEGIC' " +
+    "The published rate exceeded the verified one, and the “AND_STRATEGIC” " +
     "condition is not met: an unaudited self-reported rate is not evidence.",
 });
 
@@ -533,7 +533,7 @@ export const ENGLISH_SITE = withhold({
 /* ── Publication CLASS filter for republished spec rows ───────────────────
    PHASE 07 CORRECTION #1 — F1.
 
-   `CategoryPage` lifts facts out of a leaf page's `technicalSpecs` and
+   `CategoryPage` lifts facts out of a leaf page’s `technicalSpecs` and
    reprints them as listing metadata. The first version took
    `technicalSpecs.slice(0, 2)`. A slice is not a filter: it inherits whatever
    the array happens to begin with, so `seri-imalat`'s
@@ -551,14 +551,14 @@ export const ENGLISH_SITE = withhold({
    SO THE FILTER IS AN ALLOWLIST, AND THAT IS THE POINT.
    A denylist would have to anticipate every unpublishable phrasing a future
    editor invents. This defaults to SILENCE: a spec is republished only if its
-   value is recognisably a member of a class §0's `PUBLIC_POSITIONING_PRIORITY`
+   value is recognisably a member of a class §0’s `PUBLIC_POSITIONING_PRIORITY`
    names — tolerance, dimensional envelope, surface / hardness / strength
    measurement, temperature, published standard, material grade. A spec added
    to `servicePages.ts` tomorrow that is none of those simply does not appear,
    and nobody has to remember to exclude it.
 
    The withheld pass runs FIRST, and over the label as well as the value, so a
-   mixed string ("50.000 adet/yıl, ±0.01mm") cannot buy its way in on the
+   mixed string ("50.000 adet/yıl, ±0.01 mm") cannot buy its way in on the
    tolerance half. `scripts/claims-gate.mjs` is the second, independent line:
    the withheld class must not reach the data file in the first place.
    ------------------------------------------------------------------------ */
@@ -581,10 +581,10 @@ const WITHHELD_SPEC_CLASSES: readonly RegExp[] = [
      `{ label: "Sürekli Stok", value: "Al 6061, Al 7075" }` — a MATERIAL
      GRADE LIST with no quantity in it at all — and with it every chip on the
      material-library row, because the withheld pass reads the label too. The
-     gate's own stock rule requires `kg|ton` nearby; a filter stricter than the
+     gate’s own stock rule requires `kg|ton` nearby; a filter stricter than the
      gate, for no stated reason, is not conservatism, it is two instruments
      disagreeing about what the class is. What is withheld is the TONNAGE
-     ("Güvenlik stoğu (5.000 kg)"), never the grade. */
+     ("Güvenlik stoğu (5.000 kg)"), never the grade. */
   /(?:sto[kğ]|depo)[\s\S]{0,40}?\b\d[\d.,]*\s?(?:kg|ton)\b/i,
   /\b\d[\d.,]*\s?(?:kg|ton)\b[\s\S]{0,40}?(?:sto[kğ]|depo)/i,
   /* Money. */
@@ -592,7 +592,7 @@ const WITHHELD_SPEC_CLASSES: readonly RegExp[] = [
   /* Inventory / offering counts — the `15+ alüminyum alaşımı` class. */
   /\b\d[\d.,]*\s?\+\s*(?:\p{L}+\s+){0,2}(?:renk|çeşit|malzeme|alaşım|ürün|model|kalem)/iu,
   /* Unsourced performance percentages — the `%99.9+ okuma oranı` /
-     `%30-50 maliyet tasarrufu` class. §D OTHER_PUBLIC_KPIS: NONE.
+     `%30–50 maliyet tasarrufu` class. §D OTHER_PUBLIC_KPIS: NONE.
      A ± TOLERANCE is not one of these, so `±5%` must survive: the first rule
      requires the number not to be introduced by `±`. Written as a negated
      character class rather than a lookbehind on purpose — lookbehind is a

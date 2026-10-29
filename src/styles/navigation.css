@@ -129,7 +129,7 @@
   align-items: center;
   padding-inline: var(--tl-s5);
   color: var(--tl-on-dark-faint);
-  font: 500 9px/1 var(--tl-font-mono);
+  font: 500 10px/1 var(--tl-font-mono);
   font-variant-numeric: tabular-nums;
   letter-spacing: .18em;
 }
@@ -276,7 +276,7 @@
   margin-left: var(--tl-s6);
   gap: var(--tl-s5);
   color: var(--tl-on-dark-faint);
-  font: 500 9px/1 var(--tl-font-mono);
+  font: 500 10px/1 var(--tl-font-mono);
   letter-spacing: .18em;
 }
 
@@ -440,7 +440,7 @@
   gap: var(--tl-s3);
   margin-bottom: var(--tl-s2);
   color: var(--tl-on-dark-faint);
-  font: 500 9px/1 var(--tl-font-mono);
+  font: 500 10px/1 var(--tl-font-mono);
   letter-spacing: .2em;
 }
 .tl-menu-dir-col ul { margin: 0; padding: 0; list-style: none; }

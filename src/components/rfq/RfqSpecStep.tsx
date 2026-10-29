@@ -24,7 +24,7 @@ import { rfqErrorId, rfqFieldId, type RfqFieldErrors, type RfqFieldName } from "
    `rfqFieldId`, its message has an `id` from `rfqErrorId`, and the control
    points at the message with `aria-describedby` while `aria-invalid` marks it.
 
-   NOT COLOUR ALONE: the message is words, in the reader's language, next to
+   NOT COLOUR ALONE: the message is words, in the reader’s language, next to
    the field, under a 2px rule — the same `.shell-form-error` device
    `/iletisim` uses, so a field error looks like an error anywhere on the site.
 

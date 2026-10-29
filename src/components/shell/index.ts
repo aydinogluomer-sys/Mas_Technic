@@ -1,4 +1,4 @@
-/* The public shell's surface area, in one import path.
+/* The public shell’s surface area, in one import path.
    Phases 07 and 08 compose inner-page bodies from these; nothing else in
    `src/components/shell/**` is meant to be imported directly. */
 export { PageShell, type PageShellProps } from "./PageShell";

@@ -5,14 +5,14 @@ import type { ResponsiveImage } from "@/components/BlurImage";
 import { PLATE_POSITION, plateImageFor } from "./plate-images";
 
 /* ══════════════════════════════════════════════════════════════════════════
-   SHEET SET — a page's place among its family's sheets (iç pafta seti, M01)
+   SHEET SET — a page’s place among its family’s sheets (iç pafta seti, M01)
 
    The order and the numbers are the ones the route curtain prints
    (`route-sheet.ts`): each category sheet, then its detail sheets, in menu
    order (`ia.ts`). So "PAFTA 03/25" on the curtain, in the header and here
    is one number. Each entry carries what its own page publishes: the plate
-   picture (a category shows its first entry's, as `CategoryPage` does) and
-   up to two values that pass the claims ledger's allowlist. Nothing here
+   picture (a category shows its first entry’s, as `CategoryPage` does) and
+   up to two values that pass the claims ledger’s allowlist. Nothing here
    is written for this module.
    ══════════════════════════════════════════════════════════════════════════ */
 

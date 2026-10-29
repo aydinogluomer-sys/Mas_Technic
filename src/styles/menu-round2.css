@@ -84,7 +84,7 @@
 .tl-menu .tl-menu-family.is-active .tl-menu-family-meta { color: var(--tl-bronze-light); }
 .tl-menu .tl-menu-family:is(:hover, :focus-visible) .tl-menu-family-label { transform: translateX(10px); }
 .tl-menu .tl-menu-family-datum { left: 48px; height: 1px; }
-.tl-menu .tl-menu-here { grid-column: 2; grid-row: 3; font-size: 9px; }
+.tl-menu .tl-menu-here { grid-column: 2; grid-row: 3; font-size: 10px; }
 
 /* ── Right: the paper register ────────────────────────────────────────────*/
 .tl-menu .tl-menu-categories {

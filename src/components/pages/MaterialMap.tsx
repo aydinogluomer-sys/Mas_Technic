@@ -5,12 +5,12 @@ import { materialCategories, type Material } from "@/data/materialsData";
 /* ══════════════════════════════════════════════════════════════════════════
    MATERIAL MAP (iç pafta seti, M09) — in place of the pinned morph stage
 
-   Every material on the page's record placed on one chart: across, the
-   maximum service temperature; up, the tensile strength; the mark's size is
+   Every material on the page’s record placed on one chart: across, the
+   maximum service temperature; up, the tensile strength; the mark’s size is
    machinability, its shape the material class. The family chosen above
-   (the page's own family control) brings its members forward and sets the
+   (the page’s own family control) brings its members forward and sets the
    rest back. A mark under the pointer, or pinned with a click, reads out
-   beside the chart with a link to its family's page.
+   beside the chart with a link to its family’s page.
 
    The chart is a picture of the register below it: the register is the
    keyboard and screen-reader path to the same records, so the chart is

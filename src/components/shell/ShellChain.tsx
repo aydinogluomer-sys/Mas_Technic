@@ -9,7 +9,7 @@ import type { CSSProperties } from "react";
 
    `decorative` is for a chain drawn over a table that carries the same
    rows (the control-stage table stays the accessible record, and the census
-   that counts the route's tables still counts it); otherwise the chain is
+   that counts the route’s tables still counts it); otherwise the chain is
    an ordered list and the content itself.
    ══════════════════════════════════════════════════════════════════════════ */
 

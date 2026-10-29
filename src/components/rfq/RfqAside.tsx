@@ -34,20 +34,30 @@ import {
    state until somebody supplies those fields.
    ══════════════════════════════════════════════════════════════════════════ */
 
-export function RfqAside({ draft, fileName }: { draft: RfqDraft; fileName: string | null }) {
+export function RfqAside({
+  draft,
+  fileName,
+  touched,
+}: {
+  draft: RfqDraft;
+  fileName: string | null;
+  /** Fields the reader has set; a default the reader has not touched reads "—". */
+  touched?: ReadonlySet<string>;
+}) {
   const { t } = useTranslation();
+  const set = (field: string, value: string) => (touched && !touched.has(field) ? "—" : value);
   return (
     <>
       <div>
         <p className="shell-eyebrow">{t("CANLI KAYIT")}</p>
         <ShellMetaRow
           items={[
-            { label: t("Dosya"), value: fileName ?? "Henüz yüklenmedi" },
-            { label: t("Hizmet"), value: t(optionLabel(RFQ_SERVICES, draft.service)) },
-            { label: t("Malzeme"), value: t(resolveMaterialLabel(draft.material, draft.customMaterial)) },
-            { label: t("Yüzey"), value: t(optionLabel(RFQ_SURFACE_FINISHES, draft.finish)) },
-            { label: t("Miktar"), value: Number.isFinite(draft.quantity) ? `${draft.quantity} adet` : "—" },
-            { label: t("Öncelik"), value: t(optionLabel(RFQ_PRIORITIES, draft.priority)) },
+            { label: t("Dosya"), value: fileName ?? t("Henüz yüklenmedi") },
+            { label: t("Hizmet"), value: set("service", t(optionLabel(RFQ_SERVICES, draft.service))) },
+            { label: t("Malzeme"), value: set("material", t(resolveMaterialLabel(draft.material, draft.customMaterial))) },
+            { label: t("Yüzey"), value: set("finish", t(optionLabel(RFQ_SURFACE_FINISHES, draft.finish))) },
+            { label: t("Miktar"), value: set("quantity", Number.isFinite(draft.quantity) ? `${draft.quantity} adet` : "—") },
+            { label: t("Öncelik"), value: set("priority", t(optionLabel(RFQ_PRIORITIES, draft.priority))) },
           ]}
         />
       </div>

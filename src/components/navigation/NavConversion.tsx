@@ -10,7 +10,7 @@ interface NavConversionProps {
 }
 
 /**
- * The menu's bottom title block: legal set, account entry, and the single RFQ
+ * The menu’s bottom title block: legal set, account entry, and the single RFQ
  * call to action.
  *
  * The CTA is the only filled surface in the entire menu — that is what makes

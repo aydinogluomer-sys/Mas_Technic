@@ -28,10 +28,10 @@ import {
    into RFQ." It did neither. The page was four `border border-border bg-card`
    contact tiles over a `border-primary` panel with a teal header bar, beside a
    quick-message card, an "Online Toplantı Avantajları" checkmark card and an
-   "Acil mi?" `bg-primary/5` tile. `/teklif-al` — the site's actual quote flow —
+   "Acil mi?" `bg-primary/5` tile. `/teklif-al` — the site’s actual quote flow —
    was not linked from it once.
 
-   Three routes are now the page's structure, in the order a buyer needs them:
+   Three routes are now the page’s structure, in the order a buyer needs them:
    a technical quote (`/teklif-al`), a technical conversation (the booking form
    below), and the direct line. The RFQ is route 01.
 
@@ -56,9 +56,9 @@ import {
       `USER_INPUTS.md`; §D authorises capability figures, not commitments. The
       aside now states what the mechanism actually does.
 
-   Working hours ("Pzt-Cum: 08:00-18:00") are also gone from the published
+   Working hours ("Pzt-Cum: 08:00–18:00") are also gone from the published
    copy: no field authorises them and nothing on the page depends on them —
-   the booking form's own slot list is the operative information, and it is UI
+   the booking form’s own slot list is the operative information, and it is UI
    rather than a claim. `QUOTE_RESPONSE_TIME` takes the slot in the hero.
 
    WHAT WAS FIXED WHILE THE FORM WAS REBUILT
@@ -72,7 +72,7 @@ import {
 
 /* ROUND 2 — THE BOOKING STUDIO. The meeting form wrote a `meetings` row and
    promised a Meet invite that staff then had to send by hand. Availability,
-   the invite and the reminders now come from the owner's Google Calendar
+   the invite and the reminders now come from the owner’s Google Calendar
    appointment schedule, embedded in `BookingDialog`; the page is one
    composition — booking on the left, the direct line and the quote route on
    the right — instead of hero + three bands + next-step. */
@@ -119,7 +119,7 @@ export const Iletisim = () => {
       <section className="contact-studio" aria-labelledby="shell-page-title">
         <header className="contact-head">
           <ShellBreadcrumb trail={[{ label: "Ana sayfa", to: "/" }, { label: "İletişim" }]} />
-          <p className="shell-eyebrow">{upper(t("İLETİŞİM · İZMİR · TEKLİF DÖNÜŞÜ {{time}}", { time: t(QUOTE_RESPONSE_TIME) }), lang)}</p>
+          <p className="shell-eyebrow">{upper(t("İLETİŞİM · İZMİR · ÇİĞLİ"), lang)}</p>
           <h1 id="shell-page-title">{t("Bize ulaşın")}</h1>
           <p className="contact-lede">
             {t("Geometriyi birlikte okumak için bir görüşme planlayın ya da doğrudan yazın. Teknik resminiz hazırsa en hızlı yol teklif dosyasıdır.")}

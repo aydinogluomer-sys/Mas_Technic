@@ -12,7 +12,7 @@ import { pad2, SECTOR_SELECT_EVENT, sectors } from "./sectors";
    Thirteen sector sheets as an index on the left and one plate on the right.
    The plate is sticky with its bottom edge ON the A-A line, so as the index
    scrolls under the fixed instrument the row crossing the line becomes the
-   active sheet: the row inverts, the plate's numeral rolls, its name and
+   active sheet: the row inverts, the plate’s numeral rolls, its name and
    photograph change. A CMM table moving under a fixed probe.
 
    The band is deliberately NOT a fourth peak (LOCK-008): the selection is
@@ -24,11 +24,11 @@ import { pad2, SECTOR_SELECT_EVENT, sectors } from "./sectors";
                when the row under the line changes;
      pointer   hovering a row previews it;
      keyboard  focusing a row selects it (Tab walks the thirteen real links);
-     arrows    the plate's two buttons step ±1.
+     arrows    the plate’s two buttons step ±1.
    A pointer or keyboard selection LATCHES: scroll selections are ignored
    until the reader has scrolled 48px from where they chose, so the line never
-   snatches a sheet out from under the reader's hand. Focus never scrolls the
-   page programmatically; the browser's own focus scroll is enough.
+   snatches a sheet out from under the reader’s hand. Focus never scrolls the
+   page programmatically; the browser’s own focus scroll is enough.
 
    Mobile and tablet never render this file; they keep the native snap track
    (`FinalSections.tsx`). One DOM per profile, never two hidden by CSS.
@@ -106,7 +106,7 @@ export function SectorIndex() {
 
   return (
     <TechnicalSectionFrame no="08" id="sektorler" label="SEKTÖRLER" className="tl-sectors tl-sectors--index" labelledBy="tl-sectors-title">
-      {/* The heading is the band's lead; the head block below keeps its
+      {/* The heading is the band’s lead; the head block below keeps its
           derived height so row 01 still meets the A-A line with the plate. */}
       <BandLead id="tl-sectors-title" ramp="2-3" first="Çalıştığımız sektörler," second="pafta pafta." />
       <div className="tl-sectors-body tl-sx" ref={bodyRef} data-active={active}>

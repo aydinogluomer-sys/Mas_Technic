@@ -22,7 +22,7 @@ import { MINIMUM_TOLERANCE, QUOTE_RESPONSE_TIME, publishableSpecValues } from "@
    CATEGORY PAGE — THE SERVICES LISTING *AND* THE SECTORS LISTING
 
    There is no `/hizmetler` or `/endustriyel` index route and this phase does
-   not create one: `src/components/navigation/ia.ts` is Phase 03's public
+   not create one: `src/components/navigation/ia.ts` is Phase 03’s public
    information architecture and `e2e/landing/navigation-reachability.spec.ts`
    proves route coverage against it, so a new index route would break a
    contract rather than satisfy one. This single component serves all three
@@ -46,20 +46,20 @@ import { MINIMUM_TOLERANCE, QUOTE_RESPONSE_TIME, publishableSpecValues } from "@
    the layout carries is "there are four of them".
 
    The register line carries more, and carries it from data that already
-   exists: each row now shows up to two of the entry's OWN measured facts,
-   read from that entry's `technicalSpecs` in `servicePages.ts`. A reader
+   exists: each row now shows up to two of the entry’s OWN measured facts,
+   read from that entry’s `technicalSpecs` in `servicePages.ts`. A reader
    comparing CNC frezeleme with Hassas mikro işleme sees the two envelopes
    side by side on this page instead of opening both. Nothing is invented —
    if an entry has no publishable specs, the row simply has no chips.
 
-   WHAT MAY BE LIFTED, AND WHY THAT IS NOT THE VIEW'S CALL
+   WHAT MAY BE LIFTED, AND WHY THAT IS NOT THE VIEW’S CALL
    ------------------------------------------------------
    The first version of `entryMeta` took `technicalSpecs.slice(0, 2)`, and a
    slice is not a filter: `seri-imalat` begins with two annual production
    volumes, so this listing began printing `50.000 adet/yıl` and
    `500.000 adet/yıl` — figures `USER_INPUTS.md` §0
    `DO_NOT_PUBLISH_REVENUE_OR_ORDER_VOLUME: YES` withholds. That a reader
-   could have checked them against the leaf page's own table is an argument
+   could have checked them against the leaf page’s own table is an argument
    about consistency, not about permission.
 
    The decision now belongs to `publishableSpecValues()` in
@@ -177,13 +177,12 @@ export const CategoryPage = () => {
             ]}
           />
         }
-        eyebrow={family.label}
         title={category.title}
         lede={category.description}
         meta={[
           { label: "Aile", value: family.label },
+          { label: "Sayfa", value: `${category.links.length} sayfa` },
           { label: "Standart tolerans", value: MINIMUM_TOLERANCE },
-          { label: "Teklif dönüşü", value: QUOTE_RESPONSE_TIME },
         ]}
         actions={
           <>
@@ -194,8 +193,8 @@ export const CategoryPage = () => {
       />
 
       <ShellSurfaceBand no="02" label="İÇİNDEKİLER" labelledBy="kategori-icindekiler" className="shell-opens-plate">
-        {/* The category's plate is its first entry's own picture, read with
-            the family's signature; decorative (`alt=""`), as on the detail
+        {/* The category’s plate is its first entry’s own picture, read with
+            the family’s signature; decorative (`alt=""`), as on the detail
             pages, because the title above already names the subject. */}
         <div className="shell-span-full">
           <ShellPlate
@@ -247,7 +246,7 @@ export const CategoryPage = () => {
             standfirst="Aradığınız iş bu kategoride değilse, aynı ailenin geri kalanı burada."
           />
         </div>
-        {/* The family's sheets around this one (M01). */}
+        {/* The family’s sheets around this one (M01). */}
         <div className="shell-span-full">
           <ShellSheetSet />
         </div>

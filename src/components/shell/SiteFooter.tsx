@@ -15,11 +15,11 @@ import { ShellBand } from "./ShellBand";
 import { BandLead } from "./BandLead";
 
 /* ══════════════════════════════════════════════════════════════════════════
-   THE SITE'S ONE FOOTER — a drawing title block, on every public route
+   THE SITE’S ONE FOOTER — a drawing title block, on every public route
 
    WHICH OF THE THREE FOOTERS SURVIVED, AND WHY
    --------------------------------------------
-   The landing's `DrawingFooter` did. `mas-design-language` says the public
+   The landing’s `DrawingFooter` did. `mas-design-language` says the public
    system derives from TechnicalLanding, and the two footers were not two
    skins of one idea — they were opposites:
 
@@ -52,10 +52,10 @@ import { BandLead } from "./BandLead";
 
    MEASURED COST OF CONSOLIDATION
    ------------------------------
-   The landing footer grows because it now does the whole site's footer job.
+   The landing footer grows because it now does the whole site’s footer job.
    The inner pages shrink by roughly 1.1 kilopixels of vertical scroll. Both
    numbers are recorded in `e2e/technical-landing.spec.ts`, which pins the
-   band's proportion rather than trusting this comment.
+   band’s proportion rather than trusting this comment.
    ══════════════════════════════════════════════════════════════════════════ */
 
 /* Phase 07: these four strings moved into `src/content/claims.ts`, where §A
@@ -119,8 +119,8 @@ function FooterDisclosure({ group }: { group: FooterLinkGroup }) {
 }
 
 /* The floating "back to top" square left with the chat launcher (2026-10-29).
-   B23's reason for hiding it below 768 held at every width: the fixed
-   header's brand link is always on screen and returns the reader to `/`, so
+   B23’s reason for hiding it below 768 held at every width: the fixed
+   header’s brand link is always on screen and returns the reader to `/`, so
    the square only repeated a control that was already there, and with the
    chat launcher it put two widgets on every screen. */
 
@@ -141,7 +141,7 @@ export function SiteFooter({ no = "14", label = "FOOTER" }: { no?: string; label
         data-sheet-no="14"
         ariaLabel="Site altbilgisi"
       >
-        {/* The closing statement is the footer's lead on every page: the last
+        {/* The closing statement is the footer’s lead on every page: the last
             change of ground (paper → graphite) runs through it instead of
             meeting the footer at a hard edge (`band-lead.css`). Its lines
             travel: the first touches the datum under the header, is dragged
@@ -153,11 +153,11 @@ export function SiteFooter({ no = "14", label = "FOOTER" }: { no?: string; label
         <div className="tl-footer-body">
           {/* THE CLOSING SCENE (polish run). The conversion rule used to be a
               thin strip squeezed between the link columns and the legal line;
-              it is now the footer's first row and the last statement a reader
-              meets on every page. Its first cell is the closing statement's
-              seat: the lead's two lines travel into it and stay, beside the
+              it is now the footer’s first row and the last statement a reader
+              meets on every page. Its first cell is the closing statement’s
+              seat: the lead’s two lines travel into it and stay, beside the
               actions (`lead-travel.ts`). It is empty in the markup — the
-              statement is the lead's own text, read once — and it took the
+              statement is the lead’s own text, read once — and it took the
               place of the "SONRAKİ ADIM / Yazıları incele" link, whose page
               the KURUMSAL column already lists. `data-footer-cta` is an
               unchanged contract marker; neither cell animates. */}
@@ -175,8 +175,8 @@ export function SiteFooter({ no = "14", label = "FOOTER" }: { no?: string; label
           <div className="tl-footer-brand">
             {/* `KANITLANMIŞ TESLİM.` iddiası kaldırıldı: §G CASE_STUDIES:
                 NONE_PROVIDED_YET — "kanıtlanmış" var olmayan bir kanıta atıf
-                yapıyordu. `İZLENEBİLİR` §0 PUBLIC_POSITIONING_PRIORITY'deki
-                TRACEABILITY'yi karşılar, sitenin başka yerinde anlatılan lot
+                yapıyordu. `İZLENEBİLİR` §0 PUBLIC_POSITIONING_PRIORITY’deki
+                TRACEABILITY’yi karşılar, sitenin başka yerinde anlatılan lot
                 ve ölçüm kaydı mekanizmasıyla birebir örtüşür ve aynı karakter
                 sayısındadır, dolayısıyla satır kırılımı değişmez. */}
             <h2>{t("HASSAS ÜRETİM.")}<br />{t("İZLENEBİLİR TESLİM.")}</h2>
@@ -229,7 +229,7 @@ export function SiteFooter({ no = "14", label = "FOOTER" }: { no?: string; label
                 </a>
               ))}
             </div>
-            {/* The copyright line comes across from the mega footer's bottom
+            {/* The copyright line comes across from the mega footer’s bottom
                 bar: the title block never had one, and a site footer without
                 it is an omission rather than a style choice. Its live `IST
                 hh:mm:ss` clock did NOT come across — a readout that states

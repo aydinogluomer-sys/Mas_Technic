@@ -30,13 +30,13 @@ import { PUBLIC_ADDRESS_LINES, SALES_EMAIL } from "@/content/claims";
 
    4. THE AKTARIM LIST WAS CLOSED AND SHORT BY ONE — PHASE 08 CORRECTION.
       Clause 04 said transfers happen "iki hâlde" and enumerated two. There
-      is a third: with the visitor's consent the chat conversation leaves for
-      Google's Gemini service. Commit `5138fc1` disclosed that transfer in
+      is a third: with the visitor’s consent the chat conversation leaves for
+      Google’s Gemini service. Commit `5138fc1` disclosed that transfer in
       `CerezPolitikasi.tsx` and `GizlilikPolitikasi.tsx` and missed the one
       document whose statutory job is to enumerate aktarım. A CLOSED list
       that is incomplete is worse than an omission: it does not merely fail
       to mention the transfer, it denies it. Clause 02 now names the chat as
-      a source of content-borne personal data, by that clause's own rule —
+      a source of content-borne personal data, by that clause’s own rule —
       "Yüklediğiniz dosyanın içeriği kişisel veri taşıyorsa … o veri de bu
       metnin kapsamındadır" — which text typed into a chat box plainly is.
 
@@ -47,8 +47,8 @@ import { PUBLIC_ADDRESS_LINES, SALES_EMAIL } from "@/content/claims";
    "geçici olarak işlenir". Nothing in this repository can establish any of
    it, and a KVKK aydınlatma metni is the last place to guess. What it does
    state is what the source proves — consent first, conversation text only,
-   no IP (`supabase/functions/chat/index.ts:34-45` forwards no browser
-   header), and no write to this site's database.
+   no IP (`supabase/functions/chat/index.ts:34–45` forwards no browser
+   header), and no write to this site’s database.
 
    The cross-reference is by clause NUMBER and links to `/gizlilik-politikasi`
    with no `#` fragment, the way `CerezPolitikasi.tsx` madde 03 already does.
@@ -60,7 +60,7 @@ import { PUBLIC_ADDRESS_LINES, SALES_EMAIL } from "@/content/claims";
    on both entry paths and `e2e/09b2-fragment-navigation.spec.ts` holds it
    there. The numeric cross-reference is LEFT AS IT IS rather than converted:
    it is a citation style shared with two other documents, changing it is an IA
-   decision about all three at once, and this packet's business here was the
+   decision about all three at once, and this packet’s business here was the
    defect and not the convention. Anyone taking that decision should know the
    constraint is gone.
 
@@ -68,7 +68,7 @@ import { PUBLIC_ADDRESS_LINES, SALES_EMAIL } from "@/content/claims";
       Correction #4 replaced "iki hâlde" with "üç hâlde", which fixed the
       instance and kept the defect: a closed COUNT that a later measurement can
       falsify without anyone noticing. It was falsified within the round.
-      Loading `/giris` sends the visitor's IP and browser data to hCaptcha's
+      Loading `/giris` sends the visitor’s IP and browser data to hCaptcha’s
       endpoints — measured on a plain load, no interaction: two
       `newassets.hcaptcha.com` iframes, four `hcaptcha.com` hosts, a `__cf_bm`
       cookie on `.hcaptcha.com` with a 29.9-minute expiry. That is a transfer
@@ -80,9 +80,9 @@ import { PUBLIC_ADDRESS_LINES, SALES_EMAIL } from "@/content/claims";
       one that cannot go stale silently: adding a case adds a paragraph, and no
       numeral anywhere else in the clause has to be found and changed with it.
       Prose paragraphs rather than an `<ol>` because `.shell-prose` styles only
-      `> p`; a bare list would render at the browser's default, which is the
+      `> p`; a bare list would render at the browser’s default, which is the
       library-default look this phase exists to remove, and `shell.css` is not
-      this packet's to extend.
+      this packet’s to extend.
 
       What the new case says is only what the browser shows: which route, that
       it mounts on load with no consent asked, which host, and what the request
@@ -98,21 +98,21 @@ import { PUBLIC_ADDRESS_LINES, SALES_EMAIL } from "@/content/claims";
       paragraph of the enumeration with the same lead as the others, and the
       boundary paragraph that follows says the list has ended rather than
       leaving the reader to infer it. Its own qualifier — that this happens
-      only with the customer's knowledge — is unchanged, because it is the
+      only with the customer’s knowledge — is unchanged, because it is the
       commitment the clause was already making and nothing here verifies more.
 
-   7. THE LIST WAS CLOSED AND SHORT BY TWO — PHASE 09b-2. Correction #5's fix
+   7. THE LIST WAS CLOSED AND SHORT BY TWO — PHASE 09b-2. Correction #5’s fix
       HOLDS: it was verified rather than assumed, and the enumeration under
       "Aktarım yalnızca aşağıda tek tek sayılan hâllerde olur" does contain the
       AI transfer, in its own paragraph, with its own lead. The clause was
       nevertheless still short, and the two it was short of are instructive
       because neither is exotic:
 
-      THE FONT CDN. `index.html:265-274` loads the site's typefaces from
+      THE FONT CDN. `index.html:265–274` loads the site’s typefaces from
       `fonts.googleapis.com` and `fonts.gstatic.com`. 09b-1 measured that
       request on EVERY route it tested, before any interaction, and the request
-      necessarily carries the visitor's IP and user agent. That is a transfer
-      to a third party by this clause's own standard — its hCaptcha paragraph
+      necessarily carries the visitor’s IP and user agent. That is a transfer
+      to a third party by this clause’s own standard — its hCaptcha paragraph
       says so in as many words about the identical mechanism. Both sibling
       documents already listed the fonts; the ONE document whose statutory job
       is to enumerate aktarım did not. It is the most-visited transfer on the
@@ -124,7 +124,7 @@ import { PUBLIC_ADDRESS_LINES, SALES_EMAIL } from "@/content/claims";
       from this checkout — 09b-1 returned that question unanswered rather than
       answering it by a workaround — so the paragraph is written to be true
       either way: it states the hop the source proves and stops at the
-      provider's own page, which is that provider's aydınlatma metni to write,
+      provider’s own page, which is that provider’s aydınlatma metni to write,
       not ours.
 
       WHY THIS KEEPS HAPPENING, AND THE ONE STRUCTURAL NOTE WORTH LEAVING. A
@@ -135,7 +135,7 @@ import { PUBLIC_ADDRESS_LINES, SALES_EMAIL } from "@/content/claims";
       stopped drifting. The equivalent for this clause — walk the public
       routes, collect the request origins, assert every one is covered by a
       published case — is the instrument this defect class actually needs. It
-      is QA's to write under §3.3, and it is named here so the next person does
+      is QA’s to write under §3.3, and it is named here so the next person does
       not rediscover the need from a sixth correction.
 
    The one thing this page must never grow is a security guarantee — see

@@ -84,7 +84,7 @@ export function RfqUploadStep({
       <div className="shell-stack" data-gap="sm">
         <p className="shell-eyebrow">{t("KABUL EDİLEN FORMATLAR")}</p>
         <ShellTagRow items={[...CAD_FORMAT_CHIPS]} ariaLabel={t("Kabul edilen CAD formatları")} />
-        {/* The formats are the chips above and the hero's record; the hint
+        {/* The formats are the chips above and the hero’s record; the hint
             says only what they do not. */}
         <p className="shell-field-hint" id="rfq-cad-hint">
           Tek dosya · en fazla {CAD_MAX_FILE_SIZE_MB} MB

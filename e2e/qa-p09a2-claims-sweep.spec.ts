@@ -18,7 +18,7 @@ import { assertNoSupabaseContact, assertSealed, sealNetwork } from "./fixtures/q
    `24/7`. Those are the ones a numeric sweep misses.
 
    Item 5 rides along: every route that renders QUOTE_RESPONSE_TIME
-   ("1-3 iş günü") is recorded, because that is the one duration WITH an
+   ("1–3 iş günü") is recorded, because that is the one duration WITH an
    authority and the sweep must not have taken it with the rest.
 
    Read-only. No form is submitted, no control that could write is touched.
@@ -31,7 +31,7 @@ const ROUTES: string[] = JSON.parse(
 /* Both published forms of the one authorised duration. The proof strip uses
    the uppercase DISPLAY form (`technicalLandingData.ts:35`), so a
    case-sensitive check would wrongly report the landing as having lost it. */
-const QUOTE_SLA = "1-3 iş günü";
+const QUOTE_SLA = "1–3 iş günü";
 const QUOTE_SLA_FORMS = [/1-3\s*iş\s*günü/iu, /1-3\s*İŞ\s*GÜNÜ/u];
 const rendersSla = (t: string) => QUOTE_SLA_FORMS.some((r) => r.test(t));
 

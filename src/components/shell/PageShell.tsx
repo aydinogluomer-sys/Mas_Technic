@@ -38,13 +38,13 @@ import "@/styles/shell-moments.css";
    ------------------------------------
    The fixed bar is reserved exactly once, by `.tl-header-spacer` inside
    `#shared-header-host` (`src/components/Header.tsx`). Pages therefore must
-   NOT add their own top padding; `--shell-page-top` below is the shell's
+   NOT add their own top padding; `--shell-page-top` below is the shell’s
    single editorial breathing space above the first band, and it is the only
    place that value exists.
 
    SURFACES
    --------
-   `graphite` is the field — the landing's ground. `paper` is the evidence
+   `graphite` is the field — the landing’s ground. `paper` is the evidence
    ground and the default for inner pages, because their bodies are still
    written against the light theme tokens; flipping them to graphite in Phase
    04 would invert dozens of `text-muted-foreground` / `bg-card` pairs and
@@ -54,7 +54,7 @@ import "@/styles/shell-moments.css";
 
 export type PageShellProps = {
   children: ReactNode;
-  /** `paper` (inner pages, default) or `graphite` (the landing's field). */
+  /** `paper` (inner pages, default) or `graphite` (the landing’s field). */
   surface?: "paper" | "graphite";
   /**
    * `band` gives `<main>` the master grid (rail + `--tl-cols` columns) and

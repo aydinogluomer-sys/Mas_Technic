@@ -10,7 +10,7 @@ import type { CaseStudy, CaseStudyImageKey } from "@/content/caseStudies";
    module stays free of asset bindings and the same entry can be rendered by
    the landing band and by the two routes without any of them agreeing on a
    bundler path. The landing (`ProcessNexusProjects.tsx`) holds its own copy of
-   this map; that file is the landing's and is not touched here, so this is the
+   this map; that file is the landing’s and is not touched here, so this is the
    second reader of the same keys rather than a duplicate of a single one.
 
    IF A KEY IS EVER ADDED TO `CaseStudyImageKey` and not to this record, the
@@ -26,7 +26,7 @@ export const caseStudyImages: Record<CaseStudyImageKey, string> = {
 
 /**
  * The metadata run for a profile, in one place so the index row and the
- * detail hero cannot disagree about what a profile's headline facts are.
+ * detail hero cannot disagree about what a profile’s headline facts are.
  *
  * `tolerance` and `inspection` come from `@/content/claims` through the
  * content module, never from a literal here.

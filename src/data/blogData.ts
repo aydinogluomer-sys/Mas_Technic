@@ -27,32 +27,32 @@ import { CMM_COVERAGE, MINIMUM_TOLERANCE, MINIMUM_TOLERANCE_COMPACT } from "@/co
 
    ── WHAT CHANGED FACTUALLY (IMPLEMENTATION.md §13) ───────────────────────
    Six quantified claims were removed. None of them was about a part MAS made,
-   which is exactly why they survived Phase 06's sweep — they read as industry
+   which is exactly why they survived Phase 06’s sweep — they read as industry
    background. They are still unsourced numbers printed as fact on a
-   manufacturer's own site:
+   manufacturer’s own site:
 
-     · "setup süresini %60-80 oranında azaltabilir"
-     · "takım aşınması %30-40 oranında düşer"
-     · "üretim maliyetlerini %20-50 oranında düşürebilir"
+     · "setup süresini %60–80 oranında azaltabilir"
+     · "takım aşınması %30–40 oranında düşer"
+     · "üretim maliyetlerini %20–50 oranında düşürebilir"
      · "hammadde maliyeti … yaklaşık 5 kat daha düşüktür"
      · "işleme maliyetleri de alüminyumda %60 daha azdır"
      · "1000+ saat tuz testi dayanımı sağlar"
 
    In every case the MECHANISM is what a reader actually needs and is what the
    sentence now carries: why a second setup costs accuracy, why titanium is
-   slow to cut, why a coating's salt-spray rating depends on the specification
+   slow to cut, why a coating’s salt-spray rating depends on the specification
    it was applied to. A mechanism can be checked by a reader who knows the
    subject; a bare percentage cannot be checked by anybody.
 
    Three commitments went the same way. "Mas Technic olarak her projede
-   ücretsiz DFM analizi sunuyoruz" and "Ra 0.4µm altı yüzey pürüzlülüğü
+   ücretsiz DFM analizi sunuyoruz" and "Ra 0.4 µm altı yüzey pürüzlülüğü
    değerlerine kolayca ulaşılır" are promises, and §D authorises capability
    figures rather than promises; "hem 5 eksenli CNC freze hem de C/Y eksenli
    CNC torna tezgahlarımızla" describes an equipment inventory, which §0
    `DO_NOT_PUBLISH_MACHINE_COUNT_BY_DEFAULT` keeps private.
 
    Every figure that stayed is either a published material property
-   (572 MPa / 2.81 g/cm³ / 950 MPa / 4.43 g/cm³), a published standard's own
+   (572 MPa / 2.81 g/cm³ / 950 MPa / 4.43 g/cm³), a published standard’s own
    number (MIL-A-8625 Tip II/III film thickness, ASTM A967), or comes from
    `@/content/claims` — so an article cannot contradict the rest of the site.
    ══════════════════════════════════════════════════════════════════════════ */
@@ -65,7 +65,7 @@ export interface BlogSection {
   /**
    * An optional data table, rendered through `ShellSpecTable`.
    *
-   * A comparison is a table. Writing "7075 is 572 MPa and titanium is 950 MPa"
+   * A comparison is a table. Writing "7075 is 572 MPa and titanium is 950 MPa"
    * across two paragraphs asks the reader to hold four numbers in their head
    * and align them; a table aligns them on the page, which is what a table is
    * for. Only rows whose values are published material properties belong here.
@@ -86,7 +86,7 @@ export interface BlogPost {
   readTime: string;
   category: string;
   image: string;
-  /** What the photograph shows. Not the article's title. */
+  /** What the photograph shows. Not the article’s title. */
   imageAlt: string;
   /** The plate caption printed under the frame. */
   imageCaption: string;
@@ -101,7 +101,7 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       "Beş eksenin asıl kazancı hız değil, kurulum sayısıdır: her yeni bağlama yeni bir referans hatası kaynağıdır.",
     date: "15 Ocak 2024",
-    readTime: "8 dk okuma",
+    readTime: "8 dk okuma",
     category: "Teknik",
     image: blog5eksen,
     imageAlt: "İş milindeki kesici takım, soğutma sıvısı altında parlak metal bir gövdenin eğik yüzeyini işlerken",
@@ -156,7 +156,7 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       "Alüminyum 7075-T6 ve Ti-6Al-4V arasındaki seçim bir mukavemet karşılaştırması değil, bir çalışma sıcaklığı ve maliyet kararıdır.",
     date: "8 Ocak 2024",
-    readTime: "6 dk okuma",
+    readTime: "6 dk okuma",
     category: "Malzeme",
     image: blogMalzeme,
     imageAlt: "Siyah zemin üzerinde yan yana dört silindirik metal numune; uç yüzleri kesilmiş, taşlanmış ve fırçalanmış",
@@ -175,7 +175,7 @@ export const blogPosts: BlogPost[] = [
         id: "al-7075",
         heading: "Alüminyum 7075-T6",
         paragraphs: [
-          "7075-T6, yaklaşık 572 MPa çekme mukavemeti ve 2,81 g/cm³ yoğunluğu ile alüminyum alaşımlarının üst sınırındadır. Talaş kaldırma davranışı iyidir: yüksek kesme hızlarına izin verir, ısıyı talaşla birlikte uzaklaştırır ve takım ömrünü zorlamaz.",
+          "7075-T6, yaklaşık 572 MPa çekme mukavemeti ve 2,81 g/cm³ yoğunluğu ile alüminyum alaşımlarının üst sınırındadır. Talaş kaldırma davranışı iyidir: yüksek kesme hızlarına izin verir, ısıyı talaşla birlikte uzaklaştırır ve takım ömrünü zorlamaz.",
           "Sınırı sıcaklık ve korozyondur. T6 temperi yüksek sıcaklıkta özelliğini kaybeder ve alaşım gerilmeli korozyon çatlamasına duyarlıdır; bu yüzden yüzey işlemi (tipik olarak anodizasyon) bir tercih değil, tasarımın parçasıdır.",
         ],
       },
@@ -183,7 +183,7 @@ export const blogPosts: BlogPost[] = [
         id: "ti-6al-4v",
         heading: "Ti-6Al-4V (Grade 5)",
         paragraphs: [
-          "Ti-6Al-4V, yaklaşık 950 MPa çekme mukavemeti ve 4,43 g/cm³ yoğunluğu ile çeliğe yakın mukavemeti belirgin biçimde daha düşük bir yoğunlukla sunar. Yaklaşık 350 °C'ye kadar özelliklerini korur ve doğal oksit tabakası sayesinde ek bir kaplama olmadan korozyona dayanır.",
+          "Ti-6Al-4V, yaklaşık 950 MPa çekme mukavemeti ve 4,43 g/cm³ yoğunluğu ile çeliğe yakın mukavemeti belirgin biçimde daha düşük bir yoğunlukla sunar. Yaklaşık 350 °C’ye kadar özelliklerini korur ve doğal oksit tabakası sayesinde ek bir kaplama olmadan korozyona dayanır.",
           "Bedeli işlenebilirliktir. Titanyum ısıyı kötü ileten bir malzemedir: kesme bölgesinde açığa çıkan ısının büyük bölümü talaşla değil, kesici ağızla uzaklaşır. Buna kimyasal reaktivitesi eklenince kesme hızları düşürülmek, takım geometrisi ve soğutma stratejisi buna göre seçilmek zorunda kalır.",
         ],
       },
@@ -198,9 +198,9 @@ export const blogPosts: BlogPost[] = [
           note: "Kaynak: malzeme standartlarının tipik değer aralıkları. Parti bazlı değerler için malzeme sertifikası esastır.",
           headers: ["ÖZELLİK", "AL 7075-T6", "Tİ-6AL-4V"],
           rows: [
-            ["Çekme mukavemeti", "~572 MPa", "~950 MPa"],
+            ["Çekme mukavemeti", "~572 MPa", "~950 MPa"],
             ["Yoğunluk", "2,81 g/cm³", "4,43 g/cm³"],
-            ["Çalışma sıcaklığı", "Sınırlı", "~350 °C'ye kadar"],
+            ["Çalışma sıcaklığı", "Sınırlı", "~350 °C’ye kadar"],
             ["Korozyon direnci", "Yüzey işlemine bağlı", "Doğal oksit tabakası"],
             ["Talaş kaldırma hızı", "Yüksek", "Düşük"],
           ],
@@ -230,7 +230,7 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       "Üretilebilirlik incelemesi, tasarımı değiştirmekle ilgili değildir: hangi kotenin gerçekten neden o değerde olduğunu sormakla ilgilidir.",
     date: "2 Ocak 2024",
-    readTime: "10 dk okuma",
+    readTime: "10 dk okuma",
     category: "Mühendislik",
     image: blogDfm,
     imageAlt: "Delikli ve flanşlı işlenmiş metal gövde, kendi ölçülendirilmiş teknik resminin üzerinde duruyor",
@@ -242,7 +242,7 @@ export const blogPosts: BlogPost[] = [
         heading: "DFM nedir, ne değildir",
         paragraphs: [
           "Design for Manufacturing (DFM), tasarımın üretim yöntemiyle uyumlu hâle getirilmesidir. Tasarımı basitleştirmek değildir; parçanın işlevini koruyarak, işlevin gerektirmediği maliyetleri ayıklamaktır.",
-          "İnceleme her zaman aynı soruyla başlar: bu kote neden bu değerde? Cevabı olan bir kote dokunulmadan kalır. Cevabı 'CAD şablonundan geldi' olan bir kote ise, çoğu zaman en pahalı kotedir.",
+          "İnceleme her zaman aynı soruyla başlar: bu kote neden bu değerde? Cevabı olan bir kote dokunulmadan kalır. Cevabı “CAD şablonundan geldi” olan bir kote ise, çoğu zaman en pahalı kotedir.",
         ],
       },
       {
@@ -250,7 +250,7 @@ export const blogPosts: BlogPost[] = [
         heading: "Tolerans",
         paragraphs: [
           `Tolerans, maliyeti en hızlı büyüten tek kalemdir; çünkü dar tolerans yalnızca daha yavaş işlemek değil, aynı zamanda daha çok ölçmek demektir. Standart tolerans aralığımız ${MINIMUM_TOLERANCE_COMPACT}; bir kote gerçekten bunu gerektiriyorsa uygulanır.`,
-          "Buna karşılık montajda işlevi olmayan bir yüzeyde ±0,05 mm yeterliyse, o kotenin ±0,01 mm yazılması hiçbir şey kazandırmaz. Uygulamada en verimli DFM çıktısı, teknik resimdeki kotelerin küçük bir bölümünü kritik olarak işaretlemek ve geri kalanını genel tolerans sınıfına bırakmaktır.",
+          "Buna karşılık montajda işlevi olmayan bir yüzeyde ±0,05 mm yeterliyse, o kotenin ±0,01 mm yazılması hiçbir şey kazandırmaz. Uygulamada en verimli DFM çıktısı, teknik resimdeki kotelerin küçük bir bölümünü kritik olarak işaretlemek ve geri kalanını genel tolerans sınıfına bırakmaktır.",
         ],
       },
       {
@@ -265,7 +265,7 @@ export const blogPosts: BlogPost[] = [
         id: "duvar-kalinligi",
         heading: "Duvar kalınlığı ve bağlama",
         paragraphs: [
-          "İnce cidarlı parçalarda asıl zorluk kesmek değil, bağlamaktır: kesme kuvveti ve ısı parçayı işleme sırasında hareket ettirir, ölçü tezgâhta doğru çıkar, kontrolde çıkmaz. Genel bir başlangıç noktası olarak alüminyumda 0,5 mm, çelikte 1 mm altındaki cidarlar özel bağlama ve kademeli talaş stratejisi gerektirir.",
+          "İnce cidarlı parçalarda asıl zorluk kesmek değil, bağlamaktır: kesme kuvveti ve ısı parçayı işleme sırasında hareket ettirir, ölçü tezgâhta doğru çıkar, kontrolde çıkmaz. Genel bir başlangıç noktası olarak alüminyumda 0,5 mm, çelikte 1 mm altındaki cidarlar özel bağlama ve kademeli talaş stratejisi gerektirir.",
           "Bu sayılar bir sınır değil, bir uyarı eşiğidir. Cidarın yüksekliği, uzunluğu ve destek koşulları en az kalınlık kadar belirleyicidir; bu yüzden ince cidarlı bir parçada kesme sırası ve bağlama planı, tasarımla birlikte konuşulmalıdır.",
         ],
       },
@@ -285,7 +285,7 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       "Soruyu parçanın geometrisi cevaplar: dönen parça mı, dönen takım mı? Karar noktası burasıdır, tezgâh listesi değil.",
     date: "25 Aralık 2023",
-    readTime: "7 dk okuma",
+    readTime: "7 dk okuma",
     category: "Teknik",
     image: heroCncFrezeleme,
     imageAlt: "Soğutma sıvısı altında prizmatik metal bloğu işleyen CNC freze iş mili ve kesici takım",
@@ -338,9 +338,9 @@ export const blogPosts: BlogPost[] = [
     slug: "kalite-kontrol-cmm-olcum",
     title: "Kalite Kontrol: CMM Ölçüm Süreçleri",
     excerpt:
-      "Bir ölçüm, hangi datuma göre alındığı yazılmadıkça bir sayıdan ibarettir. CMM'in yaptığı iş budur.",
+      "Bir ölçüm, hangi datuma göre alındığı yazılmadıkça bir sayıdan ibarettir. CMM’in yaptığı iş budur.",
     date: "18 Aralık 2023",
-    readTime: "9 dk okuma",
+    readTime: "9 dk okuma",
     category: "Kalite",
     image: qualityControl,
     imageAlt: "Karanlık ölçüm odasında, granit tabla üzerindeki silindirik parçayı problayan köprü tipi CMM",
@@ -395,7 +395,7 @@ export const blogPosts: BlogPost[] = [
     excerpt:
       "Anodizasyon, pasivasyon, toz boya, elektropolisaj: hangisi hangi malzemede ne yapar ve şartnamede ne yazmak gerekir.",
     date: "10 Aralık 2023",
-    readTime: "12 dk okuma",
+    readTime: "12 dk okuma",
     category: "Rehber",
     image: heroYuzeyIslemleri,
     imageAlt: "Makro çekim: kumlanmış, fırçalanmış ve parlatılmış metal yüzeylerin yan yana duran kenarları",
@@ -407,7 +407,7 @@ export const blogPosts: BlogPost[] = [
         heading: "Yüzey işlemi bir tercih değildir",
         paragraphs: [
           "Yüzey işlemi çoğu zaman görünüm meselesi sanılır. Uygulamada belirleyici olan üç şeydir: korozyon, aşınma ve elektriksel/ısıl davranış. Bunların hiçbiri talaşlı imalatla çözülemez.",
-          "Bu yüzden yüzey işlemi tasarım kararıdır ve teknik resimde yazılmalıdır — hangi standart, hangi tip, hangi sınıf ve hangi kalınlık. 'Anodize edilecek' ifadesi bir şartname değildir.",
+          "Bu yüzden yüzey işlemi tasarım kararıdır ve teknik resimde yazılmalıdır — hangi standart, hangi tip, hangi sınıf ve hangi kalınlık. “Anodize edilecek” ifadesi bir şartname değildir.",
         ],
       },
       {
@@ -415,7 +415,7 @@ export const blogPosts: BlogPost[] = [
         heading: "Anodizasyon — alüminyum",
         paragraphs: [
           "Anodizasyon, alüminyum yüzeyinde elektrokimyasal olarak kontrollü bir oksit tabakası büyütür. Tabaka kaplama değildir; malzemenin kendisinden oluşur, bu yüzden dökülmez ve soyulmaz.",
-          "MIL-A-8625 kapsamında Tip II (kükürt asidi, tipik olarak 10-25 µm) genel amaçlı koruma ve renklendirme için, Tip III (sert anodizasyon, tipik olarak 25-100 µm) yüksek aşınma direnci gereken yüzeyler için kullanılır. Tabaka dışa doğru büyüdüğü için ölçüyü değiştirir: dar toleranslı yüzeylerde bu pay tasarımda hesaba katılmalıdır.",
+          "MIL-A-8625 kapsamında Tip II (kükürt asidi, tipik olarak 10–25 µm) genel amaçlı koruma ve renklendirme için, Tip III (sert anodizasyon, tipik olarak 25–100 µm) yüksek aşınma direnci gereken yüzeyler için kullanılır. Tabaka dışa doğru büyüdüğü için ölçüyü değiştirir: dar toleranslı yüzeylerde bu pay tasarımda hesaba katılmalıdır.",
         ],
       },
       {
@@ -423,7 +423,7 @@ export const blogPosts: BlogPost[] = [
         heading: "Pasivasyon — paslanmaz çelik",
         paragraphs: [
           "Pasivasyon, paslanmaz çelik yüzeyindeki serbest demiri kimyasal olarak uzaklaştırır ve yüzeyin kendi krom oksit tabakasının yeniden oluşmasına izin verir. İşlem sonrası parçanın boyutu ölçülebilir bir biçimde değişmez.",
-          "Yöntem ve kabul ölçütleri ASTM A967'de tanımlıdır; nitrik asit ve sitrik asit esaslı banyolar farklı sınıflardır ve şartnamede hangisinin istendiği belirtilmelidir. Talaşlı imalattan sonra pasivasyon, işleme sırasında yüzeye bulaşan demir kalıntısı nedeniyle çoğu paslanmaz parçada gerekli bir adımdır.",
+          "Yöntem ve kabul ölçütleri ASTM A967’de tanımlıdır; nitrik asit ve sitrik asit esaslı banyolar farklı sınıflardır ve şartnamede hangisinin istendiği belirtilmelidir. Talaşlı imalattan sonra pasivasyon, işleme sırasında yüzeye bulaşan demir kalıntısı nedeniyle çoğu paslanmaz parçada gerekli bir adımdır.",
         ],
       },
       {

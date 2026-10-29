@@ -92,8 +92,10 @@
   letter-spacing: .1em;
   white-space: nowrap;
 }
-.booking-day:hover { color: var(--tl-paper); background: var(--tl-ink); }
-.booking-day:hover small { color: var(--tl-bronze-light); }
+@media (hover: hover) {
+  .booking-day:hover { color: var(--tl-paper); background: var(--tl-ink); }
+  .booking-day:hover small { color: var(--tl-bronze-light); }
+}
 .booking-days:focus-visible { outline: 2px solid var(--tl-ink); outline-offset: 3px; }
 
 .booking-steps {

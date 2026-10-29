@@ -245,6 +245,28 @@ A face is selected through its token. A raw `font-family: "IBM Plex Mono",
 monospace` in a public stylesheet is font-rule drift and is treated as a
 defect.
 
+### Reading sizes and the writing conventions (2026-10-29)
+
+Four reading sizes, no viewport units: `--tl-type-body` 16, `--tl-type-large`
+18, `--tl-type-title` 18, `--tl-type-lede` 20. The body used to resolve to five
+near-identical sizes across routes (fractional `vw` clamps); a reader never
+saw a system in that. Mono labels never go below 10px.
+
+Copy is written one way, and `scratchpad`-free: the conventions are applied by
+a normaliser, not by hand, so a new page cannot drift.
+
+| What | Convention | Example |
+|---|---|---|
+| Apostrophe | typographic `’`, never `'` | Ra 0.4 µm’ye, NEXUS’A |
+| Quoted phrase | `“ ”` | “derin delik” |
+| Number and unit | one non-breaking space, every unit | ±0.01 mm · 1500×800×600 mm · 12.000 RPM |
+| Numeric range | en dash, no spaces | 12.000–40.000 RPM · 1–3 iş günü |
+| Decimal mark | the point, as on the drawing (`0.01`), in every language | ±0.01 mm |
+
+The decimal point is a decision, not an oversight: the site's numbers are
+drawing values (tolerances, Ra, RPM) and read the way the drawing prints
+them; Turkish prose would use the comma, the drawing does not.
+
 ---
 
 ## Spacing

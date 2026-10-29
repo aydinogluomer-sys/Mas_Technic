@@ -63,8 +63,8 @@ import {
 /* Six steps, written as MECHANISM. Step 05 states the CONDITION on measurement
    coverage (`CMM_COVERAGE`) rather than a universal one: §D records coordinate
    measurement as third-party accredited and provided on demand. */
-/* M12 — read as a measurement chain. A link's stamp names the record the
-   step's own sentence says it leaves; the drawing is the datum the chain
+/* M12 — read as a measurement chain. A link’s stamp names the record the
+   step’s own sentence says it leaves; the drawing is the datum the chain
    starts from and closes on. */
 const WORKFLOW: ShellChainItem[] = [
   {
@@ -127,7 +127,6 @@ export const Hakkimizda = () => {
         meta={[
           { label: "Merkez", value: `${PUBLIC_CITY} · Çiğli` },
           { label: "Standart tolerans", value: MINIMUM_TOLERANCE },
-          { label: "Teklif dönüşü", value: QUOTE_RESPONSE_TIME },
           { label: "Yönetim sistemleri", value: certificationRun },
         ]}
         actions={

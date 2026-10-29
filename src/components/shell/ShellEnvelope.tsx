@@ -13,10 +13,10 @@ import { rfqContextState } from "@/components/rfq/rfq-context";
    row lights its dimension in the drawing and the other way round.
 
    The drawing is decorative (`aria-hidden`); its information is the rows,
-   which are text. The check (box and turning envelopes) compares a part's
+   which are text. The check (box and turning envelopes) compares a part’s
    size with each published envelope and writes the result last. It is not
    an acceptance: the sentence under it says the decision is the technical
-   review's, as the page's own copy does.
+   review’s, as the page’s own copy does.
    ══════════════════════════════════════════════════════════════════════════ */
 
 type Axis = "x" | "y" | "z" | "d" | "l";

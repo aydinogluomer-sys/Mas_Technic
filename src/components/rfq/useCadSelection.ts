@@ -78,7 +78,7 @@ export function useCadSelection() {
     setError(null);
     setSelection({ file, extension, previewKind: cadPreviewKind(extension) });
     /* A newly chosen file replaces whatever the hero uploaded, so the request
-       cannot carry one file's name and another file's storage object. */
+       cannot carry one file’s name and another file’s storage object. */
     setHandoff(null);
     sessionStorage.removeItem("mas_pending_cad_upload");
     return true;

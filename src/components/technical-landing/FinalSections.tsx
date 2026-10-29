@@ -36,9 +36,9 @@ const DRAFT_RFQ_ID = "RFQ-DRAFT-LANDING";
    That is why the mobile entry is not `100vw - 42px`. Band widths measured:
    333 at 375, 710 at 768, 1214 at 1280, 1374 at 1440, 1534 at the 1600 sheet.
 
-   PHASE 10-2b — 375 ART DIRECTION. At 375 the landscape source, cover-fitted
-   by height, showed only its central 28% (x 36–64%): one jaw and the block's
-   corner, no scale — the inventory's one CUT verdict. Below 768px a `<source>`
+   PHASE 10–2b — 375 ART DIRECTION. At 375 the landscape source, cover-fitted
+   by height, showed only its central 28% (x 36–64%): one jaw and the block’s
+   corner, no scale — the inventory’s one CUT verdict. Below 768px a `<source>`
    serves a PORTRAIT cut of the same photograph (800×1342, the caliper column:
    scale, both jaws, the pin on the granite — `crop=800:1342:1360:0`, never
    recoloured) so the measuring idea survives under the headline. In the
@@ -80,7 +80,7 @@ const MANIFESTO_PORTRAIT_SIZES = coverSizes(800 / 1342, "520px + 144px", [[null,
    exists.
    ══════════════════════════════════════════════════════════════════════════ */
 
-/* The track's cards are 25% / 50% / 75% of the band (desktop / tablet /
+/* The track’s cards are 25% / 50% / 75% of the band (desktop / tablet /
    mobile), i.e. up to ~400 CSS px: the 640 rung on 1× and 1.5×, 960 on 2×. */
 const TRACK_SIZES = "(max-width: 767px) calc((100vw - 42px) * .75), (max-width: 1180px) calc((100vw - 58px) / 2), calc((min(100vw, 1600px) - 66px) / 4)";
 
@@ -134,7 +134,7 @@ function SectorTrack() {
 
   return (
     <TechnicalSectionFrame no="08" id="sektorler" label="SEKTÖRLER" className="tl-sectors" labelledBy="tl-sectors-title">
-      {/* Perde III opens here: the band's heading, visible on every profile
+      {/* Perde III opens here: the band’s heading, visible on every profile
           now (it used to exist only in the desktop index). */}
       <BandLead id="tl-sectors-title" ramp="2-3" first="Çalıştığımız sektörler," second="pafta pafta." />
       <div className="tl-sectors-body">
@@ -194,7 +194,7 @@ export function MeasurementManifesto() {
               width={manifestoPortraitImage.width}
               height={manifestoPortraitImage.height}
             />
-            {/* PHASE 10-3 — `alt=""`. The picture is the band's ground: it
+            {/* PHASE 10–3 — `alt=""`. The picture is the band’s ground: it
                 sits behind a 97%-opaque scrim under a headline whose whole
                 subject is measuring ("HASSASİYET İDDİA EDİLMEZ. ÖLÇÜLÜR."),
                 and a caliper on a pin is that sentence drawn, not new
@@ -279,7 +279,7 @@ export function FaqSection() {
   const { t } = useTranslation();
   return (
     <TechnicalSectionFrame no="12" id="sss" label="SSS" className="tl-faq-band" labelledBy="tl-faq-title">
-      {/* Perde IV opens here: the heading is the band's lead. The questions
+      {/* Perde IV opens here: the heading is the band’s lead. The questions
           and the resource index below start on the same line. */}
       <BandLead id="tl-faq-title" ramp="3-4" first="Üretime geçmeden önce," second="kritik dört yanıt." />
       <div className="tl-faq-body">
@@ -340,8 +340,8 @@ export function RfqSection() {
       <div className="tl-rfq-body">
         {/* The head column carries the heading AND the probe caption, so the
             caption never adds a row (the band keeps its <0.115 ratio). The
-            caption's rule runs to the drop zone's edge: the next measurement
-            point is the reader's part. */}
+            caption’s rule runs to the drop zone’s edge: the next measurement
+            point is the reader’s part. */}
         <div className="tl-rfq-head">
           <h2 id="tl-rfq-title">{t("Bir sonraki parçanız")}<br /><em>{t("üretime hazır mı?")}</em></h2>
           <p className="tl-rfq-probe"><span>{t("SIRADAKİ ÖLÇÜM NOKTASI")}: <b>{t("SİZİN PARÇANIZ")}</b></span></p>
@@ -396,8 +396,8 @@ export function RfqSection() {
 
 /* 14 — the drawing title block MOVED to `src/components/shell/SiteFooter.tsx`.
 
-   It was the landing's footer and only the landing's. Phase 04 made it the
-   site's one footer, so it is mounted by `PageShell` on every public route —
+   It was the landing’s footer and only the landing’s. Phase 04 made it the
+   site’s one footer, so it is mounted by `PageShell` on every public route —
    including `/teklif-al`, which imported the old mega footer and never
    rendered it. Its four link columns are derived from
    `src/components/navigation/ia.ts` now instead of from
