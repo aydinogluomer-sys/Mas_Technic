@@ -81,6 +81,9 @@ test.describe("language switch", () => {
     for (const width of [1440, 1024, 768]) {
       await page.setViewportSize({ width, height: 900 });
       await gotoAndSettle(page, "/hakkimizda");
+      /* The header is portaled once its host mounts: the three actions are
+         read only once the switch stands in the bar. */
+      await expect(page.locator(".lang-switch--header")).toBeAttached();
       const boxes = await page.evaluate(() =>
         [".lang-switch--header", ".tl-quote-button", "[data-menu-trigger]"].map((selector) => {
           const element = document.querySelector(selector);

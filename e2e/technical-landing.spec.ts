@@ -191,7 +191,16 @@ test.describe("technical editorial landing phase 1", () => {
     });
     expect(tasma).toBeLessThanOrEqual(1);
 
-    // A5: tablo sütunu doldururken satırlar aşırı esnememeli.
+    // A5: tablo sütunu doldururken satırlar aşırı esnememeli. Zengin profilin
+    // dışında (1440×650) bantlar `content-visibility: auto`: görünüme girmeden
+    // ölçülen kutu yerleşmemiş değeri verir (NEXUS satırı HEAD'de 56.8, yerleşince
+    // 32; 13'ün bandı yer tutucu yüksekliğini). Ölçülen bant önce görünüme
+    // getirilir, yerleşince okunur.
+    const laidOut = async (selector: string) => {
+      await page.locator(selector).first().scrollIntoViewIfNeeded();
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    };
+    await laidOut(".tl-nexus-table-wrap");
     const nexusRow = await page.evaluate(() =>
       document.querySelector(".tl-nexus-table-wrap tbody tr")!.getBoundingClientRect().height);
     expect(nexusRow).toBeLessThanOrEqual(44);
@@ -199,6 +208,7 @@ test.describe("technical editorial landing phase 1", () => {
     // 13 RFQ: numara kutusuz ve başlığın üstünde; revizyon 4'ten beri adımlar
     // arasında Process bandıyla aynı ayırıcı (dikey çizgi + "→"), son adımda
     // ikisi de yok; bant kompakt.
+    await laidOut(".tl-rfq");
     const rfq = await page.evaluate(() => {
       const li = document.querySelector(".tl-rfq-body>ol li")!;
       const b = li.querySelector("b")!;
@@ -225,6 +235,7 @@ test.describe("technical editorial landing phase 1", () => {
 
     // 14 footer referans düzeni: başlık dolu (kontursuz), nav sütunları dikey
     // çizgiyle ayrılıyor, adres iki sütun, bant kompakt.
+    await laidOut(".tl-footer-body");
     const footer = await page.evaluate(() => {
       const h2 = getComputedStyle(document.querySelector(".tl-footer h2")!);
       const navDiv = getComputedStyle(document.querySelector(".tl-footer nav div")!);

@@ -66,6 +66,8 @@ export interface TravelGeometry {
   leadH: number;
   /** The column: the title’s content-box width. */
   col: number;
+  /** The share of a line’s passage by which it is read whole (`--lead-read-end`; .78). */
+  readEnd?: number;
   /** Each line’s natural top, from the lead’s top. */
   top: readonly [number, number];
   /** Each line’s box at maxi size. */
@@ -128,7 +130,7 @@ function glide(g: TravelGeometry, n: number, w: number, h: number) {
   const rest = Math.min(0, g.col - w);
   if (n >= g.vh) return { x: rest, opacity: 1 };
   const full = 0.92 * (g.vh - h);
-  const read = 0.22 * (g.vh - h);
+  const read = (1 - (g.readEnd ?? 0.78)) * (g.vh - h);
   let x = rest;
   if (n >= full) x = lerp(0.12 * g.col, 0, (g.vh - n) / Math.max(1, g.vh - full));
   else if (n >= read) x = lerp(0, rest, (full - n) / Math.max(1, full - read));
@@ -306,6 +308,7 @@ function measureLead({ lead, title, lines, header, seat, actions }: LeadParts): 
     datum: Math.max(0, header?.getBoundingClientRect().bottom ?? 0) + TRAVEL.datumGap * vh,
     leadH: box.height,
     col,
+    readEnd: parseFloat(getComputedStyle(lead).getPropertyValue("--lead-read-end")) || 0.78,
     top: [lines[0].offsetTop - lead.offsetTop, lines[1].offsetTop - lead.offsetTop],
     w,
     h,

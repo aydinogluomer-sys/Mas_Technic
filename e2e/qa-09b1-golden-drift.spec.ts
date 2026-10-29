@@ -46,7 +46,9 @@ const GOLDEN_DIR = "e2e/__golden__/win32/visual-1280";
 /* The crops the Coder's adjudication names as changed-but-passing, plus two it
    names as untouched — a control group, so a bug in THIS spec that reports
    drift everywhere is visible rather than believed. */
-const CASES = [
+/** The optional fields are the contact case's (its fixed clock, its tall capture). */
+type DriftCase = { golden: string; path: string; selector: string; expectChanged: boolean; clock?: string; tall?: boolean };
+const CASES: ReadonlyArray<DriftCase> = [
   { golden: "shell-footer-home", path: "/", selector: "footer.tl-footer", expectChanged: true },
   { golden: "shell-footer-about", path: "/hakkimizda", selector: "footer.tl-footer", expectChanged: true },
   { golden: "shell-footer-notfound", path: "/__phase04-not-a-route__", selector: "footer.tl-footer", expectChanged: true },

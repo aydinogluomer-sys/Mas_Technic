@@ -40,11 +40,34 @@
   padding-inline: var(--tl-s4);
   overflow-x: clip;
   container-type: inline-size;
-  font: 400 var(--tl-type-lead-static) / .98 var(--tl-font-serif);
-  letter-spacing: -.035em;
+  /* The serif's display cut (optical size 72, `fonts.css`): at maxi size
+     the text cut's sturdy serifs read as a blow-up; this one is drawn for
+     it. Leading .94 and tracking -.04em set the two lines as one block. */
+  font: 400 var(--tl-type-lead-static) / .94 var(--tl-font-serif-display);
+  letter-spacing: -.04em;
+  row-gap: .04em;
+  --lead-indent: 0px;
 }
 .shell-root .tl-lead-title em { font-style: italic; color: inherit; }
-.shell-root .tl-lead-line { display: block; }
+.shell-root .tl-lead-line { display: block; text-wrap: balance; } /* at rest a wrapped line breaks evenly; running, lines never wrap */
+/* THE HEADLINE RULE — a hairline across the column above the lines, in the
+   lead's own ink: the block hangs from it, and while the lines glide the
+   rule stands. Not over the closing statement (`data-closing`), whose lines
+   leave the title to travel and draw their own rule where they touch. */
+.shell-root .tl-lead:not([data-closing]) > .tl-lead-title {
+  border-top: var(--tl-rule-size) solid color-mix(in oklab, currentColor 30%, transparent);
+  padding-top: .2em;
+}
+/* AT REST the italic line hangs one step in from the roman — an editorial
+   stagger, on a column wide enough for it. Running, every line glides from
+   the column's left edge (`--lead-indent` is zeroed below). */
+.shell-root .tl-lead:not([data-closing]) .tl-lead-line:nth-child(2) { padding-inline-start: var(--lead-indent); }
+@media (min-width: 768px) {
+  .shell-root .tl-lead:not([data-closing]) > .tl-lead-title { --lead-indent: 6cqw; }
+}
+@media (max-width: 767px) {
+  .shell-root .tl-lead-title { font-size: var(--tl-type-lead-static-phone); }
+}
 /* The lead's stretch of the rail rule, in the lead's own ink, so it reads on
    every step of the ramp (the index's rule is the band's, made for its body). */
 .shell-root .tl-lead {
@@ -53,16 +76,16 @@
 
 /* AT REST — reduced motion, engines without scroll timelines, and every
    full-page capture: the ramp is drawn, not run. A bronze plateau holds the
-   middle half of the lead, the heading wraps and sits on it in paper-white
-   (3.95:1, maxi type), and nothing moves. */
+   middle of the lead (22–78%; 26–74 until the block of 2026-10-29, which
+   is taller at rest and still sits on it at 844×390), the heading wraps and
+   sits on it in paper-white (3.95:1, maxi type), and nothing moves. */
 .shell-root .tl-lead {
   padding-block: 38svh; /* 36 → 38 (2026-10-29): a heading that wraps to three lines (1440×650, a landscape phone) still starts on the plateau at 26% */
   color: var(--tl-white);
   background:
     var(--lead-rule),
-    linear-gradient(to bottom, var(--lead-0), var(--lead-1) 12%, var(--tl-bronze) 26% 74%, var(--lead-3) 88%, var(--lead-4));
+    linear-gradient(to bottom, var(--lead-0), var(--lead-1) 10%, var(--tl-bronze) 22% 78%, var(--lead-3) 90%, var(--lead-4));
 }
-.shell-root .tl-lead-title { row-gap: 4svh; }
 
 /* RUNNING — the lead is about two screens tall. While it covers the screen
    its ground runs the ramp (its own view timeline, `contain`), and each line
@@ -92,8 +115,23 @@
       animation-range: contain 0% contain 100%;
     }
     .shell-root .tl-lead-title { row-gap: 55svh; font-size: var(--tl-type-lead); }
+    /* THE BLOCK (2026-10-29): a band's lead sets its two lines as one block
+       under the headline rule, not a screen apart. The second line follows
+       the first by its own height, so while the first is read the second
+       is already rising under it, a line behind, and the heading is seen as
+       a heading. The lead keeps its length in its padding (the ramp still
+       runs over about a screen of scroll); the block passes the screen's
+       middle at the ramp's bronze, where the ink changes side on both lines
+       at once. The closing statement keeps the screen between its lines:
+       its second line must rise on its own to be taken (`lead-travel.ts`,
+       GEÇME). */
+    .shell-root .tl-lead:not([data-closing]) { padding-block: 72svh; }
+    .shell-root .tl-lead:not([data-closing]) > .tl-lead-title { row-gap: .06em; --lead-indent: 0px; }
     @media (min-width: 1181px) {
       .shell-root .tl-lead-title { font-size: var(--tl-type-lead-wide); }
+    }
+    @media (max-width: 479px) {
+      .shell-root .tl-lead-title { font-size: var(--tl-type-lead-phone); }
     }
     /* Off screen a line RESTS centred in its column, its overflow clipped on
        both sides inside the column, fully opaque. Its centre point then always
@@ -136,12 +174,28 @@
   exit 0% { opacity: 1; }
   exit 100% { opacity: .22; }
 }
+/* THE READING END — the share of a line's passage by which it is read
+   whole, declared where the contracts read it (`landing-acts.spec.ts`,
+   `lead-travel.ts`). On a short screen (a phone held sideways, 390px tall)
+   a line read by 78% has its top about 60px down, under the fixed header;
+   there it is read whole by 60%, a third of the screen below the header,
+   and leaves a little faster. */
+.shell-root .tl-lead { --lead-read-end: .78; }
+@media (max-height: 520px) {
+  .shell-root .tl-lead { --lead-read-end: .6; }
+  @keyframes tl-lead-drift {
+    entry 0% { transform: translateX(12cqw); }
+    contain 8% { transform: translateX(0px); }
+    contain 60% { transform: translateX(min(0px, calc(100cqw - 100%))); }
+    exit 100% { transform: translateX(calc(min(0px, calc(100cqw - 100%)) - 10cqw)); }
+  }
+}
 
 /* PLATE — a lead may carry one photograph (`plate`): the sectors' lead
    opens on the first sector's plate, so the act's imagery starts with its
    heading. It exists only while the lead RUNS (below): three master columns
-   from the right, square, grey like the index plate, centred on the ramp's
-   bronze middle; the lines keep the columns to its left, so they glide in a
+   from the right, square, grey like the index plate, hung from the headline
+   rule beside the lines; the lines keep the columns to its left, so they glide in a
    narrower column and never cross the picture. Below 1180 the picture takes
    its own row under the lines. AT REST it is not drawn: the heading keeps
    its full column and wraps onto the plateau as the at-rest contract reads
@@ -152,7 +206,7 @@
 .shell-root .tl-lead-plate img { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.08); }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .shell-root .tl-lead-plate { display: block; grid-column: span 3 / -1; grid-row: 1; align-self: center; margin: 0 var(--tl-s4) 0 0; aspect-ratio: 1; }
+    .shell-root .tl-lead-plate { display: block; grid-column: span 3 / -1; grid-row: 1; align-self: start; margin: 0 var(--tl-s4) 0 0; aspect-ratio: 1; }
     .shell-root .tl-lead:has(> .tl-lead-plate) > .tl-lead-title { grid-column: 2 / -4; }
     @media (max-width: 1180px) {
       .shell-root .tl-lead:has(> .tl-lead-plate) > .tl-lead-title { grid-column: 2 / -1; }

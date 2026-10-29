@@ -19,6 +19,12 @@ import { hideForeignOverlays } from "./overlays";
 test.describe("global navigation golden screenshots", () => {
   test.beforeEach(async ({ page }) => {
     await installFontRetry(page);
+    /* The open menu carries the sheet note (`NavSheetNote`): the workshop's
+       local time, ticking by the minute. A capture at the live time banks the
+       minute it was taken (00:54 against 23:31 was the only change between
+       two banks of `navigation-open` at 1280 and 1440), so the clock is
+       fixed, as the contact studio's golden fixes its own. */
+    await page.clock.setFixedTime(new Date("2026-10-19T09:00:00+03:00"));
     await page.emulateMedia({ reducedMotion: "reduce" });
     await gotoAndSettle(page, "/");
     await landingReady(page);

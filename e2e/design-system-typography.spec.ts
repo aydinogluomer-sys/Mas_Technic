@@ -335,13 +335,18 @@ test.describe("design system — one component, one typography", () => {
        Named by its own chunk so it cannot silently stop blocking anything: if
        the build stops emitting a `Login-*.js` chunk the page arrives,
        `arriveAt` resolves, and this control goes red. */
-    await page.route("**/assets/Login-*.js", async (route) => {
-      await new Promise((resolve) => setTimeout(resolve, 30_000));
-      await route.abort().catch(() => { /* the page is already gone */ });
-    });
+    /* The chunk's name on the built site, and the module's own path on the
+       dev server, where there are no chunks: the control holds on both. */
+    const LOGIN_MODULE = ["**/assets/Login-*.js", "**/src/pages/Login.tsx*"];
+    for (const pattern of LOGIN_MODULE) {
+      await page.route(pattern, async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 30_000));
+        await route.abort().catch(() => { /* the page is already gone */ });
+      });
+    }
     await expect(arriveAt(page, "/giris"))
       .rejects.toThrow(/never left its route loading state/);
-    await page.unroute("**/assets/Login-*.js");
+    for (const pattern of LOGIN_MODULE) await page.unroute(pattern);
   });
 
   /* ──────────────────────────────────────────────────────────────────────

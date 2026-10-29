@@ -165,6 +165,7 @@ test.describe("landing acts — the lead runs the ramp while it covers the scree
        reads it. Re-measured until the position holds, since bands above may
        render (content-visibility) and move it. */
     const at = async (index: number, p: number) => {
+      let off = Infinity;
       for (let pass = 0; pass < 4; pass += 1) {
         const y = await page.evaluate(([sel, i, progress]) => {
           const el = document.querySelectorAll<HTMLElement>(sel as string)[i as number];
@@ -172,13 +173,13 @@ test.describe("landing acts — the lead runs the ramp while it covers the scree
           return r.top + window.scrollY - (window.innerHeight - r.height) * (1 - (progress as number));
         }, [GLIDING, index, p] as const);
         await jumpTo(page, y);
-        const off = await page.evaluate(([sel, i, progress]) => {
+        off = await page.evaluate(([sel, i, progress]) => {
           const r = document.querySelectorAll<HTMLElement>(sel as string)[i as number].getBoundingClientRect();
           return Math.abs(r.top - (window.innerHeight - r.height) * (1 - (progress as number)));
         }, [GLIDING, index, p] as const);
         if (off <= 2) break;
       }
-      return page.evaluate(([sel, i]) => {
+      const seen = await page.evaluate(([sel, i]) => {
         const el = document.querySelectorAll<HTMLElement>(sel as string)[i as number];
         const title = el.closest<HTMLElement>(".tl-lead-title")!;
         const cs = getComputedStyle(title);
@@ -186,18 +187,30 @@ test.describe("landing acts — the lead runs the ramp while it covers the scree
         const r = el.getBoundingClientRect();
         return {
           text: el.textContent?.trim() ?? "",
-          left: r.left, right: r.right, top: r.top,
+          left: r.left, right: r.right, top: r.top, width: r.width, height: r.height, vh: window.innerHeight,
           colLeft: box.left + parseFloat(cs.paddingLeft),
           colRight: box.right - parseFloat(cs.paddingRight),
         };
       }, [GLIDING, index] as const);
+      /* The residual of the hold, in px of scroll: the line is read through
+         it, so an assertion on its x allows what that scroll moves it. */
+      return { ...seen, off };
     };
 
     for (let index = 0; index < count; index += 1) {
       const fullyIn = await at(index, 0.08);
       expect(Math.abs(fullyIn.left - fullyIn.colLeft), `"${fullyIn.text}": first letter on the column's left edge once fully on screen`).toBeLessThanOrEqual(2);
-      const read = await at(index, 0.78);
-      expect(read.right, `"${read.text}": last letter inside the column`).toBeLessThanOrEqual(read.colRight + 1);
+      /* The reading end is the stylesheet's (`--lead-read-end`: .78, and .6 on
+         a screen under 520px tall, where a line read by 78% is under the header). */
+      const readEnd = await page.evaluate(([sel, i]) =>
+        parseFloat(getComputedStyle(document.querySelectorAll<HTMLElement>(sel as string)[i as number].closest<HTMLElement>(".tl-lead")!).getPropertyValue("--lead-read-end")) || 0.78,
+      [GLIDING, index] as const);
+      const read = await at(index, readEnd);
+      /* The reading travel is the line's overflow over (readEnd − .08) of its
+         passage; on a short screen that is more than a px of x per px of
+         scroll (measured 1.9 at 844×390), so the hold's residual is allowed. */
+      const perPx = Math.max(0, read.width - (read.colRight - read.colLeft)) / ((readEnd - 0.08) * (read.vh - read.height));
+      expect(read.right, `"${read.text}": last letter inside the column`).toBeLessThanOrEqual(read.colRight + 1 + read.off * perPx);
       expect(read.top, `"${read.text}": read whole while still below the fixed header`).toBeGreaterThan(header + 24);
       const after = await at(index, 0.95);
       expect(read.left - after.left, `"${read.text}": still gliding after it has been read`).toBeGreaterThan(4);
@@ -249,9 +262,9 @@ test.describe("landing acts — at rest", () => {
       expect(state.moved, `${state.ramp}: no line is displaced`).toBe(0);
       expect(state.drawn, `${state.ramp}: the ramp is drawn`).toBe(true);
       expect(state.overflow, `${state.ramp}: the heading wraps inside its column`).toBe(0);
-      // The plateau is bronze from 26% to 74% of the lead.
-      expect(state.top, `${state.ramp}: heading starts on the plateau`).toBeGreaterThanOrEqual(0.26);
-      expect(state.bottom, `${state.ramp}: heading ends on the plateau`).toBeLessThanOrEqual(0.74);
+      // The plateau is bronze from 22% to 78% of the lead (`band-lead.css`, AT REST).
+      expect(state.top, `${state.ramp}: heading starts on the plateau`).toBeGreaterThanOrEqual(0.22);
+      expect(state.bottom, `${state.ramp}: heading ends on the plateau`).toBeLessThanOrEqual(0.78);
     }
   });
 });

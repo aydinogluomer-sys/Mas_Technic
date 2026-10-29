@@ -49,6 +49,9 @@
      and the swap moves the text as little as the two designs allow. */
   --tl-font-sans: "Space Grotesk", "Space Grotesk Fallback", system-ui, sans-serif;
   --tl-font-serif: "Newsreader", "Newsreader Fallback", Georgia, "Times New Roman", serif;
+  /* The serif's display cut (optical size 72, `fonts.css`) for maxi type:
+     the band leads. Everything else reads the text cut above. */
+  --tl-font-serif-display: "Newsreader Display", "Newsreader", "Newsreader Fallback", Georgia, "Times New Roman", serif;
   --tl-font-mono: "IBM Plex Mono", "IBM Plex Mono Fallback", ui-monospace, monospace;
 
   /* ── SURFACES ───────────────────────────────────────────────────────────
@@ -241,7 +244,14 @@
   /* Above 1180px: small enough that a line's reading travel stays at about
      the scroll's own speed (`band-lead.css`, RUNNING). */
   --tl-type-lead-wide: clamp(64px, 12.5vw, 300px);
-  --tl-type-lead-static: clamp(48px, 10vw, 200px);
+  /* Below 480px the column is a phone's: a line may take a fifth of its
+     width per em and still travel at about the scroll's speed. */
+  --tl-type-lead-phone: clamp(64px, 19vw, 90px);
+  /* At rest (reduced motion, engines without scroll timelines) the heading
+     wraps onto the bronze plateau: 11vw, so that on a desktop the italic
+     line wraps and the block fills its column; a phone takes 15vw of its. */
+  --tl-type-lead-static: clamp(48px, 11vw, 220px);
+  --tl-type-lead-static-phone: clamp(48px, 15vw, 96px);
   /* The footer's closing statement in its seat, once it has travelled
      (`lead-travel.ts`): the cap. Beside the actions the two buttons' span
      sets it; it is never larger than the size at which it fits. */

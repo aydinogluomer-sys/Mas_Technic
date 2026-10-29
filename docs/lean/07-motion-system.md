@@ -186,6 +186,31 @@ ama tek jeste iner (başlığın satır açılışı).
 KARŞILAŞTIRMAYLA sabitler; eşik, ikisi birbirine yaklaşırken bile geçmeye
 devam ederdi.
 
+### Bant lead'leri — başlık bloğu (2026-10-29)
+
+Perdeyi açan bandın lead'i (05, 08, 12) iki maksi satırını bir ekran arayla
+değil, bir blok olarak dizer: başlık çizgisinin (sütun boyunca saç çizgisi,
+lead'in kendi mürekkebinde) altında, serifin display kesiminde (`Newsreader
+Display`, opsz 72 — metin kesimi 180 px'te büyütme gibi okunuyordu), .94
+satır aralığı, −.04em izleme. İkinci satır birincinin bir satır gerisinden
+kayar: birincisi okunurken ikincisi altında yükselir, başlık başlık olarak
+görülür. Lead uzunluğunu dolgusunda tutar (72svh; rampa yine yaklaşık bir
+ekran kaydırmada koşar); blok ekranın ortasından rampanın bronzunda geçer,
+mürekkep iki satırda birden taraf değiştirir. Kapanış cümlesi (`data-closing`)
+satırları arasındaki ekranı korur: ikinci satırın alınması için kendi başına
+yükselmesi gerekir (aşağıdaki bölüm). Sektör lead'inin plakası başlık
+çizgisine asılıdır, satırların yanında.
+
+Dinlenmede (azaltılmış hareket, scroll timeline'sız motorlar) blok platoda
+sarar: 11vw (telefonda 15vw), italik satır bir adım içeriden başlar (6cqw,
+≥768), sarılan satır dengeli kırılır. Plato %22–78 (eskiden %26–74): dinlenen
+başlık büyüdü, plato onu yine taşır. Telefonda koşan boyut 19vw (≤479).
+
+Okuma sonu artık stil sayfasında: `--lead-read-end` (.78; 520 px'ten kısa
+ekranda .6 — 390 px yükseklikte %78'de okunan satırın üstü sabit başlığın
+altında kalıyordu). `landing-acts.spec.ts` ve `lead-travel.ts` değeri
+oradan okur.
+
 ### Footer kapanışı — Temas → Taşıma → Geçme → Oturma (2026-10-29)
 
 Sahibin isteği: "Toleransı siz yazın" kaybolmasın; üste çarpsın, aşağı

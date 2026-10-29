@@ -232,6 +232,7 @@ One weight (`--tl-rule-size: 1px`), four tones.
 | `--tl-font-sans` | Space Grotesk | interface, body copy, display headings |
 | `--tl-font-serif` | Newsreader | controlled editorial contrast on band headlines |
 | `--tl-font-mono` | IBM Plex Mono | technical data only |
+| `--tl-font-serif-display` | Newsreader, optical size 72 | the band leads' maxi lines only |
 
 "Technical data only" means labels, measurements, codes, tables, units, part
 numbers, indexes, metadata and rail annotation. **Never body copy.**
@@ -240,6 +241,14 @@ The serif appears in exactly one shape: a grotesk first line followed by an
 italic serif clause in `--tl-bronze` (`.tl-process-intro h2`,
 `.tl-nexus-body h2`, `.tl-faq-title`, `.tl-rfq h2`). It is not a general
 heading face.
+
+**The display cut (2026-10-29).** `--tl-font-serif-display` is Newsreader's
+optical size 72 — Google's static instance of the family's `opsz` axis, four
+files (roman and italic, latin and latin-ext, 72 KB in all) declared as
+"Newsreader Display" in `fonts.css` — and only the band leads read it
+(`band-lead.css`): at 180px the text cut's sturdy serifs read as a blow-up,
+this one is drawn for display sizes. A Russian or Chinese lead falls through
+to the text cut and its fallbacks, as before.
 
 **Self-hosted since 2026-10-29.** The three families are served from
 `public/fonts/` and declared in `src/styles/fonts.css` — the same WOFF2

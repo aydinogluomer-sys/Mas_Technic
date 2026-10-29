@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type Request } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { caseStudies } from "../src/content/caseStudies";
@@ -348,7 +348,10 @@ test.describe("Shared public shell accessibility", () => {
     test.setTimeout(600_000);
     const runtimeErrors: string[] = [];
     const unexpectedExternalRequests: string[] = [];
-    const pendingLocalCriticalRequests = new Set<unknown>();
+    /* Each pending request with the time it was seen, so a request that
+       never settles is named in the failure (2026-10-30: three runs failed
+       on three different routes with "7 pending" and nothing to go on). */
+    const pendingLocalCriticalRequests = new Map<Request, number>();
 
     /* Bir zamanlar burada bir `faq_analytics` sahtelemesi (`route.fulfill`)
        vardı. Onun işi, sayfa yüklenirken o tabloya giden istekleri ağdan
@@ -364,10 +367,12 @@ test.describe("Shared public shell accessibility", () => {
         unexpectedExternalRequests.push(request.url());
       }
       if (url.origin === LOCAL_ORIGIN && ["document", "script", "stylesheet"].includes(request.resourceType())) {
-        pendingLocalCriticalRequests.add(request);
+        pendingLocalCriticalRequests.set(request, Date.now());
       }
     });
-    const settleCriticalRequest = (request: unknown) => pendingLocalCriticalRequests.delete(request);
+    const settleCriticalRequest = (request: Request) => pendingLocalCriticalRequests.delete(request);
+    const pendingNames = () => [...pendingLocalCriticalRequests].map(([request, since]) =>
+      `${request.resourceType()} ${decodeURIComponent(new URL(request.url()).pathname)} (${Math.round((Date.now() - since) / 1000)} s)`).join(" | ");
     page.on("requestfinished", settleCriticalRequest);
     page.on("requestfailed", (request) => {
       settleCriticalRequest(request);
@@ -381,6 +386,15 @@ test.describe("Shared public shell accessibility", () => {
       if (url.origin === LOCAL_ORIGIN && response.status() >= 400) {
         runtimeErrors.push(`${decodeURIComponent(url.pathname)}: HTTP ${response.status()}`);
       }
+      /* A request has settled once its response has arrived: a hung request
+         has none, a broken one is counted just above. Measured 2026-10-30,
+         once the pending requests were named: the seven chunks of the toasts'
+         lazy import (`GlobalToasts`, `vendor-utils`, `use-theme`, …) had
+         answered within a second and the driver never reported them finished
+         in 20 s — on HEAD and on the lead build alternately, on a different
+         route each run. Waiting for "finished" measured the driver, not the
+         site. */
+      settleCriticalRequest(response.request());
     });
     page.on("pageerror", (error) => runtimeErrors.push(`${new URL(page.url()).pathname}: ${error.message}`));
     page.on("console", (message) => {
@@ -415,10 +429,12 @@ test.describe("Shared public shell accessibility", () => {
         }),
         `${route} must resolve canonical content rather than a local not-found shell`,
       ).toHaveCount(0);
+      /* Polled as the names, not the count, so a failure prints what is still
+         pending when the wait ends (a message built once prints the start). */
       await expect.poll(
-        () => pendingLocalCriticalRequests.size,
+        () => pendingNames(),
         { message: `${route} local document/script/stylesheet requests must settle`, timeout: 20_000 },
-      ).toBe(0);
+      ).toBe("");
     }
     expect(runtimeErrors).toEqual([]);
     expect(unexpectedExternalRequests).toEqual([]);

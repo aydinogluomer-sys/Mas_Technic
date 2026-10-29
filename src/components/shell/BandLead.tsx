@@ -12,7 +12,7 @@ import "@/styles/band-lead.css";
    The landing reads in four acts. The band that opens an act does not get a
    separate interstitial in front of it (those were sheets outside the
    fourteen); it grows: its heading becomes two maxi lines, set wider than
-   the screen, with a long gap between them, and the band’s top runs through
+   the screen, one a line under the other, and the band’s top runs through
    the warm ramp from the act behind it to its own.
 
    It is the band’s real heading — the same `h2` (or, in the footer, the same
@@ -32,6 +32,12 @@ import "@/styles/band-lead.css";
    opens on the first sector's plate, so the act's imagery starts with its
    heading. It stands three master columns from the right, beside the lines,
    which keep the columns to its left (`band-lead.css`).
+
+   The block (2026-10-29): the two lines are set as one block under a
+   headline rule, in the serif's display cut, and glide a line apart. The
+   closing statement (`travel`) is marked `data-closing`: it keeps the
+   screen between its lines, which its travel needs, and carries no rule
+   of its own above (`band-lead.css`).
    ══════════════════════════════════════════════════════════════════════════ */
 
 /** From-act and to-act of the ramp: 1 graphite · 2 paper · 3 bronze · 4 paper. */
@@ -83,7 +89,7 @@ export function BandLead({
   }, [travel, reducedMotion]);
 
   return (
-    <div ref={ref} className="tl-lead" data-ramp={ramp}>
+    <div ref={ref} className="tl-lead" data-ramp={ramp} data-closing={travel ? "" : undefined}>
       <Title id={id} className="tl-lead-title">
         <span className="tl-lead-line">{t(first)}</span>{" "}
         <span className="tl-lead-line"><em>{t(second)}</em></span>
