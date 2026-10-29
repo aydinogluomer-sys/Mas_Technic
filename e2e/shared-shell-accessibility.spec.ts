@@ -265,12 +265,16 @@ async function assertNaturalFooterKeyboardPath(page: Page) {
   }
 
   /* Nothing floats after the footer any more: the chat launcher left the
-     fixed corner (it opens from the SSS hero and the contact studio), so the
-     path ends on the sentinel and no fixed control may take the next Tab. */
+     fixed corner (it opens from the SSS hero and the contact studio, in
+     flow, under the same hook), so the path ends on the sentinel and no
+     fixed control may take the next Tab. */
   const afterFooter = page.locator("#shell-footer-after");
   await page.keyboard.press("Tab");
   await expect(afterFooter).toBeFocused();
-  await expect(page.locator("[data-chat-launcher]")).toHaveCount(0);
+  expect(
+    await page.locator("[data-chat-launcher]").evaluateAll((nodes) => nodes.filter((node) => getComputedStyle(node).position === "fixed").length),
+    "no fixed chat launcher may remain on the page",
+  ).toBe(0);
 
   await afterFooter.focus();
   for (let index = count - 1; index >= 0; index -= 1) {

@@ -56,7 +56,7 @@
    middle half of the lead, the heading wraps and sits on it in paper-white
    (3.95:1, maxi type), and nothing moves. */
 .shell-root .tl-lead {
-  padding-block: 36svh;
+  padding-block: 38svh; /* 36 → 38 (2026-10-29): a heading that wraps to three lines (1440×650, a landscape phone) still starts on the plateau at 26% */
   color: var(--tl-white);
   background:
     var(--lead-rule),
@@ -95,18 +95,19 @@
     @media (min-width: 1181px) {
       .shell-root .tl-lead-title { font-size: var(--tl-type-lead-wide); }
     }
-    /* Off screen a line RESTS where its reading travel ends — right-aligned,
-       its overflow clipped on the left inside its own column — and fully
-       opaque. Nothing then hangs past the screen's right edge while the line
-       is not being read (axe measured a white ground for text left there),
-       and the line's contrast at rest is its ink's. Both animations have no
+    /* Off screen a line RESTS centred in its column, its overflow clipped on
+       both sides inside the column, fully opaque. Its centre point then always
+       lies on the lead's own ground: resting it right-aligned hung the long
+       lines past the screen's left edge at 320 and axe, sampling the ground at
+       the line's centre, read white there (as it once did for lines hanging
+       past the right edge); the line's contrast at rest is its ink's. Both animations have no
        fill: the glide takes over at the screen's edge (the line just below
        it, where the jump cannot be seen) and hands back once the line has
        left it; the reading dim exists only while the line crosses the edges. */
     .shell-root .tl-lead-line {
       width: max-content;
       white-space: nowrap;
-      transform: translateX(min(0px, calc(100cqw - 100%)));
+      transform: translateX(calc(min(0px, 100cqw - 100%) / 2));
       animation: tl-lead-drift linear none, tl-lead-read linear none;
       animation-timeline: view(), view();
       animation-range: cover 0% cover 100%, cover 0% cover 100%;
@@ -138,16 +139,26 @@
 
 /* PLATE — a lead may carry one photograph (`plate`): the sectors' lead
    opens on the first sector's plate, so the act's imagery starts with its
-   heading. Three master columns from the right, square, grey like the index
-   plate, centred on the ramp's bronze middle; the lines keep the columns to
-   its left, so they glide in a narrower column and never cross the picture.
-   Below 1180 the picture takes its own row under the lines. */
-.shell-root .tl-lead-plate { grid-column: span 3 / -1; grid-row: 1; align-self: center; margin: 0 var(--tl-s4) 0 0; aspect-ratio: 1; overflow: hidden; }
+   heading. It exists only while the lead RUNS (below): three master columns
+   from the right, square, grey like the index plate, centred on the ramp's
+   bronze middle; the lines keep the columns to its left, so they glide in a
+   narrower column and never cross the picture. Below 1180 the picture takes
+   its own row under the lines. AT REST it is not drawn: the heading keeps
+   its full column and wraps onto the plateau as the at-rest contract reads
+   it (a narrower column at rest wrapped the heading onto a third line and
+   lifted it off the plateau at 1440×650), and the band's own plate shows
+   the same picture a few lines down. */
+.shell-root .tl-lead-plate { display: none; margin: 0; overflow: hidden; }
 .shell-root .tl-lead-plate img { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.08); }
-.shell-root .tl-lead:has(> .tl-lead-plate) > .tl-lead-title { grid-column: 2 / -4; }
-@media (max-width: 1180px) {
-  .shell-root .tl-lead:has(> .tl-lead-plate) > .tl-lead-title { grid-column: 2 / -1; }
-  .shell-root .tl-lead-plate { grid-column: 2 / -1; grid-row: 2; align-self: start; margin: var(--tl-s5) var(--tl-s4) 0; aspect-ratio: 16 / 10; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .shell-root .tl-lead-plate { display: block; grid-column: span 3 / -1; grid-row: 1; align-self: center; margin: 0 var(--tl-s4) 0 0; aspect-ratio: 1; }
+    .shell-root .tl-lead:has(> .tl-lead-plate) > .tl-lead-title { grid-column: 2 / -4; }
+    @media (max-width: 1180px) {
+      .shell-root .tl-lead:has(> .tl-lead-plate) > .tl-lead-title { grid-column: 2 / -1; }
+      .shell-root .tl-lead-plate { grid-column: 2 / -1; grid-row: 2; align-self: start; margin: var(--tl-s5) var(--tl-s4) 0; aspect-ratio: 16 / 10; }
+    }
+  }
 }
 
 /* THE RAIL INDEX over a lead sits at the band's top, i.e. always on the

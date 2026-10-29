@@ -21,7 +21,7 @@ test.describe("M01 · the sheet set", () => {
     await expect(set.locator("a[data-dir='prev']")).toHaveAttribute("href", "/hizmetler/kategori/talasli-imalat");
     await expect(set.locator("a[data-dir='next']")).toHaveAttribute("href", "/hizmetler/cnc-tornalama");
     /* The neighbour's values are its own page's publishable specs. */
-    await expect(set.locator("a[data-dir='next'] .shell-set-values span").first()).toContainText("Ø500mm");
+    await expect(set.locator("a[data-dir='next'] .shell-set-values span").first()).toContainText("Ø500\u00a0mm");
     /* ← → move focus between the two links while focus is inside the set. */
     await set.locator("a[data-dir='prev']").focus();
     await page.keyboard.press("ArrowRight");
@@ -106,7 +106,7 @@ test.describe("M03 · the work envelope", () => {
     await expect(rows).toHaveText([/X · BOY\s*1500 mm/, /Y · EN\s*800 mm/, /Z · YÜKSEKLİK\s*600 mm/]);
     await envelope.getByRole("button", { name: "5 Eksen" }).click();
     await expect(rows).toHaveText([/X · BOY\s*800 mm/, /Y · EN\s*500 mm/, /Z · YÜKSEKLİK\s*500 mm/]);
-    await expect(envelope.locator(".shell-env-source")).toContainText("Maks. Parça Boyutu (5 Eksen): 800×500×500mm");
+    await expect(envelope.locator(".shell-env-source")).toContainText("Maks. Parça Boyutu (5 Eksen): 800×500×500\u00a0mm");
   });
 
   test("a turning page draws its cylinders, a surface page its plate, and a page without one nothing", async ({ page }) => {

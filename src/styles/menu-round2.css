@@ -191,5 +191,9 @@
 .tl-menu-sheet-note-time { display: flex; align-items: baseline; gap: var(--tl-s3); color: var(--tl-white); font: 500 clamp(28px, 2.4vw, 40px)/1 var(--tl-font-mono); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
 .tl-menu-sheet-note-time small { color: var(--tl-on-dark-faint); font: 500 10px/1 var(--tl-font-mono); letter-spacing: .14em; }
 .tl-menu-sheet-note-line { display: flex; flex-wrap: wrap; gap: var(--tl-s2) var(--tl-s4); font: 500 12px/1.5 var(--tl-font-mono); letter-spacing: .02em; }
-.tl-menu-sheet-note-line a { color: inherit; text-decoration: none; }
-.tl-menu-sheet-note-line a:is(:hover, :focus-visible) { color: var(--tl-white); text-decoration: underline; text-underline-offset: 3px; }
+/* The note's phone and mail are 44px targets like every other visible menu control. */
+.tl-menu-sheet-note-line a { display: inline-flex; min-height: 44px; align-items: center; color: inherit; text-decoration: none; }
+.tl-menu-sheet-note-line a:focus-visible { color: var(--tl-white); text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) {
+  .tl-menu-sheet-note-line a:hover { color: var(--tl-white); text-decoration: underline; text-underline-offset: 3px; }
+}

@@ -490,6 +490,8 @@
   transition: color var(--tl-dur-micro) var(--tl-ease-out);
 }
 .tl-menu-legal a:is(:hover, :focus-visible), .tl-menu-account:is(:hover, :focus-visible) { color: var(--tl-white); }
+/* Every visible menu control is a 44px target, the short legal links too (the shell contract). */
+.tl-menu-legal a { min-width: 44px; justify-content: center; }
 .tl-menu-cta {
   display: inline-flex;
   min-width: 168px;
@@ -592,7 +594,7 @@
     margin-right: 0;
   }
   .tl-menu-legal a {
-    min-width: 0;
+    min-width: 44px;
     padding-inline: 0;
     font-size: 10px;
     letter-spacing: .04em;
