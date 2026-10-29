@@ -241,6 +241,18 @@ italic serif clause in `--tl-bronze` (`.tl-process-intro h2`,
 `.tl-nexus-body h2`, `.tl-faq-title`, `.tl-rfq h2`). It is not a general
 heading face.
 
+**Self-hosted since 2026-10-29.** The three families are served from
+`public/fonts/` and declared in `src/styles/fonts.css` — the same WOFF2
+subsets Google served, with the same `unicode-range` splits (a page fetches
+only the subsets its text needs), the symbol subset (arrows, comparisons,
+GD&T marks) declared first, Space Grotesk as one variable file per subset.
+`index.html` preloads the sans face in its latin and latin-ext subsets and
+nothing else; there is no third-party font request on any page. The one
+exception is the Chinese face, fetched from Google only when Chinese is
+chosen (`src/i18n/index.ts`), and the privacy texts say so. The fallback
+metrics in `design-tokens.css` are computed from the files here by
+`scripts/fonts/metrics.mjs`.
+
 A face is selected through its token. A raw `font-family: "IBM Plex Mono",
 monospace` in a public stylesheet is font-rule drift and is treated as a
 defect.

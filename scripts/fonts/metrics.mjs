@@ -29,16 +29,13 @@
 // Usage: node scripts/fonts/metrics.mjs
 import { brotliDecompressSync } from "node:zlib";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..", "..");
-const CSS_URL = readFileSync(join(root, "index.html"), "utf8").match(/href="(https:\/\/fonts\.googleapis\.com\/css2\?[^"]+)"/)[1].replace(/&amp;/g, "&");
-const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
+// Since 2026-10-29 the faces are the site's own (`public/fonts/`, declared in
+// `src/styles/fonts.css`), so nothing is fetched: the stylesheet and the files are read from the repo.
+const CSS_FILE = join(root, "src", "styles", "fonts.css");
 const OUT = join(root, "reports", "10", "probes", "font-metrics.json");
-// Downloaded WOFF2s are cached OUTSIDE the repo: they are Google's files, not the project's.
-const CACHE = join(tmpdir(), "mas-font-metrics-cache");
-mkdirSync(CACHE, { recursive: true });
 
 const FAMILIES = [
   { family: "Space Grotesk", role: "sans", fallback: { name: "Arial", file: "C:/Windows/Fonts/arial.ttf" } },
@@ -190,25 +187,23 @@ function metricsOf(buf, label) {
 }
 
 /* ── Fetch the css2 stylesheet and the latin 400 upright face of each family. ─────────── */
-const css = await (await fetch(CSS_URL, { headers: { "User-Agent": UA } })).text();
+const css = readFileSync(CSS_FILE, "utf8");
 const faces = [];
 // Google writes `/* latin */` BEFORE each `@font-face`, so the comment names the block after it.
 for (const m of css.matchAll(/\/\*\s*([\w-]+)\s*\*\/\s*@font-face\s*\{([^}]*)\}/g)) {
   const block = m[2];
   const get = (re) => block.match(re)?.[1];
   faces.push({
-    family: get(/font-family:\s*'([^']+)'/), style: get(/font-style:\s*(\w+)/), weight: get(/font-weight:\s*([\d ]+)/)?.trim(),
+    family: get(/font-family:\s*["']([^"']+)["']/), style: get(/font-style:\s*(\w+)/), weight: get(/font-weight:\s*([\d ]+)/)?.trim(),
     src: get(/url\(([^)]+)\)/), unicodeRange: get(/unicode-range:\s*([^;]+);/), subset: m[1],
   });
 }
-const result = { cssUrl: CSS_URL, faces: faces.map(({ family, style, weight, subset }) => ({ family, style, weight, subset })), families: [] };
+const result = { cssFile: "src/styles/fonts.css", faces: faces.map(({ family, style, weight, subset }) => ({ family, style, weight, subset })), families: [] };
 
 for (const fam of FAMILIES) {
   const face = faces.find((f) => f.family === fam.family && f.style === "normal" && /^400/.test(f.weight) && f.subset === "latin");
   if (!face) throw new Error(`no latin 400 upright face for ${fam.family}`);
-  const cachePath = join(CACHE, `${fam.family.replace(/\s+/g, "-")}-400-latin.woff2`);
-  let buf;
-  try { buf = readFileSync(cachePath); } catch { buf = Buffer.from(await (await fetch(face.src)).arrayBuffer()); writeFileSync(cachePath, buf); }
+  const buf = readFileSync(join(root, "public", face.src));
   const web = metricsOf(buf, fam.family);
   const fb = metricsOf(readFileSync(fam.fallback.file), fam.fallback.name);
   const sizeAdjust = web.avgAdvanceEm / fb.avgAdvanceEm;

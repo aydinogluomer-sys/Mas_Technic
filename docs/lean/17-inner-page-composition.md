@@ -545,6 +545,12 @@ flat at every offset), and the body-copy diffs showed text doubled with a
 displacement that *grows* along the line, with lines breaking at different
 words. That is a typeface substitution, not a layout change.
 
+> **2026-10-29.** The three families are self-hosted now (`public/fonts/`,
+> declared in `src/styles/fonts.css`, the symbol subset first); the guard
+> counts `/fonts/*.woff2` requests on the page's own origin and its negative
+> control has one pattern where it had two hosts. What follows is the history
+> of the defect as it was found.
+
 `index.html` loads all three families from `fonts.googleapis.com`. When that
 request is slow or fails, the capture is of the fallback stack.
 

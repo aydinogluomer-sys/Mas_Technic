@@ -40,7 +40,8 @@ const SMALL_STL = Buffer.from(
  * or answered inside the browser, and `seal.passed` is asserted to contain
  * these two hosts and nothing else.
  */
-const FONT_HOSTS = new Set(["fonts.googleapis.com", "fonts.gstatic.com"]);
+/* The typefaces are same-origin since 2026-10-29 (`public/fonts/`): no host is exempt. */
+const FONT_HOSTS = new Set<string>();
 
 type Seal = {
   /** Every off-origin URL the page attempted, none of which was forwarded. */

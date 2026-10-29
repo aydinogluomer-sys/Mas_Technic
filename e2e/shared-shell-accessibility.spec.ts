@@ -181,7 +181,6 @@ const FOOTER_SEQUENTIAL_SELECTOR = [
 const LOCAL_ORIGIN = new URL(
   process.env.PLAYWRIGHT_BASE_URL ?? `http://localhost:${process.env.PLAYWRIGHT_PORT ?? "4173"}`,
 ).origin;
-const FONT_STYLESHEET_URL = "https://fonts.googleapis.com/css2";
 
 /* FAZ 08 DÜZELTME #1 — C3. `faq_analytics` MUAFİYETİ KALDIRILDI.
    Bu listede ikinci bir giriş vardı: `…/rest/v1/faq_analytics`. Onu bir izin
@@ -191,9 +190,10 @@ const FONT_STYLESHEET_URL = "https://fonts.googleapis.com/css2";
    yazma yeniden eklendiğinde sözleşmenin sessiz kalması demektir. Silinmesi
    İDDİAYI GÜÇLENDİRİR: artık yazı tipi sayfası dışında HERHANGİ bir dış istek
    bu döngüyü kırmızıya döndürür. */
-function isKnownExternalTestRequest(rawUrl: string) {
-  const url = new URL(rawUrl);
-  return url.origin + url.pathname === FONT_STYLESHEET_URL;
+function isKnownExternalTestRequest(_rawUrl: string) {
+  /* Since 2026-10-29 the typefaces are the page's own (`public/fonts/`), so
+     there is no known external request left: every one is unexpected. */
+  return false;
 }
 
 async function expandFooterDisclosures(page: Page) {
@@ -346,11 +346,6 @@ test.describe("Shared public shell accessibility", () => {
     const unexpectedExternalRequests: string[] = [];
     const pendingLocalCriticalRequests = new Set<unknown>();
 
-    await page.route("https://fonts.googleapis.com/**", (route) => route.fulfill({
-      status: 200,
-      contentType: "text/css",
-      body: "",
-    }));
     /* Bir zamanlar burada bir `faq_analytics` sahtelemesi (`route.fulfill`)
        vardı. Onun işi, sayfa yüklenirken o tabloya giden istekleri ağdan
        kesmekti — yani sözleşmeyi o isteğe karşı KÖR ediyordu. Faz 08 Düzeltme

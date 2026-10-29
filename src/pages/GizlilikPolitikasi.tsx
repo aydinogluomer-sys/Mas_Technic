@@ -156,6 +156,8 @@ import { SALES_EMAIL } from "@/content/claims";
    GOOGLE FONTS IS NAMED NOW. The "describe, don’t name" convention this
    repository follows was set for the HOSTING AND DATABASE PROVIDER, whose
    identity is a commercial relationship nothing in `USER_INPUTS.md` publishes.
+   (2026-10-29: the typefaces are self-hosted since this date — `src/styles/fonts.css` —
+   so madde 04 names Google only for the Chinese face, fetched when Chinese is chosen.)
    It was never a rule about a CDN whose hostnames are hardcoded in
    `index.html:265–274` and visible to any reader who opens the page source.
    09b-1 measured them as the first external request on every route it tested.
@@ -250,13 +252,14 @@ const CLAUSES: LegalClause[] = [
     body: (
       <div className="shell-prose">
         <p>
-          Sayfa yazı tipleri Google’ın yazı tipi dağıtım ağından —{" "}
-          <code>fonts.googleapis.com</code> ve <code>fonts.gstatic.com</code> — yüklenir. Bu,
-          tarayıcınızın her sayfada, siz bir şey yapmadan o sunuculara bir istek göndermesi anlamına
-          gelir ve ilgili sunucu bu isteğe bağlı olarak IP adresinizi ve tarayıcı bilginizi görür.
-          Yazı tipi dosyalarının dışında bu istekle veri gönderilmez. 06. maddedeki sohbet aktarımı
-          da Google’a gider; ikisi Google’ın birbirinden bağımsız iki ayrı servisidir ve burada
-          ayrı ayrı yazılmalarının sebebi budur.
+          Sayfa yazı tipleri sitenin kendi sunucusundan yüklenir; yazı tipleri için üçüncü bir
+          tarafa istek gitmez. Tek istisna Çince’dir: sitenin dilini Çince’ye çevirirseniz Çince
+          yazı tipi Google’ın yazı tipi dağıtım ağından — <code>fonts.googleapis.com</code> ve{" "}
+          <code>fonts.gstatic.com</code> — yüklenir; o anda tarayıcınız o sunuculara bir istek
+          gönderir ve ilgili sunucu bu isteğe bağlı olarak IP adresinizi ve tarayıcı bilginizi
+          görür. Yazı tipi dosyalarının dışında bu istekle veri gönderilmez. 06. maddedeki sohbet
+          aktarımı da Google’a gider; ikisi Google’ın birbirinden bağımsız iki ayrı servisidir ve
+          burada ayrı ayrı yazılmalarının sebebi budur.
         </p>
         <p>
           Teklif akışını kullandığınızda form verisi ve yüklediğiniz dosya, sitenin barındırma ve

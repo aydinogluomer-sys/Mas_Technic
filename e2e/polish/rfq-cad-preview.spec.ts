@@ -52,8 +52,6 @@ async function seal(page: Page) {
   await page.route("**/*", (route) => {
     const host = new URL(route.request().url()).hostname;
     if (["localhost", "127.0.0.1"].includes(host) || route.request().url().startsWith("data:")) return route.continue();
-    // fonts may load from Google; everything else (Supabase) is refused
-    if (host.endsWith("googleapis.com") || host.endsWith("gstatic.com")) return route.continue();
     return route.abort();
   });
 }

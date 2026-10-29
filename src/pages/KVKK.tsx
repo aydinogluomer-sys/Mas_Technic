@@ -108,6 +108,11 @@ import { PUBLIC_ADDRESS_LINES, SALES_EMAIL } from "@/content/claims";
       nevertheless still short, and the two it was short of are instructive
       because neither is exotic:
 
+      (2026-10-29: the typefaces are self-hosted since this date —
+      `src/styles/fonts.css`, files in `public/fonts/` — so the paragraph
+      below names Google only for the Chinese face, fetched when Chinese is
+      chosen (`src/i18n/index.ts`). The account that follows is history.)
+
       THE FONT CDN. `index.html:265–274` loads the site’s typefaces from
       `fonts.googleapis.com` and `fonts.gstatic.com`. 09b-1 measured that
       request on EVERY route it tested, before any interaction, and the request
@@ -220,13 +225,14 @@ const CLAUSES: LegalClause[] = [
           barındırma ile veri tabanı altyapısının hizmet sağlayıcısı.
         </p>
         <p>
-          <strong>Yazı tipi dağıtım ağı — her sayfada.</strong> Sitenin yazı tipleri Google’ın
-          yazı tipi dağıtım ağından (<code>fonts.googleapis.com</code>,{" "}
-          <code>fonts.gstatic.com</code>) yüklenir. Tarayıcınız bu sunuculara her sayfada istek
-          gönderir ve bu istekle IP adresiniz ile tarayıcı bilginiz onlara ulaşır. Bu hâl için de
-          onayınız istenmez ve alınmaz: istek, siz bir şey yapmadan sayfa açılırken gönderilir.
-          Aşağıdaki sohbet asistanı hâli de Google’a gider; ikisi Google’ın birbirinden bağımsız
-          iki ayrı servisidir.
+          <strong>Yazı tipi dağıtım ağı — yalnızca Çince’yi seçerseniz.</strong> Sitenin yazı
+          tipleri sitenin kendi sunucusundan yüklenir; bu sayfalar için hiçbir yazı tipi
+          sunucusuna istek gitmez. Yalnızca sitenin dilini Çince’ye çevirirseniz Çince yazı tipi
+          Google’ın yazı tipi dağıtım ağından (<code>fonts.googleapis.com</code>,{" "}
+          <code>fonts.gstatic.com</code>) yüklenir; o anda tarayıcınız bu sunuculara istek gönderir
+          ve bu istekle IP adresiniz ile tarayıcı bilginiz onlara ulaşır. Bu hâl için de onayınız
+          istenmez ve alınmaz: istek, dili siz seçtiğinizde gönderilir. Aşağıdaki sohbet asistanı
+          hâli de Google’a gider; ikisi Google’ın birbirinden bağımsız iki ayrı servisidir.
         </p>
         <p>
           <strong>Giriş sayfasındaki güvenlik bileşeni.</strong>{" "}

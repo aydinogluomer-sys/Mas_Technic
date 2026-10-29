@@ -239,7 +239,7 @@ test.describe("M07 · the requirement register", () => {
   test.beforeEach(async ({ page }) => {
     await page.route("**/*", (route) => {
       const host = new URL(route.request().url()).hostname;
-      if (["localhost", "127.0.0.1"].includes(host) || host.endsWith("googleapis.com") || host.endsWith("gstatic.com")) {
+      if (["localhost", "127.0.0.1"].includes(host)) {
         return route.continue();
       }
       return route.abort();
@@ -362,7 +362,7 @@ test.describe("M13 · the coordinate sheet", () => {
     const external: string[] = [];
     page.on("request", (request) => {
       const host = new URL(request.url()).hostname;
-      if (!["localhost", "127.0.0.1"].includes(host) && !/googleapis|gstatic/.test(host)) external.push(host);
+      if (!["localhost", "127.0.0.1"].includes(host)) external.push(host);
     });
     await gotoAndSettle(page, "/iletisim");
     const sheet = page.locator(".shell-coord");
