@@ -580,7 +580,6 @@ test.describe("Shared public shell accessibility", () => {
     await gotoAndSettle(page, "/sss");
     const footer = page.getByRole("contentinfo");
     for (const [name, label] of [
-      [/Yazıları incele/i, "technical-content link"],
       [/Hemen Teklif Al/i, "quote CTA"],
       [/Bize Ulaşın/i, "contact CTA"],
     ] as const) {
@@ -661,7 +660,6 @@ test.describe("Shared public shell accessibility", () => {
       footer.locator('h2 > button[aria-controls]').first(),
       footer.getByRole("link", { name: "+90 (536) 564 51 94" }),
       footer.getByRole("link", { name: "sales@mastechnic.com" }),
-      footer.getByRole("link", { name: /Yazıları incele/i }),
       footer.getByRole("link", { name: /Hemen Teklif Al/i }),
       footer.getByRole("link", { name: /Bize Ulaşın/i }),
       footer.getByRole("link", { name: /Gizlilik Politikası/i }),
@@ -817,7 +815,7 @@ test.describe("Shared public shell accessibility", () => {
     });
     await gotoAndSettle(page, "/sss");
 
-    for (const selector of ["[data-footer-newsletter]", "[data-footer-cta]"]) {
+    for (const selector of ["[data-footer-seat]", "[data-footer-cta]"]) {
       const state = await page.locator(selector).evaluate((element) => {
         const style = getComputedStyle(element);
         return { opacity: style.opacity, transform: style.transform };
@@ -849,7 +847,9 @@ test.describe("Shared public shell accessibility", () => {
         (window as Window & { __shellScrollBehaviors?: string[] }).__shellScrollBehaviors ?? [])).toContain("auto");
     } else {
       await expect(scrollTop).toHaveCount(0);
-      expect(await page.locator(".floating-scroll-top").evaluateAll((elements) =>
+      // The control mounts in the render that follows the scroll event (a
+      // task after it, not the same one): wait for it, then read how it hides.
+      await expect.poll(() => page.locator(".floating-scroll-top").evaluateAll((elements) =>
         elements.map((element) => getComputedStyle(element).display)))
         .toEqual(["none"]);
     }
@@ -977,8 +977,8 @@ test.describe("Shared public shell accessibility", () => {
 
     const footer = page.getByRole("contentinfo");
     for (const link of [
-      footer.getByRole("link", { name: /Yazıları incele/i }),
       footer.getByRole("link", { name: /Hemen Teklif Al/i }),
+      footer.getByRole("link", { name: /Bize Ulaşın/i }),
       footer.getByRole("link", { name: /Gizlilik Politikası/i }),
     ]) {
       await link.scrollIntoViewIfNeeded();

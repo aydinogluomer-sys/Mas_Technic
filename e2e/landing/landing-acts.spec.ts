@@ -87,6 +87,9 @@ async function coverWithLead(page: Page, band: string, p: number) {
   await jumpTo(page, y);
 }
 
+/** Every lead line that glides: the footer's travel instead (`e2e/footer-lead-travel.spec.ts`). */
+const GLIDING = ".tl-band:not(.tl-footer) > .tl-lead .tl-lead-line";
+
 const scrollTimelines = (page: Page) => page.evaluate(() => CSS.supports("animation-timeline: view()"));
 
 test.describe("landing acts — structure", () => {
@@ -146,14 +149,16 @@ test.describe("landing acts — the lead runs the ramp while it covers the scree
     }
   });
 
+  /* The footer's lead is not in this walk: its lines do not glide off the
+     screen, they travel to a seat (`e2e/footer-lead-travel.spec.ts`). */
   test("every line is read whole inside the readable band and keeps gliding: first letter on the left edge when fully on screen, last letter in before the header, never frozen", async ({ page }) => {
     await gotoAndSettle(page, "/");
     await landingReady(page);
     test.skip(!(await scrollTimelines(page)), "no scroll-driven animations in this engine");
 
     const header = await page.locator("[data-fullscreen-header]").evaluate((element) => element.getBoundingClientRect().bottom);
-    const count = await page.locator(".tl-lead-line").count();
-    expect(count).toBe(LEADS.length * 2);
+    const count = await page.locator(GLIDING).count();
+    expect(count).toBe((LEADS.length - 1) * 2);
 
     /* Scrolls line `index` to progress `p` of its `contain` range (0: its
        bottom on the screen's bottom edge, 1: its top on the top edge) and
@@ -161,20 +166,20 @@ test.describe("landing acts — the lead runs the ramp while it covers the scree
        render (content-visibility) and move it. */
     const at = async (index: number, p: number) => {
       for (let pass = 0; pass < 4; pass += 1) {
-        const y = await page.evaluate(([i, progress]) => {
-          const el = document.querySelectorAll<HTMLElement>(".tl-lead-line")[i as number];
+        const y = await page.evaluate(([sel, i, progress]) => {
+          const el = document.querySelectorAll<HTMLElement>(sel as string)[i as number];
           const r = el.getBoundingClientRect();
           return r.top + window.scrollY - (window.innerHeight - r.height) * (1 - (progress as number));
-        }, [index, p] as const);
+        }, [GLIDING, index, p] as const);
         await jumpTo(page, y);
-        const off = await page.evaluate(([i, progress]) => {
-          const r = document.querySelectorAll<HTMLElement>(".tl-lead-line")[i as number].getBoundingClientRect();
+        const off = await page.evaluate(([sel, i, progress]) => {
+          const r = document.querySelectorAll<HTMLElement>(sel as string)[i as number].getBoundingClientRect();
           return Math.abs(r.top - (window.innerHeight - r.height) * (1 - (progress as number)));
-        }, [index, p] as const);
+        }, [GLIDING, index, p] as const);
         if (off <= 2) break;
       }
-      return page.evaluate((i) => {
-        const el = document.querySelectorAll<HTMLElement>(".tl-lead-line")[i];
+      return page.evaluate(([sel, i]) => {
+        const el = document.querySelectorAll<HTMLElement>(sel as string)[i as number];
         const title = el.closest<HTMLElement>(".tl-lead-title")!;
         const cs = getComputedStyle(title);
         const box = title.getBoundingClientRect();
@@ -185,7 +190,7 @@ test.describe("landing acts — the lead runs the ramp while it covers the scree
           colLeft: box.left + parseFloat(cs.paddingLeft),
           colRight: box.right - parseFloat(cs.paddingRight),
         };
-      }, index);
+      }, [GLIDING, index] as const);
     };
 
     for (let index = 0; index < count; index += 1) {
@@ -216,12 +221,15 @@ test.describe("landing acts — the lead runs the ramp while it covers the scree
 });
 
 test.describe("landing acts — at rest", () => {
+  /* The footer's lead is not here: at rest its statement is placed in its
+     seat in the conversion row and the lead is the ramp alone
+     (`e2e/footer-lead-travel.spec.ts`). */
   test("reduced motion: the ramp is drawn, the heading wraps onto the bronze plateau, nothing moves", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await gotoAndSettle(page, "/");
     await landingReady(page);
 
-    const states = await page.locator(".tl-lead").evaluateAll((leads) => leads.map((lead) => {
+    const states = await page.locator(".tl-band:not(.tl-footer) > .tl-lead").evaluateAll((leads) => leads.map((lead) => {
       const title = lead.querySelector<HTMLElement>(".tl-lead-title")!;
       const box = lead.getBoundingClientRect();
       const text = title.getBoundingClientRect();

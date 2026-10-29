@@ -248,7 +248,7 @@ test.describe("route transition", () => {
        and the journey would quietly become a no-op there. */
     /* Every target keeps the footer: the footerless quote studio would turn
        the rest of the round into clicks on nothing. */
-    const hammer = [/Gizlilik Politikası/i, /Bize Ulaşın/i, /Yazıları incele/i, /^KVKK/i];
+    const hammer = [/Gizlilik Politikası/i, /Bize Ulaşın/i, /Çerez Politikası/i, /^KVKK/i];
     for (let round = 0; round < 3; round += 1) {
       for (const name of hammer) {
         // No `await expect(page).toHaveURL()` between clicks on purpose: the

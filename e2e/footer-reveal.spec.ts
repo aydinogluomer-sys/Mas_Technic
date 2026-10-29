@@ -39,8 +39,8 @@ for (const route of ROUTES) {
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--footer-height"))).toBe("");
 
     const checkpoints = [
-      footer.getByRole("link", { name: /Yazıları incele/i }),
       footer.getByRole("link", { name: /Hemen Teklif Al/i }),
+      footer.getByRole("link", { name: /Bize Ulaşın/i }),
       footer.getByRole("link", { name: /Gizlilik Politikası/i }),
     ];
     const footerBox = await footer.evaluate((element) => {
@@ -107,7 +107,7 @@ test("complete shared footer is reachable in a short desktop viewport", async ({
   const footer = page.getByRole("contentinfo");
   await expect(footer).toBeAttached({ timeout: 20_000 });
   await expect(footer).toHaveCSS("position", "relative");
-  const top = footer.getByRole("link", { name: /Yazıları incele/i });
+  const top = footer.getByRole("link", { name: /Hemen Teklif Al/i });
   await expect(top).toHaveCount(1);
   await revealFooterCopyright(page);
   const privacy = footer.getByRole("link", { name: /Gizlilik Politikası/i });
