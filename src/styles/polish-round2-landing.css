@@ -240,3 +240,9 @@
 @media (max-width: 767px) {
   .tl-report-no a { display: inline-flex; min-height: 44px; align-items: center; }
 }
+
+/* On a coarse pointer the hero's dimension lines have no hover to light them
+   (the measure callouts stay): hidden as on a phone, whatever the width. */
+@media (hover: none) and (pointer: coarse) {
+  .tl-part-frame .tl-dimension-lines { display: none; }
+}

@@ -62,6 +62,7 @@ export const KabiliyetProfilleri = () => {
       <ShellPageHero
         no="01"
         label="PROFİL"
+        signature="scan"
         crumb={<ShellBreadcrumb trail={[{ label: "Ana sayfa", to: "/" }, { label: "Kabiliyet profilleri" }]} />}
         eyebrow="Üretim ve kontrol yaklaşımı"
         title="Kabiliyet Profilleri"

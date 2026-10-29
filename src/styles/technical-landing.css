@@ -126,7 +126,7 @@
    `span 2` sabit olduğu için hücre sayısı kırılıma göre kendiliğinden
    düşüyor: 12 sütunda 6/satır, 6 sütunda 3/satır, 4 sütunda 2/satır. Tek
    kural, üç kırılım, hepsinde master hatlarda. */
-.tl-proof article{grid-column:span 2;min-height:136px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:1px solid var(--tl-rule);text-align:center}.tl-proof article svg{width:28px;stroke-width:1.2}.tl-proof article strong{margin-top:var(--tl-s3);font:700 clamp(16px,1.4vw,23px)/1 var(--tl-font-mono);font-variant-numeric:tabular-nums}.tl-proof article span{margin-top:var(--tl-s2);color:var(--tl-on-dark-body);font: 500 10px/1 var(--tl-font-mono);letter-spacing:.06em}.tl-proof-note{grid-column:2/-1;border-top:1px solid var(--tl-rule);padding:var(--tl-s2) var(--tl-s4);color:var(--tl-on-dark-meta);font:500 8px/1.4 var(--tl-font-mono);text-align:right}
+.tl-proof article{grid-column:span 2;min-height:136px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;border-right:1px solid var(--tl-rule);padding:var(--tl-s3) var(--tl-s4);text-align:left}.tl-proof-no{margin-bottom:auto;color:var(--tl-on-dark-meta);font:600 10px/1 var(--tl-font-mono);letter-spacing:.12em}.tl-proof article strong{margin-top:var(--tl-s3);font:700 clamp(16px,1.4vw,23px)/1 var(--tl-font-mono);font-variant-numeric:tabular-nums}.tl-proof article span{margin-top:var(--tl-s2);color:var(--tl-on-dark-body);font: 500 10px/1 var(--tl-font-mono);letter-spacing:.06em}.tl-proof-note{grid-column:2/-1;border-top:1px solid var(--tl-rule);padding:var(--tl-s2) var(--tl-s4);color:var(--tl-on-dark-meta);font:500 10px/1.4 var(--tl-font-mono);text-align:right}
 
 /* 04 — marquee */
 .tl-marquee{background:var(--tl-panel)}
@@ -186,35 +186,28 @@
 .tl-nexus-body>header{grid-column:1/-1;align-items:center;padding-bottom:var(--tl-s4)}
 .tl-nexus-body>header>h2{grid-column:1/span 3;padding-right:var(--tl-s5)}
 .tl-nexus-kpis{grid-column:4/-1;display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--tl-rule)}
-.tl-nexus-kpis div{position:relative;display:grid;grid-template-columns:46px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;min-height:72px;padding:var(--tl-s2) var(--tl-s4)}
+.tl-nexus-kpis div{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;min-height:72px;padding:var(--tl-s2) var(--tl-s4)}
 /* Ayraclar kutu yuksekliginin tamamini kaplamaz; referansta ust/alttan iceridir. */
 .tl-nexus-kpis div+div::before{content:"";position:absolute;top:22%;bottom:22%;left:0;width:1px;background:var(--tl-rule)}
-.tl-nexus-kpis svg{grid-row:1/span 2;align-self:center;width:34px;height:auto;stroke-width:1.1}.tl-nexus-kpis strong{grid-column:2;grid-row:1;font:700 21px/1 var(--tl-font-mono);font-variant-numeric:tabular-nums}
+.tl-nexus-kpis small{grid-row:1/span 2;align-self:center;color:var(--tl-muted);font:600 11px/1 var(--tl-font-mono);letter-spacing:.1em}.tl-nexus-kpis strong{grid-column:2;grid-row:1;font:700 21px/1 var(--tl-font-mono);font-variant-numeric:tabular-nums}
 /* Referansta yalnizca "7 URETIMDE" yesil vurgulu. */
 .tl-nexus-kpis div[data-tone="green"] strong,.tl-nexus-kpis div[data-tone="green"] span{color:var(--tl-green-ink)}
 .tl-nexus-kpis span{grid-column:2;grid-row:2;margin-top:6px;color:var(--tl-muted);font: 500 10px/1 var(--tl-font-mono)}
 .tl-nexus-app{grid-column:1/-1}
-.tl-nexus-rail{grid-column:1/span 3;display:flex;flex-direction:column;border:1px solid var(--tl-rule);background:var(--tl-tint-faint)}
-.tl-nexus-rail:focus-visible{outline:2px solid var(--tl-paper);outline-offset:-2px}
-.tl-nexus-rail ul{list-style:none}
-.tl-nexus-rail li{display:flex;align-items:center;gap:var(--tl-s3);min-height:28px;padding-inline:var(--tl-s3);color:var(--tl-on-dark-meta);font: 600 10px/1 var(--tl-font-mono);letter-spacing:.08em}
-.tl-nexus-rail li svg{width:14px;stroke-width:1.4}
-.tl-nexus-rail li[aria-current]{color:var(--tl-white);background:var(--tl-tint-raise);box-shadow:inset 2px 0 0 var(--tl-paper)}
-.tl-nexus-user{display:flex;align-items:center;gap:var(--tl-s3);margin-top:auto;border-top:1px solid var(--tl-rule);padding:var(--tl-s2) var(--tl-s3)}
-/* Yuvarlaklık burada köşe yuvarlatma değil BİÇİM: kullanıcı disk rozetidir. */
-.tl-nexus-user svg{width:22px;height:22px;flex:none;padding:3px;border:1px solid var(--tl-rule);border-radius:var(--tl-radius-round);stroke-width:1.4}
-.tl-nexus-user span{font: 600 10px/1.2 var(--tl-font-mono)}.tl-nexus-user small{display:block;margin-top:3px;color:var(--tl-on-dark-meta);font-size:7px;font-weight:500}
 /* Ray ile ana panel master hat 3'te bitişik; iki 1px kenarlık üst üste
    binmesin diye ana panel sol kenarlığını rayla paylaşıyor. */
-.tl-nexus-main{grid-column:4/-1;min-width:0;display:flex;flex-direction:column;border:1px solid var(--tl-rule);border-left:0}
-.tl-scroll-cue{display:none;padding:var(--tl-s2) var(--tl-s3);color:var(--tl-muted);font:600 8px/1 var(--tl-font-mono);text-align:right}
+.tl-nexus-main{grid-column:1/-1;min-width:0;display:flex;flex-direction:column;border:1px solid var(--tl-rule)}
+/* The sheet head names the list and explains the masking; a masked run is a bar. */
+.tl-nexus-sheet-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--tl-s2) var(--tl-s4);min-height:40px;border-bottom:1px solid var(--tl-rule);padding:var(--tl-s2) var(--tl-s3);font:600 10px/1.4 var(--tl-font-mono);letter-spacing:.08em}
+.tl-nexus-sheet-head p{margin:0}.tl-nexus-sheet-note{color:var(--tl-muted)}
+.tl-redact{display:inline-block;width:calc(var(--n,4) * .62em);height:.7em;vertical-align:-.04em;border-radius:1px;background:currentColor;opacity:.5}
 .tl-nexus-table-wrap{flex:1;overflow:auto;scrollbar-color:var(--tl-muted) var(--tl-panel)}.tl-nexus-table-wrap:focus-visible{outline:2px solid var(--tl-paper);outline-offset:-2px}
 .tl-nexus table,.tl-projects table{width:100%;border-collapse:collapse;font-family:var(--tl-font-mono);font-variant-numeric:tabular-nums}
 .tl-nexus th,.tl-nexus td{height:32px;border-bottom:1px solid var(--tl-rule);padding-inline:var(--tl-s3);font-size: 10px;text-align:left;white-space:nowrap}
 .tl-nexus th{color:var(--tl-muted);font-size: 10px;letter-spacing:.06em}
 .tl-nexus tbody tr:last-child td{border-bottom:0}
 .tl-nexus-table-wrap table{height:100%}
-.tl-nexus td span{display:inline-block;min-width:112px;border:1px solid currentColor;padding:3px 10px;color:var(--tl-status);text-align:center}
+.tl-nexus td span[data-status]{display:inline-block;min-width:112px;border:1px solid currentColor;padding:3px 10px;color:var(--tl-status);text-align:center}
 .tl-nexus td span[data-status="KALİTE KONTROL"]{color:var(--tl-bronze-light)}.tl-nexus td span[data-status="HAZIR"]{color:var(--tl-on-dark-meta)}
 
 /* 07 — projeler: öne çıkan 6 / 6, ikincil kartlar 6 + 6 ve her kart kendi
@@ -459,11 +452,7 @@
   .tl-process-intro{grid-column:1/span 3}.tl-process figure{grid-column:4/-1}
   /* 02 adımının satır-sonu istisnası burada DEĞİL: aşağıdaki tablet-only
      medya sorgusunda. Gerekçesi orada yazılı. */
-  .tl-nexus-body>header>h2{grid-column:1/-1;padding-right:0}.tl-nexus-kpis{grid-column:1/-1;margin-top:var(--tl-s3);grid-template-columns:repeat(4,1fr)}.tl-nexus-kpis div{grid-template-columns:36px minmax(0,1fr);padding:var(--tl-s2) var(--tl-s3)}.tl-nexus-kpis svg{width:26px}
-  /* Ray burada yatay sekme cubugu; ul'e display:flex verilmezse ogeler dikey yigiliyordu
-     (flex:none ul'u flex ITEM yapar, CONTAINER yapmaz). */
-  .tl-nexus-app{row-gap:var(--tl-s3)}.tl-nexus-rail{grid-column:1/-1;flex-direction:row;align-items:center;overflow-x:auto}.tl-nexus-rail ul{display:flex;flex:none}.tl-nexus-rail li{min-height:44px;white-space:nowrap}.tl-nexus-rail li[aria-current]{box-shadow:inset 0 -2px 0 var(--tl-paper)}.tl-nexus-user{margin:0 0 0 auto;border-top:0;border-left:1px solid var(--tl-rule);white-space:nowrap}
-  .tl-nexus-main{grid-column:1/-1;border-left:1px solid var(--tl-rule)}
+  .tl-nexus-body>header>h2{grid-column:1/-1;padding-right:0}.tl-nexus-kpis{grid-column:1/-1;margin-top:var(--tl-s3);grid-template-columns:repeat(4,1fr)}.tl-nexus-kpis div{grid-template-columns:36px minmax(0,1fr);padding:var(--tl-s2) var(--tl-s3)}
   .tl-project-grid>.tl-project-featured>.tl-project-media{grid-column:1/span 3}.tl-project-grid>.tl-project-featured>div{grid-column:4/-1}
   .tl-project-grid>article{grid-column:1/-1}.tl-project-grid>article:not(.tl-project-featured)+article{border-left:1px solid var(--tl-paper-rule)}
   .tl-project-grid>article>.tl-project-media{grid-column:1/span 2}.tl-project-grid>article>div{grid-column:3/-1}
@@ -533,7 +522,18 @@
   .tl-nexus-body,.tl-projects-body,.tl-quality-body{padding-block:var(--tl-s5)}
   .tl-quality-body{padding-top:var(--tl-s7)}
   .tl-nexus-body>header>h2{padding-right:80px}.tl-nexus-kpis{grid-template-columns:1fr 1fr;margin-top:var(--tl-s4)}.tl-nexus-kpis div{display:flex;min-height:78px;flex-wrap:wrap}.tl-nexus-kpis span{width:100%;margin:var(--tl-s2) 0 0}
-  .tl-scroll-cue{display:block}.tl-nexus-table-wrap table{min-width:680px}
+  /* 06 on a phone: each work order is a labelled block (the column head
+     is read from `data-th`), not a 680px table behind a scroll cue. */
+  .tl-nexus-table-wrap{overflow:visible}.tl-nexus-table-wrap table{height:auto}
+  .tl-nexus table,.tl-nexus tbody,.tl-nexus tr,.tl-nexus td{display:block}
+  .tl-nexus thead,.tl-nexus thead tr{display:block}
+  .tl-nexus th{position:absolute;display:block;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .tl-nexus tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:var(--tl-s3);border-bottom:1px solid var(--tl-rule);padding:var(--tl-s3)}
+  .tl-nexus tbody tr:last-child{border-bottom:0}
+  .tl-nexus td{height:auto;border:0;padding:0;font-size:11px;white-space:normal}
+  .tl-nexus td::before{content:attr(data-th);display:block;margin-bottom:4px;color:var(--tl-muted);font-size:10px;letter-spacing:.06em}
+  .tl-nexus td:first-child,.tl-nexus td:last-child{grid-column:1/-1}
+  .tl-nexus td span[data-status]{min-width:0;padding:5px 10px}
   .tl-project-grid>article,.tl-project-grid>article.tl-project-featured{grid-column:1/-1;display:block;height:auto;overflow:visible;margin-top:var(--tl-s2);border-left:1px solid var(--tl-paper-rule)}.tl-project-grid img{height:216px}.tl-project-grid article>div{padding:var(--tl-s3)}
   .tl-sector-card{grid-column:span 4;min-height:200px;border-right:0;border-bottom:1px solid var(--tl-rule)}.tl-sector-card:last-child{border-bottom:0}
   .tl-manifesto-body{min-height:520px}.tl-manifesto-body::after{background:linear-gradient(180deg,var(--tl-scrim-strong),var(--tl-scrim-soft))}.tl-manifesto-copy{grid-column:1/-1;padding:var(--tl-s7) var(--tl-s4)}.tl-manifesto h2{font-size:clamp(38px,11.5vw,58px)}

@@ -406,7 +406,7 @@
     position: absolute;
     top: 6px;
     left: var(--tl-s2);
-    font: 500 8px/1 var(--tl-font-mono);
+    font: 500 10px/1 var(--tl-font-mono);
     font-variant-numeric: tabular-nums;
     letter-spacing: .04em;
     white-space: nowrap;

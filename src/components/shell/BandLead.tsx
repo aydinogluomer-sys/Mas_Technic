@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
+import type { ResponsiveImage } from "@/components/BlurImage";
 import "@/styles/band-lead.css";
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -26,6 +27,11 @@ import "@/styles/band-lead.css";
    measured at mount it forced extra full-page style passes during load
    (measured +270 ms of style at 4x CPU), work every reader paid and most
    never reached.
+
+   `plate` (2026-10-29): a lead may carry one photograph — the sectors' lead
+   opens on the first sector's plate, so the act's imagery starts with its
+   heading. It stands three master columns from the right, beside the lines,
+   which keep the columns to its left (`band-lead.css`).
    ══════════════════════════════════════════════════════════════════════════ */
 
 /** From-act and to-act of the ramp: 1 graphite · 2 paper · 3 bronze · 4 paper. */
@@ -38,6 +44,7 @@ export function BandLead({
   second,
   as: Title = "h2",
   travel = false,
+  plate,
 }: {
   /** The id the band’s `aria-labelledby` points at. */
   id?: string;
@@ -47,6 +54,8 @@ export function BandLead({
   second: string;
   as?: "h2" | "p";
   travel?: boolean;
+  /** One photograph beside the lines; decorative, the lines name the band. */
+  plate?: ResponsiveImage;
 }) {
   const { t } = useTranslation();
   const ref = useRef<HTMLDivElement>(null);
@@ -79,6 +88,20 @@ export function BandLead({
         <span className="tl-lead-line">{t(first)}</span>{" "}
         <span className="tl-lead-line"><em>{t(second)}</em></span>
       </Title>
+      {plate && (
+        <figure className="tl-lead-plate">
+          <img
+            src={plate.src}
+            srcSet={plate.srcSet}
+            sizes="(max-width: 1180px) calc(100vw - 32px), 25vw"
+            alt=""
+            width={plate.width}
+            height={plate.height}
+            loading="lazy"
+            decoding="async"
+          />
+        </figure>
+      )}
     </div>
   );
 }

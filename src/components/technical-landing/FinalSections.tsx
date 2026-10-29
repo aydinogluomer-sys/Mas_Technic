@@ -136,7 +136,7 @@ function SectorTrack() {
     <TechnicalSectionFrame no="08" id="sektorler" label="SEKTÖRLER" className="tl-sectors" labelledBy="tl-sectors-title">
       {/* Perde III opens here: the band’s heading, visible on every profile
           now (it used to exist only in the desktop index). */}
-      <BandLead id="tl-sectors-title" ramp="2-3" first="Çalıştığımız sektörler," second="pafta pafta." />
+      <BandLead id="tl-sectors-title" ramp="2-3" first="Çalıştığımız sektörler," second="pafta pafta." plate={sectors[0].image} />
       <div className="tl-sectors-body">
         <div
           ref={trackRef}

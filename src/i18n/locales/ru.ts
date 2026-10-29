@@ -678,7 +678,14 @@ const dictionary: Record<string, string> = {
   "SETİN SONU": "КОНЕЦ КОМПЛЕКТА",
   "Konum paftası": "Лист расположения",
   "Yayımlı adres ve iletişim hattı tek pafta üzerinde; yol tarifi dış bağlantıdır.": "Опубликованный адрес и прямая линия на одном листе; маршрут — внешняя ссылка.",
-  "İLETİŞİM · İZMİR · ÇİĞLİ": "КОНТАКТ · ИЗМИР · ЧИЙЛИ"
+  "İLETİŞİM · İZMİR · ÇİĞLİ": "КОНТАКТ · ИЗМИР · ЧИЙЛИ",
+  /* 2026-10-29 — the NEXUS work-order sheet. */
+  "İŞ EMRİ LİSTESİ": "СПИСОК ЗАКАЗОВ",
+  "maskeli": "скрыто",
+  /* 2026-10-29 — the sheet readout's brand line on the studios (outside the families) and the contact band's label. */
+  "KONUM": "МЕСТО",
+  "MAS TECHNIC": "MAS TECHNIC",
+  "PRECISION CNC": "PRECISION CNC"
 };
 
 export default dictionary;

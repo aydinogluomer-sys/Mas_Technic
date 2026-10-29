@@ -86,6 +86,15 @@ import {
  * SUBJECT — they do not summarise or restate its contents, which would be a
  * second, unversioned copy of a controlled document.
  */
+/* Each published document’s first page, rendered from the served PDF into
+   `public/belgeler/thumbs/` (600×849, A-series ratio); the sheet shows the
+   page the link downloads. */
+const documentThumb = (href: string) => ({
+  src: href.replace(/^\/belgeler\/(.+)\.pdf$/u, "/belgeler/thumbs/$1.webp"),
+  width: 600,
+  height: 849,
+});
+
 const DOCUMENT_SUBJECTS: Record<string, string> = {
   "KALİTE POLİTİKAMIZ": "Yönetim sistemi kapsamında kalite politikasının yazılı beyanı.",
   "ÖLÇÜM EKİPMANLARI LİSTESİ": "Doğrulamada kullanılan ölçüm ekipmanlarının listesi.",
@@ -166,6 +175,7 @@ export const KaliteDosyasi = () => {
             ariaLabel="Yayımlanan kalite dokümanları"
             items={QUALITY_RESOURCES.map((resource, index) => ({
               href: resource.href,
+              thumb: documentThumb(resource.href),
               code: `D${index + 1}`,
               title: resource.title,
               subject: DOCUMENT_SUBJECTS[resource.title],

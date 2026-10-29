@@ -119,6 +119,61 @@
   transform-origin: left;
 }
 
+/* ── Datum signatures (2026-10-29) ──────────────────────────────────────
+   The datum line drew the same rule under every inner title. It now carries
+   the family's drawing mark, the one its plate is read with
+   (`PlateSignature`, `ShellComposition.tsx`): a service's rule is a raster of
+   toolpath passes, a capability's is swept by a scan, a sector's is the A-A
+   cut line with its end ticks, a company sheet's rule ends in frame corners.
+   Paint only — the element is aria-hidden; the word beside it is the drawing
+   word the plate already uses. */
+.shell-root .shell-hero-datum i { position: relative; }
+.shell-root .shell-hero-datum[data-signature="toolpath"] i {
+  height: 5px;
+  background:
+    repeating-linear-gradient(90deg, var(--tl-rule) 0 28px, transparent 28px 40px) 0 0 / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 12px, var(--tl-rule) 12px 40px) 0 100% / 100% 1px no-repeat;
+}
+.shell-root .shell-hero-datum[data-signature="scan"] i::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: 0;
+  width: 18%;
+  background: linear-gradient(90deg, transparent, var(--tl-bronze-light));
+  transform: translateX(455%);
+}
+.shell-root .shell-hero-datum[data-signature="section"] i {
+  background: repeating-linear-gradient(90deg, var(--tl-rule) 0 18px, transparent 18px 23px, var(--tl-rule) 23px 25px, transparent 25px 30px) 0 50% / 100% 1px no-repeat;
+}
+.shell-root .shell-hero-datum[data-signature="section"] i::before,
+.shell-root .shell-hero-datum[data-signature="section"] i::after {
+  content: "";
+  position: absolute;
+  top: -7px;
+  width: 1px;
+  height: 15px;
+  background: var(--tl-on-dark-faint);
+}
+.shell-root .shell-hero-datum[data-signature="section"] i::before { left: 0; }
+.shell-root .shell-hero-datum[data-signature="section"] i::after { right: 0; }
+.shell-root .shell-hero-datum[data-signature="frame"] i::before,
+.shell-root .shell-hero-datum[data-signature="frame"] i::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border: 0 solid var(--tl-on-dark-faint);
+}
+.shell-root .shell-hero-datum[data-signature="frame"] i::before { left: 0; border-top-width: 1px; border-left-width: 1px; }
+.shell-root .shell-hero-datum[data-signature="frame"] i::after { right: 0; border-top-width: 1px; border-right-width: 1px; }
+@media (prefers-reduced-motion: no-preference) {
+  .shell-root .shell-hero-datum[data-signature="scan"] i::after { animation: pl-sweep 1.6s var(--pl-ease) .6s both; }
+}
+@keyframes pl-sweep { from { transform: translateX(0); } to { transform: translateX(455%); } }
+
 .shell-root .shell-hero-foot {
   grid-column: 1 / span 7;
   align-self: start;
@@ -660,9 +715,6 @@
 .tl-nexus-login:is(:hover, :focus-visible) { background: var(--tl-paper-raised); }
 .tl-nexus-login:is(:hover, :focus-visible) svg { transform: translateX(4px); }
 .tl-nexus-cta p { margin: 0; color: var(--tl-on-dark-body); font-size: 12px; }
-a.tl-nexus-user { color: inherit; text-decoration: none; transition: background .25s ease; }
-a.tl-nexus-user:is(:hover, :focus-visible) { background: var(--tl-tint-raise); }
-.shell-root .tl-nexus-user small { font-size: 10px; color: var(--tl-bronze-light); }
 
 @media (max-width: 1180px) {
   .shell-root .tl-nexus-body > header > .tl-nexus-cta { grid-column: 1 / -1; grid-row: auto; padding-right: 0; }

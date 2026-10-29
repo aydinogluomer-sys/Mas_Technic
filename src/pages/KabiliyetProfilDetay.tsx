@@ -89,6 +89,7 @@ export const KabiliyetProfilDetay = () => {
         <ShellPageHero
           no="01"
           label="PROFİL"
+          signature="scan"
           crumb={
             <ShellBreadcrumb
               trail={[
@@ -128,6 +129,7 @@ export const KabiliyetProfilDetay = () => {
       <ShellPageHero
         no="01"
         label="PROFİL"
+        signature="scan"
         crumb={
           <ShellBreadcrumb
             trail={[

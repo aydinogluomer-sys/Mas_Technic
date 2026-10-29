@@ -14,7 +14,13 @@ import { categoryPages, type CategoryPageData } from "@/data/categoryPages";
 import { getPageBySlug } from "@/data/servicePages";
 import { ShellSheetSet } from "@/components/shell/ShellSheetSet";
 import { coverSizes } from "@/components/BlurImage";
+import type { CSSProperties } from "react";
 import { PLATE_FULL_WIDTHS, PLATE_IMAGE_HEIGHT, PLATE_POSITION, plateImageFor } from "@/components/shell/plate-images";
+
+/* A triptych panel is a third of the plate above 767px; on a phone only the
+   first panel shows, at the plate's full width. */
+const PLATE_PANEL_WIDTHS = PLATE_FULL_WIDTHS.map(([media, width]) =>
+  [media, media === "(max-width: 767px)" ? width : `calc((${width}) / 3)`] as const);
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { MINIMUM_TOLERANCE, QUOTE_RESPONSE_TIME, publishableSpecValues } from "@/content/claims";
 
@@ -121,6 +127,7 @@ export const CategoryPage = () => {
         <ShellPageHero
           no="01"
           label={family.rail.label}
+          signature={family.signature}
           crumb={
             <ShellBreadcrumb
               trail={[{ label: "Ana sayfa", to: "/" }, { label: family.label }]}
@@ -158,16 +165,22 @@ export const CategoryPage = () => {
     (item) => item.prefix === prefix && item.slug !== category.slug,
   );
 
-  const plateKey = category.links
+  /* The plate shows the category's own pages: up to three distinct pictures
+     in one frame, left to right in the index's order; a category whose pages
+     share one picture (or have none) keeps the single plate. */
+  const plateKeys = [...new Set(category.links
     .map((link) => getPageBySlug(link.path.split("/").filter(Boolean).pop() ?? "")?.heroImage)
-    .find(Boolean);
+    .filter((key): key is string => Boolean(key)))].slice(0, 3);
+  const plateKey = plateKeys[0];
   const plateImage = plateImageFor(plateKey, prefix);
+  const triptych = plateKeys.length >= 2 ? plateKeys : null;
 
   return (
     <PageShell surface="graphite" rail={family.rail} className="shell-skim">
       <ShellPageHero
         no="01"
         label={family.rail.label}
+        signature={family.signature}
         crumb={
           <ShellBreadcrumb
             trail={[
@@ -193,15 +206,36 @@ export const CategoryPage = () => {
       />
 
       <ShellSurfaceBand no="02" label="İÇİNDEKİLER" labelledBy="kategori-icindekiler" className="shell-opens-plate">
-        {/* The category’s plate is its first entry’s own picture, read with
-            the family’s signature; decorative (`alt=""`), as on the detail
-            pages, because the title above already names the subject. */}
+        {/* The category’s plate is its pages’ own pictures — three in one
+            frame, or the first entry’s alone — read with the family’s
+            signature; decorative (`alt=""`), as on the detail pages, because
+            the title above already names the subject. */}
         <div className="shell-span-full">
           <ShellPlate
             plate={`PLAKA · ${category.title.toLocaleUpperCase("tr")}`}
             caption={family.label}
             signature={family.signature}
-            media={
+            media={triptych ? (
+              <div className="shell-plate-triptych" style={{ "--panels": triptych.length } as CSSProperties}>
+                {triptych.map((key, index) => {
+                  const image = plateImageFor(key, prefix);
+                  return (
+                    <img
+                      key={key}
+                      src={image.src}
+                      srcSet={image.srcSet}
+                      sizes={coverSizes(image.width / image.height, PLATE_IMAGE_HEIGHT, PLATE_PANEL_WIDTHS)}
+                      width={image.width}
+                      height={image.height}
+                      alt=""
+                      loading={index === 0 ? "eager" : "lazy"}
+                      decoding="async"
+                      style={{ objectPosition: PLATE_POSITION[key] }}
+                    />
+                  );
+                })}
+              </div>
+            ) : (
               <img
                 src={plateImage.src}
                 srcSet={plateImage.srcSet}
@@ -213,7 +247,7 @@ export const CategoryPage = () => {
                 decoding="async"
                 style={{ objectPosition: plateKey ? PLATE_POSITION[plateKey] : undefined }}
               />
-            }
+            )}
           />
         </div>
         <div className="shell-span-read">

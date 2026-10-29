@@ -239,6 +239,7 @@ export const ServiceDetail = () => {
       <ShellPageHero
         no={no()}
         label={family.rail.label}
+        signature={family.signature}
         crumb={
           <ShellBreadcrumb
             trail={[

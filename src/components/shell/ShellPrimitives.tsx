@@ -1,5 +1,18 @@
 import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { ShellBand } from "./ShellBand";
+import type { PlateSignature } from "./ShellComposition";
+
+/* The datum line under the title carries the family's drawing word — the mark
+   its plate is read with (`PlateSignature`): a service's rule is a raster of
+   toolpath passes, a capability's is swept by a scan, a sector's is the A-A
+   cut line, a company sheet's rule ends in frame corners (`polish.css`). */
+const DATUM_WORD: Record<PlateSignature, string> = {
+  toolpath: "TAKIM YOLU",
+  scan: "TARAMA",
+  section: "KESİT A-A",
+  frame: "PAFTA",
+};
 
 /* ══════════════════════════════════════════════════════════════════════════
    SHARED PUBLIC PRIMITIVES
@@ -42,6 +55,7 @@ export function ShellPageHero({
   meta,
   actions,
   id,
+  signature = "frame",
 }: {
   no?: string;
   label?: string;
@@ -63,7 +77,10 @@ export function ShellPageHero({
   meta?: { label: string; value: string }[];
   actions?: ReactNode;
   id?: string;
+  /** The menu family's reading of the page, drawn on the datum line. */
+  signature?: PlateSignature;
 }) {
+  const { t } = useTranslation();
   return (
     <ShellBand no={no} label={label} className="shell-hero" id={id} labelledBy="shell-page-title">
       <div className="tl-grid shell-hero-body">
@@ -72,10 +89,10 @@ export function ShellPageHero({
           {eyebrow && <p className="shell-eyebrow">{eyebrow}</p>}
           <h1 id="shell-page-title">{title}</h1>
         </div>
-        <div className="shell-hero-datum" aria-hidden="true">
+        <div className="shell-hero-datum" data-signature={signature} aria-hidden="true">
           <span>0.000</span>
           <i />
-          <span>DATUM A</span>
+          <span>{t(DATUM_WORD[signature])} · DATUM A</span>
         </div>
         <div className="shell-hero-foot">
           {lede && <p className="shell-lede">{lede}</p>}

@@ -47,7 +47,7 @@
 .tl-root .tl-nexus-login:is(:hover, :focus-visible) { background: var(--tl-ink-muted); }
 .tl-root .tl-nexus-kpis { border-color: var(--tl-paper-rule); }
 .tl-root .tl-nexus-kpis div + div::before { background: var(--tl-paper-rule); }
-.tl-root .tl-nexus-kpis span { color: var(--tl-ink-soft); }
+.tl-root .tl-nexus-kpis :is(span, small) { color: var(--tl-ink-soft); }
 .tl-root .tl-nexus-kpis div[data-tone="green"] :is(strong, span) { color: var(--tl-green-paper); }
 .tl-root .tl-nexus-app {
   color: var(--tl-white);

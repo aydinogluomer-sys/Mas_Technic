@@ -1,7 +1,4 @@
-import {
-  Box, ChartNoAxesCombined, ClipboardList, Factory, FileBarChart2,
-  LayoutGrid, PackageCheck, Radar, Settings, ShieldCheck, UserRound,
-} from "lucide-react";
+import { Fragment, type CSSProperties } from "react";
 import projectDefense from "@/assets/industry-defense.webp";
 import projectDefense640 from "@/assets/industry-defense-640.webp";
 import projectDefense960 from "@/assets/industry-defense-960.webp";
@@ -13,7 +10,7 @@ import { useTranslation } from "react-i18next";
 import { ArrowRight } from "lucide-react";
 import { accountLink } from "@/components/navigation/ia";
 import { caseStudies, type CaseStudyImageKey } from "@/content/caseStudies";
-import { nexusKpis, nexusOrders, nexusPanels, nexusRedactionNote, technicalProcess } from "@/data/technicalLandingData";
+import { nexusKpis, nexusOrders, nexusRedactionNote, technicalProcess } from "@/data/technicalLandingData";
 import { TechnicalSectionFrame } from "./TechnicalSectionFrame";
 import { BandLead } from "@/components/shell/BandLead";
 import { ProcessSchematics } from "./ProcessSchematics";
@@ -38,8 +35,27 @@ const FEATURED_SIZES = coverSizes(1, "264px", [
   [null, "min(calc((100vw - 66px) / 2), 767px)"],
 ]);
 
-const kpiIcons = { box: Box, flow: Factory, stack: PackageCheck, chart: ChartNoAxesCombined } as const;
-const panelIcons = [LayoutGrid, ClipboardList, Radar, FileBarChart2, ShieldCheck, Settings] as const;
+const pad2 = (index: number) => String(index + 1).padStart(2, "0");
+
+/** The work-order sheet's columns, in order; each cell names its column for the stacked phone layout. */
+const ORDER_HEADS = ["SİPARİŞ NO", "PARÇA", "MALZEME", "ADET", "TESLİMAT", "DURUM"] as const;
+
+/* A masked run (`••••`) is drawn as a redaction bar — the way a printed
+   portal page would be blacked out — sized by the run it stands for; a screen
+   reader hears "maskeli" in its place. */
+function Masked({ text, label }: { text: string; label: string }) {
+  const parts = text.split(/(•+)/u);
+  if (parts.length === 1) return <>{text}</>;
+  return (
+    <>
+      {parts.map((part, index) => (
+        /^•+$/u.test(part)
+          ? <span key={index} className="tl-redact" style={{ "--n": part.length } as CSSProperties}><span className="tl-visually-hidden">{label}</span></span>
+          : <Fragment key={index}>{part}</Fragment>
+      ))}
+    </>
+  );
+}
 
 /** 05 — Karardan parçaya: dört adımlı üretim akışı. */
 export function TechnicalProcess() {
@@ -81,6 +97,12 @@ export function TechnicalProcess() {
  * cannot honestly display real orders either, because they belong to
  * customers. So the tiles describe what the portal does, and the identifying
  * columns are masked the way a screenshot of the live portal would have to be.
+ *
+ * The preview is a printed sheet, not a mock application (2026-10-29): the
+ * sidebar of panel tabs, the user chip and the pictograms are gone; what is
+ * left is a work-order list under a sheet head, its masked runs drawn as
+ * redaction bars. On a phone the list stacks, one labelled block per order,
+ * instead of a 680px table behind a scroll cue.
  */
 export function NexusEvidence() {
   const { t } = useTranslation();
@@ -100,48 +122,37 @@ export function NexusEvidence() {
             <p>{t("Hesap ilk teklif talebinizle açılır.")}</p>
           </div>
           <div className="tl-nexus-kpis">
-            {nexusKpis.map((kpi) => {
-              const Icon = kpiIcons[kpi.icon];
-              return (
-                <div key={kpi.label} data-tone={"tone" in kpi ? kpi.tone : undefined}>
-                  <Icon aria-hidden="true" />
-                  <strong>{t(kpi.value)}</strong>
-                  <span>{t(kpi.label)}</span>
-                </div>
-              );
-            })}
+            {nexusKpis.map((kpi, index) => (
+              <div key={kpi.label} data-tone={"tone" in kpi ? kpi.tone : undefined}>
+                <small aria-hidden="true">{pad2(index)}</small>
+                <strong>{t(kpi.value)}</strong>
+                <span>{t(kpi.label)}</span>
+              </div>
+            ))}
           </div>
         </header>
         <div className="tl-nexus-app">
-          <div className="tl-nexus-rail" aria-label={t("NEXUS panel önizlemesi")} role="group" tabIndex={0}>
-            <ul>
-              {nexusPanels.map((panel, index) => {
-                const Icon = panelIcons[index];
-                return (
-                  <li key={panel} aria-current={index === 0 ? "true" : undefined}>
-                    <Icon aria-hidden="true" />{t(panel)}
-                  </li>
-                );
-              })}
-            </ul>
-            <Link to={accountLink.path} className="tl-nexus-user" aria-label={t("Müşteri hesabı — NEXUS girişi")}>
-              <UserRound aria-hidden="true" />
-              <span>{t("MÜŞTERİ HESABI")}<small>{t("Giriş yap")} →</small></span>
-            </Link>
-          </div>
           <div className="tl-nexus-main">
-            <div className="tl-scroll-cue" aria-hidden="true">{t("TABLOYU YATAY KAYDIR")} →</div>
+            <div className="tl-nexus-sheet-head">
+              <p>{t("İŞ EMRİ LİSTESİ")}</p>
+              <p className="tl-nexus-sheet-note">{t(nexusRedactionNote)}</p>
+            </div>
             <div className="tl-nexus-table-wrap" role="region" aria-label={`${t("NEXUS iş emri görünümü")} — ${t(nexusRedactionNote)}`} tabIndex={0}>
-              <table>
+              {/* Explicit table roles: on a phone the cells are laid out as
+                  blocks, and a table whose boxes stop being table boxes loses
+                  its semantics in some engines unless the roles are written. */}
+              <table role="table">
                 <caption className="tl-visually-hidden">{t(nexusRedactionNote)}</caption>
-                <thead>
-                  <tr><th>{t("SİPARİŞ NO")}</th><th>{t("PARÇA")}</th><th>{t("MALZEME")}</th><th>{t("ADET")}</th><th>{t("TESLİMAT")}</th><th>{t("DURUM")}</th></tr>
+                <thead role="rowgroup">
+                  <tr role="row">{ORDER_HEADS.map((head) => <th key={head} role="columnheader">{t(head)}</th>)}</tr>
                 </thead>
-                <tbody>
+                <tbody role="rowgroup">
                   {nexusOrders.map((row) => (
-                    <tr key={row[0]}>
+                    <tr key={row[0]} role="row">
                       {row.map((cell, index) => (
-                        <td key={`${row[0]}-${index}`}>{index === 5 ? <span data-status={cell}>{t(cell)}</span> : t(cell)}</td>
+                        <td key={`${row[0]}-${index}`} role="cell" data-th={t(ORDER_HEADS[index])}>
+                          {index === 5 ? <span data-status={cell}>{t(cell)}</span> : <Masked text={t(cell)} label={t("maskeli")} />}
+                        </td>
                       ))}
                     </tr>
                   ))}

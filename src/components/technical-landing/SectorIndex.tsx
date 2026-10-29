@@ -108,7 +108,7 @@ export function SectorIndex() {
     <TechnicalSectionFrame no="08" id="sektorler" label="SEKTÖRLER" className="tl-sectors tl-sectors--index" labelledBy="tl-sectors-title">
       {/* The heading is the band’s lead; the head block below keeps its
           derived height so row 01 still meets the A-A line with the plate. */}
-      <BandLead id="tl-sectors-title" ramp="2-3" first="Çalıştığımız sektörler," second="pafta pafta." />
+      <BandLead id="tl-sectors-title" ramp="2-3" first="Çalıştığımız sektörler," second="pafta pafta." plate={sectors[0].image} />
       <div className="tl-sectors-body tl-sx" ref={bodyRef} data-active={active}>
         <div className="tl-sx-index">
           <div className="tl-sx-head">

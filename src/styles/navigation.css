@@ -87,7 +87,7 @@
   font-family: var(--tl-font-mono);
 }
 .tl-header-band > .tl-band-index span { font-size: 13px; line-height: 1; letter-spacing: .02em; }
-.tl-header-band > .tl-band-index small { font-size: 7px; line-height: 1; letter-spacing: .06em; }
+.tl-header-band > .tl-band-index small { font-size: 9px; line-height: 1; letter-spacing: .04em; }
 
 .tl-header {
   grid-column: 2 / -1;
@@ -116,8 +116,8 @@
 .tl-brand span {
   margin-top: 5px;
   color: var(--tl-on-dark-meta);
-  font: 600 7px/1 var(--tl-font-mono);
-  letter-spacing: .3em;
+  font: 600 9px/1 var(--tl-font-mono);
+  letter-spacing: .24em;
 }
 
 /* Context readout — the sheet's own "where you are" line. Not interactive, so
@@ -244,7 +244,7 @@
   font-family: var(--tl-font-mono);
 }
 .tl-menu-rail span { font-size: 15px; line-height: 1; }
-.tl-menu-rail small { font-size: 8px; line-height: 1.35; letter-spacing: .06em; text-align: center; }
+.tl-menu-rail small { font-size: 9px; line-height: 1.35; letter-spacing: .04em; text-align: center; }
 
 .tl-menu-body {
   display: grid;
@@ -345,8 +345,8 @@
 .tl-menu-here {
   grid-column: 2;
   color: var(--tl-bronze-light);
-  font: 500 8px/1 var(--tl-font-mono);
-  letter-spacing: .22em;
+  font: 500 10px/1 var(--tl-font-mono);
+  letter-spacing: .18em;
 }
 
 .tl-menu-categories { min-width: 0; border-top: var(--tl-rule-size) solid var(--tl-rule); }
@@ -549,7 +549,7 @@
   .tl-header-band > .tl-band-index small { display: none; }
   .tl-brand { grid-column: span 3; padding-inline: var(--tl-s4); border-right: 0; }
   .tl-brand strong { font-size: 18px; }
-  .tl-brand span { font-size: 6px; letter-spacing: .24em; }
+  .tl-brand span { font-size: 8px; letter-spacing: .2em; }
   .tl-header-context { display: none; }
   .tl-header-actions { grid-column: span 1; padding-inline: var(--tl-s2); }
   .tl-quote-button { display: none; }

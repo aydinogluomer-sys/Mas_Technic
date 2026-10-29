@@ -1,4 +1,3 @@
-import { Clock3, Gauge, Layers3, ScanBarcode, ScanLine, ShieldCheck } from "lucide-react";
 import {
   CERTIFICATIONS,
   CMM_COVERAGE_SHORT,
@@ -28,15 +27,19 @@ import {
    The two freed slots carry things a buyer can check instead of trust: the
    machining configuration, and the one certification that is both verified
    and publishable.
+
+   No icons (2026-10-29): the six tiles read as a numbered register, the way
+   every other index on the site does; a stock pictogram beside "±0.01 mm"
+   said nothing the figure did not.
    ══════════════════════════════════════════════════════════════════════════ */
 
 export const technicalProof = [
-  { value: MINIMUM_TOLERANCE, label: "TOLERANS", icon: ScanLine },
-  { value: QUOTE_RESPONSE_TIME_DISPLAY, label: "TEKLİF DÖNÜŞÜ", icon: Clock3 },
-  { value: CMM_COVERAGE_SHORT, label: "AKREDİTE CMM ÖLÇÜMÜ", icon: Gauge },
-  { value: "İZLENEBİLİR", label: "ÜRETİM", icon: ScanBarcode },
-  { value: "5 EKSEN", label: "CNC İŞLEME", icon: Layers3 },
-  { value: CERTIFICATIONS[0].code, label: CERTIFICATIONS[0].name, icon: ShieldCheck },
+  { value: MINIMUM_TOLERANCE, label: "TOLERANS" },
+  { value: QUOTE_RESPONSE_TIME_DISPLAY, label: "TEKLİF DÖNÜŞÜ" },
+  { value: CMM_COVERAGE_SHORT, label: "AKREDİTE CMM ÖLÇÜMÜ" },
+  { value: "İZLENEBİLİR", label: "ÜRETİM" },
+  { value: "5 EKSEN", label: "CNC İŞLEME" },
+  { value: CERTIFICATIONS[0].code, label: CERTIFICATIONS[0].name },
 ] as const;
 
 /**
@@ -91,8 +94,6 @@ export const technicalProcess = [
   { no: "04", title: "KALİTE & TESLİMAT", lines: ["Kontrol Planına Göre Ölçüm", "Ölçüm Kaydı", "Güvenli Paketleme"] },
 ] as const;
 
-export const nexusPanels = ["ÖZET", "SİPARİŞLER", "TAKİP", "RAPORLAR", "KALİTE", "AYARLAR"] as const;
-
 /* ── NEXUS: an ANONYMISED portal view, not a dashboard of invented numbers ──
 
    The band used to print four KPIs (aktif sipariş, üretimde, toplam parça, a
@@ -103,13 +104,17 @@ export const nexusPanels = ["ÖZET", "SİPARİŞLER", "TAKİP", "RAPORLAR", "KAL
    A customer portal cannot honestly show real orders anyway — they belong to
    customers. So the preview shows what the portal DOES, and the order table is
    redacted the way a screenshot of a live portal would have to be. Nothing
-   here asserts a quantity, a rate, a date or a person.                      */
+   here asserts a quantity, a rate, a date or a person.
+
+   The preview is a printed sheet, not an app (2026-10-29): no sidebar of
+   panel tabs, no user chip — a work-order list with a sheet head and the
+   masked runs drawn as redaction bars.                                      */
 
 export const nexusKpis = [
-  { value: "SİPARİŞ", label: "DURUM TAKİBİ", icon: "box" },
-  { value: "ÜRETİM", label: "AŞAMA GÖRÜNÜRLÜĞÜ", icon: "flow", tone: "green" },
-  { value: "ÖLÇÜM", label: "KONTROL KAYITLARI", icon: "stack" },
-  { value: "SEVKİYAT", label: "TESLİMAT PLANI", icon: "chart" },
+  { value: "SİPARİŞ", label: "DURUM TAKİBİ" },
+  { value: "ÜRETİM", label: "AŞAMA GÖRÜNÜRLÜĞÜ", tone: "green" },
+  { value: "ÖLÇÜM", label: "KONTROL KAYITLARI" },
+  { value: "SEVKİYAT", label: "TESLİMAT PLANI" },
 ] as const;
 
 /** Identifying fields are masked; the status vocabulary is the portal’s real one. */

@@ -12,6 +12,12 @@ import type { CSSProperties } from "react";
 
    The ruled lines are drawing, hidden from assistive tech; the link reads
    as the document’s title, subject and size.
+
+   A sheet that has a `thumb` shows the document’s own first page instead of
+   the drawn rules (2026-10-29): `public/belgeler/thumbs/<file>.webp`, the
+   served PDF’s page 1 at 600×849, rendered from the file itself — so the
+   sheet is a picture of what the link downloads, not an illustration of a
+   document in general.
    ══════════════════════════════════════════════════════════════════════════ */
 
 export type ShellDocSheet = {
@@ -21,6 +27,8 @@ export type ShellDocSheet = {
   size: string;
   /** Sheet code in the title block, e.g. `D1`. */
   code: string;
+  /** The document’s first page, as served (decorative; the link names it). */
+  thumb?: { src: string; width: number; height: number };
 };
 
 const RULES = Array.from({ length: 9 }, (_, index) => index);
@@ -32,10 +40,16 @@ export function ShellDocSheets({ items, ariaLabel }: { items: ShellDocSheet[]; a
         <li key={item.href} style={{ "--i": index } as CSSProperties}>
           <a className="shell-doc" href={item.href} download>
             <span className="shell-doc-sheet" aria-hidden="true">
-              <span className="shell-doc-head">{item.title}</span>
-              <span className="shell-doc-rules">
-                {RULES.map((rule) => <i key={rule} />)}
-              </span>
+              {item.thumb ? (
+                <img src={item.thumb.src} alt="" width={item.thumb.width} height={item.thumb.height} loading="lazy" decoding="async" />
+              ) : (
+                <>
+                  <span className="shell-doc-head">{item.title}</span>
+                  <span className="shell-doc-rules">
+                    {RULES.map((rule) => <i key={rule} />)}
+                  </span>
+                </>
+              )}
               <span className="shell-doc-block">
                 <span>MAS TECHNIC · KALİTE DOSYASI</span>
                 <span>{item.code}</span>
