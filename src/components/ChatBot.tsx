@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import { MessageCircle, X, Send, Bot, User, Loader2 } from "lucide-react";
+import { X, Send, Bot, User, Loader2 } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 import { motion } from "@/components/shell/motion";
 import ReactMarkdown from "react-markdown";
@@ -7,7 +7,6 @@ import { findBestFaqMatch } from "@/data/chatFaqData";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/integrations/supabase/env";
 import { Link, useLocation } from "react-router-dom";
 import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
-import { useChatYield } from "@/hooks/useChatYield";
 
 /* ══════════════════════════════════════════════════════════════════════════
    THE LAST PUBLIC WRITE TO `faq_analytics` — PHASE 08 CORRECTION #1, C3
@@ -196,13 +195,15 @@ const quickQuestions = [
   "Teklif nasıl alabilirim?",
 ];
 
-/** `defaultOpen`: the static launcher (`shell/ChatLauncher.tsx`) mounts the
- *  chat only when it is asked for, so it arrives already open. */
-export function ChatBot({ defaultOpen = false }: { defaultOpen?: boolean } = {}) {
+/** The chat is mounted by an in-flow entry (`shell/ChatLauncher.tsx`,
+ *  `ChatEntry`) only when it is asked for, so it arrives already open; closing
+ *  it hands back to the entry (`onClose`), which unmounts it. There is no
+ *  floating launcher any more (2026-10-29): it covered content on every
+ *  route, and the chat belongs where a question is asked. */
+export function ChatBot({ defaultOpen = false, onClose }: { defaultOpen?: boolean; onClose?: () => void } = {}) {
   const { pathname } = useLocation();
   const reducedMotion = usePrefersReducedMotion();
   const [open, setOpen] = useState(defaultOpen);
-  const yieldToFooter = useChatYield(pathname);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -319,31 +320,6 @@ export function ChatBot({ defaultOpen = false }: { defaultOpen?: boolean } = {})
 
   return (
     <>
-      {/* Floating button */}
-      <AnimatePresence>
-        {!open && (
-          <motion.button
-            data-chat-launcher
-            data-yield={yieldToFooter || undefined}
-            initial={reducedMotion ? false : { scale: 0 }}
-            animate={{ scale: 1 }}
-            exit={reducedMotion ? undefined : { scale: 0 }}
-            whileHover={reducedMotion ? undefined : { scale: 1.1 }}
-            whileTap={reducedMotion ? undefined : { scale: 0.9 }}
-            transition={reducedMotion ? { duration: 0 } : undefined}
-            onClick={() => setOpen(true)}
-            className="chat-launcher fixed z-50 flex h-12 w-12 items-center justify-center md:h-14 md:w-14"
-            style={{
-              bottom: "calc(5.75rem + var(--shell-safe-bottom))",
-              right: "max(1rem, var(--shell-safe-right))",
-            }}
-            aria-label="Sohbet aç"
-          >
-            <MessageCircle className="w-6 h-6" />
-          </motion.button>
-        )}
-      </AnimatePresence>
-
       {/* Chat panel */}
       <AnimatePresence>
         {open && (
@@ -370,7 +346,7 @@ export function ChatBot({ defaultOpen = false }: { defaultOpen?: boolean } = {})
               </div>
               <button
                 type="button"
-                onClick={() => setOpen(false)}
+                onClick={() => { setOpen(false); onClose?.(); }}
                 className="flex min-h-11 min-w-11 items-center justify-center rounded-lg hover:bg-[rgb(var(--text-primary-rgb)/0.2)] transition-colors"
                 aria-label="Sohbeti kapat"
               >

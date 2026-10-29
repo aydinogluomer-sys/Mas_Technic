@@ -301,6 +301,11 @@
   font: 500 13px/1.3 var(--tl-font-mono);
   font-variant-numeric: tabular-nums;
 }
+/* A value with its unit stays on one line in a phone's half-width cell:
+   "12.000–40.000 RPM" dropped "RPM" onto a line of its own at 375. */
+@media (max-width: 479px) {
+  .shell-meta-row dd { font-size: 12px; }
+}
 
 /* ── Editorial title block ────────────────────────────────────────────────*/
 
@@ -551,23 +556,6 @@
   scroll-margin-block: calc(5rem + var(--shell-safe-top));
 }
 
-/* A fixed support launcher must not cover the footer control that currently
-   has keyboard focus. Opacity rather than `display`, so the launcher keeps its
-   own sequential focus stop; it returns the moment focus advances to it.
-
-   THIS RULE LIVES HERE, NOT IN `index.css`, ON PURPOSE. It used to read
-   `body:has(.footer-industrial:focus-within)` inside `@layer components`.
-   Tailwind prunes layered rules whose class candidates are not in the scanned
-   content, and `footer-industrial` existed only in the deleted
-   `src/components/Footer.tsx` — so the moment that file went, the rule
-   vanished from `dist/` and the launcher stopped yielding. Verified by
-   grepping the build output. Outside a Tailwind layer it cannot be pruned. */
-body:has(.tl-footer:focus-within) [data-chat-launcher],
-[data-chat-launcher][data-yield] {
-  opacity: 0;
-  pointer-events: none;
-}
-
 @media (max-width: 1180px) {
   .tl-footer-brand { grid-column: 1 / -1; order: 1; }
   .tl-footer nav { grid-column: 1 / -1; order: 2; border-top: 1px solid var(--tl-rule); row-gap: var(--tl-s5); }
@@ -711,23 +699,9 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
 }
 .shell-footer-secondary:hover { border-color: var(--tl-white); }
 
-/* Room for the fixed support launcher, and ONLY where one exists.
-
-   MEASURED: the launcher is 56px wide at `right: max(1rem, safe)` and
-   `bottom: calc(5.75rem + safe)` (`src/components/ChatBot.tsx`), so with the
-   footer scrolled to the bottom of a 1280x800 viewport its band lands on the
-   conversion rule's right edge — axe-free but real: `Bize Ulaşın` was
-   measured obscured by it. The mega footer solved the same collision with
-   `md:pr-20` on its bottom bar; this is that reservation, on the one cell it
-   actually affects, so the master tracks are untouched.
-
-   `:has()` keeps it honest: the landing does not mount a launcher (see the
-   per-route chrome note in `src/App.tsx`), so the landing's footer keeps its
-   full measure. Below 768 the launcher sits far above the conversion rule —
-   the footer is 741px tall there — and the buttons stay full-width. */
-@media (min-width: 768px) {
-  body:has([data-chat-launcher]) .shell-footer-actions { padding-right: 88px; }
-}
+/* The conversion row used to reserve 88px on the right for the fixed chat
+   launcher; the launcher is gone (2026-10-29) and the actions take the full
+   cell again. */
 
 /* Tablet has six master columns, so `1/span 6` + `7/-1` cannot both fit and
    the actions cell wrapped to a second row (measured: the conversion rule was
@@ -1180,11 +1154,24 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
   align-items: center;
   gap: var(--tl-s2);
   color: var(--sf-meta);
-  font: 500 9px/1.5 var(--tl-font-mono);
+  font: 500 10px/1.5 var(--tl-font-mono);
   letter-spacing: .14em;
   text-transform: uppercase;
 }
 .shell-crumb li + li::before { content: "/"; color: var(--sf-faint); }
+/* On a phone the trail is one line that scrolls sideways, not a ragged
+   two-line block over the title; the fade says there is more. */
+@media (max-width: 767px) {
+  .shell-crumb ol {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  }
+  .shell-crumb ol::-webkit-scrollbar { display: none; }
+  .shell-crumb li { flex: none; white-space: nowrap; }
+}
 .shell-crumb a { display: inline-flex; min-height: 24px; align-items: center; color: inherit; text-decoration: none; }
 .shell-crumb a:hover { color: var(--sf-ink); }
 .shell-crumb [aria-current] { color: var(--sf-ink); }
@@ -1445,7 +1432,11 @@ a.shell-set-card:focus-visible { outline: 2px solid currentColor; outline-offset
 /* Views stop at 280px: the drawing's type scales with its box, and a turning
    envelope's two views would otherwise set their figures larger than a
    box's three. */
-.shell-env-views { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 280px)); gap: var(--tl-s3); }
+/* Three views on one row where the cell allows (it is ~580px at 1440: fixed
+   280px columns put the side view alone on a second row with nothing beside
+   it); a view never grows past 300px, so two views still read as drawings. */
+.shell-env-views { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--tl-s3); }
+.shell-env-views > .shell-env-view { max-width: 300px; }
 .shell-env-view {
   display: grid;
   gap: var(--tl-s2);
@@ -2339,11 +2330,16 @@ a.shell-set-card:focus-visible { outline: 2px solid currentColor; outline-offset
 .shell-filter .shell-field { flex: 0 1 auto; min-width: 168px; }
 .shell-filter-search { flex: 1 1 260px; }
 
-/* Segmented family selector — hairline segments, never a pill group. */
-.shell-segments { display: flex; flex-wrap: wrap; gap: 0; margin: 0; padding: 0; list-style: none; }
+/* Segmented family selector — hairline segments, never a pill group. Equal
+   cells on a grid, so a second row's segments sit on the first row's columns
+   (as flex items they wrapped into a ragged row of three odd widths). */
+.shell-segments { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0; margin: 0; padding: 0; list-style: none; }
 .shell-segments > li { margin: 0 -1px -1px 0; }
 .shell-segment {
   display: inline-flex;
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
   min-height: 40px;
   align-items: center;
   gap: var(--tl-s2);

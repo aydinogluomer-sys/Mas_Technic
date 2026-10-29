@@ -264,17 +264,13 @@ async function assertNaturalFooterKeyboardPath(page: Page) {
     await expectLocatorUnobscured(control, `forward footer control ${index + 1}/${count}`);
   }
 
+  /* Nothing floats after the footer any more: the chat launcher left the
+     fixed corner (it opens from the SSS hero and the contact studio), so the
+     path ends on the sentinel and no fixed control may take the next Tab. */
   const afterFooter = page.locator("#shell-footer-after");
-  const chatLauncher = page.locator("[data-chat-launcher]");
-  await expect(chatLauncher).toHaveCSS("opacity", "0");
-  await expect(chatLauncher).toHaveCSS("pointer-events", "none");
   await page.keyboard.press("Tab");
   await expect(afterFooter).toBeFocused();
-  await expect(chatLauncher).toHaveCSS("opacity", "1");
-  await expect(chatLauncher).toHaveCSS("pointer-events", "auto");
-  await page.keyboard.press("Tab");
-  await expect(chatLauncher).toBeFocused();
-  await expectLocatorUnobscured(chatLauncher, "chat launcher after the footer keyboard path");
+  await expect(page.locator("[data-chat-launcher]")).toHaveCount(0);
 
   await afterFooter.focus();
   for (let index = count - 1; index >= 0; index -= 1) {
@@ -786,22 +782,19 @@ test.describe("Shared public shell accessibility", () => {
        the accessibility tree, and the named CSS rule must be the reason. If
        someone re-exposes it at 320 without also updating the rule and the
        comment, this fails. */
+    /* 2026-10-29: the control is gone at every width (SiteFooter.tsx), not
+       hidden by a rule — so neither the role nor the class may exist. */
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight * 0.4));
     await expect(page.getByRole("button", { name: "Yukarı çık" })).toHaveCount(0);
-    expect(await page.locator(".floating-scroll-top").evaluateAll((elements) =>
-      elements.map((element) => getComputedStyle(element).display)))
-      .toEqual(["none"]);
+    await expect(page.locator(".floating-scroll-top")).toHaveCount(0);
   });
 
   test("renders footer content immediately and uses non-smooth scroll under reduced motion", async ({ page }) => {
     test.skip(!isReducedMotionAuditViewport(page), "canonical reduced-motion lanes");
-    // Same B23 decision as the 320 lane. This test runs at 375 AND 1440, and
-    // at 375 it asserted the scroll-top control was visible — the same
-    // contradiction with `src/index.css`'s `@media (max-width:767px)` rule, at
-    // a second width, and equally pre-existing. Below 768 the control does not
-    // exist by product decision; above it, the reduced-motion contract is
-    // unchanged and still asserts a non-smooth `window.scrollTo`.
-    const desktopWidth = (page.viewportSize()?.width ?? 0) >= 768;
+    // The floating scroll-top control is gone at every width (2026-10-29), so
+    // the lane no longer clicks it; the reduced-motion guarantee it kept —
+    // nothing in the footer animates — stays, and the control's absence is
+    // asserted below instead.
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.addInitScript(() => {
       const original = window.scrollTo.bind(window);
@@ -839,20 +832,8 @@ test.describe("Shared public shell accessibility", () => {
       const calls = (window as Window & { __shellScrollBehaviors?: string[] }).__shellScrollBehaviors;
       if (calls) calls.length = 0;
     });
-    const scrollTop = page.getByRole("button", { name: "Yukarı çık" });
-    if (desktopWidth) {
-      await expect(scrollTop).toBeVisible();
-      await scrollTop.click();
-      await expect.poll(() => page.evaluate(() =>
-        (window as Window & { __shellScrollBehaviors?: string[] }).__shellScrollBehaviors ?? [])).toContain("auto");
-    } else {
-      await expect(scrollTop).toHaveCount(0);
-      // The control mounts in the render that follows the scroll event (a
-      // task after it, not the same one): wait for it, then read how it hides.
-      await expect.poll(() => page.locator(".floating-scroll-top").evaluateAll((elements) =>
-        elements.map((element) => getComputedStyle(element).display)))
-        .toEqual(["none"]);
-    }
+    await expect(page.getByRole("button", { name: "Yukarı çık" })).toHaveCount(0);
+    await expect(page.locator(".floating-scroll-top")).toHaveCount(0);
 
     const footerText = await page.getByRole("contentinfo").innerText();
     expect(footerText).toContain("sales@mastechnic.com");

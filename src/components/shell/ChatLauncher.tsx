@@ -1,62 +1,67 @@
-import { Suspense, lazy, useState } from "react";
-import { MessageCircle } from "lucide-react";
-import { useLocation } from "react-router-dom";
-import { useChatYield } from "@/hooks/useChatYield";
+import { Suspense, lazy, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { ArrowRight } from "lucide-react";
 
 /* ══════════════════════════════════════════════════════════════════════════
-   THE CHAT LAUNCHER — the button is static, the chat is loaded on intent
+   THE CHAT ENTRY — in the page, where a question is asked
 
-   The chat chunk is 43 KB gzip (markdown renderer, FAQ matcher, Framer
-   panel). It used to be requested on every first visit, on every device,
-   right after `load` — bytes and parse time spent on a feature most visitors
-   never open. The launcher a visitor SEES does not need any of it, so it is
-   rendered here, in the entry chunk, with the same class, position, label and
-   `data-chat-launcher` hook the chat's own button has (every overlay guard and
-   the footer-yield rule key on that attribute).
+   Until 2026-10-29 the chat had a floating launcher on every route. It
+   covered the last letters of every lead line at 1440 and the hero part,
+   the spec grid and body copy at 375; with the back-to-top square on the
+   other side the site carried two widgets on every screen. The launcher is
+   gone. The chat opens from the SSS hero ("Soru sor") and the contact
+   studio's direct line, as an ordinary action in the page's own flow.
 
-   The chunk is fetched the moment a pointer arrives on the button or it takes
-   focus, and mounted on click, opened. While it resolves, the Suspense
-   fallback IS this button again (`aria-busy`), so the launcher never blinks
-   and two launchers never exist at once.
+   The chat chunk (markdown renderer, FAQ matcher, Framer panel) is still
+   loaded on intent: fetched when a pointer arrives on the entry or it takes
+   focus, mounted on click, already open. Closing the chat unmounts it, so
+   no launcher of its own is ever drawn.
+
+   `data-chat-launcher` stays on the entry: the overlay guard asserts that
+   nothing by that name is fixed-positioned any more, and the chat specs
+   open it by that hook.
    ══════════════════════════════════════════════════════════════════════════ */
 
 const loadChat = () => import("@/components/ChatBot");
 const ChatBot = lazy(() => loadChat().then((m) => ({ default: m.ChatBot })));
 
-type StubProps = { yieldToFooter: boolean; busy?: boolean; onOpen?: () => void };
-
-function LauncherButton({ yieldToFooter, busy, onOpen }: StubProps) {
+export function ChatEntry({
+  children,
+  className = "shell-action shell-action--ghost",
+  mark = true,
+}: {
+  children: ReactNode;
+  /** The entry's own classes; the default is the shell's ghost action. */
+  className?: string;
+  /** The action's arrow mark; off for entries that carry their own icon. */
+  mark?: boolean;
+}) {
+  const [open, setOpen] = useState(false);
   const prefetch = () => { void loadChat().catch(() => undefined); };
   return (
-    <button
-      type="button"
-      data-chat-launcher
-      data-yield={yieldToFooter || undefined}
-      aria-busy={busy || undefined}
-      onClick={onOpen}
-      onPointerEnter={prefetch}
-      onFocus={prefetch}
-      className="chat-launcher fixed z-50 flex h-12 w-12 items-center justify-center md:h-14 md:w-14"
-      style={{
-        bottom: "calc(5.75rem + var(--shell-safe-bottom))",
-        right: "max(1rem, var(--shell-safe-right))",
-      }}
-      aria-label="Sohbet aç"
-    >
-      <MessageCircle className="w-6 h-6" aria-hidden="true" />
-    </button>
-  );
-}
-
-export function ChatLauncher() {
-  const { pathname } = useLocation();
-  const yieldToFooter = useChatYield(pathname);
-  const [wanted, setWanted] = useState(false);
-
-  if (!wanted) return <LauncherButton yieldToFooter={yieldToFooter} onOpen={() => setWanted(true)} />;
-  return (
-    <Suspense fallback={<LauncherButton yieldToFooter={yieldToFooter} busy />}>
-      <ChatBot defaultOpen />
-    </Suspense>
+    <>
+      <button
+        type="button"
+        data-chat-launcher
+        className={className}
+        onClick={() => setOpen(true)}
+        onPointerEnter={prefetch}
+        onFocus={prefetch}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+      >
+        {mark ? <><span>{children}</span><ArrowRight className="shell-action-mark" aria-hidden="true" /></> : children}
+      </button>
+      {/* Through a portal: the chat's panel is `position: fixed`, and the
+          entry sits inside a band whose arrival animation leaves a transform
+          on an ancestor — rendered in place, the panel was fixed to the hero
+          and clipped to a strip. On `body` it is fixed to the viewport. */}
+      {open && createPortal(
+        <Suspense fallback={null}>
+          <ChatBot defaultOpen onClose={() => setOpen(false)} />
+        </Suspense>,
+        document.body,
+      )}
+    </>
   );
 }

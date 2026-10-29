@@ -70,7 +70,8 @@ test.describe("09b-2 — the AI consent filter is keyed on state", () => {
       });
     });
 
-    await gotoAndSettle(page, "/kvkk");
+    /* The chat opens from the SSS hero's "Soru sor" since the floating launcher left (2026-10-29). */
+    await gotoAndSettle(page, "/sss");
     await page.locator("[data-chat-launcher]").click();
 
     const message = page.getByLabel("Sohbet mesajı");
@@ -114,7 +115,8 @@ test.describe("09b-2 — the AI consent filter is keyed on state", () => {
       await route.fulfill({ status: 200, contentType: "text/event-stream", body: "data: [DONE]\n\n" });
     });
 
-    await gotoAndSettle(page, "/kvkk");
+    /* The chat opens from the SSS hero's "Soru sor" since the floating launcher left (2026-10-29). */
+    await gotoAndSettle(page, "/sss");
     await page.locator("[data-chat-launcher]").click();
     await page.getByLabel("Sohbet mesajı").fill(UNMATCHABLE_QUESTION);
     await page.getByLabel("Mesajı gönder").click();

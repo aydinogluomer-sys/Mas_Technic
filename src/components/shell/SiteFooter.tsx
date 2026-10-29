@@ -1,9 +1,7 @@
-import { useEffect, useId, useState } from "react";
-import { createPortal } from "react-dom";
-import { ArrowLeft, ArrowRight, ChevronDown, Facebook, Instagram, Linkedin, Mail, MapPin, Phone } from "lucide-react";
+import { useId, useState } from "react";
+import { ArrowRight, ChevronDown, Facebook, Instagram, Linkedin, Mail, MapPin, Phone } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
 import { legalLinks, rfqLink } from "@/components/navigation/ia";
 import {
   PUBLIC_ADDRESS_LINES,
@@ -120,53 +118,11 @@ function FooterDisclosure({ group }: { group: FooterLinkGroup }) {
   );
 }
 
-/* ── Back to top ──────────────────────────────────────────────────────────
-   Unchanged behaviour, moved here with the footer. Hidden below 768px by
-   `src/index.css` (blocker B23 — the fixed global header's brand link already
-   returns the reader to `/` at every width, and at 320 a 44px floating control
-   covered footer text). Never shown on `/`, where it used to cover the pinned
-   proof rail. */
-function BackToTop() {
-  const { t } = useTranslation();
-  const reducedMotion = usePrefersReducedMotion();
-  const isLanding = useLocation().pathname === "/";
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    /* No listener at all on `/`: the control never shows there. */
-    if (isLanding) { setVisible(false); return; }
-    const onScroll = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const footer = document.querySelector("footer.tl-footer");
-      const footerBelowViewport = (footer?.getBoundingClientRect().top ?? Infinity) > window.innerHeight;
-      setVisible(max > 0 && window.scrollY > max * 0.3 && footerBelowViewport);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [isLanding]);
-
-  if (!visible) return null;
-  return createPortal(
-    <div
-      className="fixed z-50 pointer-events-auto"
-      style={{
-        bottom: "calc(1.5rem + var(--shell-safe-bottom))",
-        left: "calc(1.5rem + var(--shell-safe-left))",
-      }}
-    >
-      <button
-        type="button"
-        onClick={() => window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" })}
-        className="floating-scroll-top"
-        aria-label={t("Yukarı çık")}
-      >
-        <ArrowLeft className="h-4 w-4 rotate-90" aria-hidden="true" />
-      </button>
-    </div>,
-    document.body,
-  );
-}
+/* The floating "back to top" square left with the chat launcher (2026-10-29).
+   B23's reason for hiding it below 768 held at every width: the fixed
+   header's brand link is always on screen and returns the reader to `/`, so
+   the square only repeated a control that was already there, and with the
+   chat launcher it put two widgets on every screen. */
 
 export function SiteFooter({ no = "14", label = "FOOTER" }: { no?: string; label?: string }) {
   const { t } = useTranslation();
@@ -296,7 +252,6 @@ export function SiteFooter({ no = "14", label = "FOOTER" }: { no?: string; label
           </div>
         </div>
       </ShellBand>
-      <BackToTop />
     </>
   );
 }

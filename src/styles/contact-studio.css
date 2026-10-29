@@ -169,6 +169,20 @@
 }
 a.contact-line:is(:hover, :focus-visible) { color: var(--tl-bronze-light); }
 .contact-line--static { font-size: 16px; line-height: 1.5; }
+/* The chat entry is a button set as one more line of the direct hat. */
+.contact-line--button {
+  width: 100%;
+  appearance: none;
+  border-inline: 0;
+  border-bottom: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.contact-line--button:is(:hover, :focus-visible) { color: var(--tl-bronze-light); }
+.contact-line--button:focus-visible { outline: 2px solid var(--tl-bronze); outline-offset: 2px; }
 .contact-quote {
   display: grid;
   gap: var(--tl-s3);

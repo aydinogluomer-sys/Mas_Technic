@@ -18,7 +18,6 @@ import { ShellLoading, ShellRouteBoundary } from "@/components/shell/ShellStates
 
    The divergence is resolved by removing the outlier, not by spreading it. */
 import { isHeroIntroActive } from "@/lib/hero-shell";
-import { ChatLauncher } from "@/components/shell/ChatLauncher";
 import { useAfterLoadIdle } from "@/hooks/useAfterLoadIdle";
 /* The route loader's geometry, in the first stylesheet (see the file). */
 import "@/styles/shell-boot.css";
@@ -281,11 +280,12 @@ const AppContent = () => {
             silently. A-A redesign: still everywhere, but mounted after load
             + idle (see `toastsReady`) instead of with the first paint.
 
-          ChatBot — every public route, the landing included (revision 4:
-            the owner wants the launcher on `/` as well). It hides while a
-            footer control has focus (`shell.css`). A-A redesign: the
-            launcher is static (`ChatLauncher`); the chat chunk loads on
-            intent.
+          ChatBot — no longer a floating launcher (2026-10-29). The fixed
+            button covered the last letters of every lead line at 1440 and
+            the hero part, the spec grid and body copy at 375. The chat is
+            opened from the pages where a question is asked — the SSS hero
+            and the contact studio (`shell/ChatLauncher.tsx`, `ChatEntry`) —
+            and the chunk still loads on intent.
 
           ScrollProgress — removed from every route. See the import block. */}
       {toastsReady && (
@@ -293,7 +293,6 @@ const AppContent = () => {
           <GlobalToasts />
         </Suspense>
       )}
-      <ChatLauncher />
       {import.meta.env.DEV && (
         <Suspense fallback={null}>
           <ScrollDebugPanel />

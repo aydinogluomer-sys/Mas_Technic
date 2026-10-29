@@ -39,11 +39,19 @@
     grid-column: 2;
     grid-row: 1 / span 2;
   }
-  .tl-menu .tl-menu-directory-reveal {
+  /* The sheet note takes the column's lower half under the family index (the
+     `.tl-menu-directory-reveal` rule that held this cell had no element left
+     to style). Bottom-aligned, so the families keep their place. */
+  .tl-menu .tl-menu-sheet-note {
     grid-column: 1;
     grid-row: 2;
-    align-self: start;
+    align-self: end;
+    display: grid;
+    gap: var(--tl-s2);
     padding: var(--tl-s5) var(--tl-s6) var(--tl-s6);
+    border-top: var(--tl-rule-size) solid var(--tl-rule);
+    margin-inline: var(--tl-s6);
+    padding-inline: 0;
   }
   /* In a 5/12 column the landing-section list reads as one column; its two
      sub-columns collided at 1440. */
@@ -175,3 +183,13 @@
 .tl-menu .tl-menu-pages { margin: 0; padding: 0; list-style: none; }
 .tl-menu a.tl-menu-page { color: inherit; text-decoration: none; }
 .tl-menu a.tl-menu-page[aria-current="page"] .tl-menu-category-label { text-decoration: underline; text-underline-offset: 6px; }
+
+/* ── The sheet note (`NavSheetNote`): desktop only; the phone menu is already a full scroll. ── */
+.tl-menu-sheet-note { display: none; color: var(--tl-on-dark-body); }
+.tl-menu-sheet-note p { margin: 0; }
+.tl-menu-sheet-note-code { color: var(--tl-on-dark-faint); font: 600 10px/1 var(--tl-font-mono); letter-spacing: .18em; }
+.tl-menu-sheet-note-time { display: flex; align-items: baseline; gap: var(--tl-s3); color: var(--tl-white); font: 500 clamp(28px, 2.4vw, 40px)/1 var(--tl-font-mono); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.tl-menu-sheet-note-time small { color: var(--tl-on-dark-faint); font: 500 10px/1 var(--tl-font-mono); letter-spacing: .14em; }
+.tl-menu-sheet-note-line { display: flex; flex-wrap: wrap; gap: var(--tl-s2) var(--tl-s4); font: 500 12px/1.5 var(--tl-font-mono); letter-spacing: .02em; }
+.tl-menu-sheet-note-line a { color: inherit; text-decoration: none; }
+.tl-menu-sheet-note-line a:is(:hover, :focus-visible) { color: var(--tl-white); text-decoration: underline; text-underline-offset: 3px; }

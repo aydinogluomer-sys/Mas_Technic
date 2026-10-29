@@ -5,10 +5,11 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
 import { prefetchMenuRoutes } from "@/utils/routePrefetch";
 import { HERO_SHELL_TEARDOWN_FALLBACK_MS, INTRO_DONE_EVENT, isHeroIntroActive } from "@/lib/hero-shell";
-import { accountLink, companyLinks, landingSections, legalLinks, navigationItems, resourceLinks, rfqLink } from "./navigation/ia";
+import { companyLinks, landingSections, legalLinks, navigationItems, resourceLinks, rfqLink } from "./navigation/ia";
 import { NavCategoryPanel } from "./navigation/NavCategoryPanel";
 import { NavConversion } from "./navigation/NavConversion";
 import { NavFamilyRail } from "./navigation/NavFamilyRail";
+import { NavSheetNote } from "./navigation/NavSheetNote";
 import { NavTrigger } from "./navigation/NavTrigger";
 import { NAV_MOTION, navRevealVariants, navSheetVariants } from "./navigation/motion";
 import "@/styles/navigation.css";
@@ -567,16 +568,25 @@ export const Header = ({ isFirstVisit: _isFirstVisit = false }: HeaderProps) => 
               {/* A flex item drops its leading space: the gap before the dot is unbreakable. */}
               {zone && <span className="tl-header-zone">{`\u00a0· ${zone}`}</span>}
             </p>
-            {/* Revision 4 order, left to right: language ▾ · NEXUS sign-in
-                (ghost) · quote (primary) · menu. */}
+            {/* Left to right: language ▾ · quote (primary) · menu. The NEXUS
+                sign-in left the bar (2026-10-29): a customer-portal login beside
+                the one primary action read as product chrome on a marketing
+                site, and it took the width the sheet readout needs on long
+                titles. It stays in the menu's conversion row (`NavConversion`). */}
             <div className="tl-header-actions">
               <LanguageSwitch variant="dropdown" className="lang-switch--header" />
-              <Link className="tl-nexus-header-link" to={accountLink.path} aria-label={t("NEXUS müşteri girişi")}>
-                {t("NEXUS GİRİŞ")}
-              </Link>
-              <Link className="tl-quote-button" to={rfqLink.path}>
-                {upper(t(rfqLink.label), lang)}
-              </Link>
+              {/* On the quote studio itself the primary action points at the
+                  page already open; there it offers the other route in: a
+                  technical call. */}
+              {pathname === rfqLink.path ? (
+                <Link className="tl-quote-button" to="/iletisim">
+                  {upper(t("Görüşme planla"), lang)}
+                </Link>
+              ) : (
+                <Link className="tl-quote-button" to={rfqLink.path}>
+                  {upper(t(rfqLink.label), lang)}
+                </Link>
+              )}
               {!modalActive && (
                 <NavTrigger open={false} reducedMotion={reducedMotion} onToggle={requestOpen} triggerRef={triggerRef} />
               )}
@@ -672,6 +682,7 @@ export const Header = ({ isFirstVisit: _isFirstVisit = false }: HeaderProps) => 
                         onNavigate={requestNavigate}
                         reducedMotion={reducedMotion}
                       />
+                      <NavSheetNote />
                     </nav>
 
                   </div>

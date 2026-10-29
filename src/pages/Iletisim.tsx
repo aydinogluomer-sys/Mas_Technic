@@ -2,9 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { upper } from "@/i18n/upper";
 import { Link, useLocation } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Mail, MapPin, MessageSquareText, Phone } from "lucide-react";
 import { PageShell, ShellBreadcrumb, ShellSurfaceBand, ShellTitleBlock } from "@/components/shell";
 import { ShellCoordSheet } from "@/components/shell/ShellCoordSheet";
+import { ChatEntry } from "@/components/shell/ChatLauncher";
 import { JsonLdSchema } from "@/components/JsonLdSchema";
 import { BookingDialog, BOOKING_LINK } from "@/components/contact/BookingDialog";
 import { usePageMeta } from "@/hooks/use-page-meta";
@@ -177,6 +178,12 @@ export const Iletisim = () => {
               <MapPin aria-hidden="true" />
               <span><small>{t("MERKEZ")}</small>{PUBLIC_ADDRESS_LINES.join(" ")}</span>
             </p>
+            {/* The chat, as one more line of the direct hat: it used to float
+                over every page; now it is here and on the SSS hero. */}
+            <ChatEntry className="contact-line contact-line--button" mark={false}>
+              <MessageSquareText aria-hidden="true" />
+              <span><small>{t("SOHBET")}</small>{t("Soru sor")}</span>
+            </ChatEntry>
 
             <div className="contact-quote">
               <p className="booking-card-code">{t("03 · TEKNİK TEKLİF")}</p>

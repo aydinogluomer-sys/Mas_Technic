@@ -11,6 +11,7 @@ import {
   ShellSurfaceBand,
   ShellTitleBlock,
 } from "@/components/shell";
+import { ChatEntry } from "@/components/shell/ChatLauncher";
 import { JsonLdSchema } from "@/components/JsonLdSchema";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { servicePages } from "@/data/servicePages";
@@ -305,7 +306,8 @@ export const SSS = () => {
         actions={
           <>
             <ShellAction to="/teklif-al" variant="primary">Teklif Al</ShellAction>
-            <ShellAction to="/iletisim" variant="ghost">Soru sor</ShellAction>
+            {/* Opens the chat here, in flow: the floating launcher is gone. */}
+            <ChatEntry>Soru sor</ChatEntry>
           </>
         }
       />

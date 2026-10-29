@@ -277,56 +277,12 @@
    yeni işaretlemeyle çakışma riski taşıyordu. Faz 03'ün yazma izni bu dosyayı
    kapsamadığı için kaldırılamamıştı; kabuk artık Faz 04'ün.
 
-   `.floating-scroll-top` ve `.shared-skip-link` KALDI: ikisi de yaşayan
-   kabuğun parçası (`src/components/shell/SiteFooter.tsx` ve `src/App.tsx`).
+   `.shared-skip-link` KALDI: yaşayan kabuğun parçası (`src/App.tsx`).
+   `.floating-scroll-top` 2026-10-29'da kontrolle birlikte gitti: B23'ün
+   mobil gerekçesi (sabit header'daki marka bağlantısı zaten her an üstte)
+   masaüstünde de geçerliydi ve kayan kare, sağ alttaki sohbet balonuyla
+   birlikte sayfaya iki "widget" bindiriyordu.
    ------------------------------------------------------------------------ */
-
-/* Başa dön kontrolü: yuvarlak beyaz FAB, brutalist/endüstriyel dile aykırıydı
-   ve tema token'ları landing'in sabit paletiyle uyuşmuyordu. Keskin köşeli
-   grafit cam, her iki yüzeyde de "kontrol" olarak okunur. */
-.floating-scroll-top {
-  display: grid;
-  width: 2.75rem;
-  height: 2.75rem;
-  place-items: center;
-  border: 1px solid rgba(242, 238, 230, .22);
-  background: rgba(10, 16, 22, .74);
-  color: #f2eee6;
-  backdrop-filter: blur(10px);
-  transition: border-color .18s ease, background-color .18s ease, transform .18s ease;
-}
-.floating-scroll-top:is(:hover, :focus-visible) {
-  border-color: #c97345;
-  background: rgba(10, 16, 22, .92);
-  transform: translateY(-2px);
-}
-@media (prefers-reduced-motion: reduce) {
-  .floating-scroll-top { transition-duration: .01ms; }
-  .floating-scroll-top:is(:hover, :focus-visible) { transform: none; }
-}
-/* ── B23 — ÜRÜN KARARI, ARTIK TESTLE AYNI ŞEYİ SÖYLÜYOR ────────────────────
-   Kayan "başa dön" kontrolü 768px altında GÖSTERİLMEZ.
-
-   Gerekçe (Faz 03'te yeniden değerlendirildi ve korundu):
-     1. Mobilde kart metnini örtüyordu — özgün, ölçülmüş gerekçe.
-     2. Global navigasyon (`src/styles/navigation.css`) her genişlikte üstte
-        SABİT duruyor ve marka bağlantısı ("MAS Technic ana sayfa" → `/`)
-        kaydırmadan her an erişilebilir. Kayan kontrol, zaten ekranda olan bir
-        kontrolü tekrar ediyor.
-     3. Landing'de böyle bir kontrol hiç yok; gizlemek iki kabuğu aynı hizada
-        tutuyor.
-
-   `e2e/shared-shell-accessibility.spec.ts` bu kuralın TAM TERSİNİ iddia
-   ediyordu (320'de "görünür olmalı"). Çelişki bu koşudan ÖNCE de vardı ve
-   temel commit `9133415`'te birebir yeniden üretildi
-   (`reports/qa/phase-02.md` §21.8). Karar (a) yönünde verildi: kontrol mobilde
-   olmamalı, dolayısıyla yanlış olan testti. Test silinmedi — hem rol
-   ağacından yokluğunu hem de sebebin BU kural olduğunu iki genişlikte
-   (320 ve 375) doğrulayacak biçimde düzeltildi.
-   ------------------------------------------------------------------------ */
-@media (max-width: 767px) {
-  .floating-scroll-top { display: none; }
-}
 .shared-skip-link {
   top:calc(1rem + var(--shell-safe-top));
   left:calc(1rem + var(--shell-safe-left));
