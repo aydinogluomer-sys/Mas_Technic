@@ -186,6 +186,36 @@ ama tek jeste iner (başlığın satır açılışı).
 KARŞILAŞTIRMAYLA sabitler; eşik, ikisi birbirine yaklaşırken bile geçmeye
 devam ederdi.
 
+### Bant lead'leri — tek ekranlık posterler (2026-10-30)
+
+Sahip, atipo'nun Round 8 örnek sayfasını göstererek: "agresif, tüm ekranı
+kaplayan (oversized) İsviçre tarzı tipografik poster tasarımını görsel olarak
+değil; gerçek HTML metinleri, CSS Grid ve clamp() kullanarak birebir kodla."
+Bir perdeyi açan bandın lead'i (05, 08, 12, footer) artık bir posterdir
+(`band-lead.css`, `docs/lean/06` "The poster face"): başlığın her cümle
+parçası master sütunları dolduran bir satır, yanında bandın kendi indeks kaydı.
+
+- **Rampa aynı mekanizma:** lead poster + iki bacak (koşarken 50svh, dinlenmede
+  38svh); `contain` aralığında kendi view timeline'ı zemini rampadan geçirir.
+  Poster ekranı tam olarak zemin bronzdan geçerken, mürekkebin taraf
+  değiştirdiği anda doldurur. Kaydırmada script yok; posterin içinde hiçbir
+  şey hareket etmez (eski satır kayması kaldırıldı — poster durur).
+- **Ölçüm yok:** satırların boyu önceden hesaplanmış `--fit`'tir
+  (`scripts/fonts/poster-fit.mjs` → `poster-fit.ts`); kelime yığını
+  tasarımının çalışma anı ölçümü mobil TBT'ye +0,4–1,4 s yazıyordu, burada 0.
+- **Dinlenmede:** plato tam posterin arkasında (`--lead-pad`'den
+  `100% − --lead-pad`'e); golden'lar ve azaltılmış hareket bunu gösterir.
+- **Telefon:** ilk cümle parçasının kelimeleri alt alta, her biri kendi
+  kapsayıcısı; SSS soruları gövdede kalır.
+- **Footer:** iki satır olduğu gibi yolculuk eder (aşağıda); `lead-travel.ts`
+  boyutu artık satırın kelimesinden okur (başlık küçük yazılır).
+- **Kısa ekran** (`max-height: 720px`, ≥1024): tavan 28svh, header payı 24 px;
+  poster tek ekranda kalır, uzun satır tavana takılıp sağını boş bırakabilir.
+- **Zirve değil:** 02 / 09 / 13 zirve olarak kalır.
+- **Test:** `landing-acts` — her satırın mürekkebi kutusunun sağ kenarına
+  ulaşır, geçmez (tavana takılan satır hariç); poster bacaklar arasında en az
+  bir ekran; dinlenmede plato sınırları `--lead-pad`'den okunur.
+
 ### Footer kapanışı — Temas → Taşıma → Geçme → Oturma (2026-10-29)
 
 Sahibin isteği: "Toleransı siz yazın" kaybolmasın; üste çarpsın, aşağı
@@ -221,7 +251,8 @@ sayfada (`/` dahil) cümlenin kendisini yapar:
   - geri sarılır;
   - azaltılmış harekette yolculuk yoktur.
 
-  Landing'deki kayma testi (`landing-acts`) footer'ı artık saymaz.
+  Landing'deki doldurma testi (`landing-acts`, 2026-10-30) footer'ın
+  satırlarını da ölçer: aynı biçimde dizilirler, yolculuk sonradan gelir.
 
 ---
 

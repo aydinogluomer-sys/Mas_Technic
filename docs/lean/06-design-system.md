@@ -225,33 +225,70 @@ One weight (`--tl-rule-size: 1px`), four tones.
 
 ---
 
-## Typography — three faces, three jobs
+## Typography — four faces, four jobs
 
 | Token | Face | Job |
 |---|---|---|
 | `--tl-font-sans` | Space Grotesk | interface, body copy, display headings |
 | `--tl-font-serif` | Newsreader | controlled editorial contrast on band headlines |
 | `--tl-font-mono` | IBM Plex Mono | technical data only |
+| `--tl-font-poster` | Round 8 Four | the band leads' posters only (2026-10-30) |
 
 "Technical data only" means labels, measurements, codes, tables, units, part
 numbers, indexes, metadata and rail annotation. **Never body copy.**
 
 The serif appears in exactly one shape: a grotesk first line followed by an
 italic serif clause in `--tl-bronze` (`.tl-process-intro h2`,
-`.tl-nexus-body h2`, `.tl-faq-title`, `.tl-rfq h2`). It is not a general
-heading face.
+`.tl-nexus-body h2`, `.tl-rfq h2`). It is not a general heading face. The
+band leads (05, 08, 12, the footer) left it on 2026-10-30: they are posters
+in the poster face (below).
 
-**Self-hosted since 2026-10-29.** The three families are served from
+**Self-hosted since 2026-10-29.** The four families are served from
 `public/fonts/` and declared in `src/styles/fonts.css` — the same WOFF2
 subsets Google served, with the same `unicode-range` splits (a page fetches
 only the subsets its text needs), the symbol subset (arrows, comparisons,
 GD&T marks) declared first, Space Grotesk as one variable file per subset.
-`index.html` preloads the sans face in its latin and latin-ext subsets and
-nothing else; there is no third-party font request on any page. The one
+No face is preloaded (the two sans preloads competed with the LCP image,
+f514ee4); there is no third-party font request on any page. The one
 exception is the Chinese face, fetched from Google only when Chinese is
 chosen (`src/i18n/index.ts`), and the privacy texts say so. The fallback
 metrics in `design-tokens.css` are computed from the files here by
 `scripts/fonts/metrics.mjs`.
+
+### The poster face and the band leads (2026-10-30)
+
+**Round 8 Four** (atipo, licensed by the owner; the web face sits in
+`public/fonts/round-8-four.woff2`, 10 KB, the desktop kit and the licences
+stay out of the repo under `.references/fonts/`). One style, the only one
+bought: a designed oblique (post italicAngle −11°), weight class 500,
+condensed and tightly fitted, latin and latin-ext only — no Cyrillic, no
+CJK, no dotless ı. So the posters set it in **uppercase only** (CSS
+`text-transform`, which `lang="tr"` maps to İ/I), the one uppercase on the
+sheet outside mono labels, and a lead in Russian or Chinese falls back to a
+wrapping maxi line in the fallback stack. It is the one face declared with
+`font-display: block`: it paints below the fold and the leads warm it on
+idle; with `swap` the metric fallback (`Poster Fallback`, Impact scaled on
+the uppercase Turkish table) would paint the width-fitted lines first and be
+clipped. Small sizes are not for it — its M reads as three strokes under
+~60px — so it never sets a register under the poster's head.
+
+A lead (`BandLead`, `band-lead.css`) is a one-screen poster on the master
+columns: the head is the band's `h2` (the footer's `p`), each clause a line
+that fills its columns — `font-size: clamp(--tl-type-poster-min, --fit ×
+1cqi, --tl-type-poster-max)`, where `--fit` is the line's precomputed ink
+fit (`src/components/shell/poster-fit.ts`, written by
+`scripts/fonts/poster-fit.mjs`; nothing is measured in the page). The cap
+is a share of the screen's height (44svh; 36 on phones; 28 on desktops
+under 720px tall), so a stack stays on one screen; on a short screen a long
+line is allowed to fall short of its edge. Ç/Ş and Ö/Ü/İ get precomputed
+overhang spacers (`--above`, `--below`) so the oblique's accents and
+cedillas never meet across lines. The poster's index register — the steps,
+the thirteen sector names, the four questions — is the sheet's index
+grammar: mono 700 at `--tl-type-poster-index` (20px, large text, so bronze
+clears it at 3:1 in either ink), the questions in the sans; it is
+`aria-hidden`, a typographic repetition of what the band's body reads out.
+On a phone the first clause's words stand one a line, the names in one
+column, the questions stay in the body.
 
 A face is selected through its token. A raw `font-family: "IBM Plex Mono",
 monospace` in a public stylesheet is font-rule drift and is treated as a

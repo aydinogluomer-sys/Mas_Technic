@@ -191,6 +191,33 @@ Sahip: "projenin bütününü incele, SOTD seviyesinde olmaması gereken mikro h
 
 **Bilinen/ön-var olan kırmızılar:** `i18n-switch` "header actions" (1440'ta `.lang-switch--header` yok) ve ona bağlı dil testleri; `design-system-typography` "delivery failure" testi dev sunucuda çalışmaz (chunk adı); `landing-acts` landscape-844'te iki marjinal eşik (0.258 ≥ 0.26; başlık altı 58 < 96).
 
+### Lead posterleri — Round 8 (2026-10-30)
+Sahip, atipo'nun Round 8 örnek sayfasını göstererek: "Tüm yaptıklarını geri al ve … agresif, tüm ekranı kaplayan (oversized) İsviçre tarzı (Swiss grid) tipografik poster tasarımını görsel olarak değil; gerçek HTML metinleri, CSS Grid ve clamp() kullanarak birebir kodla." Hedef: 05, 08, 12, 14. Plan onaylandı; onay görseli (scratchpad, Round 8 Four ile, A/B varyant, 24 kare) → "Varyant A'yı uygula; woff2'yi doğrudan commit et; kısa ekranlarda (`max-height: 720px`) tavanı ve dikey boşlukları sıkıştır."
+
+| Commit | Kapsam |
+| --- | --- |
+| d2f740a | Günün iki lead tasarımı (editöryal blok a0af7c7, kelime yığını 75084b2 ve hash satırları) geri alındı; tasarımdan bağımsız test düzeltmeleri (hash inişi + Lenis sınırı, adlı bekleyen istekler, `laidOut()`, header beklemesi, drift tipi, menü saati, footer yaklaşması) tutuldu. |
+| bbf878d | Round 8 Four (sahibin lisansı; Font Squirrel kiti, 10 KB woff2) `public/fonts`'ta, `--tl-font-poster`, `font-display: block` + boşta ısıtma, `Poster Fallback` = Impact büyük harf tablosuyla (`metrics.mjs` poster rolü); kit `.references/fonts/` (gitignore). Lead = tek ekranlık poster: başlığın cümle parçaları master sütunları dolduran satırlar (`--fit × 1cqi`, önceden hesaplanmış `poster-fit.ts`, `scripts/fonts/poster-fit.mjs`; tr/en/de, ru/zh sarmalı maksi satıra düşer), aksan/çengel payları `--above/--below`, indeks kaydı mono 700 20px (sorular sans), telefonda kelime yığını, kısa ekran kırılımı; rampa mekanizması aynı, kayma kaldırıldı; `lead-travel.ts` boyutu kelimeden okur; süreç gövdesinin liste kuralları gövdeye kapatıldı (postere sızıyordu). Testler: acts (doldurma + plato sınırları `--lead-pad`'den), tipografi muafiyeti (`tl-poster-word/-text`), font bekçisi Round 8, travel seat tavanı, grid eksenleri poster satırları. |
+
+**Doğrulama** (temiz snapshot: HEAD + bu dosyalar, `C:\Users\Trade Bilisim\snap-mas`, `.env` kopyalanmış, preview 4199; sahibin commit'lenmemiş index.html/index.css/package.json/use-theme dışarıda)
+- `npm run build` geçti; tsc yalnızca bilinen WBSView hatası; landing bütçesi PASS: bootstrap 81,6 / 145, hydrated 162,7 / 172 KiB gz (önce 163,0).
+- acts + grid eksenleri: critical-1280/375 16 geçti, 2 beklenen atlama; desktop-1440-short + landscape-844 12 geçti, 2 atlama (844'teki eski iki marjinal kırmızı kapandı).
+- footer travel + tipografi kapısı: desktop-1280, mobile-375, tablet-768 27/27.
+- Görsel suite dört genişlikte: 33+33+39+33 geçti; `rfq` kabuk golden'ı ve A2 sohbet girişi snapshot'ta `.env` yokken düşüyordu (Supabase URL derlemede gömülü; tabanda da aynı), `.env` ile 4/4.
+- Golden'lar: 26 kare değişti, hepsi beklenen — `landing-fullpage` ×4, `shell-footer-*` 5 rota × 4 genişlik (footer posteri her sayfada), `navigation-open` 1280/1440 (yalnız saat: korunan sabit-saat düzeltmesi 09:00, eski kare 18:15'te alınmıştı).
+- Kabuk erişilebilirliği (axe, desktop-1280 + mobile-375): 15 geçti, 16 atlama, 1 kırmızı — 94 rota sözleşmesi `/sss`'te iki script isteğinin (landingRich, cssVar) sürücüde 21 s "bekliyor" görünmesi (a0af7c7'de adlandırılan önceden var olan sürücü yarışı); tek başına 2,7 dk'da geçti. Axe ihlali yok.
+
+**Performans** (`scripts/perf-landing.mjs`, 3 soğuk koşu medyanı, taban = d2f740a temiz snapshot 4195 / sonra = 4199, `reports/performance/landing-poster-{before,after}.*`)
+- Mobil: FCP 920 → 896, LCP 1480 → 1488, CLS 0 → 0, TBT≈ 2155 → 2223 ms (bu makinede gürültü ±80), aktarım 751 → 612 KiB, yüklemeden önceki JS 118,5 → 120,8 KiB (fit tablosu + bileşen).
+- Masaüstü: FCP 272 → 280, LCP 408 → 416, CLS 0, TBT≈ 443 → 392 ms.
+- Çalışma anında ölçüm yok: kelime yığınının +359…+1420 ms'lik TBT maliyeti geri gelmedi.
+
+**Sahibe not:**
+- Depo public; lisanslı woff2 sahibin kararıyla commit'lendi (zip `.references/fonts/`'ta, izlenmiyor). Lisans hassasiyeti için depo Private'a çekilebilir.
+- Round 8 Four tek kesim ve tasarlanmış eğik; küçük "ı" yok (posterler büyük harf). Rusça/Çince lead'ler eski iki satırlı sarmalı biçimde kalır (yüzde glif yok).
+- Kısa masaüstü (1440×650): tavan 28svh; poster tek ekran, uzun satırlar sağda boşluk bırakır.
+- Varyant B (indeks Round 8) uygulanmadı: 56px altında "M" harfi "IVI" okunuyor.
+
 ## Önceki Program — Uzayan Bantlar (2026-10-19)
 **Branch:** `claude/uzayan-bantlar` (`claude/perde-yapisi` b3fbf8f'den) · plan ve prototip:
 `docs/landing-redesign/12-uzayan-bantlar-plani.md`, `12-uzayan-bantlar-prototip.html` (sahibin izlenmeyen
