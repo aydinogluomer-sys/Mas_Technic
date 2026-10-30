@@ -80,25 +80,10 @@ export const SmoothScrollProvider = ({ children }: SmoothScrollProviderProps) =>
       lenisRef.current = lenis;
       window.__lenis = lenis;
       lenis.on("scroll", () => ScrollTrigger.update());
-      /* A late layout the document's size observer settles on only after its
-         debounce (a lead's measured fit, 2026-10-30): the page says so, and
-         the scroll limit and the triggers follow on the next frame. */
-      let settle = 0;
-      const onLayout = () => {
-        if (settle) return;
-        settle = requestAnimationFrame(() => {
-          settle = 0;
-          lenis.resize();
-          ScrollTrigger.refresh();
-        });
-      };
-      window.addEventListener("mas:layout", onLayout);
       const updateLenis = (time: number) => lenis.raf(time * 1000);
       gsap.ticker.add(updateLenis);
       gsap.ticker.lagSmoothing(0);
       cleanup = () => {
-        window.removeEventListener("mas:layout", onLayout);
-        if (settle) cancelAnimationFrame(settle);
         gsap.ticker.remove(updateLenis);
         ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
         lenis.destroy();

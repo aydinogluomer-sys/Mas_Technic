@@ -97,7 +97,7 @@ import { expect, type Page } from "@playwright/test";
    ══════════════════════════════════════════════════════════════════════════ */
 
 /** The three families `design-tokens.css` declares. */
-const FAMILIES = ["Space Grotesk", "IBM Plex Mono", "Newsreader", "Newsreader Display"] as const;
+const FAMILIES = ["Space Grotesk", "IBM Plex Mono", "Newsreader"] as const;
 
 /** The weights the shell paints with — requested so they are not left lazy. */
 const FACES = [
@@ -109,11 +109,6 @@ const FACES = [
   '500 11px "IBM Plex Mono"',
   '400 12px "IBM Plex Mono"',
   'italic 400 30px "Newsreader"',
-  /* The band leads' display cut (2026-10-30), roman and italic: without it a
-     capture could land on the text cut, which shares its advances but not its
-     serifs, and the footers drifted 2 305 px between two captures of one build. */
-  '400 100px "Newsreader Display"',
-  'italic 400 100px "Newsreader Display"',
 ] as const;
 
 /** One pattern per host. `**` is required — `*` does not cross a `/`. */

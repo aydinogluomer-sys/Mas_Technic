@@ -44,10 +44,6 @@
     content-visibility: auto;
     contain-intrinsic-size: auto 900px;
   }
-  /* A band that opens an act is its lead's words tall (`band-lead.css`, THE
-     STACK): about three screens with its body, not 900px, until it has
-     rendered once. */
-  .tl-root .tl-band:has(> .tl-lead:not([data-closing])) { contain-intrinsic-size: auto 300vh; }
 }
 
 /* The motion switchboard holds the hero's G1 entrance until the entry cover

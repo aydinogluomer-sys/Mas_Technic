@@ -72,22 +72,12 @@ async function jumpTo(page: Page, y: number) {
     }
     return Math.abs(window.scrollY - top);
   }, y), { timeout: 5_000 }).toBeLessThanOrEqual(1);
-  /* A jump into a band that was skipped (`content-visibility: auto`) lays it
-     out on arrival, and its lines' view timelines are re-evaluated on the
-     next scroll: the scroll is nudged a px and back before anything is read. */
-  await page.evaluate(() => new Promise((resolve) => {
-    window.scrollBy(0, 1);
-    requestAnimationFrame(() => { window.scrollBy(0, -1); requestAnimationFrame(() => requestAnimationFrame(resolve)); });
-  }));
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 }
 
 /** Scrolls so a lead covers the screen at progress `p` (0: its top at the
  *  screen's top, 1: its bottom at the screen's bottom). */
 async function coverWithLead(page: Page, band: string, p: number) {
-  /* Laid out first: a band skipped by `content-visibility: auto` stands at
-     its placeholder height until it is near, and a stack is taller. */
-  await page.locator(`${band} > .tl-lead`).scrollIntoViewIfNeeded();
-  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   const y = await page.evaluate(([sel, progress]) => {
     const lead = document.querySelector<HTMLElement>(`${sel} > .tl-lead`);
     if (!lead) throw new Error(`no lead in ${sel}`);
@@ -99,18 +89,6 @@ async function coverWithLead(page: Page, band: string, p: number) {
 
 /** Every lead line that glides: the footer's travel instead (`e2e/footer-lead-travel.spec.ts`). */
 const GLIDING = ".tl-band:not(.tl-footer) > .tl-lead .tl-lead-line";
-
-/* A stack's size is measured once its lead is laid out (`BandLead` writes
-   `--lead-fit` and `data-fit` on the title): each lead is brought into view
-   and its measurement waited for, then the page is back at the top. */
-async function fitLeads(page: Page) {
-  for (const lead of LEADS) {
-    if (lead.title === null) continue;
-    await page.locator(lead.title).scrollIntoViewIfNeeded();
-    await expect(page.locator(`${lead.title}[data-fit]`)).toHaveCount(1);
-  }
-  await jumpTo(page, 0);
-}
 
 const scrollTimelines = (page: Page) => page.evaluate(() => CSS.supports("animation-timeline: view()"));
 
@@ -153,7 +131,6 @@ test.describe("landing acts — the lead runs the ramp while it covers the scree
     await gotoAndSettle(page, "/");
     await landingReady(page);
     test.skip(!(await scrollTimelines(page)), "no scroll-driven animations in this engine; the at-rest test covers it");
-    await fitLeads(page);
 
     const bronze = await rgbOf(page, { token: "--tl-bronze" });
     for (const lead of LEADS) {
@@ -180,19 +157,14 @@ test.describe("landing acts — the lead runs the ramp while it covers the scree
     test.skip(!(await scrollTimelines(page)), "no scroll-driven animations in this engine");
 
     const header = await page.locator("[data-fullscreen-header]").evaluate((element) => element.getBoundingClientRect().bottom);
-    await fitLeads(page);
     const count = await page.locator(GLIDING).count();
-    /* One line per word: the three headings' words, counted from their text. */
-    const words = await page.locator(".tl-band:not(.tl-footer) > .tl-lead .tl-lead-title").evaluateAll((titles) =>
-      titles.reduce((sum, title) => sum + (title.textContent?.trim().split(/\s+/).length ?? 0), 0));
-    expect(count).toBe(words);
+    expect(count).toBe((LEADS.length - 1) * 2);
 
     /* Scrolls line `index` to progress `p` of its `contain` range (0: its
        bottom on the screen's bottom edge, 1: its top on the top edge) and
        reads it. Re-measured until the position holds, since bands above may
        render (content-visibility) and move it. */
     const at = async (index: number, p: number) => {
-      let off = Infinity;
       for (let pass = 0; pass < 4; pass += 1) {
         const y = await page.evaluate(([sel, i, progress]) => {
           const el = document.querySelectorAll<HTMLElement>(sel as string)[i as number];
@@ -200,13 +172,13 @@ test.describe("landing acts — the lead runs the ramp while it covers the scree
           return r.top + window.scrollY - (window.innerHeight - r.height) * (1 - (progress as number));
         }, [GLIDING, index, p] as const);
         await jumpTo(page, y);
-        off = await page.evaluate(([sel, i, progress]) => {
+        const off = await page.evaluate(([sel, i, progress]) => {
           const r = document.querySelectorAll<HTMLElement>(sel as string)[i as number].getBoundingClientRect();
           return Math.abs(r.top - (window.innerHeight - r.height) * (1 - (progress as number)));
         }, [GLIDING, index, p] as const);
         if (off <= 2) break;
       }
-      const seen = await page.evaluate(([sel, i]) => {
+      return page.evaluate(([sel, i]) => {
         const el = document.querySelectorAll<HTMLElement>(sel as string)[i as number];
         const title = el.closest<HTMLElement>(".tl-lead-title")!;
         const cs = getComputedStyle(title);
@@ -214,30 +186,18 @@ test.describe("landing acts — the lead runs the ramp while it covers the scree
         const r = el.getBoundingClientRect();
         return {
           text: el.textContent?.trim() ?? "",
-          left: r.left, right: r.right, top: r.top, width: r.width, height: r.height, vh: window.innerHeight,
+          left: r.left, right: r.right, top: r.top,
           colLeft: box.left + parseFloat(cs.paddingLeft),
           colRight: box.right - parseFloat(cs.paddingRight),
         };
       }, [GLIDING, index] as const);
-      /* The residual of the hold, in px of scroll: the line is read through
-         it, so an assertion on its x allows what that scroll moves it. */
-      return { ...seen, off };
     };
 
     for (let index = 0; index < count; index += 1) {
       const fullyIn = await at(index, 0.08);
       expect(Math.abs(fullyIn.left - fullyIn.colLeft), `"${fullyIn.text}": first letter on the column's left edge once fully on screen`).toBeLessThanOrEqual(2);
-      /* The reading end is the stylesheet's (`--lead-read-end`: .78, and .6 on
-         a screen under 520px tall, where a line read by 78% is under the header). */
-      const readEnd = await page.evaluate(([sel, i]) =>
-        parseFloat(getComputedStyle(document.querySelectorAll<HTMLElement>(sel as string)[i as number].closest<HTMLElement>(".tl-lead")!).getPropertyValue("--lead-read-end")) || 0.78,
-      [GLIDING, index] as const);
-      const read = await at(index, readEnd);
-      /* The reading travel is the line's overflow over (readEnd − .08) of its
-         passage; on a short screen that is more than a px of x per px of
-         scroll (measured 1.9 at 844×390), so the hold's residual is allowed. */
-      const perPx = Math.max(0, read.width - (read.colRight - read.colLeft)) / ((readEnd - 0.08) * (read.vh - read.height));
-      expect(read.right, `"${read.text}": last letter inside the column`).toBeLessThanOrEqual(read.colRight + 1 + read.off * perPx);
+      const read = await at(index, 0.78);
+      expect(read.right, `"${read.text}": last letter inside the column`).toBeLessThanOrEqual(read.colRight + 1);
       expect(read.top, `"${read.text}": read whole while still below the fixed header`).toBeGreaterThan(header + 24);
       const after = await at(index, 0.95);
       expect(read.left - after.left, `"${read.text}": still gliding after it has been read`).toBeGreaterThan(4);
@@ -255,19 +215,8 @@ test.describe("landing acts — the lead runs the ramp while it covers the scree
       const top = await page.locator("#sss").evaluate((element) => element.getBoundingClientRect().top);
       return top >= headerHeight - 4 && top <= headerHeight + 32;
     }, { timeout: 15_000, intervals: [200, 400, 800] }).toBe(true);
-    /* The band was laid out on arrival (`content-visibility: auto` below the
-       rich profile) and its lead's view timeline re-evaluates on the next
-       scroll: a px and back, as `jumpTo` does, before the ground is read. */
-    await page.evaluate(() => new Promise((resolve) => {
-      window.scrollBy(0, 1);
-      requestAnimationFrame(() => { window.scrollBy(0, -1); requestAnimationFrame(() => requestAnimationFrame(resolve)); });
-    }));
-    const where = await page.evaluate(() => {
-      const lead = document.querySelector<HTMLElement>(".tl-faq-band > .tl-lead")!;
-      const r = lead.getBoundingClientRect();
-      return `lead top ${Math.round(r.top)}, height ${Math.round(r.height)}, scrollY ${Math.round(window.scrollY)}, vh ${window.innerHeight}, fit ${lead.querySelector<HTMLElement>(".tl-lead-title")?.style.getPropertyValue("--lead-fit") || "-"}`;
-    });
-    expectClose(await rgbOf(page, { selector: ".tl-faq-band > .tl-lead" }), await rgbOf(page, { token: "--tl-ground-bronze" }), `#sss (${where})`);
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    expectClose(await rgbOf(page, { selector: ".tl-faq-band > .tl-lead" }), await rgbOf(page, { token: "--tl-ground-bronze" }), "#sss");
   });
 });
 
@@ -275,54 +224,34 @@ test.describe("landing acts — at rest", () => {
   /* The footer's lead is not here: at rest its statement is placed in its
      seat in the conversion row and the lead is the ramp alone
      (`e2e/footer-lead-travel.spec.ts`). */
-  test("reduced motion: the ramp is drawn, the stack stands on the bronze plateau, nothing moves", async ({ page }) => {
+  test("reduced motion: the ramp is drawn, the heading wraps onto the bronze plateau, nothing moves", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await gotoAndSettle(page, "/");
     await landingReady(page);
-    await fitLeads(page);
 
-    /* Each lead is measured while it is in view: below the rich profile the
-       bands are `content-visibility: auto`, and a skipped band's boxes are the
-       boxes of its last layout, not of this one. */
-    const states = [];
-    for (const lead of LEADS) {
-      if (lead.title === null) continue;
-      await page.locator(`${lead.band} > .tl-lead`).scrollIntoViewIfNeeded();
-      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-      states.push(await page.locator(`${lead.band} > .tl-lead`).evaluate((lead) => {
+    const states = await page.locator(".tl-band:not(.tl-footer) > .tl-lead").evaluateAll((leads) => leads.map((lead) => {
       const title = lead.querySelector<HTMLElement>(".tl-lead-title")!;
       const box = lead.getBoundingClientRect();
       const text = title.getBoundingClientRect();
       const lines = [...lead.querySelectorAll<HTMLElement>(".tl-lead-line")];
-      /* The plateau's colour as the gradient serialises it. */
-      const probe = document.createElement("i");
-      probe.style.backgroundColor = "var(--tl-bronze)";
-      lead.appendChild(probe);
-      const bronze = getComputedStyle(probe).backgroundColor;
-      probe.remove();
       return {
         ramp: (lead as HTMLElement).dataset.ramp,
         animated: [lead, ...lines].filter((el) => getComputedStyle(el).animationName !== "none").length,
         moved: lines.filter((el) => getComputedStyle(el).transform !== "none").length,
         drawn: getComputedStyle(lead).backgroundImage.includes("linear-gradient"),
-        plateau: getComputedStyle(lead).backgroundImage.split(bronze).length - 1,
-        pad: parseFloat(getComputedStyle(lead).paddingTop) / box.height,
         top: (text.top - box.top) / box.height,
         bottom: (text.bottom - box.top) / box.height,
         overflow: lines.filter((el) => el.scrollWidth > title.clientWidth + 1).length,
       };
-      }));
-    }
+    }));
     for (const state of states) {
       expect(state.animated, `${state.ramp}: nothing animates`).toBe(0);
       expect(state.moved, `${state.ramp}: no line is displaced`).toBe(0);
       expect(state.drawn, `${state.ramp}: the ramp is drawn`).toBe(true);
-      expect(state.overflow, `${state.ramp}: every word fits its column`).toBe(0);
-      // The plateau is the stack: bronze from the top padding to the bottom
-      // padding (`band-lead.css`, AT REST), and the stack lies inside the padding.
-      expect(state.plateau, `${state.ramp}: a bronze plateau is drawn (two bronze stops)`).toBeGreaterThanOrEqual(2);
-      expect(state.top, `${state.ramp}: heading starts on the plateau`).toBeGreaterThanOrEqual(state.pad - 0.005);
-      expect(state.bottom, `${state.ramp}: heading ends on the plateau`).toBeLessThanOrEqual(1 - state.pad + 0.005);
+      expect(state.overflow, `${state.ramp}: the heading wraps inside its column`).toBe(0);
+      // The plateau is bronze from 26% to 74% of the lead.
+      expect(state.top, `${state.ramp}: heading starts on the plateau`).toBeGreaterThanOrEqual(0.26);
+      expect(state.bottom, `${state.ramp}: heading ends on the plateau`).toBeLessThanOrEqual(0.74);
     }
   });
 });
@@ -333,7 +262,6 @@ test.describe("landing acts — the rail instrument reads the act", () => {
     test.skip(!viewport || viewport.width < 1181 || viewport.height < 720, "the instrument is part of the rich profile only");
     await gotoAndSettle(page, "/");
     await landingReady(page);
-    await fitLeads(page);
     const instrument = page.locator(".tl-aa");
     await expect(instrument).toHaveCount(1);
 

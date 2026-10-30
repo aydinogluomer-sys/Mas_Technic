@@ -82,12 +82,7 @@ const ROUTES = [
  * reason. EMPTY BY MEASUREMENT, not by optimism — see the census figures in
  * the note above. A row here is a design decision on the record.
  */
-const EXEMPT: { component: string; why: string }[] = [
-  {
-    component: "span.tl-lead-line",
-    why: "A band lead's stack sets every line at the size its LONGEST WORD fills the column, measured per lead by `BandLead` and written as `--lead-fit` (2026-10-30, the specimen stack): three leads on `/` are three sizes by design, the closing statement keeps the static size. One component, one rule — the size is the measurement's, not a context's.",
-  },
-];
+const EXEMPT: { component: string; why: string }[] = [];
 
 type Row = { route: string; key: string; style: string; ground: string; sample: string };
 
@@ -340,18 +335,13 @@ test.describe("design system — one component, one typography", () => {
        Named by its own chunk so it cannot silently stop blocking anything: if
        the build stops emitting a `Login-*.js` chunk the page arrives,
        `arriveAt` resolves, and this control goes red. */
-    /* The chunk's name on the built site, and the module's own path on the
-       dev server, where there are no chunks: the control holds on both. */
-    const LOGIN_MODULE = ["**/assets/Login-*.js", "**/src/pages/Login.tsx*"];
-    for (const pattern of LOGIN_MODULE) {
-      await page.route(pattern, async (route) => {
-        await new Promise((resolve) => setTimeout(resolve, 30_000));
-        await route.abort().catch(() => { /* the page is already gone */ });
-      });
-    }
+    await page.route("**/assets/Login-*.js", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 30_000));
+      await route.abort().catch(() => { /* the page is already gone */ });
+    });
     await expect(arriveAt(page, "/giris"))
       .rejects.toThrow(/never left its route loading state/);
-    for (const pattern of LOGIN_MODULE) await page.unroute(pattern);
+    await page.unroute("**/assets/Login-*.js");
   });
 
   /* ──────────────────────────────────────────────────────────────────────

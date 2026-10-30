@@ -186,38 +186,6 @@ ama tek jeste iner (başlığın satır açılışı).
 KARŞILAŞTIRMAYLA sabitler; eşik, ikisi birbirine yaklaşırken bile geçmeye
 devam ederdi.
 
-### Bant lead'leri — kelime yığını (2026-10-30)
-
-Perdeyi açan bandın lead'i (05, 08, 12) başlığını kelime kelime dizer: her
-satır bir kelime, hepsi TEK boyutta — en uzun kelimenin sütunu doldurduğu
-boyut (`BandLead` ölçer: her satırın font-px başına genişliği, en genişi
-`--lead-fit` olarak başlığa yazılır; stil sayfası satırları ondan kurar;
-başlık yeniden boyutlanınca, bir font gelince ve dil değişince yeniden
-ölçülür; `content-visibility: auto` ile atlanmış bir bant render olana dek
-ölçülmez — geometrisini okumak bandı mount'ta yerleştirir, iki çiftte mobil
-TBT≈ +1.3 s ölçüldü) — satır arası .9, aralık yok, sola yaslı, sağı düzensiz; ilk parçanın
-kelimeleri roman, ikincinin italik, serifin display kesiminde. Sahibin işaret
-ettiği örnek atipo'nun Round 8 numunesi: dev kelimeler, sıfıra yakın satır
-arası, ekranı dolduran yığın. Kelimeler lead'i dolgu yerine doldurur: koşarken
-dolgu yalnız rampanın iki bacağı (24svh), her satır sığandan çeyrek daha geniş
-(`--lead-over: 1.25`), en uzun kelimeler okuma kaydırmasıyla ekranı geçer,
-kısalar sürüklenir — mekanik aynı (`contain` aralığı, `--lead-read-end`).
-Sektör lead'inin plakası yığın kadar uzun dik bir şerit (`contain: size`:
-satırın yüksekliğini alır, kendi yüksekliğini eklemez) ve dinlenmede de
-çizilir. Yığın ekranın ortasından bronzda geçer, mürekkep bütün satırlarda
-birden taraf değiştirir. Kapanış cümlesi (`data-closing`) iki satır ve
-yolculuk olarak kalır.
-
-Dinlenmede yığın sütuna tam sığar (`--lead-over: 1`); plato lead'in bir oranı
-değil, tam yığındır: rampanın bacakları dolgunun kendisidir (`--lead-pad:
-28svh`, gradyan durakları aynı uzunlukla). `landing-acts.spec` her lead'i
-görünüme getirip `data-fit` bekler (`fitLeads`), kelime sayısını başlık
-metninden sayar, yığının dolgu kutusu içinde durduğunu ve iki bronz durak
-çizildiğini denetler.
-
-Okuma sonu stil sayfasında: `--lead-read-end` (.78; 520 px'ten kısa ekranda
-.6 — 390 px yükseklikte %78'de okunan satırın üstü sabit başlığın altında
-kalıyordu). `landing-acts.spec.ts` ve `lead-travel.ts` değeri oradan okur.
 ### Footer kapanışı — Temas → Taşıma → Geçme → Oturma (2026-10-29)
 
 Sahibin isteği: "Toleransı siz yazın" kaybolmasın; üste çarpsın, aşağı

@@ -87,7 +87,6 @@
 html[lang^="zh"] {
   --tl-font-sans: "Space Grotesk", "Noto Sans SC", "Space Grotesk Fallback", system-ui, sans-serif;
   --tl-font-serif: "Newsreader", "Noto Sans SC", "Newsreader Fallback", Georgia, serif;
-  --tl-font-serif-display: "Newsreader Display", "Newsreader", "Noto Sans SC", "Newsreader Display Fallback", Georgia, serif;
   --tl-font-mono: "IBM Plex Mono", "Noto Sans SC", "IBM Plex Mono Fallback", ui-monospace, monospace;
 }
 

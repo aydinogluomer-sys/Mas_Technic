@@ -66,8 +66,6 @@ export interface TravelGeometry {
   leadH: number;
   /** The column: the title’s content-box width. */
   col: number;
-  /** The share of a line’s passage by which it is read whole (`--lead-read-end`; .78). */
-  readEnd?: number;
   /** Each line’s natural top, from the lead’s top. */
   top: readonly [number, number];
   /** Each line’s box at maxi size. */
@@ -130,7 +128,7 @@ function glide(g: TravelGeometry, n: number, w: number, h: number) {
   const rest = Math.min(0, g.col - w);
   if (n >= g.vh) return { x: rest, opacity: 1 };
   const full = 0.92 * (g.vh - h);
-  const read = (1 - (g.readEnd ?? 0.78)) * (g.vh - h);
+  const read = 0.22 * (g.vh - h);
   let x = rest;
   if (n >= full) x = lerp(0.12 * g.col, 0, (g.vh - n) / Math.max(1, g.vh - full));
   else if (n >= read) x = lerp(0, rest, (full - n) / Math.max(1, full - read));
@@ -308,7 +306,6 @@ function measureLead({ lead, title, lines, header, seat, actions }: LeadParts): 
     datum: Math.max(0, header?.getBoundingClientRect().bottom ?? 0) + TRAVEL.datumGap * vh,
     leadH: box.height,
     col,
-    readEnd: parseFloat(getComputedStyle(lead).getPropertyValue("--lead-read-end")) || 0.78,
     top: [lines[0].offsetTop - lead.offsetTop, lines[1].offsetTop - lead.offsetTop],
     w,
     h,
@@ -333,18 +330,12 @@ function watch({ lead, title, lines, header, seat, actions }: LeadParts, build: 
   // Border boxes: a padding change (the lead seating) leaves its content box as it was.
   for (const element of [lead, title, ...lines, header, seat, actions]) if (element) resize.observe(element, { box: "border-box" });
   window.addEventListener("resize", schedule);
-  /* Every batch of faces, not only the first `ready`: the display cut is
-     requested when the lead’s text is first laid out, which can be after
-     `ready` has resolved (measured: the seat scaled from the fallback’s
-     widths when the face was not cached, 520 px off in a footer capture). */
   void document.fonts?.ready.then(schedule);
-  document.fonts?.addEventListener("loadingdone", schedule);
   return () => {
     live = false;
     cancelAnimationFrame(frame);
     resize.disconnect();
     window.removeEventListener("resize", schedule);
-    document.fonts?.removeEventListener("loadingdone", schedule);
   };
 }
 
