@@ -30,17 +30,19 @@ const TOLERANCE_PX = 1;
 const PROBE_TARGETS = [
   { band: "Hero", root: ".tl-hero", blocks: [".tl-hero-copy", ".tl-part-stage", ".tl-part-passport", ".tl-hero-titleblock > p"] },
   { band: "Proof", root: ".tl-proof", blocks: [".tl-proof-grid", ".tl-proof-grid > article"] },
-  { band: "Process", root: ".tl-process", blocks: [".tl-process > .tl-lead .tl-lead-title", ".tl-process-body", ".tl-process-body > figure", ".tl-process-body > ol", ".tl-process-body > ol > li"] },
+  /* The leads' posters: the head and the index are subgrids of the content
+     columns, every line and item a grid item on them (`band-lead.css`). */
+  { band: "Process", root: ".tl-process", blocks: [".tl-process > .tl-lead .tl-lead-title", ".tl-process > .tl-lead .tl-poster-line", ".tl-process > .tl-lead .tl-poster-item", ".tl-process-body", ".tl-process-body > figure", ".tl-process-body > ol", ".tl-process-body > ol > li"] },
   { band: "Nexus", root: ".tl-nexus", blocks: [".tl-nexus-body", ".tl-nexus-body > header > h2", ".tl-nexus-kpis", ".tl-nexus-app", ".tl-nexus-main"] },
   { band: "Projects", root: ".tl-projects", blocks: [".tl-projects-body", ".tl-project-grid", ".tl-project-grid > article"] },
   /* 08: the card track below the rich profile; the index and its plate in
      it (A-A redesign). Absent nodes are skipped, so each width measures the
      surface it actually renders. */
-  { band: "Sectors", root: ".tl-sectors", blocks: [".tl-sectors > .tl-lead .tl-lead-title", ".tl-sectors-body", ".tl-sector-card", ".tl-sx-index", ".tl-sx-plate", ".tl-sx-photo"] },
+  { band: "Sectors", root: ".tl-sectors", blocks: [".tl-sectors > .tl-lead .tl-lead-title", ".tl-sectors > .tl-lead .tl-poster-line", ".tl-sectors > .tl-lead .tl-poster-item", ".tl-sectors > .tl-lead .tl-lead-plate", ".tl-sectors-body", ".tl-sector-card", ".tl-sx-index", ".tl-sx-plate", ".tl-sx-photo"] },
   { band: "Manifesto", root: ".tl-manifesto", blocks: [".tl-manifesto-body", ".tl-manifesto-copy"] },
   { band: "Quality", root: ".tl-quality", blocks: [".tl-quality-body", ".tl-quality-strip", ".tl-quality-strip > .tl-cert"] },
   { band: "References", root: ".tl-references", blocks: [".tl-reference-grid", ".tl-reference-grid > li"] },
-  { band: "FAQ", root: ".tl-faq-band", blocks: [".tl-faq-band > .tl-lead .tl-lead-title", ".tl-faq-body", ".tl-faq", ".tl-resource"] },
+  { band: "FAQ", root: ".tl-faq-band", blocks: [".tl-faq-band > .tl-lead .tl-lead-title", ".tl-faq-band > .tl-lead .tl-poster-line", ".tl-faq-band > .tl-lead .tl-poster-item", ".tl-faq-body", ".tl-faq", ".tl-resource"] },
   { band: "RFQ", root: ".tl-rfq", blocks: [".tl-rfq-body", ".tl-rfq-head", ".tl-cad-drop", ".tl-rfq-body > ol"] },
   { band: "Footer", root: ".tl-footer", blocks: [".tl-footer-body", ".tl-footer-brand", ".tl-footer-body > nav", ".tl-footer-body > nav > div", ".tl-title-block"] },
 ] as const;

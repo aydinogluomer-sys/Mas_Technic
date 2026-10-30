@@ -82,7 +82,15 @@ const ROUTES = [
  * reason. EMPTY BY MEASUREMENT, not by optimism — see the census figures in
  * the note above. A row here is a design decision on the record.
  */
-const EXEMPT: { component: string; why: string }[] = [];
+const EXEMPT: { component: string; why: string }[] = [
+  /* The band leads' posters (`band-lead.css`, 2026-10-30): a word's size is
+     its line's precomputed fit — a function of the line's text — so every
+     line computes its own size by design; the text span inherits it, and on
+     a phone carries the word's own. The line and the head themselves still
+     resolve one typography each. */
+  { component: "span.tl-poster-word", why: "font-size = the line's fit × 1cqi, one per text (poster-fit.ts)" },
+  { component: "span.tl-poster-text", why: "inherits the word's fit; on a phone, the word's own" },
+];
 
 type Row = { route: string; key: string; style: string; ground: string; sample: string };
 

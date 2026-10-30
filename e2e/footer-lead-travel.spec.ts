@@ -216,7 +216,14 @@ for (const route of ROUTES) {
       const frame = await read(page);
       return Math.abs(frame.lines[1].top - frame.lines[0].bottom) <= 2 && Math.abs(frame.lines[0].left - frame.seat.left) <= 2;
     }, { timeout: 5_000 }).toBe(true);
-    expectSeated(await read(page));
+    const seated = await read(page);
+    expectSeated(seated);
+    /* The seat cap holds through the poster markup: the words carry the size
+       and `lead-travel.ts` reads it there, so a seated line is at most the seat
+       size plus its .88 box and overhang spacers (2026-10-30). */
+    const seatSize = await lead.evaluate((element) => parseFloat(getComputedStyle(element).getPropertyValue("--lead-seat-size")));
+    expect(seatSize, "the seat size is registered").toBeGreaterThan(0);
+    for (const line of seated.lines) expect(line.height, "a seated line is no taller than the seat size allows").toBeLessThanOrEqual(seatSize * 1.2 + 2);
     // The lead keeps only the ramp between the acts: no text stands in it.
     const ramp = await lead.evaluate((element) => ({ drawn: getComputedStyle(element).backgroundImage.includes("linear-gradient"), height: element.getBoundingClientRect().height, vh: window.innerHeight }));
     expect(ramp.drawn, "the ramp is drawn").toBe(true);

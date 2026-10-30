@@ -50,6 +50,11 @@
   --tl-font-sans: "Space Grotesk", "Space Grotesk Fallback", system-ui, sans-serif;
   --tl-font-serif: "Newsreader", "Newsreader Fallback", Georgia, "Times New Roman", serif;
   --tl-font-mono: "IBM Plex Mono", "IBM Plex Mono Fallback", ui-monospace, monospace;
+  /* The poster face (2026-10-30): Round 8 Four, atipo — the band leads'
+     posters only (`band-lead.css`, `fonts.css`). A designed oblique, one
+     style, weight 500. Impact is the metric fallback that paints if the
+     face is ever late (`font-display: block` makes that rare). */
+  --tl-font-poster: "Round 8", "Poster Fallback", Impact, "Arial Narrow", sans-serif;
 
   /* ── SURFACES ───────────────────────────────────────────────────────────
      Graphite/charcoal field, warm technical-paper evidence bands.
@@ -234,13 +239,21 @@
      graphite → deep bronze → bronze → sand → paper. Two half-steps for the
      legs that end on the deep bronze ground. */
   --tl-ramp-deep-bronze: color-mix(in oklab, var(--tl-ground-bronze), var(--tl-bronze));
-  /* Band leads — a band's own heading read across the screen while its
-     ground arrives (`band-lead.css`). The only maxi type on the sheet
-     besides the manifesto; one size, serif, as the headings it carries. */
-  --tl-type-lead: clamp(64px, 15vw, 300px);
-  /* Above 1180px: small enough that a line's reading travel stays at about
-     the scroll's own speed (`band-lead.css`, RUNNING). */
-  --tl-type-lead-wide: clamp(64px, 12.5vw, 300px);
+  /* Band leads as posters (2026-10-30, `band-lead.css`): each head line
+     fills its master columns — its font-size is the line's precomputed fit
+     × 1cqi (`poster-fit.ts`) — between a floor and a share of the screen's
+     height, so a two-line stack stays on one screen at any aspect. The
+     only maxi type on the sheet besides the manifesto. */
+  --tl-type-poster-min: 40px;
+  --tl-type-poster-max: min(360px, 44svh);
+  /* The posters' index register (the steps, the sector names, the
+     questions): large text, so bronze clears it at 3:1 in either ink. */
+  --tl-type-poster-index: 20px;
+  --tl-poster-word-space: .12em;
+  /* The clearance under the fixed header at a poster's top. */
+  --tl-poster-clear: var(--tl-s7);
+  /* A clause the face cannot set (no fit for the language: Russian,
+     Chinese) is one maxi line that wraps, at this size. */
   --tl-type-lead-static: clamp(48px, 10vw, 200px);
   /* The footer's closing statement in its seat, once it has travelled
      (`lead-travel.ts`): the cap. Beside the actions the two buttons' span
@@ -362,6 +375,19 @@
   descent-override: 27.50%;
   line-gap-override: 0%;
 }
+@font-face {
+  font-family: "Poster Fallback";
+  src: local("Impact");
+  /* Round 8 Four 500 (2026-10-30, the poster face, set in capitals: the
+     average is over the UPPERCASE Turkish table): upm 1000, hhea 909/−244/0,
+     avg advance .2688em · Impact: upm 2048, hhea 2066/−432/0, avg advance
+     .4361em — a condensed oblique against a condensed heavy, scaled to the
+     same width per capital so a late face does not re-fit the lines */
+  size-adjust: 61.64%;
+  ascent-override: 147.47%;
+  descent-override: 39.58%;
+  line-gap-override: 0%;
+}
 
 /* Tablet — six master columns. The rail narrows but stays continuous. */
 @media (max-width: 1180px) {
@@ -381,6 +407,19 @@
   :root {
     --tl-rail: 42px;
     --tl-cols: 4;
+    /* The posters' words stand one a line (`band-lead.css`): a lower floor,
+       and a cap that keeps a three-word stack on one screen. */
+    --tl-type-poster-min: 24px;
+    --tl-type-poster-max: min(360px, 36svh);
+  }
+}
+
+/* Short desktop screens (a 13" laptop at 650–720px tall): the posters keep
+   to one screen — the cap and the header clearance tighten (2026-10-30). */
+@media (max-height: 720px) and (min-width: 1024px) {
+  :root {
+    --tl-type-poster-max: min(360px, 28svh);
+    --tl-poster-clear: var(--tl-s5);
   }
 }
 

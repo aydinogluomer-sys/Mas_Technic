@@ -96,8 +96,9 @@ import { expect, type Page } from "@playwright/test";
    the opposite of what a golden is for.
    ══════════════════════════════════════════════════════════════════════════ */
 
-/** The three families `design-tokens.css` declares. */
-const FAMILIES = ["Space Grotesk", "IBM Plex Mono", "Newsreader"] as const;
+/** The four families `design-tokens.css` declares (Round 8: the band leads'
+ *  poster face, on every page through the footer's lead; 2026-10-30). */
+const FAMILIES = ["Space Grotesk", "IBM Plex Mono", "Newsreader", "Round 8"] as const;
 
 /** The weights the shell paints with — requested so they are not left lazy. */
 const FACES = [
@@ -105,10 +106,12 @@ const FACES = [
   '600 16px "Space Grotesk"',
   '500 16px "Space Grotesk"',
   '400 16px "Space Grotesk"',
+  '700 20px "IBM Plex Mono"',
   '600 10px "IBM Plex Mono"',
   '500 11px "IBM Plex Mono"',
   '400 12px "IBM Plex Mono"',
   'italic 400 30px "Newsreader"',
+  '500 16px "Round 8"',
 ] as const;
 
 /** One pattern per host. `**` is required — `*` does not cross a `/`. */

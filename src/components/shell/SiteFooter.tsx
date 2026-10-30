@@ -147,7 +147,7 @@ export function SiteFooter({ no = "14", label = "FOOTER" }: { no?: string; label
             travel: the first touches the datum under the header, is dragged
             down, takes the second and seats in the conversion row, beside
             the actions (`lead-travel.ts`). */}
-        <BandLead as="p" ramp="4-1" first="Toleransı siz yazın," second="gerisini ölçelim." travel />
+        <BandLead as="p" poster="footer" ramp="4-1" first="Toleransı siz yazın," second="gerisini ölçelim." travel />
         {/* The subgrid is attached by class in `shell.css`, never in markup —
             a band body does not get to half-adopt the master grid. */}
         <div className="tl-footer-body">

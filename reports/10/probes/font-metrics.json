@@ -216,6 +216,12 @@
    "style": "normal",
    "weight": "400 700",
    "subset": "latin"
+  },
+  {
+   "family": "Round 8",
+   "style": "normal",
+   "weight": "500",
+   "subset": "poster"
   }
  ],
  "families": [
@@ -447,6 +453,80 @@
     "size-adjust": "99.98%",
     "ascent-override": "102.52%",
     "descent-override": "27.50%",
+    "line-gap-override": "0.00%"
+   }
+  },
+  {
+   "family": "Round 8",
+   "role": "poster",
+   "face": {
+    "weight": "500",
+    "style": "normal",
+    "subset": "poster",
+    "src": "/fonts/round-8-four.woff2"
+   },
+   "upper": true,
+   "fallback": {
+    "name": "Impact",
+    "file": "C:/Windows/Fonts/impact.ttf"
+   },
+   "webfont": {
+    "label": "Round 8",
+    "unitsPerEm": 1000,
+    "hhea": {
+     "ascender": 909,
+     "descender": -244,
+     "lineGap": 0
+    },
+    "os2": {
+     "xAvgCharWidth": 311,
+     "fsSelection": 129,
+     "useTypoMetrics": true,
+     "typoAscender": 750,
+     "typoDescender": -250,
+     "typoLineGap": 0,
+     "winAscent": 909,
+     "winDescent": 244,
+     "capHeight": 700,
+     "xHeight": 700
+    },
+    "avgAdvanceEm": 0.26882189668465695,
+    "avgMissing": [],
+    "zeroAdvanceEm": 0.319,
+    "glyphCount": 401,
+    "cmapSize": 391
+   },
+   "fallbackMetrics": {
+    "label": "Impact",
+    "unitsPerEm": 2048,
+    "hhea": {
+     "ascender": 2066,
+     "descender": -432,
+     "lineGap": 0
+    },
+    "os2": {
+     "xAvgCharWidth": 1222,
+     "fsSelection": 64,
+     "useTypoMetrics": false,
+     "typoAscender": 1619,
+     "typoDescender": -229,
+     "typoLineGap": 343,
+     "winAscent": 2066,
+     "winDescent": 432,
+     "capHeight": 1619,
+     "xHeight": 1327
+    },
+    "avgAdvanceEm": 0.4361114959468432,
+    "avgMissing": [],
+    "zeroAdvanceEm": 0.5361328125,
+    "glyphCount": 1019,
+    "cmapSize": 683
+   },
+   "sizeAdjust": 0.6164063529236183,
+   "overrides": {
+    "size-adjust": "61.64%",
+    "ascent-override": "147.47%",
+    "descent-override": "39.58%",
     "line-gap-override": "0.00%"
    }
   }

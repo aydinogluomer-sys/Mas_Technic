@@ -64,7 +64,14 @@ export function TechnicalProcess() {
     <TechnicalSectionFrame id="surec" no="05" label="SÜREÇ" className="tl-process" labelledBy="tl-process-title">
       {/* Perde II opens here: the heading is the band’s lead (`BandLead`),
           and the schematics take the row it used to share. */}
-      <BandLead id="tl-process-title" ramp="1-2" first="Karardan parçaya," second="kanıtla ilerleyen üretim." />
+      <BandLead
+        id="tl-process-title"
+        poster="process"
+        ramp="1-2"
+        first="Karardan parçaya,"
+        second="kanıtla ilerleyen üretim."
+        index={{ items: technicalProcess.map((step) => ({ no: step.no, label: step.title })) }}
+      />
       <div className="tl-process-body">
         {/* A-A: the photograph became the four steps drawn in reading order
             (`ProcessSchematics`); the band’s reverse-scroll parallax left with

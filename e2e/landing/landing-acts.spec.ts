@@ -87,9 +87,6 @@ async function coverWithLead(page: Page, band: string, p: number) {
   await jumpTo(page, y);
 }
 
-/** Every lead line that glides: the footer's travel instead (`e2e/footer-lead-travel.spec.ts`). */
-const GLIDING = ".tl-band:not(.tl-footer) > .tl-lead .tl-lead-line";
-
 const scrollTimelines = (page: Page) => page.evaluate(() => CSS.supports("animation-timeline: view()"));
 
 test.describe("landing acts — structure", () => {
@@ -149,58 +146,52 @@ test.describe("landing acts — the lead runs the ramp while it covers the scree
     }
   });
 
-  /* The footer's lead is not in this walk: its lines do not glide off the
-     screen, they travel to a seat (`e2e/footer-lead-travel.spec.ts`). */
-  test("every line is read whole inside the readable band and keeps gliding: first letter on the left edge when fully on screen, last letter in before the header, never frozen", async ({ page }) => {
+  /* THE POSTER (`band-lead.css`): each clause of a heading is a line that
+     fills its master columns — its font-size is the line's precomputed fit
+     × 1cqi (`poster-fit.ts`) — and on a phone the first clause's words stand
+     one a line, each filling the width. The check is the fit's: the ink
+     reaches the span's right edge and never passes it. A line whose size
+     sits on the cap (`--tl-type-poster-max`, the screen's height) is
+     allowed to fall short; a line under the cap that falls short is a stale
+     fit (the copy, the face or the word-space changed: re-run
+     `scripts/fonts/poster-fit.mjs`). The footer's lead is measured too: its
+     lines travel later, but they are set the same way. */
+  test("every poster line fills its columns: the ink reaches the span's edge and never passes it; a poster stands at least a screen tall", async ({ page }) => {
     await gotoAndSettle(page, "/");
     await landingReady(page);
-    test.skip(!(await scrollTimelines(page)), "no scroll-driven animations in this engine");
+    // Every lead renders (content-visibility) before its lines are read.
+    for (const lead of LEADS) await page.locator(`${lead.band} > .tl-lead`).scrollIntoViewIfNeeded();
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 
-    const header = await page.locator("[data-fullscreen-header]").evaluate((element) => element.getBoundingClientRect().bottom);
-    const count = await page.locator(GLIDING).count();
-    expect(count).toBe((LEADS.length - 1) * 2);
-
-    /* Scrolls line `index` to progress `p` of its `contain` range (0: its
-       bottom on the screen's bottom edge, 1: its top on the top edge) and
-       reads it. Re-measured until the position holds, since bands above may
-       render (content-visibility) and move it. */
-    const at = async (index: number, p: number) => {
-      for (let pass = 0; pass < 4; pass += 1) {
-        const y = await page.evaluate(([sel, i, progress]) => {
-          const el = document.querySelectorAll<HTMLElement>(sel as string)[i as number];
-          const r = el.getBoundingClientRect();
-          return r.top + window.scrollY - (window.innerHeight - r.height) * (1 - (progress as number));
-        }, [GLIDING, index, p] as const);
-        await jumpTo(page, y);
-        const off = await page.evaluate(([sel, i, progress]) => {
-          const r = document.querySelectorAll<HTMLElement>(sel as string)[i as number].getBoundingClientRect();
-          return Math.abs(r.top - (window.innerHeight - r.height) * (1 - (progress as number)));
-        }, [GLIDING, index, p] as const);
-        if (off <= 2) break;
+    const posters = await page.locator(".tl-lead").evaluateAll((leads) => leads.map((lead) => {
+      const probe = document.createElement("i");
+      probe.style.cssText = "position:absolute;width:var(--tl-type-poster-max)";
+      lead.appendChild(probe);
+      const cap = parseFloat(getComputedStyle(probe).width);
+      probe.remove();
+      const ink = (el: Element) => { const range = document.createRange(); range.selectNodeContents(el); return range.getBoundingClientRect(); };
+      const lines = [...lead.querySelectorAll<HTMLElement>(".tl-poster-line")].flatMap((line) => {
+        if (line.dataset.fit === "none") return [];
+        const standing = [...line.querySelectorAll<HTMLElement>(".tl-poster-word")].filter((word) => getComputedStyle(word).display === "block");
+        return (standing.length ? standing : [line]).map((box) => {
+          const rect = box.getBoundingClientRect();
+          const size = parseFloat(getComputedStyle(box.querySelector(".tl-poster-text") ?? box).fontSize);
+          /* A Range sees the glyphs' advances; the oblique's last glyph leans
+             past its advance by up to ~.14em, a larger share of a short word
+             standing alone than of a whole line. */
+          return { text: (box.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 30), fill: (ink(box).right - rect.left) / rect.width, capped: size >= cap - 0.5, floor: standing.length ? 0.92 : 0.96 };
+        });
+      });
+      const style = getComputedStyle(lead);
+      return { ramp: (lead as HTMLElement).dataset.ramp, lines, poster: lead.getBoundingClientRect().height - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom), vh: window.innerHeight };
+    }));
+    for (const poster of posters) {
+      expect(poster.lines.length, `${poster.ramp}: its lines are set in the face (a language with no fit wraps instead)`).toBeGreaterThan(0);
+      expect(poster.poster, `${poster.ramp}: the poster between the legs stands at least a screen tall`).toBeGreaterThanOrEqual(poster.vh - 1);
+      for (const line of poster.lines) {
+        expect(line.fill, `${poster.ramp} "${line.text}": the ink never passes the span`).toBeLessThanOrEqual(1.01);
+        if (!line.capped) expect(line.fill, `${poster.ramp} "${line.text}": the ink reaches the span's edge (a stale fit?)`).toBeGreaterThanOrEqual(line.floor);
       }
-      return page.evaluate(([sel, i]) => {
-        const el = document.querySelectorAll<HTMLElement>(sel as string)[i as number];
-        const title = el.closest<HTMLElement>(".tl-lead-title")!;
-        const cs = getComputedStyle(title);
-        const box = title.getBoundingClientRect();
-        const r = el.getBoundingClientRect();
-        return {
-          text: el.textContent?.trim() ?? "",
-          left: r.left, right: r.right, top: r.top,
-          colLeft: box.left + parseFloat(cs.paddingLeft),
-          colRight: box.right - parseFloat(cs.paddingRight),
-        };
-      }, [GLIDING, index] as const);
-    };
-
-    for (let index = 0; index < count; index += 1) {
-      const fullyIn = await at(index, 0.08);
-      expect(Math.abs(fullyIn.left - fullyIn.colLeft), `"${fullyIn.text}": first letter on the column's left edge once fully on screen`).toBeLessThanOrEqual(2);
-      const read = await at(index, 0.78);
-      expect(read.right, `"${read.text}": last letter inside the column`).toBeLessThanOrEqual(read.colRight + 1);
-      expect(read.top, `"${read.text}": read whole while still below the fixed header`).toBeGreaterThan(header + 24);
-      const after = await at(index, 0.95);
-      expect(read.left - after.left, `"${read.text}": still gliding after it has been read`).toBeGreaterThan(4);
     }
   });
 
@@ -224,34 +215,39 @@ test.describe("landing acts — at rest", () => {
   /* The footer's lead is not here: at rest its statement is placed in its
      seat in the conversion row and the lead is the ramp alone
      (`e2e/footer-lead-travel.spec.ts`). */
-  test("reduced motion: the ramp is drawn, the heading wraps onto the bronze plateau, nothing moves", async ({ page }) => {
+  test("reduced motion: the ramp is drawn, the poster stands on the bronze plateau, nothing moves", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await gotoAndSettle(page, "/");
     await landingReady(page);
+    for (const lead of LEADS) await page.locator(`${lead.band} > .tl-lead`).scrollIntoViewIfNeeded();
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 
     const states = await page.locator(".tl-band:not(.tl-footer) > .tl-lead").evaluateAll((leads) => leads.map((lead) => {
       const title = lead.querySelector<HTMLElement>(".tl-lead-title")!;
       const box = lead.getBoundingClientRect();
+      const style = getComputedStyle(lead);
       const text = title.getBoundingClientRect();
       const lines = [...lead.querySelectorAll<HTMLElement>(".tl-lead-line")];
+      const ink = (el: Element) => { const range = document.createRange(); range.selectNodeContents(el); return range.getBoundingClientRect(); };
       return {
         ramp: (lead as HTMLElement).dataset.ramp,
         animated: [lead, ...lines].filter((el) => getComputedStyle(el).animationName !== "none").length,
         moved: lines.filter((el) => getComputedStyle(el).transform !== "none").length,
-        drawn: getComputedStyle(lead).backgroundImage.includes("linear-gradient"),
+        drawn: style.backgroundImage.includes("linear-gradient"),
+        /* The plateau is bronze between the two legs (`--lead-pad`, the lead's padding). */
+        pad: parseFloat(style.paddingTop) / box.height,
         top: (text.top - box.top) / box.height,
         bottom: (text.bottom - box.top) / box.height,
-        overflow: lines.filter((el) => el.scrollWidth > title.clientWidth + 1).length,
+        overflow: lines.filter((el) => ink(el).right > el.getBoundingClientRect().right + 1).length,
       };
     }));
     for (const state of states) {
       expect(state.animated, `${state.ramp}: nothing animates`).toBe(0);
       expect(state.moved, `${state.ramp}: no line is displaced`).toBe(0);
       expect(state.drawn, `${state.ramp}: the ramp is drawn`).toBe(true);
-      expect(state.overflow, `${state.ramp}: the heading wraps inside its column`).toBe(0);
-      // The plateau is bronze from 26% to 74% of the lead.
-      expect(state.top, `${state.ramp}: heading starts on the plateau`).toBeGreaterThanOrEqual(0.26);
-      expect(state.bottom, `${state.ramp}: heading ends on the plateau`).toBeLessThanOrEqual(0.74);
+      expect(state.overflow, `${state.ramp}: no line's ink passes its column`).toBe(0);
+      expect(state.top, `${state.ramp}: the heading starts on the plateau`).toBeGreaterThanOrEqual(state.pad - 0.005);
+      expect(state.bottom, `${state.ramp}: the heading ends on the plateau`).toBeLessThanOrEqual(1 - state.pad + 0.005);
     }
   });
 });

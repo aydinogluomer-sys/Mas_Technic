@@ -1,21 +1,23 @@
 /* ══════════════════════════════════════════════════════════════════════════
    BAND LEADS — shared by the landing and every page with the site footer
 
-   A lead is a band's own heading set as maxi serif lines and read by
-   scrolling, on a five-stop warm ramp between two grounds. Scoped to
+   A lead is a band's own heading set as a one-screen typographic poster in
+   the poster face (Round 8, `fonts.css`): each clause one line that fills
+   its master columns, uppercase, with the band's own index register beside
+   it, on a five-stop warm ramp between two grounds. Scoped to
    `.shell-root`, which the landing root carries too, so `/` and the inner
    pages run the same rules. The landing-only rail chip rules (they depend
    on its motion layer's `.tl-inview`) stay in `landing-acts.css`.
    ══════════════════════════════════════════════════════════════════════════ */
 
-/* ── BAND LEADS ────────────────────────────────────────────────────────────
-   Placement: the first row of the band, across the rail too, so the ramp is
-   one surface from edge to edge. `order: -1` paints it before the rail
-   index, so the index stays on top without a z-index — which is also why
-   the lead is never positioned (a positioned lead would paint over it).
-   The rail instrument flips with the lead's text (`landingRich.ts`).
-   The band gets two explicit rows so the index (`grid-row: 1 / -1`, which
-   counts explicit lines only) runs beside the lead AND the body. */
+/* ── PLACEMENT ────────────────────────────────────────────────────────────
+   The first row of the band, across the rail too, so the ramp is one surface
+   from edge to edge. `order: -1` paints it before the rail index, so the
+   index stays on top without a z-index — which is also why the lead is
+   never positioned (a positioned lead would paint over it). The rail
+   instrument flips with the lead's text (`landingRich.ts`). The band gets
+   two explicit rows so the index (`grid-row: 1 / -1`, which counts explicit
+   lines only) runs beside the lead AND the body. */
 .shell-root .tl-band:has(> .tl-lead) { grid-template-rows: auto auto; }
 .shell-root .tl-band > .tl-lead {
   grid-column: 1 / -1;
@@ -31,86 +33,215 @@
 .tl-lead[data-ramp="3-4"] { --lead-0: var(--tl-ground-bronze); --lead-1: var(--tl-ramp-deep-bronze); --lead-3: var(--tl-bronze-light); --lead-4: var(--tl-ground-paper); --lead-from-ink: var(--tl-white); --lead-to-ink: var(--tl-ink); }
 .tl-lead[data-ramp="4-1"] { --lead-0: var(--tl-ground-paper); --lead-1: var(--tl-bronze-light); --lead-3: var(--tl-ground-bronze); --lead-4: var(--tl-ground-graphite); --lead-from-ink: var(--tl-ink); --lead-to-ink: var(--tl-white); }
 
-.shell-root .tl-lead-title {
-  grid-column: 2 / -1;
-  grid-row: 1;
-  display: grid;
-  align-content: start;
-  margin: 0;
-  padding-inline: var(--tl-s4);
-  overflow-x: clip;
-  container-type: inline-size;
-  font: 400 var(--tl-type-lead-static) / .98 var(--tl-font-serif);
-  letter-spacing: -.035em;
-}
-.shell-root .tl-lead-title em { font-style: italic; color: inherit; }
-.shell-root .tl-lead-line { display: block; }
 /* The lead's stretch of the rail rule, in the lead's own ink, so it reads on
    every step of the ramp (the index's rule is the band's, made for its body). */
 .shell-root .tl-lead {
   --lead-rule: linear-gradient(color-mix(in oklab, currentColor 30%, transparent), color-mix(in oklab, currentColor 30%, transparent)) calc(var(--tl-rail) - var(--tl-rule-size)) 0 / var(--tl-rule-size) 100% no-repeat;
 }
 
-/* AT REST — reduced motion, engines without scroll timelines, and every
-   full-page capture: the ramp is drawn, not run. A bronze plateau holds the
-   middle half of the lead, the heading wraps and sits on it in paper-white
-   (3.95:1, maxi type), and nothing moves. */
+/* ── THE POSTER ───────────────────────────────────────────────────────────
+   One screen tall between the ramp's two legs (`--lead-pad`, below): rows
+   are the fixed header's clearance, a top register, the head, and a bottom
+   register that takes the rest. The head (the band's `h2`, the footer's
+   `p`) and the index are subgrids of the twelve content columns; every line
+   is a grid item on them and the container its words are sized against:
+   font-size = `--fit` × 1cqi, the line's precomputed fit (`poster-fit.ts`),
+   fills the span at any width, between a floor and a share of the screen's
+   height. Nothing is measured in the page.
+
+   The face is a designed oblique whose Ç/Ş hang .17em under the baseline
+   and whose Ö/Ü/İ rise .16em over the cap line: at .88 leading they meet.
+   `--above` and `--below` (precomputed with the fit) are the overhangs past
+   the line box, drawn as spacer pseudo-elements whose height is in the
+   line's own cqi — a pseudo-element is the line's descendant — so a line
+   with no accents (English, German) stays tight by itself.
+
+   From 768px a clause is one line, its words inline at the line's fit; each
+   word carries its own trailing space, so the space is set at the words'
+   size, not the head's. On a phone the first clause's words stand one a
+   line, each its own container sized by its own `--fit-word` (the footer's
+   two lines stay whole: they travel). */
+.shell-root .tl-poster {
+  --lead-pad: 38svh;
+  box-sizing: border-box;
+  min-height: calc(100svh + 2 * var(--lead-pad));
+  padding-block: var(--lead-pad);
+  grid-template-rows: calc(var(--gnav-h) + var(--shell-safe-top, 0px) + var(--tl-poster-clear)) auto auto minmax(0, 1fr) var(--tl-s5);
+  align-content: start;
+}
+.shell-root .tl-poster-head,
+.shell-root .tl-poster-index {
+  grid-column: 2 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  row-gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* The head is set small: its lines carry the size on their words, so the
+   heading computes one typography everywhere (the typography gate). */
+.shell-root .tl-poster-head { font: 500 var(--tl-type-body) / 1 var(--tl-font-poster); letter-spacing: 0; }
+.shell-root .tl-poster-line {
+  display: block;
+  grid-column: 1 / -1;
+  min-width: 0;
+  container-type: inline-size;
+  overflow-x: clip;
+  overflow-y: visible;
+  overflow-clip-margin: var(--tl-s3);
+  line-height: .88;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.shell-root .tl-poster-line::before,
+.shell-root .tl-poster-line::after { content: ""; display: block; height: calc(var(--above, 0) * 1cqi); }
+.shell-root .tl-poster-line::after { height: calc(var(--below, 0) * 1cqi); }
+.shell-root .tl-poster-line[data-part="second"] { margin-top: var(--tl-s3); }
+.shell-root .tl-poster-word {
+  display: inline;
+  font-size: clamp(var(--tl-type-poster-min), calc(var(--fit, 0) * 1cqi), var(--tl-type-poster-max));
+  letter-spacing: 0;
+  word-spacing: var(--tl-poster-word-space);
+}
+.shell-root .tl-poster-text { font-size: inherit; }
+/* No fit for the reader's language (Russian, Chinese: the face has no
+   glyphs for them): the clause is one maxi line that wraps in its column. */
+.shell-root .tl-poster-line[data-fit="none"] {
+  container-type: normal;
+  overflow: visible;
+  white-space: normal;
+  font-size: var(--tl-type-lead-static);
+  line-height: .98;
+}
+
+/* The index register: the band's own list in type — the sheet's index
+   grammar, mono and uppercase, at large text so bronze clears it at 3:1 in
+   either ink; the questions, being sentences, in the sans. */
+.shell-root .tl-poster-item {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding-right: var(--tl-s4);
+  font: 700 var(--tl-type-poster-index) / 1.3 var(--tl-font-mono);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.shell-root .tl-poster-question { font-family: var(--tl-font-sans); letter-spacing: .02em; }
+.shell-root .tl-poster-no { margin-right: .5em; }
+
+/* 05 — the four steps as a top register, the two lines at the foot. */
+.shell-root .tl-poster[data-poster="process"] > .tl-poster-index { grid-row: 2; }
+.shell-root .tl-poster[data-poster="process"] > .tl-poster-head { grid-row: 4; align-self: end; }
+.shell-root .tl-poster[data-poster="process"] .tl-poster-item:nth-child(1) { grid-column: 1 / 4; }
+.shell-root .tl-poster[data-poster="process"] .tl-poster-item:nth-child(2) { grid-column: 4 / 7; }
+.shell-root .tl-poster[data-poster="process"] .tl-poster-item:nth-child(3) { grid-column: 7 / 10; }
+.shell-root .tl-poster[data-poster="process"] .tl-poster-item:nth-child(4) { grid-column: 10 / 13; }
+
+/* 08 — the title, the clause a third wide, the thirteen names in three
+   columns at the foot, the plate beside them. */
+.shell-root .tl-poster[data-poster="sectors"] > .tl-poster-head { grid-row: 2 / 4; }
+.shell-root .tl-poster[data-poster="sectors"] .tl-poster-line[data-part="second"] { grid-column: 1 / 5; }
+.shell-root .tl-poster[data-poster="sectors"] > .tl-poster-index { grid-row: 4; align-self: end; grid-template-rows: repeat(5, auto); grid-auto-flow: column; margin-top: var(--tl-s5); }
+.shell-root .tl-poster[data-poster="sectors"] .tl-poster-item:nth-child(n) { grid-column: 1 / 4; }
+.shell-root .tl-poster[data-poster="sectors"] .tl-poster-item:nth-child(n+6) { grid-column: 4 / 7; }
+.shell-root .tl-poster[data-poster="sectors"] .tl-poster-item:nth-child(n+10) { grid-column: 7 / 10; }
+
+/* 12 — a staggered stack: the clause steps in from the seventh column, the
+   four questions alternate their start. */
+.shell-root .tl-poster[data-poster="faq"] > .tl-poster-head { grid-row: 2 / 4; }
+.shell-root .tl-poster[data-poster="faq"] .tl-poster-line[data-part="second"] { grid-column: 7 / -1; }
+.shell-root .tl-poster[data-poster="faq"] > .tl-poster-index { grid-row: 4; align-self: end; row-gap: var(--tl-s2); margin-top: var(--tl-s5); }
+.shell-root .tl-poster[data-poster="faq"] .tl-poster-item:nth-child(even) { grid-column: 3 / -1; }
+
+/* 14 — two lines at the foot; the rest of the screen is ground. */
+.shell-root .tl-poster[data-poster="footer"] > .tl-poster-head { grid-row: 4; align-self: end; }
+
+/* PLATE — the sectors' lead carries the first sector's photograph: a small
+   square at the poster's foot, beside the names, grey like the index plate,
+   its bottom on the last name's baseline. Below 1180 the names take the
+   width and the band's own plate shows the picture a few lines down. */
+.shell-root .tl-lead-plate {
+  grid-row: 4;
+  grid-column: 12 / -1;
+  align-self: end;
+  margin: 0 0 calc(var(--tl-type-poster-index) * .3);
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+.shell-root .tl-lead-plate img { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.08); }
+
+/* Tablet — six columns: the clauses still one line each, the steps two by
+   two, the names in two columns. */
+@media (max-width: 1180px) {
+  .shell-root .tl-poster[data-poster="process"] > .tl-poster-index { row-gap: var(--tl-s4); }
+  .shell-root .tl-poster[data-poster="process"] .tl-poster-item:nth-child(odd) { grid-column: 1 / 4; }
+  .shell-root .tl-poster[data-poster="process"] .tl-poster-item:nth-child(even) { grid-column: 4 / 7; }
+  .shell-root .tl-poster[data-poster="sectors"] .tl-poster-line[data-part="second"] { grid-column: 1 / 3; }
+  .shell-root .tl-poster[data-poster="sectors"] > .tl-poster-index { grid-template-rows: repeat(7, auto); }
+  .shell-root .tl-poster[data-poster="sectors"] .tl-poster-item:nth-child(n) { grid-column: 1 / 4; }
+  .shell-root .tl-poster[data-poster="sectors"] .tl-poster-item:nth-child(n+8) { grid-column: 4 / 7; }
+  .shell-root .tl-lead-plate { display: none; }
+  .shell-root .tl-poster[data-poster="faq"] .tl-poster-line[data-part="second"] { grid-column: 4 / -1; }
+  .shell-root .tl-poster[data-poster="faq"] .tl-poster-item:nth-child(even) { grid-column: 2 / -1; }
+}
+/* Phone — four columns: the first clause's words one a line; one column of
+   steps and of names; the questions stay in the body (height). */
+@media (max-width: 767px) {
+  .shell-root .tl-poster:not([data-poster="footer"]) .tl-poster-line[data-part="first"] > .tl-poster-word { display: block; container-type: inline-size; font-size: var(--tl-type-body); }
+  .shell-root .tl-poster:not([data-poster="footer"]) .tl-poster-line[data-part="first"] > .tl-poster-word > .tl-poster-text { font-size: clamp(var(--tl-type-poster-min), calc(var(--fit-word, 0) * 1cqi), var(--tl-type-poster-max)); }
+  /* the stacked words carry their own overhang spacers; the line's are then void */
+  .shell-root .tl-poster:not([data-poster="footer"]) .tl-poster-line[data-part="first"]::before,
+  .shell-root .tl-poster:not([data-poster="footer"]) .tl-poster-line[data-part="first"]::after { content: none; }
+  .shell-root .tl-poster:not([data-poster="footer"]) .tl-poster-line[data-part="first"] > .tl-poster-word::before,
+  .shell-root .tl-poster:not([data-poster="footer"]) .tl-poster-line[data-part="first"] > .tl-poster-word::after { content: ""; display: block; height: calc(var(--above-word, 0) * 1cqi); }
+  .shell-root .tl-poster:not([data-poster="footer"]) .tl-poster-line[data-part="first"] > .tl-poster-word::after { height: calc(var(--below-word, 0) * 1cqi); }
+  .shell-root .tl-poster[data-poster="process"] > .tl-poster-index { row-gap: var(--tl-s2); }
+  .shell-root .tl-poster[data-poster="process"] .tl-poster-item:nth-child(n) { grid-column: 1 / -1; }
+  .shell-root .tl-poster[data-poster="sectors"] .tl-poster-line[data-part="second"] { grid-column: 1 / -1; }
+  .shell-root .tl-poster[data-poster="sectors"] > .tl-poster-index { grid-template-rows: repeat(13, auto); margin-top: var(--tl-s4); }
+  .shell-root .tl-poster[data-poster="sectors"] .tl-poster-item:nth-child(n) { grid-column: 1 / -1; padding-right: 0; }
+  .shell-root .tl-poster[data-poster="faq"] .tl-poster-line[data-part="second"] { grid-column: 1 / -1; }
+  .shell-root .tl-poster[data-poster="faq"] > .tl-poster-index { display: none; }
+}
+/* A short desktop screen: the register sits closer to the head (the cap and
+   the clearance tighten in `design-tokens.css`). */
+@media (max-height: 720px) and (min-width: 1024px) {
+  .shell-root .tl-poster > .tl-poster-index { margin-top: var(--tl-s4); }
+}
+
+/* Outside the rich profile the bands are skipped until they are near
+   (`landing-aa.css`): a band that opens an act is its poster and its legs
+   tall, about three screens with its body, not 900px, until it renders. */
+@media not all and (min-width: 1181px) and (min-height: 720px) and (prefers-reduced-motion: no-preference) {
+  .tl-root .tl-band:has(> .tl-lead) { contain-intrinsic-size: auto 300vh; }
+}
+
+/* ── AT REST ──────────────────────────────────────────────────────────────
+   Reduced motion, engines without scroll timelines, and every full-page
+   capture: the ramp is drawn, not run. A bronze plateau holds the poster —
+   exactly the lead minus its two legs — the heading stands on it in
+   paper-white (3.95:1, maxi type), and nothing moves. */
 .shell-root .tl-lead {
-  padding-block: 38svh; /* 36 → 38 (2026-10-29): a heading that wraps to three lines (1440×650, a landscape phone) still starts on the plateau at 26% */
   color: var(--tl-white);
   background:
     var(--lead-rule),
-    linear-gradient(to bottom, var(--lead-0), var(--lead-1) 12%, var(--tl-bronze) 26% 74%, var(--lead-3) 88%, var(--lead-4));
+    linear-gradient(to bottom, var(--lead-0), var(--lead-1) calc(var(--lead-pad) * .4), var(--tl-bronze) var(--lead-pad), var(--tl-bronze) calc(100% - var(--lead-pad)), var(--lead-3) calc(100% - var(--lead-pad) * .4), var(--lead-4));
 }
-.shell-root .tl-lead-title { row-gap: 4svh; }
 
-/* RUNNING — the lead is about two screens tall. While it covers the screen
-   its ground runs the ramp (its own view timeline, `contain`), and each line
-   glides across the screen on its own timeline, never stopping:
-
-     entering   it slides in from right of the column, dim;
-     reading    once it is fully on screen its first letter stands on the
-                column's left edge, and it travels until its last letter
-                meets the right edge — by `contain 78%`, i.e. with the line
-                still in the upper third of the screen, well below the fixed
-                header (measured 141–201px down at 390–1440 wide);
-     leaving    it keeps gliding left, slower, dimming as it exits.
-
-   The reading travel is the line's overflow over 70% of its fully-visible
-   passage. Above 1180px the maxi size is 12.5vw so that travel is at most
-   about the scroll's own speed (measured ≤ 1.01×; at 15vw the longest line
-   ran at 1.6× and its last letters were only seen under the header). No
-   script runs on scroll. */
+/* ── RUNNING ──────────────────────────────────────────────────────────────
+   The lead is two screens tall: the poster and a leg of half a screen each
+   side. While it covers the screen its ground runs the ramp (its own view
+   timeline, `contain`), so the poster fills the screen exactly as the ground
+   passes bronze and the text changes side. No script runs on scroll. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .shell-root .tl-lead {
-      padding-block: 50svh;
+      --lead-pad: 50svh;
       color: var(--lead-from-ink);
       background: var(--lead-rule), var(--lead-0);
       animation: tl-lead-ramp linear both;
       animation-timeline: view();
       animation-range: contain 0% contain 100%;
-    }
-    .shell-root .tl-lead-title { row-gap: 55svh; font-size: var(--tl-type-lead); }
-    @media (min-width: 1181px) {
-      .shell-root .tl-lead-title { font-size: var(--tl-type-lead-wide); }
-    }
-    /* Off screen a line RESTS centred in its column, its overflow clipped on
-       both sides inside the column, fully opaque. Its centre point then always
-       lies on the lead's own ground: resting it right-aligned hung the long
-       lines past the screen's left edge at 320 and axe, sampling the ground at
-       the line's centre, read white there (as it once did for lines hanging
-       past the right edge); the line's contrast at rest is its ink's. Both animations have no
-       fill: the glide takes over at the screen's edge (the line just below
-       it, where the jump cannot be seen) and hands back once the line has
-       left it; the reading dim exists only while the line crosses the edges. */
-    .shell-root .tl-lead-line {
-      width: max-content;
-      white-space: nowrap;
-      transform: translateX(calc(min(0px, 100cqw - 100%) / 2));
-      animation: tl-lead-drift linear none, tl-lead-read linear none;
-      animation-timeline: view(), view();
-      animation-range: cover 0% cover 100%, cover 0% cover 100%;
     }
   }
 }
@@ -122,44 +253,6 @@
   75% { background-color: var(--lead-3); }
   100% { background-color: var(--lead-4); color: var(--lead-to-ink); }
 }
-/* Keyframes on the line's own timeline ranges, so the reading travel is tied
-   to "fully on screen", not to a share of the whole passage. */
-@keyframes tl-lead-drift {
-  entry 0% { transform: translateX(12cqw); }
-  contain 8% { transform: translateX(0px); }
-  contain 78% { transform: translateX(min(0px, calc(100cqw - 100%))); }
-  exit 100% { transform: translateX(calc(min(0px, calc(100cqw - 100%)) - 10cqw)); }
-}
-@keyframes tl-lead-read {
-  entry 0% { opacity: .22; }
-  entry 100% { opacity: 1; }
-  exit 0% { opacity: 1; }
-  exit 100% { opacity: .22; }
-}
-
-/* PLATE — a lead may carry one photograph (`plate`): the sectors' lead
-   opens on the first sector's plate, so the act's imagery starts with its
-   heading. It exists only while the lead RUNS (below): three master columns
-   from the right, square, grey like the index plate, centred on the ramp's
-   bronze middle; the lines keep the columns to its left, so they glide in a
-   narrower column and never cross the picture. Below 1180 the picture takes
-   its own row under the lines. AT REST it is not drawn: the heading keeps
-   its full column and wraps onto the plateau as the at-rest contract reads
-   it (a narrower column at rest wrapped the heading onto a third line and
-   lifted it off the plateau at 1440×650), and the band's own plate shows
-   the same picture a few lines down. */
-.shell-root .tl-lead-plate { display: none; margin: 0; overflow: hidden; }
-.shell-root .tl-lead-plate img { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.08); }
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .shell-root .tl-lead-plate { display: block; grid-column: span 3 / -1; grid-row: 1; align-self: center; margin: 0 var(--tl-s4) 0 0; aspect-ratio: 1; }
-    .shell-root .tl-lead:has(> .tl-lead-plate) > .tl-lead-title { grid-column: 2 / -4; }
-    @media (max-width: 1180px) {
-      .shell-root .tl-lead:has(> .tl-lead-plate) > .tl-lead-title { grid-column: 2 / -1; }
-      .shell-root .tl-lead-plate { grid-column: 2 / -1; grid-row: 2; align-self: start; margin: var(--tl-s5) var(--tl-s4) 0; aspect-ratio: 16 / 10; }
-    }
-  }
-}
 
 /* THE RAIL INDEX over a lead sits at the band's top, i.e. always on the
    ground the lead starts from: it takes that act's ink and its chip inverts
@@ -167,15 +260,16 @@
 .shell-root .tl-band:has(> .tl-lead:is([data-ramp="1-2"], [data-ramp="3-4"])) > .tl-band-index { color: var(--tl-white); }
 .shell-root .tl-band:has(> .tl-lead:is([data-ramp="2-3"], [data-ramp="4-1"])) > .tl-band-index { color: var(--tl-ink); }
 
-/* TRAVEL — the footer's closing statement (`lead-travel.ts`). Where its
-   script runs (motion allowed, a `ViewTimeline` engine), the lines leave the
-   glide above: the lead's own timeline carries each through touch, carry,
-   fit and seat, so their CSS animations stand down. Origin top left: the
-   line's top is the edge that meets the datum. The first line carries the
-   hairline drawn where it touched, in its ink, its thickness kept at one
-   rule through the line's scale. The seat size is registered so the script
-   reads it resolved: it caps the statement in its seat, the conversion
-   row's first cell (`.shell-footer-seat`). */
+/* ── TRAVEL ───────────────────────────────────────────────────────────────
+   The footer's closing statement (`lead-travel.ts`). Where its script runs
+   (motion allowed, a `ViewTimeline` engine), the lead's own timeline carries
+   each line through touch, carry, fit and seat. Origin top left: the line's
+   top is the edge that meets the datum. The first line carries the hairline
+   drawn where it touched, in its ink, its thickness kept at one rule through
+   the line's scale — it takes the line's `::before`, whose spacer the
+   statement's first line never needs (no accent rises in it). The seat size
+   is registered so the script reads it resolved: it caps the statement in
+   its seat, the conversion row's first cell (`.shell-footer-seat`). */
 @property --lead-seat-size { syntax: "<length>"; inherits: false; initial-value: 0px; }
 .shell-root .tl-lead:is([data-travel], [data-seated]) { --lead-seat-size: var(--tl-type-lead-seat); }
 .shell-root .tl-lead[data-travel] .tl-lead-line {
@@ -194,19 +288,23 @@
   transform: scaleX(0);
 }
 
-/* SEATED — where the statement does not travel (reduced motion, no
-   `ViewTimeline`), the script places it in the same seat with no motion. The
-   lead keeps only the ramp between the acts: its lines leave its height
-   (the title collapses, they stand on one line each) and the ramp runs once,
-   with no plateau left to hold them. */
+/* ── SEATED ───────────────────────────────────────────────────────────────
+   Where the statement does not travel (reduced motion, no `ViewTimeline`),
+   the script places it in the same seat with no motion. The lead keeps only
+   the ramp between the acts: its poster rows and legs collapse (the title
+   collapses, the lines stand on one line each) and the ramp runs once, with
+   no plateau left to hold them — 40svh in all, under the travel test's half
+   a screen. */
 .shell-root .tl-lead[data-seated] {
-  padding-block: 20svh;
+  --lead-pad: 20svh;
+  min-height: 0;
+  grid-template-rows: 0 0 0 0 0;
   background:
     var(--lead-rule),
     linear-gradient(to bottom, var(--lead-0), var(--lead-1) 25%, var(--tl-bronze) 50%, var(--lead-3) 75%, var(--lead-4));
 }
 .shell-root .tl-lead[data-seated] .tl-lead-title { height: 0; }
-.shell-root .tl-lead[data-seated] .tl-lead-line { width: max-content; white-space: nowrap; transform-origin: 0 0; }
+.shell-root .tl-lead[data-seated] .tl-lead-line { white-space: nowrap; transform-origin: 0 0; }
 /* Placed, not moved: under reduced motion every style change is otherwise a
    .01ms transition (`index.css`), which leaves the lead a frame behind the
    seat it is measured against and shows "running" transitions in a footer
@@ -232,8 +330,8 @@
 /* NO PAPER ACT — the footer's lead is `4-1` on every page, but a sheet whose
    body never leaves graphite (404) has no act to change: a ramp from paper
    there would be the page's only hard edge. The lead keeps its lines and
-   their glide and stands on graphite, in paper-white. The landing's paper
-   bands carry no `data-band-tone`, so its `bands` layout is excluded by name. */
+   stands on graphite, in paper-white. The landing's paper bands carry no
+   `data-band-tone`, so its `bands` layout is excluded by name. */
 .shell-sheet:not(:has(> .shell-main[data-shell-layout="bands"], .tl-band[data-band-tone="paper"])) .tl-lead[data-ramp="4-1"] {
   color: var(--tl-white);
   background: var(--lead-rule), var(--tl-ground-graphite);

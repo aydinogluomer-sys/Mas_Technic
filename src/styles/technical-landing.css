@@ -169,12 +169,12 @@
 .tl-process-body{padding-block:var(--tl-s5) var(--tl-s6)}
 .tl-process-intro{grid-column:1/span 4;align-self:start;padding:var(--tl-s5) var(--tl-s5) var(--tl-s4) var(--tl-s4)}
 .tl-process figure{grid-column:5/-1;position:relative;height:252px;overflow:hidden}
-.tl-process ol{grid-column:1/-1;margin-top:var(--tl-s5);list-style:none}
-.tl-process li{grid-column:span 3;position:relative;min-height:132px;border-right:1px solid var(--tl-paper-rule);padding:var(--tl-s3) var(--tl-s5)}
-.tl-process li::after{content:"→";position:absolute;top:74px;right:-13px;width:26px;height:18px;display:grid;place-items:center;background:var(--tl-paper);color:var(--tl-ink);font:500 15px/1 var(--tl-font-mono)}
-.tl-process li:last-child{border-right:0}.tl-process li:last-child::after{display:none}
-.tl-process li>span{display:block;font:500 22px/1 var(--tl-font-mono);letter-spacing:.02em}
-.tl-process li h3{margin:var(--tl-s3) 0;font:700 14px/1.2 var(--tl-font-mono);letter-spacing:.05em}.tl-process li p{color:var(--tl-ink-muted);font:500 10px/1.7 var(--tl-font-mono)}
+.tl-process-body>ol{grid-column:1/-1;margin-top:var(--tl-s5);list-style:none}
+.tl-process-body li{grid-column:span 3;position:relative;min-height:132px;border-right:1px solid var(--tl-paper-rule);padding:var(--tl-s3) var(--tl-s5)}
+.tl-process-body li::after{content:"→";position:absolute;top:74px;right:-13px;width:26px;height:18px;display:grid;place-items:center;background:var(--tl-paper);color:var(--tl-ink);font:500 15px/1 var(--tl-font-mono)}
+.tl-process-body li:last-child{border-right:0}.tl-process-body li:last-child::after{display:none}
+.tl-process-body li>span{display:block;font:500 22px/1 var(--tl-font-mono);letter-spacing:.02em}
+.tl-process-body li h3{margin:var(--tl-s3) 0;font:700 14px/1.2 var(--tl-font-mono);letter-spacing:.05em}.tl-process-body li p{color:var(--tl-ink-muted);font:500 10px/1.7 var(--tl-font-mono)}
 
 /* 06 — nexus: 3 / 9.
    ÖNCESİ: başlık satırı `23.8% minmax(0,1fr)`, uygulama satırı
@@ -377,10 +377,10 @@
    their own `font:` shorthand, which would otherwise reset it. This rule sits AFTER the
    shorthands it ties with on specificity, so it wins on order; the header sheet count is in
    `navigation.css` with its own shorthand and declares it there. */
-.tl-process li>span,.tl-faq summary span,.tl-rfq-body>ol b{font-variant-numeric:tabular-nums}
+.tl-process-body li>span,.tl-faq summary span,.tl-rfq-body>ol b{font-variant-numeric:tabular-nums}
 /* PHASE 10-4 — the landing's prose roles wrap `pretty` (inherited; progressive — an engine that
    does not know the value keeps `wrap`). Headings balance at the root (`src/index.css`). */
-.tl-hero-copy>p,.tl-process li p,.tl-manifesto p,.tl-faq details p,.tl-cert>p,.tl-rfq-body>ol span{text-wrap:pretty}
+.tl-hero-copy>p,.tl-process-body li p,.tl-manifesto p,.tl-faq details p,.tl-cert>p,.tl-rfq-body>ol span{text-wrap:pretty}
 .tl-rfq-body>ol li:last-child::after{display:none}
 
 
@@ -475,8 +475,8 @@
 
    NEDEN ayrı bir medya sorgusu (ölçülen kusur):
    `@media (max-width:1180px)` mobil genişlikleri de kapsar. Orada yazıldığında
-   `.tl-process li:nth-child(2)::after` (özgüllük 0,2,2) mobil bloktaki
-   `.tl-process li::after` (0,1,2) kuralını KAYNAK SIRASINDAN BAĞIMSIZ yener;
+   `.tl-process-body li:nth-child(2)::after` (özgüllük 0,2,2) mobil bloktaki
+   `.tl-process-body li::after` (0,1,2) kuralını KAYNAK SIRASINDAN BAĞIMSIZ yener;
    mobil dikey listede 02→03 aşağı oku hiç çizilmiyordu. Bu oturumda ölçüldü:
    düzeltmeden önce 320px ve 375px'te `::after` hesaplanan değeri adım 1 "grid",
    adım 2 "none", adım 3 "grid", adım 4 "none" idi.
@@ -486,7 +486,7 @@
    medya aralıklarında: kural mobil kırılıma tekrar sızamaz.
    ═══════════════════════════════════════════════════════════════════════ */
 @media (min-width:768px) and (max-width:1180px){
-  .tl-process li:nth-child(2)::after{display:none}.tl-process li:nth-child(2){border-right:0}
+  .tl-process-body li:nth-child(2)::after{display:none}.tl-process-body li:nth-child(2){border-right:0}
 }
 
 
@@ -511,14 +511,14 @@
   .tl-part-passport{grid-column:1/-1;grid-row:3;display:block;margin:0;border-width:1px 0 0;padding:var(--tl-s4)}.tl-part-passport dl{grid-template-columns:1fr 1fr;margin-top:var(--tl-s4)}
   .tl-proof article{min-height:120px;border-bottom:1px solid var(--tl-rule)}.tl-proof article:nth-child(2n){border-right:0}.tl-proof article:nth-last-child(-n+2){border-bottom:0}.tl-proof-note{grid-column:2/-1;text-align:left}
   .tl-marquee-viewport{min-height:46px}.tl-marquee-track li{gap:var(--tl-s5);padding-left:var(--tl-s5);font-size: 10px}
-  .tl-process-body{padding-block:var(--tl-s4) var(--tl-s5)}.tl-process-intro{grid-column:1/-1;padding:var(--tl-s3) var(--tl-s3) var(--tl-s5)}.tl-process figure{grid-column:1/-1;height:216px}.tl-process ol{grid-column:1/-1;display:block;margin-top:var(--tl-s5)}.tl-process li{min-height:0;border-right:0;border-bottom:1px solid var(--tl-paper-rule);padding:var(--tl-s4) var(--tl-s3)}
+  .tl-process-body{padding-block:var(--tl-s4) var(--tl-s5)}.tl-process-intro{grid-column:1/-1;padding:var(--tl-s3) var(--tl-s3) var(--tl-s5)}.tl-process figure{grid-column:1/-1;height:216px}.tl-process-body>ol{grid-column:1/-1;display:block;margin-top:var(--tl-s5)}.tl-process-body li{min-height:0;border-right:0;border-bottom:1px solid var(--tl-paper-rule);padding:var(--tl-s4) var(--tl-s3)}
   /* Dikey listede akış oku aşağı bakar ve her ardışık adım çifti arasında
      çizilir. Adım 02'nin satır-sonu istisnası artık yalnızca tablet aralığına
      bağlı (bkz. `@media (min-width:768px) and (max-width:1180px)`), bu yüzden
      buraya sızmıyor. Bu oturumda ölçüldü — 320px ve 375px'te dört adımın
      `::after` hesaplanan `display` değeri sırasıyla grid / grid / grid / none,
      yani 01→02, 02→03, 03→04 okları var, 04'ten sonra ok yok. */
-  .tl-process li::after{content:"↓";top:auto;right:auto;bottom:-10px;left:var(--tl-s5)}.tl-process li:last-child::after{display:none}
+  .tl-process-body li::after{content:"↓";top:auto;right:auto;bottom:-10px;left:var(--tl-s5)}.tl-process-body li:last-child::after{display:none}
   .tl-nexus-body,.tl-projects-body,.tl-quality-body{padding-block:var(--tl-s5)}
   .tl-quality-body{padding-top:var(--tl-s7)}
   .tl-nexus-body>header>h2{padding-right:80px}.tl-nexus-kpis{grid-template-columns:1fr 1fr;margin-top:var(--tl-s4)}.tl-nexus-kpis div{display:flex;min-height:78px;flex-wrap:wrap}.tl-nexus-kpis span{width:100%;margin:var(--tl-s2) 0 0}
@@ -666,14 +666,14 @@
   opacity:0;transform:translateY(10px);
   transition:opacity var(--tl-dur-short) var(--tl-ease-out),transform var(--tl-dur-short) var(--tl-ease-out)}
 .tl-root[data-motion="ready"] .tl-process.tl-inview .tl-process-intro{opacity:1;transform:none}
-.tl-root[data-motion="ready"] .tl-process ol li{
+.tl-root[data-motion="ready"] .tl-process-body>ol li{
   opacity:0;transform:translateY(10px);border-right-color:transparent;
   transition:opacity var(--tl-dur-short) var(--tl-ease-out),transform var(--tl-dur-short) var(--tl-ease-out),border-right-color var(--tl-dur-short) .34s linear}
 .tl-root[data-motion="ready"] .tl-process.tl-inview ol li{opacity:1;transform:none;border-right-color:var(--tl-paper-rule);transition-delay:.28s}
 .tl-root[data-motion="ready"] .tl-process.tl-inview ol li:nth-child(2){transition-delay:calc(.28s + var(--tl-step))}
 .tl-root[data-motion="ready"] .tl-process.tl-inview ol li:nth-child(3){transition-delay:calc(.28s + var(--tl-step)*2)}
 .tl-root[data-motion="ready"] .tl-process.tl-inview ol li:nth-child(4){transition-delay:calc(.28s + var(--tl-step)*3)}
-.tl-root[data-motion="ready"] .tl-process ol li:last-child{border-right-color:transparent}
+.tl-root[data-motion="ready"] .tl-process-body>ol li:last-child{border-right-color:transparent}
 
 /* 06 — NEXUS başlığı: düz metin. */
 .tl-root[data-motion="ready"] .tl-nexus-body>header>h2{

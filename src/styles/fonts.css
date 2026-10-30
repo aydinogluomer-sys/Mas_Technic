@@ -345,3 +345,21 @@
   src: url(/fonts/space-grotesk-400to700-normal-latin.woff2) format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
+
+/* ── ROUND 8 FOUR — the poster face (atipo, licensed 2026-10-30) ──────────
+   One style, the only one bought: a designed oblique (post italicAngle
+   −11°), weight class 500, condensed and tightly fitted; latin and
+   latin-ext, no Cyrillic or CJK, no dotless ı — the band leads' posters set
+   it in uppercase only (`band-lead.css`). The kit's own woff2 (10 KB).
+   `font-display: block`, the one face that is: it paints below the fold
+   (the first poster is the fifth band) and the leads warm it on idle
+   (`BandLead.tsx`); with `swap` the fallback would paint the width-fitted
+   lines first and be clipped at the column's edge. */
+/* poster */
+@font-face {
+  font-family: "Round 8";
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+  src: url(/fonts/round-8-four.woff2) format("woff2");
+}

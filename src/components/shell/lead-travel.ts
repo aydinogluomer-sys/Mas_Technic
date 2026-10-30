@@ -270,7 +270,9 @@ function measureLead({ lead, title, lines, header, seat, actions }: LeadParts): 
   const box = lead.getBoundingClientRect();
   const titleStyle = getComputedStyle(title);
   const col = title.clientWidth - parseFloat(titleStyle.paddingLeft) - parseFloat(titleStyle.paddingRight);
-  const size = parseFloat(titleStyle.fontSize);
+  /* The maxi size is on the lines' words (`band-lead.css`, THE POSTER): the
+     title itself is set small. The larger line's, so the seat cap holds both. */
+  const size = Math.max(...lines.map((line) => parseFloat(getComputedStyle(line.querySelector<HTMLElement>(".tl-poster-word") ?? line).fontSize)));
   const seatSize = parseFloat(getComputedStyle(lead).getPropertyValue("--lead-seat-size"));
   const w = [lines[0].offsetWidth, lines[1].offsetWidth] as const;
   if (!box.height || col <= 0 || !size || !w[0] || !w[1]) return null;

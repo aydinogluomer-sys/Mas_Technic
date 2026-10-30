@@ -265,8 +265,8 @@
    under 10px now; decorative drawing marks may. */
 .shell-root .tl-proof article span { font-size: 10px; }
 .shell-root .tl-marquee-track li { font-size: 11px; }
-.shell-root .tl-process li p { font-size: 12px; line-height: 1.65; }
-.shell-root .tl-process li h3 { font-size: 15px; }
+.shell-root .tl-process-body li p { font-size: 12px; line-height: 1.65; }
+.shell-root .tl-process-body li h3 { font-size: 15px; }
 .shell-root .tl-cert > p { font-size: 10.5px; }
 .shell-root .tl-proof-note,
 .shell-root .tl-project-note,

@@ -60,3 +60,6 @@ bun.lockb
 
 # Midjourney orijinalleri — depoya girmez, src/assets'teki webp sürümleri kullanılır
 image-source/
+
+# Licensed font kits (desktop OTF + licences) — only the web face in public/fonts/ ships
+/.references/fonts/

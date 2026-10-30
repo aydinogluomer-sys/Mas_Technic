@@ -136,7 +136,15 @@ function SectorTrack() {
     <TechnicalSectionFrame no="08" id="sektorler" label="SEKTÖRLER" className="tl-sectors" labelledBy="tl-sectors-title">
       {/* Perde III opens here: the band’s heading, visible on every profile
           now (it used to exist only in the desktop index). */}
-      <BandLead id="tl-sectors-title" ramp="2-3" first="Çalıştığımız sektörler," second="pafta pafta." plate={sectors[0].image} />
+      <BandLead
+        id="tl-sectors-title"
+        poster="sectors"
+        ramp="2-3"
+        first="Çalıştığımız sektörler,"
+        second="pafta pafta."
+        index={{ items: sectors.map((sector) => ({ label: sector.title })) }}
+        plate={sectors[0].image}
+      />
       <div className="tl-sectors-body">
         <div
           ref={trackRef}
@@ -281,7 +289,14 @@ export function FaqSection() {
     <TechnicalSectionFrame no="12" id="sss" label="SSS" className="tl-faq-band" labelledBy="tl-faq-title">
       {/* Perde IV opens here: the heading is the band’s lead. The questions
           and the resource index below start on the same line. */}
-      <BandLead id="tl-faq-title" ramp="3-4" first="Üretime geçmeden önce," second="kritik dört yanıt." />
+      <BandLead
+        id="tl-faq-title"
+        poster="faq"
+        ramp="3-4"
+        first="Üretime geçmeden önce,"
+        second="kritik dört yanıt."
+        index={{ items: technicalFaqs.map(([question]) => ({ label: question })), sentences: true }}
+      />
       <div className="tl-faq-body">
         <div className="tl-faq">
           {technicalFaqs.map(([question, answer], index) => (
