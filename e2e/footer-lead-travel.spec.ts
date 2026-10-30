@@ -140,7 +140,14 @@ for (const route of ROUTES) {
     test.skip(!(await page.evaluate(() => "ViewTimeline" in window)), "no scroll-driven animations in this engine: the lead is drawn at rest");
     // Nothing is measured while the footer is far: the travel attaches as the lead comes within a screen.
     await expect(lead).not.toHaveAttribute("data-travel", "");
-    await jumpTo(page, await page.evaluate(() => document.querySelector<HTMLElement>("footer.tl-footer > .tl-lead")!.getBoundingClientRect().top + window.scrollY - window.innerHeight));
+    /* Approached in passes: bands skipped by `content-visibility: auto` stand
+       at placeholder heights until they are near, so the footer's position
+       moves as a jump lays them out. */
+    for (let pass = 0; pass < 4; pass += 1) {
+      const y = await page.evaluate(() => document.querySelector<HTMLElement>("footer.tl-footer > .tl-lead")!.getBoundingClientRect().top + window.scrollY - window.innerHeight);
+      if (Math.abs(y - (await page.evaluate(() => window.scrollY))) <= 2) break;
+      await jumpTo(page, y);
+    }
     await expect(lead).toHaveAttribute("data-travel", "");
 
     const frames = await walk(page);

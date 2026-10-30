@@ -333,12 +333,18 @@ function watch({ lead, title, lines, header, seat, actions }: LeadParts, build: 
   // Border boxes: a padding change (the lead seating) leaves its content box as it was.
   for (const element of [lead, title, ...lines, header, seat, actions]) if (element) resize.observe(element, { box: "border-box" });
   window.addEventListener("resize", schedule);
+  /* Every batch of faces, not only the first `ready`: the display cut is
+     requested when the lead’s text is first laid out, which can be after
+     `ready` has resolved (measured: the seat scaled from the fallback’s
+     widths when the face was not cached, 520 px off in a footer capture). */
   void document.fonts?.ready.then(schedule);
+  document.fonts?.addEventListener("loadingdone", schedule);
   return () => {
     live = false;
     cancelAnimationFrame(frame);
     resize.disconnect();
     window.removeEventListener("resize", schedule);
+    document.fonts?.removeEventListener("loadingdone", schedule);
   };
 }
 

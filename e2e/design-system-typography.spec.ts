@@ -82,7 +82,12 @@ const ROUTES = [
  * reason. EMPTY BY MEASUREMENT, not by optimism — see the census figures in
  * the note above. A row here is a design decision on the record.
  */
-const EXEMPT: { component: string; why: string }[] = [];
+const EXEMPT: { component: string; why: string }[] = [
+  {
+    component: "span.tl-lead-line",
+    why: "A band lead's stack sets every line at the size its LONGEST WORD fills the column, measured per lead by `BandLead` and written as `--lead-fit` (2026-10-30, the specimen stack): three leads on `/` are three sizes by design, the closing statement keeps the static size. One component, one rule — the size is the measurement's, not a context's.",
+  },
+];
 
 type Row = { route: string; key: string; style: string; ground: string; sample: string };
 

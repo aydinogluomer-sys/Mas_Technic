@@ -66,12 +66,47 @@ export const ScrollToTop = () => {
       return () => cancelAnimationFrame(frame);
     }
 
+    /* THE LANDING IS RE-TAKEN WHILE THE PAGE SETTLES (2026-10-30). The page
+       keeps moving under a landing for a moment: the bands above the target
+       render as the viewport nears them (`content-visibility: auto`) and
+       leave their placeholder height for their real one, a lead's stack
+       takes its measured size, a face arrives. Scroll anchoring cannot hold
+       the target — its first content is a line in transform, a suppression
+       trigger — so measured on a phone a landing on `#sss` stood 316px past
+       the band's top a moment later. Every change of the page's height
+       re-takes the landing, for two seconds, and the reader's first gesture
+       ends it: a navigation landing, never a fight over the wheel. */
+    let settle: (() => void) | null = null;
     const land = (target: HTMLElement) => {
-      if (window.__lenis) {
-        window.__lenis.scrollTo(target, { immediate: true });
-      } else {
-        target.scrollIntoView();
-      }
+      const go = () => {
+        if (window.__lenis) {
+          /* The lazy route has just grown the page and Lenis reads the
+             document's size only after its own debounce: a scrollTo past its
+             stale limit is clamped to that limit (measured: the clause stayed
+             3 077px down for the whole wait). Its limit is refreshed first. */
+          window.__lenis.resize();
+          window.__lenis.scrollTo(target, { immediate: true });
+        } else {
+          target.scrollIntoView();
+        }
+      };
+      go();
+      settle?.();
+      const observer = new ResizeObserver(() => go());
+      observer.observe(document.body);
+      const stop = () => {
+        observer.disconnect();
+        window.clearTimeout(timer);
+        window.removeEventListener("wheel", stop);
+        window.removeEventListener("touchstart", stop);
+        window.removeEventListener("keydown", stop);
+        settle = null;
+      };
+      const timer = window.setTimeout(stop, 2000);
+      window.addEventListener("wheel", stop, { passive: true });
+      window.addEventListener("touchstart", stop, { passive: true });
+      window.addEventListener("keydown", stop);
+      settle = stop;
     };
 
     const tryLand = (): boolean => {
@@ -81,7 +116,7 @@ export const ScrollToTop = () => {
       return true;
     };
 
-    if (tryLand()) return;
+    if (tryLand()) return () => settle?.();
 
     let observer: MutationObserver | null = null;
     let timer = 0;
@@ -100,7 +135,10 @@ export const ScrollToTop = () => {
       toTop();
     }, HASH_SETTLE_TIMEOUT_MS);
 
-    return cleanup;
+    return () => {
+      cleanup();
+      settle?.();
+    };
   }, [pathname, hash]);
 
   return null;

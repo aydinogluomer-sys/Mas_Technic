@@ -51,7 +51,7 @@
   --tl-font-serif: "Newsreader", "Newsreader Fallback", Georgia, "Times New Roman", serif;
   /* The serif's display cut (optical size 72, `fonts.css`) for maxi type:
      the band leads. Everything else reads the text cut above. */
-  --tl-font-serif-display: "Newsreader Display", "Newsreader", "Newsreader Fallback", Georgia, "Times New Roman", serif;
+  --tl-font-serif-display: "Newsreader Display", "Newsreader", "Newsreader Display Fallback", Georgia, "Times New Roman", serif;
   --tl-font-mono: "IBM Plex Mono", "IBM Plex Mono Fallback", ui-monospace, monospace;
 
   /* ── SURFACES ───────────────────────────────────────────────────────────
@@ -358,6 +358,30 @@
   size-adjust: 91.22%;
   ascent-override: 80.57%;
   descent-override: 29.05%;
+  line-gap-override: 0%;
+}
+/* The display cut's fallback, sized to the LEAD WORDS it stands in for, not
+   to the charset's average: measured in Chrome on the four leads' text in
+   Turkish, English and German, roman 99.53% of Georgia, italic 90.54%. With
+   the text cut's 91.22% the stacks were set a tenth too large before the
+   face arrived and the page shrank 665px when it did (2026-10-30). Vertical
+   metrics are the family's (1470/−530 of 2000), scaled to each adjust. */
+@font-face {
+  font-family: "Newsreader Display Fallback";
+  font-style: normal;
+  src: local("Georgia"), local("Liberation Serif");
+  size-adjust: 99.53%;
+  ascent-override: 73.85%;
+  descent-override: 26.63%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Newsreader Display Fallback";
+  font-style: italic;
+  src: local("Georgia Italic"), local("Georgia"), local("Liberation Serif");
+  size-adjust: 90.54%;
+  ascent-override: 81.18%;
+  descent-override: 29.27%;
   line-gap-override: 0%;
 }
 @font-face {
