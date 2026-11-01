@@ -37,6 +37,7 @@ import mining from "@/assets/industry-mining.webp";
 import mining640 from "@/assets/industry-mining-640.webp";
 import mining960 from "@/assets/industry-mining-960.webp";
 import { responsive, type ResponsiveImage } from "@/components/BlurImage";
+import { navigationItems } from "@/components/navigation/ia";
 
 /* ROUND 2 — every sector, not four. The list is the Endüstriyel family’s own
    sector routes (`src/components/navigation/ia.ts`), minus the "Üretim
@@ -69,6 +70,16 @@ export const sectors: Sector[] = [
   { title: "GÜÇ DAĞITIM SİSTEMLERİ", href: "/endustriyel/guc-dagitim-sistemleri", image: responsive(1200, 1200, power, [power640, 640], [power960, 960]) },
   { title: "MADENCİLİK EKİPMANLARI", href: "/endustriyel/madencilik-ekipmanlari", image: responsive(1200, 1200, mining, [mining640, 640], [mining960, 960]) },
 ];
+
+/** The families the thirteen sheets are filed under, as the menu files them
+ *  (`ia.ts`): every Endüstriyel category that lists one of the sectors above,
+ *  so "Üretim Çözümleri" (production modes) drops out by itself. The sectors
+ *  lead's note (`BandLead`, 08) — its four doors to the category pages, which
+ *  the band's body does not link. */
+export const sectorFamilies = navigationItems
+  .flatMap((item) => item.children ?? [])
+  .filter((family) => family.links.some((link) => sectors.some((sector) => sector.href === link.path)))
+  .map((family) => ({ label: family.label, to: family.path }));
 
 export const pad2 = (value: number) => String(value).padStart(2, "0");
 

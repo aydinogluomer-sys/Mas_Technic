@@ -3,25 +3,28 @@
 //
 // WHAT IT DOES
 //   The leads are one-screen posters (`src/styles/band-lead.css`): each clause of a heading is
-//   a line that fills its master columns, and on a phone each word of the first clause fills
-//   the width. A line's font-size is `--fit × 1cqi` — so `--fit` is the one number per text
-//   that makes the face's INK span 100% of the container. Measuring it in the page cost the
-//   word-stack design +0.4–1.4 s of mobile TBT; it is measured here once, per language, and
-//   written to `src/components/shell/poster-fit.ts`, which `BandLead` reads.
+//   a row that fills the width it has, a note's line (05) fills its columns, and in a stack
+//   each word of the first clause fills the width. A row's font-size is `--fit` × width / 100
+//   — so `--fit` is the one number per text that makes the face's INK span 100% of the width;
+//   a group (08, 12) takes the smaller of its rows' fits (`groupFits`, in the component).
+//   Measuring it in the page cost the word-stack design +0.4–1.4 s of mobile TBT; it is
+//   measured here once, per language, and written to `src/components/shell/poster-fit.ts`,
+//   which `BandLead` reads.
 //
 //   For every lead on the landing (the footer's included), in Turkish, English and German:
-//     1. the clause texts are read from the rendered page (the dictionaries are the source,
-//        nothing is retyped here) and tokenised with the component's own `posterWords`;
+//     1. the clause texts and the note lines are read from the rendered page (the
+//        dictionaries are the source, nothing is retyped here) and the clauses tokenised with
+//        the component's own `posterWords`;
 //     2. the poster face is drawn on a canvas at 1000px, the text uppercased for the language
 //        as CSS does; k = max(advance, ink right edge) / 1000 — the face is a designed oblique
 //        and its last glyph leans past its advance — plus one word-space per space (the
 //        `--tl-poster-word-space` token; never `ctx.wordSpacing`, engines differ on it);
 //        `--fit` = 100 / k × .995 (half a percent of air for other engines' shaping);
-//     3. from the same measurement the ink's ascent and descent give `--above` and `--below`:
-//        the accent's rise past the top of the .88 line box and the cedilla's drop past its
-//        bottom (each with .03em of air), × fit so that × 1cqi is in px. The box's baseline is
-//        measured in the page (an inline-block marker on the baseline), not taken from the
-//        font's tables.
+//     3. from the same measurement the ink's ascent and descent give `--above-em` and
+//        `--below-em`: the accent's rise past the top of the .88 line box and the cedilla's
+//        drop past its bottom (each with .03em of air), in em — the spacers are drawn at the
+//        row's own size, whatever clamp or group set it. The box's baseline is measured in
+//        the page (an inline-block marker on the baseline), not taken from the font's tables.
 //   A line with no entry (Russian, Chinese: the face has no glyphs) wraps as a maxi line.
 //
 // Usage: node scripts/fonts/poster-fit.mjs [--base http://localhost:5173] [--out path]
@@ -64,8 +67,10 @@ for (const lang of LANGUAGES) {
     for (const lead of document.querySelectorAll(".tl-lead")) { lead.scrollIntoView(); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); }
     window.scrollTo(0, 0);
   });
-  const texts = await page.evaluate(() => [...document.querySelectorAll(".tl-lead-title .tl-poster-line[data-part]")].map((line) => line.textContent.replace(/\s+/g, " ").trim()));
-  const wanted = [...new Set(texts.flatMap((text) => [text, ...posterWords(text)]))];
+  const read = (selector) => page.evaluate((sel) => [...document.querySelectorAll(sel)].map((line) => line.textContent.replace(/\s+/g, " ").trim()), selector);
+  const texts = await read(".tl-lead-title .tl-poster-line[data-part]");
+  const notes = await read(".tl-lead .tl-poster-note .tl-poster-fitline");
+  const wanted = [...new Set([...texts.flatMap((text) => [text, ...posterWords(text)]), ...notes])];
   const result = await page.evaluate(async ([family, weight, lineHeight, air, safety, items, code]) => {
     await document.fonts.load(`${weight} 1000px "${family}"`);
     const loaded = [...document.fonts].some((face) => face.family.replace(/["']/g, "") === family && face.status === "loaded");
@@ -93,21 +98,21 @@ for (const lang of LANGUAGES) {
       const fit = (100 / k) * safety;
       const above = Math.max(0, m.actualBoundingBoxAscent / 1000 - baselineFromTop + air);
       const below = Math.max(0, baselineFromTop + m.actualBoundingBoxDescent / 1000 - lineHeight + air);
-      out[text] = { fit: +fit.toFixed(3), above: +(above * fit).toFixed(3), below: +(below * fit).toFixed(3) };
+      out[text] = { fit: +fit.toFixed(3), above: +above.toFixed(4), below: +below.toFixed(4) };
     }
     return { out, em, baselineFromTop };
   }, [FAMILY, WEIGHT, LINE_HEIGHT, AIR, SAFETY, wanted, lang]);
   lines[lang] = result.out;
   wordSpace = result.em;
-  console.log(`${lang}: ${texts.length} clauses, ${wanted.length} texts, baseline ${result.baselineFromTop.toFixed(4)}em`);
-  for (const text of texts) console.log(`   ${text.padEnd(44)} fit ${result.out[text].fit} ↑${result.out[text].above} ↓${result.out[text].below}`);
+  console.log(`${lang}: ${texts.length} clauses, ${notes.length} note lines, ${wanted.length} texts, baseline ${result.baselineFromTop.toFixed(4)}em`);
+  for (const text of [...texts, ...notes]) console.log(`   ${text.padEnd(44)} fit ${result.out[text].fit} ↑${result.out[text].above}em ↓${result.out[text].below}em`);
   await page.close();
 }
 await browser.close();
 
 const table = { family: FAMILY, lineHeight: LINE_HEIGHT, wordSpace, lines };
 const source = `/* GENERATED by \`node scripts/fonts/poster-fit.mjs\` — do not edit by hand.
-   The band leads' fits: per language, per clause and per word, measured from
+   The band leads' fits: per language, per clause, note line and word, measured from
    ${FAMILY}'s ink (see the script). Re-run when a lead's copy, the face,
    the line-height or \`--tl-poster-word-space\` changes. */
 import type { PosterFitTable } from "./poster-words";

@@ -685,7 +685,14 @@ const dictionary: Record<string, string> = {
   /* 2026-10-29 — the sheet readout's brand line on the studios (outside the families) and the contact band's label. */
   "KONUM": "LOCATION",
   "MAS TECHNIC": "MAS TECHNIC",
-  "PRECISION CNC": "PRECISION CNC"
+  "PRECISION CNC": "PRECISION CNC",
+  "Kontrol planı. Kurulum onayı. İlk parça kaydı. Teslim dosyası.": "Control plan. Setup approval. First-part record. Delivery file.",
+  "Hangi malzemelerle çalışıyorsunuz?": "Which materials do you work with?",
+  "Üretilebilirlik (DFM) incelemesi yapıyor musunuz?": "Do you review manufacturability (DFM)?",
+  "Yüzey işleme hizmetiniz var mı?": "Do you offer surface treatments?",
+  "Tüm sorular": "All questions",
+  "Sektör aileleri": "Sector families",
+  "Diğer sorular": "More questions"
 };
 
 export default dictionary;

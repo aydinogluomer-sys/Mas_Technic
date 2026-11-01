@@ -87,6 +87,13 @@ export const heroPartFacts = [
   ["ÇİZİM NO", "MT-ÖRNEK-01"],
 ] as const;
 
+/** The process lead's note (`BandLead`, 05): the record each step leaves,
+ *  named as the live pages name them — "Kontrol planı" and "Teslim dosyası"
+ *  in Hakkımızda's process, "Kurulum onayı" and "İlk parça kaydı" in the
+ *  quality page's control table (`servicePages.ts`). Not the steps, which the
+ *  band's body reads out. */
+export const technicalProcessRecord = "Kontrol planı. Kurulum onayı. İlk parça kaydı. Teslim dosyası.";
+
 export const technicalProcess = [
   { no: "01", title: "ANALİZ", lines: ["DFM Analizi", "Tolerans Çalışması", "Üretilebilirlik"] },
   { no: "02", title: "TASARIM", lines: ["CAD Optimizasyon", "Proses Planlama", "Takım & Fikstür Tasarımı"] },
@@ -134,6 +141,16 @@ export const qualityCertificates = CERTIFICATIONS;
 
 /** brand: markanın kendi yazım biçimi (italik/serif). Bilinmiyorsa boş bırakılır. */
 export const referenceLogos = REFERENCE_LOGOS;
+
+/** The FAQ lead's note (`BandLead`, 12): three of the register's other
+ *  questions (`/sss`) and the register itself — doors, not answers, and
+ *  none of the four this band answers. */
+export const technicalFaqMore = [
+  { label: "Hangi malzemelerle çalışıyorsunuz?", to: "/sss" },
+  { label: "Üretilebilirlik (DFM) incelemesi yapıyor musunuz?", to: "/sss" },
+  { label: "Yüzey işleme hizmetiniz var mı?", to: "/sss" },
+  { label: "Tüm sorular", to: "/sss", more: true },
+] as const;
 
 export const technicalFaqs = [
   [

@@ -77,6 +77,8 @@ export interface TravelGeometry {
   seatTop: number;
   /** The seated block’s left edge, from the column’s. */
   seatX: number;
+  /** The scroll at which the page ends, from the lead’s top (`travelAt`’s `p`). */
+  endP?: number;
 }
 
 export interface LineState {
@@ -135,6 +137,16 @@ function glide(g: TravelGeometry, n: number, w: number, h: number) {
   return { x, opacity: n > g.vh - h ? lerp(0.22, 1, (g.vh - n) / h) : 1 };
 }
 
+/** The first line’s top on the screen at scroll `p` before it seats: TEMAS —
+ *  it meets the datum and is held there; TAŞIMA — then it is dragged down. */
+function freeTop(g: TravelGeometry, p: number) {
+  const press = TRAVEL.press * g.vh;
+  const pull = TRAVEL.pull * g.vh;
+  const dragging = Math.max(0, p - (g.top[0] - g.datum) - press);
+  const drag = TRAVEL.drag * (dragging < pull ? (dragging * dragging) / (2 * pull) : dragging - pull / 2);
+  return smax(g.top[0] - p, g.datum + drag, TRAVEL.touchSoft * g.vh);
+}
+
 /** The state at scroll `p`, measured from the lead’s top (its top is on the screen at −p). */
 export function travelAt(g: TravelGeometry, p: number): TravelState {
   const { vh, datum, col } = g;
@@ -149,20 +161,28 @@ export function travelAt(g: TravelGeometry, p: number): TravelState {
   const t = clamp01(since / press);
   const pressed = easeOut(t);
   const dragging = Math.max(0, since - press);
-  const drag = TRAVEL.drag * (dragging < pull ? (dragging * dragging) / (2 * pull) : dragging - pull / 2);
-  const free = smax(natural1, datum + drag, TRAVEL.touchSoft * vh);
+  const free = freeTop(g, p);
 
   // OTURMA — the seat (the conversion row’s first cell) rises under the block.
+  // The landing’s softening never outlasts the page: it is no wider than the
+  // way the free path has gone past the seat when the page ends, so the block
+  // is seated exactly by then (a shorter first row — the poster’s tier,
+  // 2026-11-01 — touches later and leaves less of that way).
   const seatTop = g.seatTop - p;
   const seated = smooth(clamp01(1 - (seatTop - free) / (TRAVEL.seatReach * vh)));
-  const top1 = smin(free, seatTop, TRAVEL.seatSoft * vh);
+  const past = g.endP === undefined ? Infinity : freeTop(g, g.endP) - (g.seatTop - g.endP);
+  const top1 = smin(free, seatTop, Math.max(1, Math.min(TRAVEL.seatSoft * vh, past)));
   const scale1 = lerp(lerp(1, fit, pressed), seat, seated);
   const squash = 1 - TRAVEL.squash * (27 / 4) * t * (1 - t) ** 2;
   const glide1 = glide(g, Math.max(natural1, datum), g.w[0], g.h[0]);
-  // Pressed with its right edge held, then the block’s left edge is the
-  // column’s, and in its seat the seat’s (never past the column).
+  // A line wider than the column is pressed with its right edge held; one
+  // that already fits keeps its left edge (the poster's first row is a tier
+  // narrower than the column, 2026-11-01: held right it swung across and
+  // back). Then the block's left edge is the column's, and in its seat the
+  // seat's (never past the column).
+  const pressX = Math.min(0, col - fit * g.w[0]);
   const seatX = Math.min(Math.max(0, g.seatX), col - seat * Math.max(g.w[0], g.w[1]));
-  const x1 = lerp(lerp(lerp(glide1.x, col - fit * g.w[0], pressed), 0, smooth(clamp01(dragging / pull))), seatX, seated);
+  const x1 = lerp(lerp(lerp(glide1.x, pressX, pressed), 0, smooth(clamp01(dragging / pull))), seatX, seated);
 
   // GEÇME — the second line rises into the slot under the first and is taken.
   const slot = top1 + scale1 * g.h[0];
@@ -270,16 +290,19 @@ function measureLead({ lead, title, lines, header, seat, actions }: LeadParts): 
   const box = lead.getBoundingClientRect();
   const titleStyle = getComputedStyle(title);
   const col = title.clientWidth - parseFloat(titleStyle.paddingLeft) - parseFloat(titleStyle.paddingRight);
-  /* The maxi size is on the lines' words (`band-lead.css`, THE POSTER): the
-     title itself is set small. The larger line's, so the seat cap holds both. */
-  const size = Math.max(...lines.map((line) => parseFloat(getComputedStyle(line.querySelector<HTMLElement>(".tl-poster-word") ?? line).fontSize)));
+  /* The maxi size is on the rows (`band-lead.css`, THE ROWS): the title
+     itself is set small. The larger row's — the second, the first being the
+     poster's small tier — so the seat cap holds both. */
+  const size = Math.max(...lines.map((line) => parseFloat(getComputedStyle(line).fontSize)));
   const seatSize = parseFloat(getComputedStyle(lead).getPropertyValue("--lead-seat-size"));
   const w = [lines[0].offsetWidth, lines[1].offsetWidth] as const;
   if (!box.height || col <= 0 || !size || !w[0] || !w[1]) return null;
   const vh = window.innerHeight;
   const h = [lines[0].offsetHeight, lines[1].offsetHeight] as const;
   const colLeft = title.getBoundingClientRect().left + parseFloat(titleStyle.paddingLeft);
-  let scale = Math.min(1, col / w[0], col / w[1], seatSize > 0 ? seatSize / size : 1);
+  const fits = Math.min(1, col / w[0], col / w[1]);
+  const capped = Math.min(fits, seatSize > 0 ? seatSize / size : 1);
+  let scale = capped;
   // No seat on the page: the block settles at the lead’s own bottom.
   let seatTop = box.height - scale * (h[0] + h[1]);
   let seatX = 0;
@@ -290,15 +313,19 @@ function measureLead({ lead, title, lines, header, seat, actions }: LeadParts): 
     const cellStyle = getComputedStyle(seat);
     const left = cell.left + parseFloat(cellStyle.paddingLeft);
     const room = cell.right - parseFloat(cellStyle.paddingRight) - left;
-    scale = Math.min(scale, room / Math.max(w[0], w[1]));
     if (actions.getBoundingClientRect().left >= cell.right - 1) {
-      // Beside the actions its two lines span the two buttons; centred on them
-      // if the cell is too narrow for that.
+      // Beside the actions its two lines span the two buttons: the span sets
+      // the size, not the cap (`--tl-type-lead-seat`); centred on them if the
+      // cell is too narrow for that. With two rows of one size the span always
+      // bound first; the poster's first row is a smaller tier (2026-11-01), so
+      // the block is lower for its size and the cap would leave it a few px
+      // short of the buttons' edges at the narrowest desktops.
       const span = last.bottom - first.top;
-      scale = Math.min(scale, span / (h[0] + h[1]));
+      scale = Math.min(fits, room / Math.max(w[0], w[1]), span / (h[0] + h[1]));
       seatTop = first.top + (span - scale * (h[0] + h[1])) / 2 - box.top;
     } else {
-      // Stacked: on the buttons' edge, just above them (the cell’s content bottom).
+      // Stacked: on the buttons' edge, just above them (the cell’s content bottom), at the cap.
+      scale = Math.min(capped, room / Math.max(w[0], w[1]));
       seatTop = cell.bottom - parseFloat(cellStyle.paddingBottom) - scale * (h[0] + h[1]) - box.top;
     }
     seatX = left - colLeft;
@@ -314,6 +341,9 @@ function measureLead({ lead, title, lines, header, seat, actions }: LeadParts): 
     seatScale: scale,
     seatTop,
     seatX,
+    // What lies below the lead (the footer's body) sets it, not what lies
+    // above: bands laid out late move the lead and the page's end together.
+    endP: document.documentElement.scrollHeight - vh - (box.top + window.scrollY),
   };
 }
 

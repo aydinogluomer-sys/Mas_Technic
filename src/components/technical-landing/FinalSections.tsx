@@ -11,13 +11,13 @@ import manifestoPortrait640 from "@/assets/hero-tolerans-hassasiyet-portrait-640
 import { coverSizes, responsive } from "@/components/BlurImage";
 import {
   qualityCertificates, referenceLogos,
-  rfqSteps, technicalFaqs, technicalResources,
+  rfqSteps, technicalFaqMore, technicalFaqs, technicalResources,
 } from "@/data/technicalLandingData";
 import { CAD_ACCEPT_ATTR, CAD_FORMAT_HINT, useCadHandoff } from "@/hooks/useCadHandoff";
 import { upper } from "@/i18n/upper";
 import { TechnicalSectionFrame } from "./TechnicalSectionFrame";
 import { BandLead } from "@/components/shell/BandLead";
-import { pad2, sectors } from "./sectors";
+import { pad2, sectorFamilies, sectors } from "./sectors";
 import { SectorIndex } from "./SectorIndex";
 import { useAaRichProfile } from "./aa-profile";
 
@@ -142,8 +142,7 @@ function SectorTrack() {
         ramp="2-3"
         first="Çalıştığımız sektörler,"
         second="pafta pafta."
-        index={{ items: sectors.map((sector) => ({ label: sector.title })) }}
-        plate={sectors[0].image}
+        note={{ label: "Sektör aileleri", links: sectorFamilies }}
       />
       <div className="tl-sectors-body">
         <div
@@ -295,7 +294,7 @@ export function FaqSection() {
         ramp="3-4"
         first="Üretime geçmeden önce,"
         second="kritik dört yanıt."
-        index={{ items: technicalFaqs.map(([question]) => ({ label: question })), sentences: true }}
+        note={{ label: "Diğer sorular", links: technicalFaqMore }}
       />
       <div className="tl-faq-body">
         <div className="tl-faq">

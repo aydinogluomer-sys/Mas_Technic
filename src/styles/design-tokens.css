@@ -225,6 +225,10 @@
   /* The machining curve (`MOTION_EASE.precision`): hard in, hard out — cuts,
      clips, sheets lifting along a datum. `--tl-ease-out` is the arrival curve. */
   --tl-ease-precision: cubic-bezier(.76, 0, .24, 1);
+  /* The seat curve (2026-11-01): a scroll-linked approach, so it has no
+     duration — most of the way early, then a long soft landing in the seat
+     (the poster rows, `band-lead.css`). */
+  --tl-ease-seat: cubic-bezier(.3, .55, .2, 1);
   /* The A-A reading line, as a fraction of the small viewport height. */
   --aa-line: 75svh;
   /* PERDE YAPISI — the landing is read in four acts, each with one ground
@@ -239,25 +243,33 @@
      graphite → deep bronze → bronze → sand → paper. Two half-steps for the
      legs that end on the deep bronze ground. */
   --tl-ramp-deep-bronze: color-mix(in oklab, var(--tl-ground-bronze), var(--tl-bronze));
-  /* Band leads as posters (2026-10-30, `band-lead.css`): each head line
-     fills its master columns — its font-size is the line's precomputed fit
-     × 1cqi (`poster-fit.ts`) — between a floor and a share of the screen's
-     height, so a two-line stack stays on one screen at any aspect. The
-     only maxi type on the sheet besides the manifesto. */
+  /* Band leads as posters (2026-10-30, `band-lead.css`): each head row
+     fills the width it has inside its columns' gutter — its font-size is the
+     row's precomputed fit × that width / 100 (`poster-fit.ts`) — between a
+     floor and a share of the screen's height, so a poster stays on one
+     screen at any aspect. The only maxi type on the sheet besides the
+     manifesto. */
   --tl-type-poster-min: 40px;
   --tl-type-poster-max: min(360px, 44svh);
-  /* The posters' index register (the steps, the sector names, the
-     questions): large text, so bronze clears it at 3:1 in either ink. */
-  --tl-type-poster-index: 20px;
+  /* The posters' small register, the NOTE (2026-11-01): the poster face at
+     one size, never under 24px — large text, so bronze clears it at 3:1 in
+     either ink, and a link's line box is a 24px target. */
+  --tl-type-poster-note: clamp(24px, 2.2vw, 36px);
   --tl-poster-word-space: .12em;
   /* The clearance under the fixed header at a poster's top. */
   --tl-poster-clear: var(--tl-s7);
+  /* A staged poster's run (`band-lead.css` RUNNING): the scroll over which
+     its rows approach and seat, then the hold, in which nothing moves. Kept
+     at 70:30 at every width, so the seat is always at 70% of the run. */
+  --lead-approach: 70svh;
+  --lead-hold: 30svh;
   /* A clause the face cannot set (no fit for the language: Russian,
      Chinese) is one maxi line that wraps, at this size. */
   --tl-type-lead-static: clamp(48px, 10vw, 200px);
   /* The footer's closing statement in its seat, once it has travelled
-     (`lead-travel.ts`): the cap. Beside the actions the two buttons' span
-     sets it; it is never larger than the size at which it fits. */
+     (`lead-travel.ts`): the cap where the cells stack. Beside the actions
+     the two buttons' span sets the size instead; it is never larger than the
+     size at which it fits. */
   --tl-type-lead-seat: clamp(36px, 7vw, 128px);
   /* Reading sizes — four steps, no `vw`. The body used to resolve to five
      near-identical sizes across routes (13 / 14 / 15 / 15.12 / 16.56px,
@@ -411,6 +423,9 @@
        and a cap that keeps a three-word stack on one screen. */
     --tl-type-poster-min: 24px;
     --tl-type-poster-max: min(360px, 36svh);
+    /* A shorter run on a phone, at the same 70:30. */
+    --lead-approach: 49svh;
+    --lead-hold: 21svh;
   }
 }
 
@@ -421,6 +436,12 @@
     --tl-type-poster-max: min(360px, 28svh);
     --tl-poster-clear: var(--tl-s5);
   }
+}
+/* Screens under 520px tall at any width (a phone or tablet on its side, a
+   zoomed window): the header clearance tightens further; the posters' own
+   caps (`--poster-room`, `band-lead.css`) keep them on one screen. */
+@media (max-height: 520px) {
+  :root { --tl-poster-clear: var(--tl-s4); }
 }
 
 /* ── Touch ────────────────────────────────────────────────────────────────

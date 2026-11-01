@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
 import { ArrowRight } from "lucide-react";
 import { accountLink } from "@/components/navigation/ia";
 import { caseStudies, type CaseStudyImageKey } from "@/content/caseStudies";
-import { nexusKpis, nexusOrders, nexusRedactionNote, technicalProcess } from "@/data/technicalLandingData";
+import { nexusKpis, nexusOrders, nexusRedactionNote, technicalProcess, technicalProcessRecord } from "@/data/technicalLandingData";
 import { TechnicalSectionFrame } from "./TechnicalSectionFrame";
 import { BandLead } from "@/components/shell/BandLead";
 import { ProcessSchematics } from "./ProcessSchematics";
@@ -70,7 +70,7 @@ export function TechnicalProcess() {
         ramp="1-2"
         first="Karardan parçaya,"
         second="kanıtla ilerleyen üretim."
-        index={{ items: technicalProcess.map((step) => ({ no: step.no, label: step.title })) }}
+        note={{ line: technicalProcessRecord }}
       />
       <div className="tl-process-body">
         {/* A-A: the photograph became the four steps drawn in reading order

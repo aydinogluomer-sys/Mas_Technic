@@ -206,13 +206,17 @@ function setupInstrument(root: HTMLElement, local: Array<() => void>): Instrumen
      0.1%-tall observation strip at 75% of the viewport. */
   let pulseTimer = 0;
   /* Over a band lead (`landing-acts.css`) the ground is the act the lead
-     has reached: it flips once the lead’s midpoint has passed the middle of
-     the screen, together with the lead’s text. A ScrollTrigger keeps that
-     rule, not an observer: a lead is two screens tall, so a jump inside it
-     (its end to its start) carries the midpoint from above the screen to
-     below it without crossing any observed edge. A lead is observed after
-     its band (document order), so when both cross the line at once the lead
-     wins. */
+     has reached: it flips together with the lead’s text, where its ramp
+     passes bronze. On a staged poster that runs (`band-lead.css` RUNNING)
+     it is halfway through the approach, `--lead-approach` / 2 after the
+     lead’s top has met the screen’s (read resolved, on every refresh); at
+     rest, and on the footer’s lead, it is the plateau’s middle: the lead’s
+     midpoint at the middle of the screen. A ScrollTrigger keeps that rule,
+     not an observer: a lead is two screens tall, so a jump inside it (its
+     end to its start) carries the flip from above the screen to below it
+     without crossing any observed edge. A lead is observed after its band
+     (document order), so when both cross the line at once the lead wins. */
+  const staged = CSS.supports("animation-timeline: view()");
   const ACT_GROUND: Record<string, string> = { 1: "graphite", 2: "paper", 3: "bronze", 4: "paper" };
   let lead: HTMLElement | null = null;
   const readLead = () => {
@@ -225,9 +229,13 @@ function setupInstrument(root: HTMLElement, local: Array<() => void>): Instrumen
       node.toggleAttribute("data-mixed", on);
       if (node === lead) readLead();
     };
+    const bronze = () => {
+      const approach = parseFloat(getComputedStyle(node).getPropertyValue("--lead-approach"));
+      return staged && approach > 0 && node.querySelector(":scope > .tl-poster-stage") ? `top+=${approach / 2} top` : "50% 50%";
+    };
     const trigger = ScrollTrigger.create({
       trigger: node,
-      start: "50% 50%",
+      start: bronze,
       end: "max",
       onToggle: (self) => mix(self.isActive),
     });
