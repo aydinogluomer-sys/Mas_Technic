@@ -219,6 +219,35 @@ Sahip, atipo'nun Round 8 örnek sayfasını göstererek: "Tüm yaptıklarını g
 - Kısa masaüstü (1440×650): tavan 28svh; poster tek ekran, uzun satırlar sağda boşluk bırakır.
 - Varyant B (indeks Round 8) uygulanmadı: 56px altında "M" harfi "IVI" okunuyor.
 
+### Lead posterleri, ikinci tur — gutter, asimetri, not, yaklaş → otur → bekle → bırak (2026-11-01)
+Sahibin bbf878d incelemesi (2026-10-31): yazılar kolon çizgisinin üstünde (gutter yok), her satır sütunu dolduruyor (kütle %33/33/33), küçük yazı mono, uzak ve gövdenin tekrarı, posterler duruyor. "Bulgularını ve isteklerimi harmanlayan bir plan" → plan onaylandı → onay prototipi (scratchpad `poster-proto/`, Chrome) → "Uygula". Uygulama beş mercekli bir incelemeden geçti (iş akışı, 39 ajan, her bulguya iki şüpheci): 17 bulgu, 6'sı şüphecilerden geçti; geçerli olanların hepsi düzeltildi.
+
+| Commit | Kapsam |
+| --- | --- |
+| d8ca010 | Sahne (`.tl-poster-stage`, CSS sticky, adlı view timeline `--lead`): satırlar kendi satırlarında kayarak gelir (contain 0–70%, gutter'da kırpılır), oturur, bekler (70–100%), sayfayla gider. Gutter (`--poster-gutter` 24/16/12), sıkı satır arası (em taşmaları), kompozisyonlar 05 The Fight · 08 Mockingbird · 12 Float · 14 Synthix, GROUP (`groupFits`) ve STACK (`canStack`: 2–3 kelime, 05'te boyları yakın; telefonda yalnız dik ekran). Not (`PosterNote`): 05 kayıt satırı, 08 dört sektör ailesi (menüden türetilmiş linkler), 12 üç SSS kapısı + "Tüm sorular"; 7 anahtar dört dilde; plaka posterden kalktı. Her yükseklikte tek ekran (`--poster-room`/`--poster-fit-cap`), tabandaki satır kırılır, yedek diller aynı odada. Footer yolculuğu kademeye uyarlandı (temasta sol kenar, butonların yanında aralık boyu belirler, iniş sayfa bitmeden tamamlanır). Ray aleti bronz anında; lead bantlarının yer tutucusu artık 900px kuralını yeniyor. |
+| 6d9ca98 | Testler: acts (not yapısı, rampa kendi aralığında, yaklaş/otur/bekle/bırak, satır başına beklenen dolum payı, sahne tam bir ekran, dinlenmede tutulmaz), grid eksenleri (sahne/baş/not çizgilerde, gutter ≥ 12 px), footer yolculuğu (temasta sol kenar, sütunu aşmaz, istifte tavan), tipografi muafiyeti (`tl-poster-line`), grid probu, Firefox/WebKit smoke speci. |
+| HASH3 | Golden'lar temiz snapshot'tan, `docs/lean/06` (ikinci tur kuralları) ve `07` (evre mimarisi, footer uyarlaması), bu bölüm, `reports/performance/landing-poster2-{before,after}`. |
+
+**Doğrulama** (çalışma ağacı derlemesi, preview 4173; golden'lar temiz snapshot'tan)
+- `npm run build` geçti; tsc yalnızca bilinen WBSView hatası; claims-gate PASS; landing bütçesi PASS: bootstrap 81,6 / 145, hydrated 163,0 / 172 KiB gz (önce 162,7).
+- Landing paketi: critical-1280 77 geçti, 1 atlama; critical-375 76 geçti, 2 atlama. Acts + grid eksenleri desktop-1440-short, landscape-844, tablet-768: 30 geçti, 6 beklenen atlama.
+- Footer yolculuğu + tipografi kapısı: desktop-1280, mobile-375, tablet-768 27/27.
+- Smoke speci Chromium'da (1440, 390) 2/2. Firefox/WebKit bu makinede kurulu değil (depo tarayıcı kurmaz); CI koşacak.
+- Kabuk erişilebilirliği (desktop-1280 + mobile-375): 15 geçti, 16 atlama; 94 rota sözleşmesi toplu koşuda bir rotada 7 uygulama parçasının 20 s "bekliyor" görünmesiyle kırmızı (bilinen sürücü yarışı), tek başına 1,3 dk'da geçti. Landing axe speci (toleranssız) iki kritik koşuda yeşil.
+- Elle ölçüm (scratchpad `verify-posters.mjs`): sahne yaklaşma ve beklemede tepede tutuluyor, satırlar gutter'da 0 px kaymayla oturuyor; oturmuş poster 1440×900, 1440×650, 1280×800, 1280×540, 768×1024, 375×812, 375×667, 932×430, 844×390, 720×450, 667×375, 640×400'de tek ekranda (tr; en/de dik ve masaüstü boyutlarda; ru beş boyutta). Footer butonlarla 0,2 px içinde hizalı oturuyor.
+- Golden'lar temiz snapshot'tan (`git archive` 6d9ca98 + `.env`, preview 4194, sunulan sayfanın snapshot olduğu koşudan önce doğrulandı; sahibin commit'lenmemiş dosyaları dışarıda): dört genişlikte 146 geçti, 20 kare değişti, hepsi beklenen — `landing-fullpage` ×4 (posterler dinlenmede), `shell-footer-*` 5 rota × 768/1280/1440 (kademeli oturmuş cümle), 375'te yalnız `shell-footer-journal` (gutter'ın yuvarlamasıyla oturmuş cümlede piksel altı kayma; 375'te footer satırları kademesiz).
+
+**Performans** (`scripts/perf-landing.mjs`, iç içe iki geçiş, profil başına 6 soğuk koşunun medyanı; taban = d49879a temiz snapshot 4195, sonra = 6d9ca98 temiz snapshot 4194; `reports/performance/landing-poster2-{before,after}.*`)
+- Mobil: FCP 1096 → 1046, LCP 1532 → 1456, CLS 0 → 0, TBT≈ 2541 → 2676 ms (bu makinede koşudan koşuya ±400), aktarım 612 → 612,9 KiB, yüklemeden önceki JS +0,9 KiB (fit tablosu, not bileşeni).
+- Masaüstü: FCP 288 → 302, LCP 442 → 434, CLS 0, TBT≈ 798 → 660 ms.
+- Sahne ve satır hareketi saf CSS (scroll timeline): kaydırmada script yok, yüklemede yeni ölçüm yok.
+
+**Sahibe not:**
+- Yeni 7 anahtarın RU/ZH çevirilerine bir bakın (`Kontrol planı. Kurulum onayı. …`, üç SSS sorusu, "Tüm sorular", "Sektör aileleri", "Diğer sorular").
+- Kısa ve yatay ekranlarda satırlar ekranın odasıyla sınırlanır; poster bütün kalır, uzun satırlar sağda boşluk bırakır (1440×650'deki gibi).
+- İngilizce ve Almanca ilk cümleler 4–5 kelime olduğu için yığılmaz, tek satır kalır; yığın yalnız 2–3 kelimelik cümlelerde.
+- Küçük yazı artık Round 8 (ilk turdaki "Varyant B uygulanmadı" notunun yerini alır: prototipte onaylandı; M'nin "IVI" okunması fontun karakteri, 24 px altına inmez).
+
 ## Önceki Program — Uzayan Bantlar (2026-10-19)
 **Branch:** `claude/uzayan-bantlar` (`claude/perde-yapisi` b3fbf8f'den) · plan ve prototip:
 `docs/landing-redesign/12-uzayan-bantlar-plani.md`, `12-uzayan-bantlar-prototip.html` (sahibin izlenmeyen

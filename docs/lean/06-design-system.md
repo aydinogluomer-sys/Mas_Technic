@@ -269,26 +269,70 @@ wrapping maxi line in the fallback stack. It is the one face declared with
 `font-display: block`: it paints below the fold and the leads warm it on
 idle; with `swap` the metric fallback (`Poster Fallback`, Impact scaled on
 the uppercase Turkish table) would paint the width-fitted lines first and be
-clipped. Small sizes are not for it — its M reads as three strokes under
-~60px — so it never sets a register under the poster's head.
+clipped. Its M reads as three strokes ("IVI") at small sizes; the posters
+accept that as the face's character (the Mockingbird poster in atipo's own
+specimen sets its small block in it at the same size) but never set it under
+24px.
 
 A lead (`BandLead`, `band-lead.css`) is a one-screen poster on the master
-columns: the head is the band's `h2` (the footer's `p`), each clause a line
-that fills its columns — `font-size: clamp(--tl-type-poster-min, --fit ×
-1cqi, --tl-type-poster-max)`, where `--fit` is the line's precomputed ink
-fit (`src/components/shell/poster-fit.ts`, written by
+columns: the head is the band's `h2` (the footer's `p`), each clause a row
+that fills the width it has — `font-size: clamp(--tl-type-poster-min, --fit
+× width / 100, --tl-type-poster-max)`, where `--fit` is the row's
+precomputed ink fit (`src/components/shell/poster-fit.ts`, written by
 `scripts/fonts/poster-fit.mjs`; nothing is measured in the page). The cap
 is a share of the screen's height (44svh; 36 on phones; 28 on desktops
-under 720px tall), so a stack stays on one screen; on a short screen a long
-line is allowed to fall short of its edge. Ç/Ş and Ö/Ü/İ get precomputed
-overhang spacers (`--above`, `--below`) so the oblique's accents and
-cedillas never meet across lines. The poster's index register — the steps,
-the thirteen sector names, the four questions — is the sheet's index
-grammar: mono 700 at `--tl-type-poster-index` (20px, large text, so bronze
-clears it at 3:1 in either ink), the questions in the sans; it is
-`aria-hidden`, a typographic repetition of what the band's body reads out.
-On a phone the first clause's words stand one a line, the names in one
-column, the questions stay in the body.
+under 720px tall), so a poster stays on one screen; on a short screen a long
+row is allowed to fall short of its edge. Ç/Ş and Ö/Ü/İ get precomputed
+overhang spacers (`--above-em`, `--below-em`, in em) so the oblique's
+accents and cedillas never meet across rows.
+
+**Second round (2026-11-01) — the rules measured from the reference
+posters** (atipo's Round 8 specimen: The Fight, Mockingbird, Float, Synthix):
+
+- **Gutter.** The poster's type keeps the gutter of the body under it: the
+  head and the note carry `--poster-gutter` as padding (05 24px, 08, 12 and
+  14 16px, a phone 12px), so the first letter of the poster and of the body
+  stand on one line. The rows never start on the column line itself.
+- **Tight leading.** Rows stand on each other at .88; the only air between
+  them is the face's measured overhang.
+- **Asymmetry.** Only 05 is set edge to edge (The Fight). 08 stacks on the
+  right two-thirds and leaves the left void (Mockingbird); 12 staggers its
+  two rows, the first stepping in two columns (Float); the footer sets its
+  second row edge to edge and its first as a small tier on seven columns
+  (Synthix). One deliberate void per poster.
+- **Three tiers at most.** Each row at its own fit (05, 14), or a GROUP at
+  one size — the smaller of the rows' fits (08, 12) — so a size difference
+  is designed, not a by-product of text length.
+- **The note** (`PosterNote`): the small register is the poster face too,
+  one size (`--tl-type-poster-note`, 24–36px: large text, so bronze clears
+  it at 3:1 and a link is a 24px target), a tight block glued to the big
+  type. It is content of its own, read by assistive technology — never a
+  repetition of the body: 05 the record each step leaves (KONTROL PLANI.
+  KURULUM ONAYI. İLK PARÇA KAYDI. TESLİM DOSYASI., the names the live pages
+  give them; on desktop a third tier set at its fit), 08 the four families the
+  thirteen sheets are filed under (links to their category pages, derived
+  from the menu), 12 three of the register's other questions and "Tüm
+  sorular" (links to `/sss`). The footer has none.
+- **Stacks.** A first clause stands a word a row only with two or three
+  words (`canStack`), and in 05 — where each word takes its own fit — only
+  with words of near one length; the English and German clauses of four and
+  five words stay one row. On a phone held upright (≥560px tall) 05's and
+  12's first clauses stack, 08's at every width; the footer's never (its
+  rows travel).
+- **One screen at any height.** Each staged poster caps its rows by the
+  screen's room (`--poster-room`: a screen less the header's clearance and
+  the foot; `--poster-fit-cap`: the room less the note, over the rows at
+  ~1.1em each), so a phone or tablet on its side, a short laptop window or a
+  zoomed page gets the same composition, its rows falling short of their
+  width instead of running off the screen. At the sizes the posters were
+  drawn for the cap does not bind. Below 520px of height the header
+  clearance tightens to `--tl-s4`. A row held UP at the floor (a long German
+  clause on a 360px phone) breaks at a space rather than run past its box;
+  the stage is one screen high and grows only if a poster could not fit
+  (`min-height: max-content`), so type never lands on the ramp's legs.
+
+In Russian and Chinese (no glyphs in the face) a clause is a wrapping maxi
+line in the fallback stack and the note line is the note block.
 
 A face is selected through its token. A raw `font-family: "IBM Plex Mono",
 monospace` in a public stylesheet is font-rule drift and is treated as a

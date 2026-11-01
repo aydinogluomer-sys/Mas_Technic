@@ -200,6 +200,8 @@ parçası master sütunları dolduran bir satır, yanında bandın kendi indeks 
   Poster ekranı tam olarak zemin bronzdan geçerken, mürekkebin taraf
   değiştirdiği anda doldurur. Kaydırmada script yok; posterin içinde hiçbir
   şey hareket etmez (eski satır kayması kaldırıldı — poster durur).
+  **2026-11-01'de değişti:** 05, 08 ve 12 artık yaklaş → otur → bekle →
+  bırak ile okunur (aşağıdaki bölüm); footer bu maddeyle kalır.
 - **Ölçüm yok:** satırların boyu önceden hesaplanmış `--fit`'tir
   (`scripts/fonts/poster-fit.mjs` → `poster-fit.ts`); kelime yığını
   tasarımının çalışma anı ölçümü mobil TBT'ye +0,4–1,4 s yazıyordu, burada 0.
@@ -215,6 +217,72 @@ parçası master sütunları dolduran bir satır, yanında bandın kendi indeks 
 - **Test:** `landing-acts` — her satırın mürekkebi kutusunun sağ kenarına
   ulaşır, geçmez (tavana takılan satır hariç); poster bacaklar arasında en az
   bir ekran; dinlenmede plato sınırları `--lead-pad`'den okunur.
+
+### Bant lead'leri, ikinci tur — yaklaş → otur → bekle → bırak (2026-11-01)
+
+Sahibin isteği: "Animasyon olacağı için hareket mimarisini kur; her
+hareketinde yazıların yerleşim konumu doğru olsun. En son en kusursuz konuma
+tamamen yerleşene kadar hafif bir duraksama, tam oturunca aşağı scroll
+başlasın." Sahibin incelemesi "poster durur" kararını sitenin "dev başlık
+kaydırarak okunur" ilkesine aykırı buldu. 05, 08 ve 12'nin posterleri bir
+SAHNE üzerinde durur (`.tl-poster-stage`, `band-lead.css` RUNNING):
+
+| Evre | Lead'in kaydırma ilerlemesi | Ne olur |
+|---|---|---|
+| Giriş | `entry` | Sahne sayfayla yükselir; ilk satır yoluna çıkar (`entry 60%`'tan). |
+| Yaklaşma | `contain 0–70%` | Sahne tutulur. Satırlar yalnız kendi satırlarında yatay kayar: birincisi sağdan, ikincisi soldan (`±70cqi`), not en son (`contain 45–70%`). Kayan yazı başlığın gutter'ında kırpılır (`clip-path`). Zemin aynı aralıkta rampadan geçer; bronz, mürekkebin taraf değiştirdiği yer, yarısında (`contain 35%`). |
+| Bekleme | `contain 70–100%` | Hiçbir şey hareket etmez: poster kendi perdesinin zemininde oturmuş durur, okur kaydırmaya devam eder. "Hafif duraksama" budur. |
+| Bırakma | `exit` | Sahne kompozisyonu bozulmadan sayfayla gider; gövde aynı zeminde gelir. |
+
+- **Emsal ve kurallar:** tutma CSS `position: sticky`'dir — hero ve
+  manifesto da öyle tutulur (`landing-aa.css`; docs/lean/14 "pin yok").
+  ScrollTrigger pin yok, kaydırmada script yok, kilitleme ya da snap yok.
+  Lead'in boyu `100svh + --lead-approach + --lead-hold` (70 + 30svh;
+  telefonda 49 + 21): oturma her genişlikte koşunun %70'inde.
+- **Her an doğru konum:** satırların dikey yeri sahne grid'inde sabit;
+  yalnız `transform` ve `opacity` değişir, iki satır birbirine binemez.
+  Sahnenin ilk satırı header payıdır; tutulduğu sürece yazı header'ın altına
+  girmez. Oturma eğrisi `--tl-ease-seat` (`cubic-bezier(.3, .55, .2, 1)`):
+  yolun çoğu erken, uzun ve yumuşak bir iniş.
+- **Odak:** nottaki bir link odak alırsa not o an oturmuş haline geçer
+  (`:focus-within` animasyonu kaldırır); klavyeyle gelen okur görünmez bir
+  linkte kalmaz. Not satırlar gibi soluk (.22) başlar, hiç görünmez olmaz:
+  linkleri yol boyunca canlıdır, görünmez bir hedef olmaz. Kayan not da
+  kendi gutter'ında kırpılır; odak alan linkin notu kırpılmaz, halkası
+  gutter'a taşabilir.
+- **Her yükseklikte tek ekran:** sahne bir ekran boyundadır; kısa ve yatay
+  ekranlarda satırlar ekranın odasıyla sınırlanır (`docs/lean/06`), böylece
+  sahne tutulurken poster hep bütün görünür. Rusça/Çince sarmalı satırlar da
+  aynı odaya uyar.
+- **Dinlenmede** (azaltılmış hareket, scroll timeline'ı olmayan motorlar —
+  Firefox): sahne tutulmaz, hiçbir şey hareket etmez; poster 38svh'lik iki
+  bacak arasındaki bronz platoda durur (ilk turdaki sözleşme).
+- **Ray aleti** (zengin profil): `data-mixed` tetikleyicisi artık bronz
+  anında: koşan sahneli lead'de `top+=(--lead-approach / 2) top`
+  (`--lead-approach` `@property` ile kayıtlı, piksel olarak okunur, her
+  refresh'te yeniden hesaplanır); dinlenmede ve footer'da eskisi gibi lead'in
+  ortası ekranın ortasında.
+- **Zirve değil:** bekleme kısadır (30svh; hero 100svh, manifesto 80svh
+  tutulur). Lead'ler perde açılışıdır; 02 / 09 / 13 zirve olarak kalır.
+- **Footer:** sahne ve bekleme yok; Temas → Taşıma → Geçme → Oturma
+  yolculuğu (`lead-travel.ts`) sürer. Kompozisyon (Synthix: ikinci satır
+  kenardan kenara, birincisi yedi sütunda küçük kademe) ve gutter değişti;
+  yolculuk buna üç yerde uyarlandı:
+  - temasta sütuna zaten sığan satır sol kenarını korur (yalnız sütundan
+    geniş satır sağ kenarından tutulur); kademe satırı sağa savrulup geri
+    gelmiyordu;
+  - butonların yanında oturan bloğun boyunu butonların aralığı belirler,
+    tavan (`--tl-type-lead-seat`) yalnız istif hücresinde bağlar; kısa
+    kademe bloğu alçalttığı için 1180–1330 px'te tavan bloğu butonlardan
+    2,7 px kısa bırakıyordu;
+  - inişin yumuşatması sayfanın sonuna kalan yoldan geniş olamaz
+    (`endP`): blok sayfa bitmeden koltuğa tam oturur.
+  `measureLead` boyutu satırın kendisinden okur.
+- **Test:** `landing-acts` — yaklaşmada sahne tepede tutulur, satırlar
+  hareket halinde ve gutter'da kırpılır, birbirine binmez; oturma ve
+  beklemede üç örnekte hiçbir parça hareket etmez, 0,5 px'ten fazla kaymaz;
+  bırakmada sahne sayfayla gider. Rampa testi bronzu yaklaşmanın ortasında,
+  bitişi oturmada ve beklemede arar; ray aleti testi bronzun iki yanında.
 
 ### Footer kapanışı — Temas → Taşıma → Geçme → Oturma (2026-10-29)
 
