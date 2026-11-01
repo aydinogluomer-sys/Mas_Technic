@@ -30,21 +30,23 @@ const TOLERANCE_PX = 1;
 const PROBE_TARGETS = [
   { band: "Hero", root: ".tl-hero", blocks: [".tl-hero-copy", ".tl-part-stage", ".tl-part-passport", ".tl-hero-titleblock > p"] },
   { band: "Proof", root: ".tl-proof", blocks: [".tl-proof-grid", ".tl-proof-grid > article"] },
-  /* The leads' posters: the head and the index are subgrids of the content
-     columns, every line and item a grid item on them (`band-lead.css`). */
-  { band: "Process", root: ".tl-process", blocks: [".tl-process > .tl-lead .tl-lead-title", ".tl-process > .tl-lead .tl-poster-line", ".tl-process > .tl-lead .tl-poster-item", ".tl-process-body", ".tl-process-body > figure", ".tl-process-body > ol", ".tl-process-body > ol > li"] },
+  /* The leads' posters: the stage is a subgrid of the content columns, the
+     head and the note grid items on it; their type keeps a gutter inside
+     those edges (the gutter test below), so the rows are not probed here
+     (`band-lead.css`). */
+  { band: "Process", root: ".tl-process", blocks: [".tl-process > .tl-lead .tl-poster-stage", ".tl-process > .tl-lead .tl-lead-title", ".tl-process > .tl-lead .tl-poster-note", ".tl-process-body", ".tl-process-body > figure", ".tl-process-body > ol", ".tl-process-body > ol > li"] },
   { band: "Nexus", root: ".tl-nexus", blocks: [".tl-nexus-body", ".tl-nexus-body > header > h2", ".tl-nexus-kpis", ".tl-nexus-app", ".tl-nexus-main"] },
   { band: "Projects", root: ".tl-projects", blocks: [".tl-projects-body", ".tl-project-grid", ".tl-project-grid > article"] },
   /* 08: the card track below the rich profile; the index and its plate in
      it (A-A redesign). Absent nodes are skipped, so each width measures the
      surface it actually renders. */
-  { band: "Sectors", root: ".tl-sectors", blocks: [".tl-sectors > .tl-lead .tl-lead-title", ".tl-sectors > .tl-lead .tl-poster-line", ".tl-sectors > .tl-lead .tl-poster-item", ".tl-sectors > .tl-lead .tl-lead-plate", ".tl-sectors-body", ".tl-sector-card", ".tl-sx-index", ".tl-sx-plate", ".tl-sx-photo"] },
+  { band: "Sectors", root: ".tl-sectors", blocks: [".tl-sectors > .tl-lead .tl-poster-stage", ".tl-sectors > .tl-lead .tl-lead-title", ".tl-sectors > .tl-lead .tl-poster-note", ".tl-sectors-body", ".tl-sector-card", ".tl-sx-index", ".tl-sx-plate", ".tl-sx-photo"] },
   { band: "Manifesto", root: ".tl-manifesto", blocks: [".tl-manifesto-body", ".tl-manifesto-copy"] },
   { band: "Quality", root: ".tl-quality", blocks: [".tl-quality-body", ".tl-quality-strip", ".tl-quality-strip > .tl-cert"] },
   { band: "References", root: ".tl-references", blocks: [".tl-reference-grid", ".tl-reference-grid > li"] },
-  { band: "FAQ", root: ".tl-faq-band", blocks: [".tl-faq-band > .tl-lead .tl-lead-title", ".tl-faq-band > .tl-lead .tl-poster-line", ".tl-faq-band > .tl-lead .tl-poster-item", ".tl-faq-body", ".tl-faq", ".tl-resource"] },
+  { band: "FAQ", root: ".tl-faq-band", blocks: [".tl-faq-band > .tl-lead .tl-poster-stage", ".tl-faq-band > .tl-lead .tl-lead-title", ".tl-faq-band > .tl-lead .tl-poster-note", ".tl-faq-body", ".tl-faq", ".tl-resource"] },
   { band: "RFQ", root: ".tl-rfq", blocks: [".tl-rfq-body", ".tl-rfq-head", ".tl-cad-drop", ".tl-rfq-body > ol"] },
-  { band: "Footer", root: ".tl-footer", blocks: [".tl-footer-body", ".tl-footer-brand", ".tl-footer-body > nav", ".tl-footer-body > nav > div", ".tl-title-block"] },
+  { band: "Footer", root: ".tl-footer", blocks: [".tl-footer > .tl-lead .tl-lead-title", ".tl-footer-body", ".tl-footer-brand", ".tl-footer-body > nav", ".tl-footer-body > nav > div", ".tl-title-block"] },
 ] as const;
 
 type AxisRow = {
@@ -83,6 +85,16 @@ test.describe("master grid axis contract", () => {
         return axes;
       }
 
+      /** A pure translation on the block itself (a scroll-driven entrance —
+       *  the posters' notes and rows glide in along their row): the grid is
+       *  where the block is laid out, so its box is read without it. */
+      const shiftX = (node: Element) => {
+        const transform = getComputedStyle(node).transform;
+        if (transform === "none") return 0;
+        const matrix = new DOMMatrixReadOnly(transform);
+        return matrix.a === 1 && matrix.b === 0 && matrix.c === 0 && matrix.d === 1 ? matrix.e : 0;
+      };
+
       const nearest = (axes: { index: number; x: number }[], value: number) =>
         axes.reduce((best, axis) =>
           Math.abs(axis.x - value) < Math.abs(best.x - value) ? axis : best, axes[0]);
@@ -97,8 +109,10 @@ test.describe("master grid axis contract", () => {
           const nodes = [...band.querySelectorAll(selector)];
           nodes.forEach((node, index) => {
             if (getComputedStyle(node).display === "none") return;
-            const rect = node.getBoundingClientRect();
-            if (rect.width === 0 && rect.height === 0) return;
+            const box = node.getBoundingClientRect();
+            if (box.width === 0 && box.height === 0) return;
+            const dx = shiftX(node);
+            const rect = { left: box.left - dx, right: box.right - dx };
             /* ROUND 2 — the sector band is a horizontal track of 13 cards.
                A card that is not wholly inside its scroll port is cropped by
                the port (whose own edges are measured as the band body), so
@@ -137,6 +151,44 @@ test.describe("master grid axis contract", () => {
       offGrid.map((row) => `${row.band} · ${row.block}: left Δ${row.leftDelta}px (C${row.leftAxis}), right Δ${row.rightDelta}px (C${row.rightAxis})`),
       "every measured block edge must coincide with a master grid boundary",
     ).toEqual([]);
+  });
+
+  /* THE POSTERS' GUTTER (2026-11-01). The posters' type used to start on
+     the column line itself (1px; 0 on a phone) while every body under them
+     started 16–24px in. Now the head and the note carry the gutter as their
+     padding: every row's and every note line's first letter stands at least
+     a phone's gutter (12px) inside the column line its box starts on. */
+  test("the posters' type keeps its gutter: every row and note starts inside its column line", async ({ page }) => {
+    await gotoAndSettle(page, "/");
+    await landingReady(page);
+    for (const lead of await page.locator(".tl-lead").all()) await lead.scrollIntoViewIfNeeded();
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+
+    const insets = await page.locator(".tl-lead").evaluateAll((leads) => leads.flatMap((lead) => {
+      const textLeft = (el: Element) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const rects = [...range.getClientRects()].filter((rect) => rect.width > 1);
+        return rects.length ? Math.min(...rects.map((rect) => rect.left)) : Number.NaN;
+      };
+      /* Where the row is seated: a row on its way in (RUNNING) is translated
+         along its row; its seat is its layout position. */
+      const shiftX = (el: Element) => {
+        const transform = getComputedStyle(el).transform;
+        if (transform === "none") return 0;
+        const matrix = new DOMMatrixReadOnly(transform);
+        return matrix.a === 1 && matrix.b === 0 && matrix.c === 0 && matrix.d === 1 ? matrix.e : 0;
+      };
+      const rows = [...lead.querySelectorAll<HTMLElement>(".tl-poster-head .tl-poster-line, .tl-poster-note li, .tl-poster-note .tl-poster-fitline")];
+      return rows.map((row) => {
+        const holder = row.closest(".tl-poster-head, .tl-poster-note")!;
+        const box = holder.getBoundingClientRect();
+        const own = row.classList.contains("tl-poster-line") ? shiftX(row) : 0;
+        return { lead: (lead as HTMLElement).dataset.poster, text: (row.textContent ?? "").trim().slice(0, 24), inset: textLeft(row) - own - box.left };
+      });
+    }));
+    expect(insets.length).toBeGreaterThan(8);
+    expect(insets.filter((row) => !(row.inset >= 11.5)).map((row) => `${row.lead} "${row.text}": ${row.inset.toFixed(1)}px from its column line`), "every poster row starts at least 12px inside its column line").toEqual([]);
   });
 
   test("the mobile rail does not consume an excessive share of the viewport", async ({ page }) => {

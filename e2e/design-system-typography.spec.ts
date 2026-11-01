@@ -83,13 +83,13 @@ const ROUTES = [
  * the note above. A row here is a design decision on the record.
  */
 const EXEMPT: { component: string; why: string }[] = [
-  /* The band leads' posters (`band-lead.css`, 2026-10-30): a word's size is
-     its line's precomputed fit — a function of the line's text — so every
-     line computes its own size by design; the text span inherits it, and on
-     a phone carries the word's own. The line and the head themselves still
-     resolve one typography each. */
-  { component: "span.tl-poster-word", why: "font-size = the line's fit × 1cqi, one per text (poster-fit.ts)" },
-  { component: "span.tl-poster-text", why: "inherits the word's fit; on a phone, the word's own" },
+  /* The band leads' posters (`band-lead.css`, 2026-10-30; rows 2026-11-01):
+     a row's size is its precomputed fit — a function of its text — so every
+     row computes its own size by design; its words inherit it, and in a
+     phone's stack of 05 carry the word's own. The head, the stage and the
+     note still resolve one typography each. */
+  { component: "span.tl-lead-line.tl-poster-line", why: "font-size = the row's fit × its width / 100, one per text (poster-fit.ts)" },
+  { component: "span.tl-poster-word", why: "inherits the row's fit; in 05's phone stack, the word's own" },
 ];
 
 type Row = { route: string; key: string; style: string; ground: string; sample: string };

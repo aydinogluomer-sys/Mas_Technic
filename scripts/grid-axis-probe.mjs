@@ -90,9 +90,9 @@ const PROBE_TARGETS = [
     ["cells", ".tl-proof-grid > article", "all"],
   ] },
   { band: "Process", root: ".tl-process", blocks: [
+    ["poster stage", ".tl-process > .tl-lead .tl-poster-stage"],
     ["lead title", ".tl-process > .tl-lead .tl-lead-title"],
-    ["poster lines", ".tl-process > .tl-lead .tl-poster-line", "all"],
-    ["poster items", ".tl-process > .tl-lead .tl-poster-item", "all"],
+    ["poster note", ".tl-process > .tl-lead .tl-poster-note"],
     ["body", ".tl-process-body"],
     ["figure", ".tl-process-body > figure"],
     ["steps", ".tl-process-body > ol"],
@@ -111,10 +111,9 @@ const PROBE_TARGETS = [
     ["secondary cards", ".tl-project-grid > article:not(.tl-project-featured)", "all"],
   ] },
   { band: "Sectors", root: ".tl-sectors", blocks: [
+    ["poster stage", ".tl-sectors > .tl-lead .tl-poster-stage"],
     ["lead title", ".tl-sectors > .tl-lead .tl-lead-title"],
-    ["poster lines", ".tl-sectors > .tl-lead .tl-poster-line", "all"],
-    ["poster items", ".tl-sectors > .tl-lead .tl-poster-item", "all"],
-    ["poster plate", ".tl-sectors > .tl-lead .tl-lead-plate"],
+    ["poster note", ".tl-sectors > .tl-lead .tl-poster-note"],
     ["body", ".tl-sectors-body"],
     ["cards", ".tl-sector-card", "all"],
     ["index", ".tl-sx-index"],
@@ -136,9 +135,9 @@ const PROBE_TARGETS = [
   ] },
   { band: "FAQ", root: ".tl-faq-band", blocks: [
     ["body", ".tl-faq-body"],
+    ["poster stage", ".tl-faq-band > .tl-lead .tl-poster-stage"],
     ["lead title", ".tl-faq-band > .tl-lead .tl-lead-title"],
-    ["poster lines", ".tl-faq-band > .tl-lead .tl-poster-line", "all"],
-    ["poster items", ".tl-faq-band > .tl-lead .tl-poster-item", "all"],
+    ["poster note", ".tl-faq-band > .tl-lead .tl-poster-note"],
     ["questions", ".tl-faq"],
     ["resources", ".tl-resource"],
   ] },
@@ -278,8 +277,15 @@ function measureInPage({ targets, tolerance }) {
       }
       nodes.forEach((node, i) => {
         if (getComputedStyle(node).display === "none") return;
-        const rect = node.getBoundingClientRect();
-        if (rect.width === 0 && rect.height === 0) return;
+        const box = node.getBoundingClientRect();
+        if (box.width === 0 && box.height === 0) return;
+        /* A pure translation on the block itself (the posters' notes glide in
+           along their row while the lead runs) is not where it is laid out:
+           read the box without it. */
+        const transform = getComputedStyle(node).transform;
+        const m = transform === "none" ? null : new DOMMatrixReadOnly(transform);
+        const dx = m && m.a === 1 && m.b === 0 && m.c === 0 && m.d === 1 ? m.e : 0;
+        const rect = { left: box.left - dx, right: box.right - dx };
         const left = nearest(master.axes, rect.left);
         const right = nearest(master.axes, rect.right);
         const worst = Math.max(Math.abs(left.delta), Math.abs(right.delta));

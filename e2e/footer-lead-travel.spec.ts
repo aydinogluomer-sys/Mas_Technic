@@ -173,6 +173,16 @@ for (const route of ROUTES) {
     for (const frame of travelling.slice(touch + 6)) {
       expect(frame.lines[0].right, "pressed into the column").toBeLessThanOrEqual(frame.colRight + 1);
     }
+    /* From the touch on the block stays on the column: the first line keeps
+       its left edge until it seats (the poster's first row is a tier narrower
+       than the column — held by its right edge it swung across and back,
+       2026-11-01), and no line passes the column's right edge. */
+    const restLeft = Math.max(frames[0].colLeft, last.seat.left);
+    for (const frame of travelling.slice(touch)) {
+      expect(frame.lines[0].left, "the first line keeps its left edge").toBeGreaterThanOrEqual(frame.colLeft - 2);
+      expect(frame.lines[0].left, "the first line keeps its left edge").toBeLessThanOrEqual(restLeft + 2);
+      for (const line of frame.lines) expect(line.right, "no line passes the column").toBeLessThanOrEqual(frame.colRight + 1);
+    }
 
     // TAŞIMA — after the touch it is dragged down while the page scrolls on.
     const lowest = Math.max(...travelling.slice(touch).map((frame) => frame.lines[0].top));
@@ -218,12 +228,14 @@ for (const route of ROUTES) {
     }, { timeout: 5_000 }).toBe(true);
     const seated = await read(page);
     expectSeated(seated);
-    /* The seat cap holds through the poster markup: the words carry the size
-       and `lead-travel.ts` reads it there, so a seated line is at most the seat
-       size plus its .88 box and overhang spacers (2026-10-30). */
+    /* The seat cap holds through the poster markup: the rows carry the size
+       and `lead-travel.ts` reads it there, so where the cells stack a seated
+       line is at most the seat size plus its .88 box and overhang spacers
+       (2026-10-30). Beside the actions the buttons' span sets the size
+       (2026-11-01), and `expectSeated` holds the block to it. */
     const seatSize = await lead.evaluate((element) => parseFloat(getComputedStyle(element).getPropertyValue("--lead-seat-size")));
     expect(seatSize, "the seat size is registered").toBeGreaterThan(0);
-    for (const line of seated.lines) expect(line.height, "a seated line is no taller than the seat size allows").toBeLessThanOrEqual(seatSize * 1.2 + 2);
+    if (!seated.beside) for (const line of seated.lines) expect(line.height, "a seated line is no taller than the seat size allows").toBeLessThanOrEqual(seatSize * 1.2 + 2);
     // The lead keeps only the ramp between the acts: no text stands in it.
     const ramp = await lead.evaluate((element) => ({ drawn: getComputedStyle(element).backgroundImage.includes("linear-gradient"), height: element.getBoundingClientRect().height, vh: window.innerHeight }));
     expect(ramp.drawn, "the ramp is drawn").toBe(true);
