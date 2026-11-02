@@ -248,6 +248,30 @@ Sahibin bbf878d incelemesi (2026-10-31): yazılar kolon çizgisinin üstünde (g
 - İngilizce ve Almanca ilk cümleler 4–5 kelime olduğu için yığılmaz, tek satır kalır; yığın yalnız 2–3 kelimelik cümlelerde.
 - Küçük yazı artık Round 8 (ilk turdaki "Varyant B uygulanmadı" notunun yerini alır: prototipte onaylandı; M'nin "IVI" okunması fontun karakteri, 24 px altına inmez).
 
+### Lead posterleri, üçüncü tur — Round 8 örnekleri + Datum + kayan bant numarası (2026-11-02/03)
+Sahibin sorunu: poster bitip gövde gelince eskiz çizgileri kayboluyor. Önerilen **Datum** prototipi onaylandı (claude.ai/artifact/1mpH8orG5HeMf4my6RcvKw). Sahip "Uygula" dedi, prototipteki kayan bant numaralarını da istedi ve üç Round 8 örneğiyle bir Gemini promptu verdi: "birebir uygulama, doğru uygulama ile yap". Plan: `docs/landing-redesign/16-poster-mimarisi-datum-plani.md` (sahibin izlenmeyen klasöründe).
+
+| Commit | Kapsam |
+| --- | --- |
+| 7993e6b | **05 STAIR** ("Master the urban jungle"): başlık tek boy satırlarda, merkezler örnekten ölçüldü, blok sağa sola salınıyor. Önde üst etiket "Kanıtla ilerleyen üretim", sonda künye olarak kayıt satırı. Yeni başlık dört adımı sayıyor (`Karardan|parçaya: analiz,|…`, dört dil). **08 CREDITS** ("The rumble jungle"): koyu zeminde ortalı blok. İkinci cümle ve her ailenin numarası ile pafta sayısı omuzlarda, taban çizgisinde; üzerine gelinen dışındakiler soluklaşıyor. **12 INDEX** (Gemini'nin İsviçre gridi): başlık sol üstte, altında 3/4/5 kolon: protokol, aşağıdaki dört soru (her biri sorusunu açar), kapılar. **Datum:** beklemenin içinde (`contain 78–96%`) çizilir. 05'te raydan, 08'de ortadan, 12'de oktan inen kılavuzla (anchor positioning) iki yana. Bırakınca gövdenin üst kenarı olarak kalır; 05'in adım ayraçları ve 12'nin kaynaklar ayracı ondan aşağı uzar. Dinlenmede gövdenin üst kenarı. **Kayan numara:** her bandın numarası header'ın altında tutulur; lead bantlarında yalnız koşarken, mürekkebi bronzda döner. Fit'ler yeniden üretildi. |
+| e7c5e08 | Testler: üç kompozisyonun küçük register'ı (08'in sayıları 13'e toplanıyor, 12'nin konuları kendi sorularını açıyor), datum (başta çizilmemiş, sonda kenardan kenara, yazının altında, bırakmada gövdenin 0–32 px üstünde), uzatma çizgileri, kayan numara; hold/fill/dinlenme/grid eksenleri yeni kaplarla. |
+| 50fd4ec | Grafit başlıktan sonraki kâğıt bandın beyaz numarası yerinde kalır (kâğıda kaymasın). |
+| 8fac522 | 35 golden temiz snapshot'tan; sonra dört genişlikte tüm görsel takım 146 geçti. |
+
+**Gemini promptundan alınmayanlar** (plan §1): `skewX` (yüz zaten −11° eğik, eğim ~21°'ye çıkardı), `font-weight: 400` (yüz 500), display'de `overflow:hidden`/`text-overflow:clip` (Ç/Ş/İ keser), harf aralığı, sabit `vw` boyları (ölçülmüş fit kullanılıyor), tek yöne merdiven (örnek zikzak). Gövdeler baştan yazılmadı: mimari posterlerde, gövde datumla bağlanıyor.
+
+**Doğrulama**
+- **Testler (dev, 1440/1440-kısa/375/768/844):** landing-acts + grid eksenleri 63 geçti. İlgili landing ve iç sayfa testleri geçti; tek kırmızı dev'e özgü (GRID OVERLAY rozeti bir footer linkini örtüyor).
+- **Kapılar:** build, iddia kapısı (301 kontrol) ve landing bütçesi PASS. Lint'te yeni hata yok (satır 79'daki önceden var).
+- **Golden'lar:** temiz worktree (50fd4ec) build'inden; sunulan giriş betiği snapshot'ınkiyle eşleşti. landing ×4 beklenen değişim. İç sayfa ve footer karelerinde içerik kıpırdamıyor: yapışkan numara rayına ayrı bir katman veriyor ve yazının kenar yumuşatması değişiyor (7f9609d'de aynı kareler geçiyor).
+- **Performans** (`reports/performance/landing-poster3-ab.md`, 3 iç içe çift, 9'ar koşu): mobil eşit, LCP eşit, CLS 0. **Masaüstü TBT her çiftte +0,4–0,5 s**: zengin profilde 05/08 satırları ve etiketleri, datumlar, kılavuz, uzatma çizgileri ve `:has()` altındaki numara mürekkebi. Henüz ayrıştırılmadı; sıradaki kaldıraçlar raporda.
+
+**Sahibe not:**
+- Yeni metinler: 05'in başlığı ve üst etiketi, 08'deki "{{n}} pafta", 12'nin protokolü, "Bu paftadaki yanıtlar" ve dört konu adı. RU/ZH çevirilerine bir bakın.
+- 12'nin referans görseli (Gemini'nin "3. görsel"i) bu konuşmaya gelmedi. Kompozisyon Gemini'nin tarifinden kuruldu; görseli gönderirseniz ona göre düzeltilir.
+- 3. görsel dik Round 8 ile dizilmiş. Elimizde yalnız eğik "Four" kesimi var, jenerik bloğu bu kesimle dizildi.
+- 08'de gövdenin dikey çizgisi yok (plaka yapışkan ve kendi çerçevesi var); datumu var.
+
 ## Önceki Program — Uzayan Bantlar (2026-10-19)
 **Branch:** `claude/uzayan-bantlar` (`claude/perde-yapisi` b3fbf8f'den) · plan ve prototip:
 `docs/landing-redesign/12-uzayan-bantlar-plani.md`, `12-uzayan-bantlar-prototip.html` (sahibin izlenmeyen

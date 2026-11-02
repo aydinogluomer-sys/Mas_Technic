@@ -331,6 +331,41 @@ posters** (atipo's Round 8 specimen: The Fight, Mockingbird, Float, Synthix):
   the stage is one screen high and grows only if a poster could not fit
   (`min-height: max-content`), so type never lands on the ramp's legs.
 
+**Third round (2026-11-02) — the owner's specimens, the datum** (plan
+`docs/landing-redesign/16-poster-mimarisi-datum-plani.md`). The owner gave
+three more of atipo's Round 8 specimens and a brief (Gemini's) mapping them
+to the bands; the architectures were taken, the brief's CSS was not (below).
+The Fight (05's first-round composition) is retired.
+
+| Band | Specimen | Composition |
+|---|---|---|
+| 05 | Master the urban jungle | STAIR (`.tl-poster-stair`): the heading in rows of one size, each centred where the specimen centres its row (.54 .58 .35 .60 .43 .50 of the width), so the block swings down the screen; a kicker glued before the first row, the byline after the last, on its cap line. |
+| 08 | The rumble jungle | CREDITS (`.tl-poster-credits`): a centred block of one-size rows on the act's dark ground, small role labels on the shoulders, on the baseline: the heading with its second clause on the right; the four families, each a door, its number left and its sheets right. Hover or focus dims the others to .3. On a phone the labels drop under their row. |
+| 12 | (the brief's Swiss grid) | INDEX: the two clauses at one size, flush left at the top; at the foot the 3 / 4 / 5 columns (13's split): A where the answers are, B the four topics answered below (each opens its question), C the doors. |
+
+- **One size, measured.** A one-size composition's `--S` is the smallest
+  fit of its rows over the width it gives them, capped by the room (rows at
+  ~1.06em with their accent spacers). A stair row's start is
+  `clamp(0, c·W − S·50/fit, W − S·100/fit)` — `S·100/fit` is its ink width —
+  so a row is placed by its centre and never leaves its columns. Nothing is
+  measured in the page; `poster-fit.mjs` reads every row a lead sets.
+- **What the brief got wrong for this face.** No `skewX`: Round 8 Four is
+  already a designed −11° oblique (the specimen's slant is the face). Weight
+  500, not 400 (the face's registered weight). No `overflow:hidden` or
+  `text-overflow:clip` on display type (it cuts the cedillas and dots). No
+  letter-spacing (the fits were measured at 0). No fixed `vw` clamps: sizes
+  come from the measured fits, so no language breaks or overflows. The
+  stair is a swing, not a one-way staircase: the specimen's centres go
+  left and right.
+- **The datum** (`docs/lean/07`): RUNNING, a hairline drawn under the
+  composition a foot row above the stage's foot, in the lead's ink at 34%;
+  at rest the body's top edge (`LeadExtLines`), at 30% of the body's ink.
+  Every composition keeps `--tl-s4` of air above it.
+- **The sheet number travels.** Every band's number holds under the header
+  (`top: header + s5`) while its band passes (`shell.css`). Over a lead it
+  travels only RUNNING, its ink turning at bronze with the lead's
+  (`timeline-scope: --lead`); at rest it stays at the band's top.
+
 In Russian and Chinese (no glyphs in the face) a clause is a wrapping maxi
 line in the fallback stack and the note line is the note block.
 

@@ -284,6 +284,39 @@ SAHNE üzerinde durur (`.tl-poster-stage`, `band-lead.css` RUNNING):
   bırakmada sahne sayfayla gider. Rampa testi bronzu yaklaşmanın ortasında,
   bitişi oturmada ve beklemede arar; ray aleti testi bronzun iki yanında.
 
+### Datum — posterden gövdeye geçiş (2026-11-02)
+
+Sahibin sorunu: eskiz görünümlü bantlarda büyük yazıdan sonra bölümün gövdesi
+gelince çizgiler kayboluyor, kopukluk oluyor. Önerilen ve prototipte onaylanan
+çözüm (claude.ai/artifact/1mpH8orG5HeMf4my6RcvKw, sahip: "Uygula"): posterin
+altına bir referans çizgisi (datum) çekilir, gövdenin çizgileri ondan türer.
+Plan: `docs/landing-redesign/16-poster-mimarisi-datum-plani.md`.
+
+| An | Lead'in ilerlemesi | Ne olur |
+|---|---|---|
+| Bekleme içinde | `contain 78–96%` | Kompozisyonun altına, sahnenin ayak satırının üstüne kıl çizgisi çizilir (lead mürekkebinin %34'ü). 05 raydan başlar ve rayla köşe yapar; 08 ortadan iki yana; 12'de "Tüm sorular" okundan bir kılavuz çizgisi iner (`contain 76–83%`), datum oradan iki yana açılır (CSS anchor positioning; desteklemeyen motorda raydan). Çizgi yazının içinden geçmez. |
+| Bırakma | `exit` | Sahne sayfayla gider; datum gövdenin üst kenarı olarak kalır (gövdenin bir ayak satırı üstünde). |
+| Gövde girişi | çizginin kendi `view()` girişi, `entry 0 + k·70px → 320px + k·70px` | 05'in üç adım ayracı (4, 7, 10. kolonlar) ve 12'nin kaynaklar ayracı (8. kolon) datumdan aşağı sırayla uzar (`LeadExtLines`, `scaleY`). Temsil ettikleri gerçek kenarlıklar bu sırada saydamdır. Yalnız ≥1181px: altında o çizgiler yataylaşır ya da kalkar, asılları durur. 08'in dikey çizgisi yok (plaka yapışkan ve kendi çerçevesi var); datumu var. |
+
+- **Yalnız transform**, script yok, pin yok. Dinlenmede (azaltılmış hareket,
+  Firefox) sahnede datum çizilmez; gövdenin üst kenarı ince bir çizgidir
+  (datumun dinlenme hâli), dikey çizgiler bugünkü gibi durur.
+- **Kayan bant numarası:** raydaki numara bandı geçerken header'ın altında
+  tutulur, bandın sonuyla gider (`shell.css`, CSS sticky). Lead'li bantlarda
+  yalnız koşarken: bant lead'in timeline'ını kaldırır (`timeline-scope:
+  --lead`), numaranın mürekkebi bronzda lead'inkiyle döner. Dinlenmede lead
+  bantlarının numarası bandın tepesinde kalır (rampanın her basamağından tek
+  renkle geçmesin diye).
+- **Kompozisyonların girişi:** tek boy satırlar (05, 08) sırayla gelir, tekler
+  sağdan çiftler soldan (`--i`, `--dir`; `contain i·6% → 42% + i·4%`), kendi
+  gutter'larında kırpılır; küçük register ve 12'nin indeks kolonları notun
+  aralığında (`contain 45–70%`, B ve C birer adım geç). Odak alan link anında
+  oturmuş hâline geçer.
+- **Test:** `landing-acts` — beklemenin başında datum çizilmemiş, sonunda
+  kenardan kenara çizilmiş, yazının altında ve sahnenin içinde; bırakmada
+  gövdenin 0–32 px üstünde kalıyor; 05'in ayraçları gövde girince uzamış,
+  asılları saydam; 05'in numarası bant boyunca header'ın altında.
+
 ### Footer kapanışı — Temas → Taşıma → Geçme → Oturma (2026-10-29)
 
 Sahibin isteği: "Toleransı siz yazın" kaybolmasın; üste çarpsın, aşağı
