@@ -118,7 +118,7 @@ test.describe("landing acts — structure", () => {
       await expect(page.locator(`${lead.band} > .tl-lead[data-ramp="${lead.ramp}"]`), `${lead.band} opens its act`).toHaveCount(1);
       if (!lead.title) continue;
       // The lead IS the band's heading: same h2, same aria-labelledby, on its stage.
-      const title = page.locator(`${lead.band} > .tl-lead > .tl-poster-stage > h2${lead.title}`);
+      const title = page.locator(`${lead.band} > .tl-lead > .tl-poster-stage h2${lead.title}`);
       await expect(title).toHaveCount(1);
       await expect(page.locator(lead.band)).toHaveAttribute("aria-labelledby", lead.title.slice(1));
     }
@@ -129,20 +129,28 @@ test.describe("landing acts — structure", () => {
     await expect(page.locator(".pl-close-statement")).toHaveCount(0);
   });
 
-  /* THE NOTE (`PosterNote`): the poster's small register says what the
-     band's body does not, so it is read, not hidden — 05 the record each
-     step leaves, 08 the families the sheets are filed under (doors to their
-     category pages), 12 the register's other questions (doors to `/sss`). */
-  test("each staged poster carries its own note: read by assistive technology, its links real", async ({ page }) => {
+  /* THE SMALL REGISTER (third round, plan 16): what the band's body does not
+     say, read and not hidden — 05 a kicker and the byline (the record each
+     step leaves), 08 the families the sheets are filed under (doors to their
+     category pages, each with its sheet count), 12 the index: where the
+     answers are, the four topics answered below (each opens its question),
+     the other doors (to `/sss`). */
+  test("each staged poster carries its own small register: read by assistive technology, its links real", async ({ page }) => {
     await gotoAndSettle(page, "/");
     await landingReady(page);
 
-    const notes = page.locator(".tl-lead .tl-poster-note");
-    await expect(notes).toHaveCount(STAGED.length);
-    expect(await notes.evaluateAll((list) => list.filter((note) => note.closest("[aria-hidden='true']")).length), "no note is hidden from assistive technology").toBe(0);
-    await expect(page.locator(".tl-process > .tl-lead p.tl-poster-note")).toHaveText(/Kontrol planı\. Kurulum onayı\. İlk parça kaydı\. Teslim dosyası\./);
+    const register = page.locator(".tl-lead :is(.tl-poster-kicker, .tl-poster-byline, .tl-credits-list, .tl-poster-index)");
+    await expect(register).toHaveCount(4);
+    expect(await register.evaluateAll((list) => list.filter((el) => el.closest("[aria-hidden='true']")).length), "no register is hidden from assistive technology").toBe(0);
 
-    const families = page.locator(".tl-sectors > .tl-lead ul.tl-poster-note");
+    // 05 — the heading in rows, the kicker before it, the record after it.
+    await expect(page.locator(".tl-process > .tl-lead .tl-poster-kicker")).toHaveText(/Kanıtla ilerleyen üretim/);
+    await expect(page.locator("#tl-process-title")).toHaveText(/Karardan parçaya: analiz, tasarım, üretim, kalite ve teslimat\./);
+    await expect(page.locator(".tl-process > .tl-lead .tl-poster-byline")).toHaveText(/Kontrol planı\. Kurulum onayı\. İlk parça kaydı\. Teslim dosyası\./);
+
+    // 08 — the heading's second clause on its shoulder, then the families.
+    await expect(page.locator("#tl-sectors-title")).toHaveText(/Çalıştığımız sektörler,\s*pafta pafta\./);
+    const families = page.locator(".tl-sectors > .tl-lead ul.tl-credits-list");
     await expect(families).toHaveAttribute("aria-label", /\S/);
     expect(await families.locator("a").evaluateAll((links) => links.map((link) => link.getAttribute("href")))).toEqual([
       "/endustriyel/kategori/yuksek-teknoloji",
@@ -150,7 +158,16 @@ test.describe("landing acts — structure", () => {
       "/endustriyel/kategori/endustriyel-sistemler",
       "/endustriyel/kategori/enerji-altyapi",
     ]);
+    // Each family's count is the sheets the band files under it: the band's thirteen in all.
+    const counts = (await families.locator(".tl-credits-label[data-side='end']").allTextContents()).map((text) => Number.parseInt(text, 10));
+    expect(counts.reduce((sum, count) => sum + count, 0), "the families' sheets add up to the band's sectors").toBe(13);
 
+    // 12 — the index: topics that open the band's own questions, doors to the register.
+    const topics = page.locator(".tl-faq-band > .tl-lead ol.tl-poster-index-col");
+    await expect(topics).toHaveAttribute("aria-label", /\S/);
+    const targets = await topics.locator("a").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+    expect(targets).toHaveLength(await page.locator(".tl-faq details").count());
+    for (const href of targets) await expect(page.locator(`.tl-faq details${href}`), `${href} is one of the band's questions`).toHaveCount(1);
     const more = page.locator(".tl-faq-band > .tl-lead ul.tl-poster-note");
     await expect(more).toHaveAttribute("aria-label", /\S/);
     await expect(more.locator("a")).toHaveCount(4);
@@ -160,6 +177,16 @@ test.describe("landing acts — structure", () => {
     for (const question of await more.locator("a").allTextContents()) {
       for (const summary of answered) expect(summary.includes(question.replace(/\s*→$/, "").trim()), `"${question}" is not one of the band's own questions`).toBe(false);
     }
+  });
+
+  test("a topic in 12's index opens the question it names", async ({ page }) => {
+    await gotoAndSettle(page, "/");
+    await landingReady(page);
+    const topic = page.locator(".tl-faq-band > .tl-lead ol.tl-poster-index-col a").nth(2);
+    const target = (await topic.getAttribute("href"))!;
+    await expect(page.locator(target)).not.toHaveAttribute("open", "");
+    await topic.evaluate((link) => (link as HTMLAnchorElement).click());
+    await expect(page.locator(target)).toHaveAttribute("open", "");
   });
 
   test("every band of an act paints that act's ground", async ({ page }) => {
@@ -212,11 +239,15 @@ test.describe("landing acts — the lead runs the ramp while it covers the scree
     const read = (band: string) => page.evaluate((sel) => {
       const lead = document.querySelector<HTMLElement>(`${sel} > .tl-lead`)!;
       const stage = lead.querySelector<HTMLElement>(".tl-poster-stage")!;
-      const head = lead.querySelector<HTMLElement>(".tl-poster-head")!;
+      // The composition: 12's clause head, 05's stair, 08's credits.
+      const head = lead.querySelector<HTMLElement>(".tl-poster-head, .tl-poster-stair, .tl-poster-credits")!;
       const style = getComputedStyle(head);
       const box = head.getBoundingClientRect();
       const moved = (el: Element) => { const t = getComputedStyle(el).transform; return t !== "none" && t !== "matrix(1, 0, 0, 1, 0, 0)"; };
-      const parts = [...head.querySelectorAll<HTMLElement>(".tl-poster-line"), lead.querySelector<HTMLElement>(".tl-poster-note")!];
+      const parts = [
+        ...head.querySelectorAll<HTMLElement>(".tl-poster-line"),
+        ...lead.querySelectorAll<HTMLElement>(".tl-poster-note, .tl-poster-kicker, .tl-poster-byline, .tl-credits-label:not(:empty), .tl-poster-index-col"),
+      ];
       return {
         stageTop: stage.getBoundingClientRect().top,
         position: getComputedStyle(stage).position,
@@ -304,7 +335,7 @@ test.describe("landing acts — the lead runs the ramp while it covers the scree
           loose: size > own + 0.5 || box.offsetHeight > size * 1.5,
         };
       };
-      const rows = [...lead.querySelectorAll<HTMLElement>(".tl-poster-head .tl-poster-line")].filter((line) => line.dataset.fit !== "none").flatMap((line) => {
+      const rows = [...lead.querySelectorAll<HTMLElement>(":is(.tl-poster-head, .tl-poster-stair, .tl-poster-credits) .tl-poster-line")].filter((line) => line.dataset.fit !== "none").flatMap((line) => {
         const standing = [...line.querySelectorAll<HTMLElement>(".tl-poster-word")].filter((word) => getComputedStyle(word).display === "block");
         /* A Range sees the glyphs' advances; the oblique's last glyph leans
            past its advance by up to ~.14em, a larger share of a word
@@ -342,6 +373,93 @@ test.describe("landing acts — the lead runs the ramp while it covers the scree
     }
   });
 
+  /* THE DATUM (plan 16, the approved prototype). Late in the hold a hairline
+     is drawn under the composition, a foot row above the stage's foot; it
+     never crosses the type, and when the stage leaves with the page it is
+     the body's top edge, the body's vertical rules growing down from it
+     (12's datum opens out of its arrow, down a leader). */
+  test("the datum is drawn late in the hold, under the type, and stays as the body's top edge", async ({ page }) => {
+    await gotoAndSettle(page, "/");
+    await landingReady(page);
+    test.skip(!(await scrollTimelines(page)), "no scroll-driven animations in this engine: the body's top edge is the datum at rest");
+
+    const read = (band: string) => page.evaluate((sel) => {
+      const lead = document.querySelector<HTMLElement>(`${sel} > .tl-lead`)!;
+      const stage = lead.querySelector<HTMLElement>(".tl-poster-stage")!;
+      const datums = [...lead.querySelectorAll<HTMLElement>(".tl-poster-datum")].filter((el) => getComputedStyle(el).display !== "none");
+      const scale = (el: Element) => { const t = getComputedStyle(el).transform; return t === "none" ? 1 : new DOMMatrixReadOnly(t).a; };
+      /* The type's boxes: a row's line box with its accent spacers (the
+         cedilla's drop included), the small register's blocks. A Range would
+         report the face's whole content area, which runs past its ink. */
+      const ink = [...lead.querySelectorAll<HTMLElement>(".tl-poster-line, .tl-poster-note, .tl-poster-kicker, .tl-poster-byline, .tl-credits-label, .tl-poster-index-col")]
+        .map((el) => el.getBoundingClientRect().bottom);
+      const body = lead.parentElement!.querySelector<HTMLElement>(":scope > .tl-lead ~ div")!;
+      const box = (el: Element) => el.getBoundingClientRect();
+      return {
+        scales: datums.map(scale),
+        datumTop: Math.min(...datums.map((el) => box(el).top)),
+        datumLeft: Math.min(...datums.map((el) => box(el).left)),
+        datumRight: Math.max(...datums.map((el) => box(el).right)),
+        stageLeft: box(stage).left,
+        stageRight: box(stage).right,
+        stageBottom: box(stage).bottom,
+        inkBottom: Math.max(...ink),
+        bodyTop: box(body).top,
+      };
+    }, band);
+
+    for (const lead of STAGED) {
+      await coverWithLead(page, lead.band, lead.seat + 0.02);
+      const before = await read(lead.band);
+      for (const scale of before.scales) expect(scale, `${lead.ramp}: not yet drawn as the hold begins`).toBeLessThan(0.05);
+
+      await coverWithLead(page, lead.band, 0.99);
+      const drawn = await read(lead.band);
+      for (const scale of drawn.scales) expect(scale, `${lead.ramp}: drawn by the hold's end`).toBeGreaterThan(0.98);
+      expect(Math.abs(drawn.datumLeft - drawn.stageLeft), `${lead.ramp}: from the rail`).toBeLessThanOrEqual(1);
+      expect(Math.abs(drawn.datumRight - drawn.stageRight), `${lead.ramp}: to the sheet's edge`).toBeLessThanOrEqual(1);
+      expect(drawn.datumTop, `${lead.ramp}: under the type, never through it`).toBeGreaterThan(drawn.inkBottom);
+      expect(drawn.datumTop, `${lead.ramp}: on the stage`).toBeLessThan(drawn.stageBottom);
+
+      await coverWithLead(page, lead.band, 1.3);
+      const released = await read(lead.band);
+      expect(released.bodyTop - released.datumTop, `${lead.ramp}: it stays, a foot row above the body`).toBeGreaterThan(0);
+      expect(released.bodyTop - released.datumTop, `${lead.ramp}: it stays, a foot row above the body`).toBeLessThanOrEqual(32);
+    }
+  });
+
+  test("the body's vertical rules grow down from the datum, and the sheet number travels with its band", async ({ page }) => {
+    const viewport = page.viewportSize()!;
+    await gotoAndSettle(page, "/");
+    await landingReady(page);
+    test.skip(!(await scrollTimelines(page)), "no scroll-driven animations in this engine");
+
+    // EXTENSION LINES — on the twelve columns only, where the rules stand upright.
+    if (viewport.width >= 1181) {
+      const lines = (band: string) => page.evaluate((sel) => [...document.querySelectorAll<HTMLElement>(`${sel} .tl-lead-ext > i`)].map((line) => {
+        const t = getComputedStyle(line).transform;
+        return { display: getComputedStyle(line).display, scale: t === "none" ? 1 : new DOMMatrixReadOnly(t).d };
+      }), band);
+      await coverWithLead(page, ".tl-process", 0.99);
+      // They start as the body comes on screen, under the datum's end.
+      for (const line of await lines(".tl-process")) expect(line.scale, "05: barely begun while the poster holds").toBeLessThan(0.2);
+      await coverWithLead(page, ".tl-process", 1.75);
+      const grown = await lines(".tl-process");
+      expect(grown.length, "05: the three step rules").toBe(3);
+      for (const line of grown) expect(line.scale, "05: grown once the body is in").toBeGreaterThan(0.98);
+      expect(await page.locator(".tl-process-body > ol > li").first().evaluate((li) => getComputedStyle(li).borderRightColor), "the rule it stands for is clear").toBe("rgba(0, 0, 0, 0)");
+    }
+
+    // THE SHEET NUMBER — held under the header while its band passes.
+    const header = await page.locator("[data-fullscreen-header]").evaluate((element) => element.getBoundingClientRect().height);
+    for (const p of [0.3, 0.9, 1.2]) {
+      await coverWithLead(page, ".tl-process", p);
+      const top = await page.locator(".tl-process > .tl-band-index > span").evaluate((span) => span.getBoundingClientRect().top);
+      expect(top, `05 at ${p}: its number stays under the header`).toBeGreaterThanOrEqual(header);
+      expect(top, `05 at ${p}: its number stays under the header`).toBeLessThanOrEqual(header + 32);
+    }
+  });
+
   test("a deep link lands at the lead's start, on the act behind it", async ({ page }) => {
     await gotoAndSettle(page, "/#sss");
     await landingReady(page);
@@ -374,14 +492,15 @@ test.describe("landing acts — at rest", () => {
       const box = lead.getBoundingClientRect();
       const style = getComputedStyle(lead);
       const lines = [...lead.querySelectorAll<HTMLElement>(".tl-lead-line")];
-      const note = lead.querySelector<HTMLElement>(".tl-poster-note")!;
+      const small = [...lead.querySelectorAll<HTMLElement>(".tl-poster-note, .tl-poster-kicker, .tl-poster-byline, .tl-credits-label:not(:empty), .tl-poster-index-col")];
       const ink = (el: Element) => { const range = document.createRange(); range.selectNodeContents(el); return range.getBoundingClientRect(); };
-      const parts = [lead.querySelector(".tl-lead-title")!, note].map((el) => el.getBoundingClientRect());
+      const parts = [lead.querySelector(".tl-lead-title")!, ...small].map((el) => el.getBoundingClientRect());
       return {
         ramp: (lead as HTMLElement).dataset.ramp,
         held: getComputedStyle(stage).position,
-        animated: [lead, ...lines, note].filter((el) => getComputedStyle(el).animationName !== "none").length,
-        moved: [...lines, note].filter((el) => getComputedStyle(el).transform !== "none").length,
+        animated: [lead, ...lines, ...small, ...lead.querySelectorAll(".tl-poster-datum, .tl-poster-leader")].filter((el) => getComputedStyle(el).animationName !== "none").length,
+        moved: [...lines, ...small].filter((el) => getComputedStyle(el).transform !== "none").length,
+        datum: [...lead.querySelectorAll(".tl-poster-datum, .tl-poster-leader")].filter((el) => getComputedStyle(el).display !== "none").length,
         drawn: style.backgroundImage.includes("linear-gradient"),
         /* The plateau is bronze between the two legs (`--lead-pad`, the lead's padding). */
         pad: parseFloat(style.paddingTop) / box.height,
@@ -394,6 +513,7 @@ test.describe("landing acts — at rest", () => {
       expect(state.held, `${state.ramp}: nothing is held`).toBe("static");
       expect(state.animated, `${state.ramp}: nothing animates`).toBe(0);
       expect(state.moved, `${state.ramp}: no row is displaced`).toBe(0);
+      expect(state.datum, `${state.ramp}: at rest the datum is the body's top edge, not drawn on the stage`).toBe(0);
       expect(state.drawn, `${state.ramp}: the ramp is drawn`).toBe(true);
       expect(state.overflow, `${state.ramp}: no row's ink passes its box`).toBe(0);
       expect(state.top, `${state.ramp}: the poster starts on the plateau`).toBeGreaterThanOrEqual(state.pad - 0.005);

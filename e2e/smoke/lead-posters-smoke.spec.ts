@@ -49,7 +49,8 @@ test("the staged posters stand at rest without scroll timelines and hold seated 
         const stage = element.querySelector<HTMLElement>(".tl-poster-stage")!;
         const box = element.getBoundingClientRect();
         const style = getComputedStyle(element);
-        const parts = [element.querySelector(".tl-poster-head")!, element.querySelector(".tl-poster-note")!].map((part) => part.getBoundingClientRect());
+        // The composition (12's head, 05's stair, 08's credits) and its small register.
+        const parts = [element.querySelector(".tl-poster-head, .tl-poster-stair, .tl-poster-credits")!, ...element.querySelectorAll(".tl-poster-note, .tl-poster-kicker, .tl-poster-byline, .tl-poster-index-col")].map((part) => part.getBoundingClientRect());
         return {
           held: getComputedStyle(stage).position,
           running: element.getAnimations({ subtree: true }).filter((animation) => animation instanceof CSSAnimation).length,
@@ -76,7 +77,7 @@ test("the staged posters stand at rest without scroll timelines and hold seated 
     }).toBeLessThanOrEqual(1);
     const hold = await lead.evaluate((element) => {
       const moved = (node: Element) => { const transform = getComputedStyle(node).transform; return transform !== "none" && transform !== "matrix(1, 0, 0, 1, 0, 0)"; };
-      const parts = [...element.querySelectorAll(".tl-poster-line"), element.querySelector(".tl-poster-note")!];
+      const parts = [...element.querySelectorAll(".tl-poster-line, .tl-poster-note, .tl-poster-kicker, .tl-poster-byline, .tl-credits-label:not(:empty), .tl-poster-index-col")];
       const rects = parts.map((part) => part.getBoundingClientRect());
       return {
         moved: parts.filter(moved).length,

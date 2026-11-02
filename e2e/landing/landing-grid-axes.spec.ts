@@ -31,20 +31,22 @@ const PROBE_TARGETS = [
   { band: "Hero", root: ".tl-hero", blocks: [".tl-hero-copy", ".tl-part-stage", ".tl-part-passport", ".tl-hero-titleblock > p"] },
   { band: "Proof", root: ".tl-proof", blocks: [".tl-proof-grid", ".tl-proof-grid > article"] },
   /* The leads' posters: the stage is a subgrid of the content columns, the
-     head and the note grid items on it; their type keeps a gutter inside
-     those edges (the gutter test below), so the rows are not probed here
+     compositions grid items on it — 05's stair, 08's credits, 12's head and
+     its index columns; their type keeps a gutter inside those edges (the
+     gutter test below), and 05's and 08's rows are placed inside them by
+     their text (a swing, a centre), so the rows are not probed here
      (`band-lead.css`). */
-  { band: "Process", root: ".tl-process", blocks: [".tl-process > .tl-lead .tl-poster-stage", ".tl-process > .tl-lead .tl-lead-title", ".tl-process > .tl-lead .tl-poster-note", ".tl-process-body", ".tl-process-body > figure", ".tl-process-body > ol", ".tl-process-body > ol > li"] },
+  { band: "Process", root: ".tl-process", blocks: [".tl-process > .tl-lead .tl-poster-stage", ".tl-process > .tl-lead .tl-poster-stair", ".tl-process-body", ".tl-process-body > figure", ".tl-process-body > ol", ".tl-process-body > ol > li"] },
   { band: "Nexus", root: ".tl-nexus", blocks: [".tl-nexus-body", ".tl-nexus-body > header > h2", ".tl-nexus-kpis", ".tl-nexus-app", ".tl-nexus-main"] },
   { band: "Projects", root: ".tl-projects", blocks: [".tl-projects-body", ".tl-project-grid", ".tl-project-grid > article"] },
   /* 08: the card track below the rich profile; the index and its plate in
      it (A-A redesign). Absent nodes are skipped, so each width measures the
      surface it actually renders. */
-  { band: "Sectors", root: ".tl-sectors", blocks: [".tl-sectors > .tl-lead .tl-poster-stage", ".tl-sectors > .tl-lead .tl-lead-title", ".tl-sectors > .tl-lead .tl-poster-note", ".tl-sectors-body", ".tl-sector-card", ".tl-sx-index", ".tl-sx-plate", ".tl-sx-photo"] },
+  { band: "Sectors", root: ".tl-sectors", blocks: [".tl-sectors > .tl-lead .tl-poster-stage", ".tl-sectors > .tl-lead .tl-poster-credits", ".tl-sectors-body", ".tl-sector-card", ".tl-sx-index", ".tl-sx-plate", ".tl-sx-photo"] },
   { band: "Manifesto", root: ".tl-manifesto", blocks: [".tl-manifesto-body", ".tl-manifesto-copy"] },
   { band: "Quality", root: ".tl-quality", blocks: [".tl-quality-body", ".tl-quality-strip", ".tl-quality-strip > .tl-cert"] },
   { band: "References", root: ".tl-references", blocks: [".tl-reference-grid", ".tl-reference-grid > li"] },
-  { band: "FAQ", root: ".tl-faq-band", blocks: [".tl-faq-band > .tl-lead .tl-poster-stage", ".tl-faq-band > .tl-lead .tl-lead-title", ".tl-faq-band > .tl-lead .tl-poster-note", ".tl-faq-body", ".tl-faq", ".tl-resource"] },
+  { band: "FAQ", root: ".tl-faq-band", blocks: [".tl-faq-band > .tl-lead .tl-poster-stage", ".tl-faq-band > .tl-lead .tl-lead-title", ".tl-faq-band > .tl-lead .tl-poster-index-col", ".tl-faq-band > .tl-lead .tl-poster-index > .tl-poster-note", ".tl-faq-body", ".tl-faq", ".tl-resource"] },
   { band: "RFQ", root: ".tl-rfq", blocks: [".tl-rfq-body", ".tl-rfq-head", ".tl-cad-drop", ".tl-rfq-body > ol"] },
   { band: "Footer", root: ".tl-footer", blocks: [".tl-footer > .tl-lead .tl-lead-title", ".tl-footer-body", ".tl-footer-brand", ".tl-footer-body > nav", ".tl-footer-body > nav > div", ".tl-title-block"] },
 ] as const;
@@ -157,7 +159,9 @@ test.describe("master grid axis contract", () => {
      the column line itself (1px; 0 on a phone) while every body under them
      started 16–24px in. Now the head and the note carry the gutter as their
      padding: every row's and every note line's first letter stands at least
-     a phone's gutter (12px) inside the column line its box starts on. */
+     a phone's gutter (12px) inside the column line its box starts on — the
+     third round's rows and small register (05's kicker, rows and byline,
+     08's rows and labels, 12's index) included. */
   test("the posters' type keeps its gutter: every row and note starts inside its column line", async ({ page }) => {
     await gotoAndSettle(page, "/");
     await landingReady(page);
@@ -179,9 +183,9 @@ test.describe("master grid axis contract", () => {
         const matrix = new DOMMatrixReadOnly(transform);
         return matrix.a === 1 && matrix.b === 0 && matrix.c === 0 && matrix.d === 1 ? matrix.e : 0;
       };
-      const rows = [...lead.querySelectorAll<HTMLElement>(".tl-poster-head .tl-poster-line, .tl-poster-note li, .tl-poster-note .tl-poster-fitline")];
+      const rows = [...lead.querySelectorAll<HTMLElement>(":is(.tl-poster-head, .tl-poster-stair, .tl-poster-credits) .tl-poster-line, .tl-poster-note li, .tl-poster-index-col li, p.tl-poster-index-col, .tl-poster-kicker, .tl-poster-byline, .tl-credits-label:not(:empty)")];
       return rows.map((row) => {
-        const holder = row.closest(".tl-poster-head, .tl-poster-note")!;
+        const holder = row.closest(".tl-poster-head, .tl-poster-note, .tl-poster-stair, .tl-poster-credits, .tl-poster-index-col")!;
         const box = holder.getBoundingClientRect();
         const own = row.classList.contains("tl-poster-line") ? shiftX(row) : 0;
         return { lead: (lead as HTMLElement).dataset.poster, text: (row.textContent ?? "").trim().slice(0, 24), inset: textLeft(row) - own - box.left };
