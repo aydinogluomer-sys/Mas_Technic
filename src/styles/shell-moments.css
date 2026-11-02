@@ -44,6 +44,11 @@
 .shell-root[data-shell-surface="graphite"] :is(.shell-hero, .contact-studio) + .tl-band[data-band-tone="paper"] > .tl-band-index span {
   color: var(--tl-white);
 }
+/* That numeral is white for the ramp's dark top only: it does not travel
+   with its band (`shell.css`), or it would cross onto the paper below. */
+.shell-root[data-shell-surface="graphite"] :is(.shell-hero, .contact-studio) + .tl-band[data-band-tone="paper"] > .tl-band-index > :is(span, small) {
+  position: static;
+}
 
 /* ── 2. Plate signatures ─────────────────────────────────────────────────
    The frame names its own view timeline; every layer runs on it over the
