@@ -692,7 +692,15 @@ const dictionary: Record<string, string> = {
   "Yüzey işleme hizmetiniz var mı?": "Bieten Sie Oberflächenbehandlung an?",
   "Tüm sorular": "Alle Fragen",
   "Sektör aileleri": "Branchenfamilien",
-  "Diğer sorular": "Weitere Fragen"
+  "Diğer sorular": "Weitere Fragen",
+  "Karardan|parçaya: analiz,|tasarım, üretim,|kalite ve|teslimat.": "Von der Entscheidung|zum Teil: Analyse,|Konstruktion,|Fertigung, Qualität|und Lieferung.",
+  "Kanıtla ilerleyen üretim": "Fertigung, die mit Nachweisen voranschreitet",
+  "{{n}} pafta": "{{n}} Blätter",
+  "Dört yanıt bu paftada. Diğer sorular SSS sayfasında.": "Vier Antworten auf diesem Blatt. Weitere Fragen auf der FAQ-Seite.",
+  "Bu paftadaki yanıtlar": "Antworten auf diesem Blatt",
+  "Dosya formatları": "Dateiformate",
+  "Ölçüm ve kalite": "Messung und Qualität",
+  "Teslim süresi": "Lieferzeit"
 };
 
 export default dictionary;

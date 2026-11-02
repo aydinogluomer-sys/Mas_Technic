@@ -94,6 +94,13 @@ export const heroPartFacts = [
  *  band's body reads out. */
 export const technicalProcessRecord = "Kontrol planı. Kurulum onayı. İlk parça kaydı. Teslim dosyası.";
 
+/** The process lead (`BandLead` STAIR, 05): the heading in rows, one key with
+ *  `|` where each language breaks its own lines — the four steps below, named
+ *  as the body names them. Its kicker is the old heading's second half; its
+ *  byline is `technicalProcessRecord`. */
+export const technicalProcessLead = "Karardan|parçaya: analiz,|tasarım, üretim,|kalite ve|teslimat.";
+export const technicalProcessKicker = "Kanıtla ilerleyen üretim";
+
 export const technicalProcess = [
   { no: "01", title: "ANALİZ", lines: ["DFM Analizi", "Tolerans Çalışması", "Üretilebilirlik"] },
   { no: "02", title: "TASARIM", lines: ["CAD Optimizasyon", "Proses Planlama", "Takım & Fikstür Tasarımı"] },
@@ -151,6 +158,19 @@ export const technicalFaqMore = [
   { label: "Yüzey işleme hizmetiniz var mı?", to: "/sss" },
   { label: "Tüm sorular", to: "/sss", more: true },
 ] as const;
+
+/** The FAQ lead's index (`BandLead` INDEX, 12), on the 3 / 4 / 5 columns:
+ *  where the answers are, the four answered below by topic (each opens its
+ *  question), and the doors (`technicalFaqMore`). Topics name the questions;
+ *  they state nothing. */
+export const technicalFaqIndex = {
+  protocol: "Dört yanıt bu paftada. Diğer sorular SSS sayfasında.",
+  label: "Bu paftadaki yanıtlar",
+  topics: ["Dosya formatları", "Tolerans", "Ölçüm ve kalite", "Teslim süresi"],
+} as const;
+
+/** The id of the FAQ band's n-th question (1-based): the index's topics open it. */
+export const technicalFaqId = (n: number) => `tl-faq-soru-${n}`;
 
 export const technicalFaqs = [
   [

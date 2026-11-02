@@ -12,7 +12,7 @@
 //   which `BandLead` reads.
 //
 //   For every lead on the landing (the footer's included), in Turkish, English and German:
-//     1. the clause texts and the note lines are read from the rendered page (the
+//     1. every row (the clauses, the stair's and the credits' rows) and the note lines are read from the rendered page (the
 //        dictionaries are the source, nothing is retyped here) and the clauses tokenised with
 //        the component's own `posterWords`;
 //     2. the poster face is drawn on a canvas at 1000px, the text uppercased for the language
@@ -59,7 +59,7 @@ for (const lang of LANGUAGES) {
   // The dictionary arrives after the first render: wait until the page is in the language.
   await page.waitForFunction((code) => document.documentElement.lang.split("-")[0] === code, lang, { timeout: 30_000 });
   if (lang !== "tr") await page.waitForFunction(() => {
-    const first = document.querySelector(".tl-lead-title .tl-poster-line[data-part='first']");
+    const first = document.querySelector(".tl-lead .tl-poster-line[data-part]");
     return first && !/Karardan/.test(first.textContent ?? "");
   }, undefined, { timeout: 30_000 });
   // Every band renders (content-visibility) before its lines are read.
@@ -68,7 +68,8 @@ for (const lang of LANGUAGES) {
     window.scrollTo(0, 0);
   });
   const read = (selector) => page.evaluate((sel) => [...document.querySelectorAll(sel)].map((line) => line.textContent.replace(/\s+/g, " ").trim()), selector);
-  const texts = await read(".tl-lead-title .tl-poster-line[data-part]");
+  // Every row a lead sets: the clauses (12, 14), the stair's rows (05) and the credits' (08).
+  const texts = await read(".tl-lead .tl-poster-line[data-part]");
   const notes = await read(".tl-lead .tl-poster-note .tl-poster-fitline");
   const wanted = [...new Set([...texts.flatMap((text) => [text, ...posterWords(text)]), ...notes])];
   const result = await page.evaluate(async ([family, weight, lineHeight, air, safety, items, code]) => {

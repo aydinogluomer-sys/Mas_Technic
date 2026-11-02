@@ -73,13 +73,18 @@ export const sectors: Sector[] = [
 
 /** The families the thirteen sheets are filed under, as the menu files them
  *  (`ia.ts`): every Endüstriyel category that lists one of the sectors above,
- *  so "Üretim Çözümleri" (production modes) drops out by itself. The sectors
- *  lead's note (`BandLead`, 08) — its four doors to the category pages, which
- *  the band's body does not link. */
+ *  so "Üretim Çözümleri" (production modes) drops out by itself. The rows of
+ *  the sectors lead's credits (`BandLead`, 08) — four doors to the category
+ *  pages, which the band's body does not link — each with its sheet count. */
 export const sectorFamilies = navigationItems
   .flatMap((item) => item.children ?? [])
   .filter((family) => family.links.some((link) => sectors.some((sector) => sector.href === link.path)))
-  .map((family) => ({ label: family.label, to: family.path }));
+  .map((family) => ({
+    label: family.label,
+    to: family.path,
+    /* The sheets filed under it on this band: the sectors' own count. */
+    count: family.links.filter((link) => sectors.some((sector) => sector.href === link.path)).length,
+  }));
 
 export const pad2 = (value: number) => String(value).padStart(2, "0");
 

@@ -10,39 +10,59 @@ export const POSTER_FIT: PosterFitTable = {
   "wordSpace": 0.12,
   "lines": {
     "tr": {
-      "Karardan parçaya,": {
-        "fit": 18.754,
-        "above": 0.0588,
-        "below": 0.0119
-      },
       "Karardan": {
         "fit": 35.203,
         "above": 0.0431,
         "below": 0
       },
-      "parçaya,": {
-        "fit": 41.45,
+      "parçaya: analiz,": {
+        "fit": 21.895,
+        "above": 0.1838,
+        "below": 0.0119
+      },
+      "parçaya:": {
+        "fit": 40.398,
         "above": 0.0588,
         "below": 0.0119
       },
-      "kanıtla ilerleyen üretim.": {
-        "fit": 14.4,
-        "above": 0.1994,
-        "below": 0
-      },
-      "kanıtla": {
-        "fit": 45.299,
-        "above": 0.0431,
-        "below": 0
-      },
-      "ilerleyen": {
-        "fit": 40.406,
+      "analiz,": {
+        "fit": 50.495,
         "above": 0.1838,
         "below": 0
       },
-      "üretim.": {
+      "tasarım, üretim,": {
+        "fit": 20.967,
+        "above": 0.1994,
+        "below": 0
+      },
+      "tasarım,": {
+        "fit": 39.872,
+        "above": 0.0588,
+        "below": 0
+      },
+      "üretim,": {
         "fit": 47.917,
         "above": 0.1994,
+        "below": 0
+      },
+      "kalite ve": {
+        "fit": 41.205,
+        "above": 0.1838,
+        "below": 0
+      },
+      "kalite": {
+        "fit": 59.841,
+        "above": 0.1838,
+        "below": 0
+      },
+      "ve": {
+        "fit": 147.244,
+        "above": 0.0431,
+        "below": 0
+      },
+      "teslimat.": {
+        "fit": 39.476,
+        "above": 0.1838,
         "below": 0
       },
       "Çalıştığımız sektörler,": {
@@ -60,18 +80,63 @@ export const POSTER_FIT: PosterFitTable = {
         "above": 0.1994,
         "below": 0
       },
-      "pafta pafta.": {
-        "fit": 30.257,
-        "above": 0.0431,
+      "Yüksek Teknoloji": {
+        "fit": 21.655,
+        "above": 0.1994,
         "below": 0
       },
-      "pafta": {
-        "fit": 63.967,
-        "above": 0.0431,
+      "Yüksek": {
+        "fit": 51.658,
+        "above": 0.1994,
         "below": 0
       },
-      "pafta.": {
-        "fit": 60.763,
+      "Teknoloji": {
+        "fit": 38.227,
+        "above": 0.1838,
+        "below": 0
+      },
+      "Seri Üretim": {
+        "fit": 30.836,
+        "above": 0.1994,
+        "below": 0
+      },
+      "Seri": {
+        "fit": 86.682,
+        "above": 0.1838,
+        "below": 0
+      },
+      "Üretim": {
+        "fit": 49.361,
+        "above": 0.1994,
+        "below": 0
+      },
+      "Endüstriyel Sistemler": {
+        "fit": 16.332,
+        "above": 0.1994,
+        "below": 0
+      },
+      "Endüstriyel": {
+        "fit": 31.277,
+        "above": 0.1994,
+        "below": 0
+      },
+      "Sistemler": {
+        "fit": 35.992,
+        "above": 0.1838,
+        "below": 0
+      },
+      "Enerji & Altyapı": {
+        "fit": 23.181,
+        "above": 0.1838,
+        "below": 0
+      },
+      "Enerji &": {
+        "fit": 45.716,
+        "above": 0.1838,
+        "below": 0
+      },
+      "Altyapı": {
+        "fit": 49.398,
         "above": 0.0431,
         "below": 0
       },
@@ -149,16 +214,11 @@ export const POSTER_FIT: PosterFitTable = {
         "fit": 44.232,
         "above": 0.1994,
         "below": 0.0119
-      },
-      "Kontrol planı. Kurulum onayı. İlk parça kaydı. Teslim dosyası.": {
-        "fit": 5.688,
-        "above": 0.1838,
-        "below": 0.0119
       }
     },
     "en": {
-      "From decision to part,": {
-        "fit": 15.873,
+      "From decision": {
+        "fit": 24.76,
         "above": 0.0588,
         "below": 0
       },
@@ -172,44 +232,59 @@ export const POSTER_FIT: PosterFitTable = {
         "above": 0.0588,
         "below": 0
       },
+      "to part: analysis,": {
+        "fit": 20.185,
+        "above": 0.0588,
+        "below": 0
+      },
       "to": {
         "fit": 138.099,
         "above": 0.0588,
         "below": 0
       },
-      "part,": {
-        "fit": 72.707,
+      "part:": {
+        "fit": 68.715,
         "above": 0.0431,
         "below": 0
       },
-      "production that advances on evidence.": {
-        "fit": 9.152,
+      "analysis,": {
+        "fit": 38.754,
         "above": 0.0588,
         "below": 0
       },
-      "production": {
-        "fit": 30.772,
+      "design, production,": {
+        "fit": 18.329,
         "above": 0.0588,
         "below": 0
       },
-      "that": {
-        "fit": 75.422,
+      "design,": {
+        "fit": 50.856,
+        "above": 0.0588,
+        "below": 0
+      },
+      "production,": {
+        "fit": 30.165,
+        "above": 0.0588,
+        "below": 0
+      },
+      "quality and": {
+        "fit": 29.547,
+        "above": 0.0588,
+        "below": 0
+      },
+      "quality": {
+        "fit": 47.423,
+        "above": 0.0588,
+        "below": 0
+      },
+      "and": {
+        "fit": 82.265,
         "above": 0.0431,
         "below": 0
       },
-      "advances": {
-        "fit": 36.669,
-        "above": 0.0588,
-        "below": 0
-      },
-      "on": {
-        "fit": 112.876,
-        "above": 0.0588,
-        "below": 0
-      },
-      "evidence.": {
-        "fit": 41.244,
-        "above": 0.0588,
+      "delivery.": {
+        "fit": 44.318,
+        "above": 0.0431,
         "below": 0
       },
       "Sectors we work in,": {
@@ -237,23 +312,63 @@ export const POSTER_FIT: PosterFitTable = {
         "above": 0.0431,
         "below": 0
       },
-      "sheet by sheet.": {
-        "fit": 25.727,
+      "High technology": {
+        "fit": 21.969,
         "above": 0.0588,
         "below": 0
       },
-      "sheet": {
-        "fit": 67.401,
+      "High": {
+        "fit": 79.656,
         "above": 0.0588,
         "below": 0
       },
-      "by": {
-        "fit": 129.368,
-        "above": 0.0431,
+      "technology": {
+        "fit": 30.957,
+        "above": 0.0588,
         "below": 0
       },
-      "sheet.": {
-        "fit": 67.026,
+      "Series production": {
+        "fit": 19.99,
+        "above": 0.0588,
+        "below": 0
+      },
+      "Series": {
+        "fit": 59.706,
+        "above": 0.0588,
+        "below": 0
+      },
+      "production": {
+        "fit": 30.772,
+        "above": 0.0588,
+        "below": 0
+      },
+      "Industrial systems": {
+        "fit": 17.959,
+        "above": 0.0588,
+        "below": 0
+      },
+      "Industrial": {
+        "fit": 34.049,
+        "above": 0.0588,
+        "below": 0
+      },
+      "systems": {
+        "fit": 40.259,
+        "above": 0.0588,
+        "below": 0
+      },
+      "Energy & infrastructure": {
+        "fit": 14.535,
+        "above": 0.0588,
+        "below": 0
+      },
+      "Energy &": {
+        "fit": 40.39,
+        "above": 0.0588,
+        "below": 0
+      },
+      "infrastructure": {
+        "fit": 23.244,
         "above": 0.0588,
         "below": 0
       },
@@ -331,16 +446,11 @@ export const POSTER_FIT: PosterFitTable = {
         "fit": 78.625,
         "above": 0.0588,
         "below": 0
-      },
-      "Control plan. Setup approval. First-part record. Delivery file.": {
-        "fit": 5.852,
-        "above": 0.0588,
-        "below": 0
       }
     },
     "de": {
-      "Von der Entscheidung zum Teil,": {
-        "fit": 11.447,
+      "Von der Entscheidung": {
+        "fit": 16.23,
         "above": 0.0588,
         "below": 0
       },
@@ -359,19 +469,34 @@ export const POSTER_FIT: PosterFitTable = {
         "above": 0.0588,
         "below": 0
       },
+      "zum Teil: Analyse,": {
+        "fit": 20.034,
+        "above": 0.0588,
+        "below": 0
+      },
       "zum": {
         "fit": 74.826,
         "above": 0.0431,
         "below": 0
       },
-      "Teil,": {
-        "fit": 92.515,
+      "Teil:": {
+        "fit": 87.434,
         "above": 0.0431,
         "below": 0
       },
-      "Fertigung, die mit Nachweisen voranschreitet.": {
-        "fit": 7.691,
+      "Analyse,": {
+        "fit": 43.008,
         "above": 0.0588,
+        "below": 0
+      },
+      "Konstruktion,": {
+        "fit": 24.822,
+        "above": 0.0588,
+        "below": 0
+      },
+      "Fertigung, Qualität": {
+        "fit": 18.78,
+        "above": 0.1994,
         "below": 0
       },
       "Fertigung,": {
@@ -379,23 +504,23 @@ export const POSTER_FIT: PosterFitTable = {
         "above": 0.0588,
         "below": 0
       },
-      "die": {
-        "fit": 121.231,
-        "above": 0.0431,
+      "Qualität": {
+        "fit": 42.462,
+        "above": 0.1994,
         "below": 0
       },
-      "mit": {
-        "fit": 85.98,
-        "above": 0.0431,
-        "below": 0
-      },
-      "Nachweisen": {
-        "fit": 28.687,
+      "und Lieferung.": {
+        "fit": 25.496,
         "above": 0.0588,
         "below": 0
       },
-      "voranschreitet.": {
-        "fit": 23.126,
+      "und": {
+        "fit": 83.229,
+        "above": 0.0431,
+        "below": 0
+      },
+      "Lieferung.": {
+        "fit": 37.898,
         "above": 0.0588,
         "below": 0
       },
@@ -414,6 +539,11 @@ export const POSTER_FIT: PosterFitTable = {
         "above": 0.1994,
         "below": 0
       },
+      "die": {
+        "fit": 121.231,
+        "above": 0.0431,
+        "below": 0
+      },
       "wir": {
         "fit": 83.86,
         "above": 0.0431,
@@ -424,19 +554,34 @@ export const POSTER_FIT: PosterFitTable = {
         "above": 0.0431,
         "below": 0
       },
-      "Blatt für Blatt.": {
-        "fit": 23.497,
-        "above": 0.1994,
+      "Hochtechnologie": {
+        "fit": 21.918,
+        "above": 0.0588,
         "below": 0
       },
-      "Blatt": {
-        "fit": 64.349,
-        "above": 0.0431,
+      "Serienfertigung": {
+        "fit": 22.709,
+        "above": 0.0588,
         "below": 0
       },
-      "Blatt.": {
-        "fit": 64.008,
-        "above": 0.0431,
+      "Industriesysteme": {
+        "fit": 20.282,
+        "above": 0.0588,
+        "below": 0
+      },
+      "Energie & Infrastruktur": {
+        "fit": 14.876,
+        "above": 0.0588,
+        "below": 0
+      },
+      "Energie &": {
+        "fit": 39.305,
+        "above": 0.0588,
+        "below": 0
+      },
+      "Infrastruktur": {
+        "fit": 24.535,
+        "above": 0.0588,
         "below": 0
       },
       "Bevor die Fertigung beginnt,": {
@@ -517,11 +662,6 @@ export const POSTER_FIT: PosterFitTable = {
       "Rest.": {
         "fit": 78.625,
         "above": 0.0588,
-        "below": 0
-      },
-      "Prüfplan. Rüstfreigabe. Erstteilprotokoll. Lieferdokumentation.": {
-        "fit": 5.714,
-        "above": 0.1994,
         "below": 0
       }
     }

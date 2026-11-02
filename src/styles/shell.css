@@ -66,6 +66,15 @@
 .tl-band-index span { font-size: 15px; line-height: 1; letter-spacing: .02em; }
 .tl-band-index small { font-size: 9px; line-height: 1.35; letter-spacing: .04em; text-align: center; text-wrap: balance; }
 
+/* The sheet number travels with its band (the owner, on the Datum
+   prototype, 2026-11-02): it holds just under the fixed header while its
+   band passes and leaves with the band's foot, so the rail always names the
+   sheet being read. CSS sticky in the rail column (the index spans the
+   band); no script. The hero and the manifesto hold theirs at their own
+   heights (`landing-aa.css`); the header's index is the header's. */
+.shell-root .tl-band:not(.tl-hero, .tl-manifesto, .tl-header-band) > .tl-band-index > span { position: sticky; top: calc(var(--gnav-h) + var(--tl-s5)); }
+.shell-root .tl-band:not(.tl-hero, .tl-manifesto, .tl-header-band) > .tl-band-index > small { position: sticky; top: calc(var(--gnav-h) + var(--tl-s5) + 20px); }
+
 .tl-status-badge {
   position: absolute;
   z-index: 8;
@@ -93,6 +102,7 @@
      `.tl-band-index` and `.tl-status-badge` are declared in THIS file, so their
      overrides correctly stay here. */
   .tl-band-index { padding-top: var(--tl-s2); gap: var(--tl-s1); }
+  .shell-root .tl-band:not(.tl-hero, .tl-manifesto, .tl-header-band) > .tl-band-index > span { top: calc(var(--gnav-h) + var(--tl-s2)); }
   .tl-band-index span { width: 24px; height: 24px; font-size: 8px; }
   .tl-band-index small { display: none; }
   .tl-status-badge { top: var(--tl-s2); right: var(--tl-s2); font-size: 9px; }

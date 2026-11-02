@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { TechnicalSectionFrame } from "./TechnicalSectionFrame";
-import { BandLead } from "@/components/shell/BandLead";
+import { BandLead, LeadExtLines } from "@/components/shell/BandLead";
 import { pad2, SECTOR_SELECT_EVENT, sectorFamilies, sectors } from "./sectors";
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -114,9 +114,10 @@ export function SectorIndex() {
         ramp="2-3"
         first="Çalıştığımız sektörler,"
         second="pafta pafta."
-        note={{ label: "Sektör aileleri", links: sectorFamilies }}
+        families={{ label: "Sektör aileleri", links: sectorFamilies }}
       />
       <div className="tl-sectors-body tl-sx" ref={bodyRef} data-active={active}>
+        <LeadExtLines />
         <div className="tl-sx-index">
           <div className="tl-sx-head">
             <p className="tl-sx-legend">{t("SEKTÖR İNDEKSİ")} · {sectors.length} {t("PAFTA")}</p>

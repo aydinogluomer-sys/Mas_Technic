@@ -11,12 +11,12 @@ import manifestoPortrait640 from "@/assets/hero-tolerans-hassasiyet-portrait-640
 import { coverSizes, responsive } from "@/components/BlurImage";
 import {
   qualityCertificates, referenceLogos,
-  rfqSteps, technicalFaqMore, technicalFaqs, technicalResources,
+  rfqSteps, technicalFaqId, technicalFaqIndex, technicalFaqMore, technicalFaqs, technicalResources,
 } from "@/data/technicalLandingData";
 import { CAD_ACCEPT_ATTR, CAD_FORMAT_HINT, useCadHandoff } from "@/hooks/useCadHandoff";
 import { upper } from "@/i18n/upper";
 import { TechnicalSectionFrame } from "./TechnicalSectionFrame";
-import { BandLead } from "@/components/shell/BandLead";
+import { BandLead, LeadExtLines, type LeadIndex } from "@/components/shell/BandLead";
 import { pad2, sectorFamilies, sectors } from "./sectors";
 import { SectorIndex } from "./SectorIndex";
 import { useAaRichProfile } from "./aa-profile";
@@ -142,9 +142,10 @@ function SectorTrack() {
         ramp="2-3"
         first="Çalıştığımız sektörler,"
         second="pafta pafta."
-        note={{ label: "Sektör aileleri", links: sectorFamilies }}
+        families={{ label: "Sektör aileleri", links: sectorFamilies }}
       />
       <div className="tl-sectors-body">
+        <LeadExtLines />
         <div
           ref={trackRef}
           id="tl-sector-track"
@@ -281,6 +282,13 @@ export function ReferenceBand() {
   );
 }
 
+/** 12's index (`BandLead` INDEX): each topic opens the question it names. */
+const faqIndex: LeadIndex = {
+  protocol: technicalFaqIndex.protocol,
+  label: technicalFaqIndex.label,
+  topics: technicalFaqIndex.topics.map((label, i) => ({ label, id: technicalFaqId(i + 1) })),
+};
+
 /** 12 — SSS + kaynak dizini. */
 export function FaqSection() {
   const { t } = useTranslation();
@@ -294,12 +302,16 @@ export function FaqSection() {
         ramp="3-4"
         first="Üretime geçmeden önce,"
         second="kritik dört yanıt."
+        index={faqIndex}
         note={{ label: "Diğer sorular", links: technicalFaqMore }}
       />
       <div className="tl-faq-body">
+        {/* The datum's resting edge and, running, the resource column's rule
+            grown down from it (column 8). */}
+        <LeadExtLines at={[8]} />
         <div className="tl-faq">
           {technicalFaqs.map(([question, answer], index) => (
-            <details key={question}>
+            <details key={question} id={technicalFaqId(index + 1)}>
               <summary><span>{String(index + 1).padStart(2, "0")}</span>{t(question)}<i aria-hidden="true">+</i></summary>
               <p>{t(answer)}</p>
             </details>

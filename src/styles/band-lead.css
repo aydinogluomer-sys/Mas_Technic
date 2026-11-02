@@ -188,25 +188,148 @@
 
 /* ── THE COMPOSITIONS (twelve columns; tablet and phone below) ──────────── */
 
-/* 05 — THE FIGHT: three rows at the foot, edge to edge and tight — the two
-   clauses, each at its own fit, and the note's line at its fit under them;
-   the void above. The only symmetric poster of the four. */
-.shell-root .tl-poster[data-poster="process"] .tl-poster-head { --poster-fit-cap: calc((var(--poster-room) - 5.8cqi) / 2.2); grid-column: 1 / -1; grid-row: 4; }
-.shell-root .tl-poster[data-poster="process"] .tl-poster-note { grid-column: 1 / -1; grid-row: 5; }
+/* The small register of the third round — 05's kicker and byline, 08's role
+   labels, 12's index columns — is the note's: the poster face at the note
+   size, uppercase, glued to the big type. */
+.shell-root :is(.tl-poster-kicker, .tl-poster-byline, .tl-credits-label, .tl-poster-index-col) {
+  margin: 0;
+  font: 500 var(--tl-type-poster-note) / 1 var(--tl-font-poster);
+  letter-spacing: 0;
+  word-spacing: var(--tl-poster-word-space);
+  text-transform: uppercase;
+}
 
-/* 08 — MOCKINGBIRD: the stack at the foot on the right two-thirds (columns
-   5–12), one size, ragged on the right — its first clause a word a row —
-   and capped lower, as three rows; the families at the stack's top on the
-   left third; the rest of the left is the void. */
-.shell-root .tl-poster[data-poster="sectors"] .tl-poster-head { --span: 8; --f1: var(--f1-stack); --tl-type-poster-max: min(360px, 24svh); --poster-fit-cap: calc(var(--poster-room) / 3.3); grid-column: 5 / -1; grid-row: 5; }
-.shell-root .tl-poster[data-poster="sectors"] .tl-poster-note { grid-column: 1 / 5; grid-row: 5; align-self: start; padding-top: calc(var(--tl-type-poster-note) * .1); }
+/* THE ONE-SIZE ROWS (05, 08): every row at the composition's one size `--S`,
+   the smallest fit of its rows over the width the composition gives them
+   (`--minf`, `BandLead`), capped by the screen's room as the clause rows are.
+   A row is as wide as its ink, so it can be placed; its accent spacers are
+   the clause rows'. */
+.shell-root :is(.tl-poster-stair, .tl-poster-credits) {
+  min-width: 0;
+  padding: 0 var(--poster-gutter);
+  container-type: inline-size;
+}
+.shell-root :is(.tl-poster-stair, .tl-poster-credits) .tl-poster-line {
+  display: block;
+  width: max-content;
+  font-size: var(--S);
+  line-height: .88;
+  letter-spacing: 0;
+  word-spacing: var(--tl-poster-word-space);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.shell-root :is(.tl-poster-stair, .tl-poster-credits) .tl-poster-line::before,
+.shell-root :is(.tl-poster-stair, .tl-poster-credits) .tl-poster-line::after { content: ""; display: block; height: calc(var(--above-em, 0) * 1em); }
+.shell-root :is(.tl-poster-stair, .tl-poster-credits) .tl-poster-line::after { height: calc(var(--below-em, 0) * 1em); }
+.shell-root .tl-poster-rows { margin: 0; font: 500 var(--tl-type-body) / 1 var(--tl-font-poster); letter-spacing: 0; }
 
-/* 12 — FLOAT: two rows one size, staggered — the first steps in two
-   columns, the second starts on the column — at the top; the questions
-   below the void, on columns 3–9, where Float's byline stands. */
-.shell-root .tl-poster[data-poster="faq"] .tl-poster-head { --i1: calc(2 * var(--colw)); --poster-fit-cap: calc((var(--poster-room) - 4 * var(--tl-type-poster-note)) / 2.2); grid-column: 1 / -1; grid-row: 2; }
-.shell-root .tl-poster[data-poster="faq"] .tl-poster-line[data-part="first"] { --indent: var(--i1); }
-.shell-root .tl-poster[data-poster="faq"] .tl-poster-note { grid-column: 3 / 10; grid-row: 4; }
+/* 05 — STAIR ("Master the urban jungle"): the heading in rows of one size,
+   each centred where the specimen centres its row (`--c`, `BandLead`), so
+   the block swings left and right down the screen; `--reach` is the share
+   of the width the longest row takes, `--sway` how far the centres swing.
+   A row's start is its centre less half its ink, kept inside the columns:
+   clamp(0, c·W − S·50/fit, W − S·100/fit) — S·100/fit is the row's ink
+   width. The kicker ends where the first row starts; the byline starts
+   where the last row ends, on its cap line. */
+.shell-root .tl-poster-stair {
+  --reach: .66;
+  --sway: 1;
+  /* A row is .88em plus its accent spacers (Ö, Ü, İ rise up to .2em): a
+     little over 1.05em a row, plus the composition's foot. */
+  --poster-fit-cap: calc((var(--poster-room) - var(--tl-s4)) / (var(--rows) * 1.06 + .1));
+  --S: min(calc(var(--reach) * var(--minf) * 1cqi), var(--tl-type-poster-max), var(--poster-fit-cap));
+  grid-column: 1 / -1;
+  grid-row: 2 / 6;
+  align-self: center;
+}
+.shell-root .tl-poster-stair-in { position: relative; }
+/* The datum is drawn a foot row under the stage's content (RUNNING): every
+   composition keeps a little air above it, so the line never meets a
+   cedilla. */
+.shell-root :is(.tl-poster-stair, .tl-poster-credits, .tl-poster-index) { padding-bottom: var(--tl-s4); }
+.shell-root .tl-poster-stair .tl-poster-line {
+  --cc: calc(.5 + (var(--c) - .5) * var(--sway));
+  margin-left: clamp(0px, var(--cc) * 100cqi - var(--S) * 50 / var(--fit), 100cqi - var(--S) * 100 / var(--fit));
+}
+.shell-root .tl-poster-kicker {
+  --cc: calc(.5 + (var(--c-first) - .5) * var(--sway));
+  position: absolute;
+  top: calc(var(--S) * (var(--a-first) + .03));
+  right: calc(100cqi - clamp(0px, var(--cc) * 100cqi - var(--S) * 50 / var(--f-first), 100cqi - var(--S) * 100 / var(--f-first)) + .45em);
+  max-width: 9em;
+  text-align: right;
+  text-wrap: balance;
+}
+.shell-root .tl-poster-byline {
+  --cc: calc(.5 + (var(--c-last) - .5) * var(--sway));
+  --end: calc(clamp(0px, var(--cc) * 100cqi - var(--S) * 50 / var(--f-last), 100cqi - var(--S) * 100 / var(--f-last)) + var(--S) * 100 / var(--f-last));
+  position: absolute;
+  top: calc(100% - var(--S) * (.88 + var(--b-last)) + var(--S) * .03);
+  left: calc(var(--end) + .45em);
+  width: min(9.5em, 100cqi - var(--end) - .45em);
+  text-wrap: balance;
+}
+
+/* 08 — CREDITS ("The rumble jungle"): a centred block on the act's dark
+   ground. Each row is label | row | label on the baseline: the heading with
+   its second clause on the right shoulder, then the four families, each a
+   door, its number on the left and its sheets on the right. One size, the
+   rows' smallest fit over the width the shoulders leave (`--label-room`,
+   two columns a side); the rows keep their own lengths, so both edges run
+   ragged, as the specimen's do. Hovering or focusing one family dims the
+   others. */
+.shell-root .tl-poster-credits {
+  --label-room: calc(100cqi / 6);
+  --poster-fit-cap: calc((var(--poster-room) - var(--tl-s4)) / (var(--rows) * 1.06 + .1));
+  --S: min(calc(var(--minf) * (100cqi - 2 * var(--label-room)) / 100), var(--tl-type-poster-max), var(--poster-fit-cap));
+  grid-column: 1 / -1;
+  grid-row: 2 / 6;
+  align-self: center;
+}
+.shell-root .tl-credits-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: last baseline;
+  column-gap: .45em;
+  margin: 0;
+  color: inherit;
+  font: 500 var(--tl-type-poster-note) / 1 var(--tl-font-poster);
+  text-decoration: none;
+}
+.shell-root .tl-credits-label[data-side="start"] { justify-self: end; text-align: right; }
+.shell-root .tl-credits-label[data-side="end"] { justify-self: start; }
+.shell-root .tl-credits-list { margin: 0; padding: 0; list-style: none; }
+.shell-root .tl-credits-list li { display: block; }
+@media (hover: hover) {
+  .shell-root .tl-credits-list:hover .tl-credits-line:not(:hover) { opacity: .3; }
+}
+.shell-root .tl-credits-list:focus-within .tl-credits-line:not(:focus-visible) { opacity: .3; }
+@media (prefers-reduced-motion: no-preference) {
+  .shell-root .tl-credits-line { transition: opacity var(--tl-dur-short) var(--tl-ease-out); }
+}
+
+/* 12 — INDEX (Gemini's brief: a heading block at the top left, a 3 / 4 / 5
+   Swiss grid under it — the same split as 13's): the two clauses at one
+   size, flush left at the top; at the foot A the protocol, B the topics
+   answered below, C the doors. */
+.shell-root .tl-poster[data-poster="faq"] .tl-poster-head { --poster-fit-cap: calc((var(--poster-room) - 5 * var(--tl-type-poster-note)) / 2.2); grid-column: 1 / -1; grid-row: 2; }
+.shell-root .tl-poster-index {
+  grid-column: 1 / -1;
+  grid-row: 4;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: start;
+}
+.shell-root .tl-poster-index-col { min-width: 0; padding: 0 var(--poster-gutter); list-style: none; }
+.shell-root .tl-poster-index-col[data-col="a"] { grid-column: 1 / 4; text-wrap: balance; }
+.shell-root .tl-poster-index-col[data-col="b"] { grid-column: 4 / 8; }
+.shell-root .tl-poster-index .tl-poster-note { grid-column: 8 / -1; }
+.shell-root .tl-poster-index-col li { display: block; }
+.shell-root .tl-poster-index-col a { color: inherit; text-decoration: none; }
+@media (hover: hover) {
+  .shell-root .tl-poster-index-col a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em; }
+}
 
 /* 14 — SYNTHIX: the second row edge to edge, the first a small tier on
    seven columns just above it, both at the foot. The first row's box is its
@@ -218,47 +341,61 @@
   font-size: clamp(var(--tl-type-poster-min), calc(var(--fit, 0) * var(--tier) / 100), var(--tl-type-poster-max));
 }
 
-/* A STACK — a first clause whose words stand one a row: 08's at every
-   width, 05's and 12's on a phone held upright (below), the footer's never. Only where
-   `BandLead` marks it (`data-stack`, `canStack`): two or three words — the
-   English and German clauses of four and five stay one row — and, where
-   each word takes its own fit (05), words of near one length. Each word is
-   a block that carries its own overhang spacers; the row's are then void. */
-.shell-root .tl-poster[data-poster="sectors"] .tl-poster-line[data-stack] > .tl-poster-word { display: block; }
-.shell-root .tl-poster[data-poster="sectors"] .tl-poster-line[data-stack]::before,
-.shell-root .tl-poster[data-poster="sectors"] .tl-poster-line[data-stack]::after { content: none; }
-.shell-root .tl-poster[data-poster="sectors"] .tl-poster-line[data-stack] > .tl-poster-word::before,
-.shell-root .tl-poster[data-poster="sectors"] .tl-poster-line[data-stack] > .tl-poster-word::after { content: ""; display: block; height: calc(var(--above-em-w, 0) * 1em); }
-.shell-root .tl-poster[data-poster="sectors"] .tl-poster-line[data-stack] > .tl-poster-word::after { height: calc(var(--below-em-w, 0) * 1em); }
-
-/* Tablet — six columns: 08's stack on columns 3–6, the families beside it;
-   12 steps in one column; 14's tier on four; 05's note becomes its block. */
+/* Tablet — six columns: the stair reaches further and swings less; 12's
+   protocol stands beside the topics, the doors under the topics. */
 @media (max-width: 1180px) {
-  .shell-root .tl-poster[data-poster="process"] .tl-poster-head { --poster-fit-cap: calc((var(--poster-room) - 2 * var(--tl-type-poster-note)) / 2.2); }
-  .shell-root .tl-poster[data-poster="process"] .tl-poster-fitline { font-size: var(--tl-type-poster-note); line-height: 1; }
-  .shell-root .tl-poster[data-poster="sectors"] .tl-poster-head { --span: 4; grid-column: 3 / -1; }
-  .shell-root .tl-poster[data-poster="sectors"] .tl-poster-note { grid-column: 1 / 3; }
-  .shell-root .tl-poster[data-poster="faq"] .tl-poster-head { --i1: var(--colw); }
-  .shell-root .tl-poster[data-poster="faq"] .tl-poster-note { grid-column: 2 / -1; }
+  .shell-root .tl-poster-stair { --reach: .8; --sway: .8; }
+  .shell-root .tl-poster[data-poster="faq"] .tl-poster-head { --poster-fit-cap: calc((var(--poster-room) - 9 * var(--tl-type-poster-note)) / 2.2); }
+  .shell-root .tl-poster-index-col[data-col="a"] { grid-column: 1 / 3; grid-row: 1 / 3; }
+  .shell-root .tl-poster-index-col[data-col="b"] { grid-column: 3 / -1; grid-row: 1; }
+  .shell-root .tl-poster-index .tl-poster-note { grid-column: 3 / -1; grid-row: 2; padding-top: .6em; }
   .shell-root .tl-poster[data-poster="footer"] .tl-poster-line[data-part="first"] { --tier: calc(4 * var(--colw) - 2 * var(--poster-gutter)); }
 }
-/* Phone — four columns: 08's families run on one line above its stack; 12
-   no longer steps; 14's two rows each fill the width. */
+/* Phone — four columns: the stair takes nearly the width and its kicker and
+   byline stand above and under it; 08's shoulders narrow; 12's columns
+   stack, the topics and the doors run as lines; 14's rows each fill. On a
+   phone 08's shoulders would leave its rows a third of the width: the
+   labels drop under their row, as a caption, and the rows take the width. */
 @media (max-width: 767px) {
   .shell-root .tl-poster[data-poster] { --poster-gutter: var(--tl-s3); }
-  .shell-root .tl-poster[data-poster="sectors"] .tl-poster-head { --span: var(--tl-cols); --tl-type-poster-max: min(360px, 16svh); --poster-fit-cap: calc((var(--poster-room) - 3 * var(--tl-type-poster-note)) / 3.3); grid-column: 1 / -1; }
-  .shell-root .tl-poster[data-poster="sectors"] .tl-poster-note { grid-column: 1 / -1; grid-row: 4; padding-bottom: var(--tl-s3); }
-  .shell-root .tl-poster[data-poster="sectors"] .tl-poster-note li { display: inline; }
-  .shell-root .tl-poster[data-poster="sectors"] .tl-poster-note li + li::before { content: " · "; }
-  .shell-root .tl-poster[data-poster="faq"] .tl-poster-head { --i1: 0px; }
-  .shell-root .tl-poster[data-poster="faq"] .tl-poster-note { grid-column: 1 / -1; }
+  .shell-root .tl-poster-stair { --reach: .92; --sway: .55; --poster-fit-cap: calc((var(--poster-room) - var(--tl-s4) - 5 * var(--tl-type-poster-note)) / (var(--rows) * 1.06 + .1)); }
+  .shell-root :is(.tl-poster-kicker, .tl-poster-byline) { position: static; width: auto; max-width: none; text-align: left; }
+  .shell-root .tl-poster-kicker { margin-bottom: .35em; }
+  .shell-root .tl-poster-byline { margin-top: .35em; }
+  .shell-root .tl-poster-credits { --label-room: 0px; --poster-fit-cap: calc((var(--poster-room) - var(--tl-s4)) / (var(--rows) * 1.06 + .1) - var(--tl-type-poster-note) * 1.4); }
+  .shell-root .tl-credits-line {
+    grid-template-columns: auto auto;
+    grid-template-areas: "row row" "start end";
+    justify-content: center;
+    align-items: start;
+    margin-bottom: .45em;
+  }
+  .shell-root .tl-credits-line > .tl-poster-line { grid-area: row; justify-self: center; }
+  .shell-root .tl-credits-label[data-side="start"] { grid-area: start; }
+  .shell-root .tl-credits-label[data-side="end"] { grid-area: end; }
+  .shell-root .tl-credits-label:empty { display: none; }
+  .shell-root .tl-poster[data-poster="faq"] .tl-poster-head { --poster-fit-cap: calc((var(--poster-room) - 10 * var(--tl-type-poster-note)) / 2.2); }
+  .shell-root .tl-poster-index { row-gap: .5em; }
+  .shell-root .tl-poster-index > * { grid-column: 1 / -1; grid-row: auto; }
+  .shell-root .tl-poster-index-col[data-col] { grid-column: 1 / -1; grid-row: auto; }
+  .shell-root .tl-poster-index .tl-poster-note { grid-column: 1 / -1; grid-row: auto; padding-top: 0; }
+  .shell-root :is(.tl-poster-index-col[data-col="b"], .tl-poster-index .tl-poster-note) li { display: inline; }
+  .shell-root :is(.tl-poster-index-col[data-col="b"], .tl-poster-index .tl-poster-note) li + li::before { content: " · "; }
   .shell-root .tl-poster[data-poster="footer"] .tl-poster-line[data-part="first"] { --tier: 100cqi; width: auto; }
 }
-/* A phone held upright (a screen at least 560px tall): the first clauses
-   that may stack stand a word a row — 05's words each at its own fit, edge
-   to edge; 12's at the group's one size, the longest word filling. On its
-   side (or in a zoomed window) they stay rows: there is width to spare and
-   no height. */
+/* A short screen beside a phone (a tablet or a phone on its side, a zoomed
+   window): 12's topics and doors run as lines, so its index takes three
+   lines, not eight, and the poster stays one screen. */
+@media (min-width: 768px) and (max-width: 1180px) and (max-height: 560px) {
+  .shell-root .tl-poster[data-poster="faq"] .tl-poster-head { --poster-fit-cap: calc((var(--poster-room) - 5 * var(--tl-type-poster-note)) / 2.2); }
+  .shell-root .tl-poster-index .tl-poster-note { padding-top: .35em; }
+  .shell-root :is(.tl-poster-index-col[data-col="b"], .tl-poster-index .tl-poster-note) li { display: inline; }
+  .shell-root :is(.tl-poster-index-col[data-col="b"], .tl-poster-index .tl-poster-note) li + li::before { content: " · "; }
+}
+/* A phone held upright (a screen at least 560px tall): 12's first clause
+   stands a word a row at the group's one size, the longest word filling.
+   On its side (or in a zoomed window) it stays a row: there is width to
+   spare and no height. */
 @media (max-width: 767px) and (min-height: 560px) {
   .shell-root .tl-poster .tl-poster-line[data-stack] > .tl-poster-word { display: block; }
   .shell-root .tl-poster .tl-poster-line[data-stack]::before,
@@ -266,10 +403,22 @@
   .shell-root .tl-poster .tl-poster-line[data-stack] > .tl-poster-word::before,
   .shell-root .tl-poster .tl-poster-line[data-stack] > .tl-poster-word::after { content: ""; display: block; height: calc(var(--above-em-w, 0) * 1em); }
   .shell-root .tl-poster .tl-poster-line[data-stack] > .tl-poster-word::after { height: calc(var(--below-em-w, 0) * 1em); }
-  .shell-root .tl-poster[data-poster="process"] .tl-poster-head { --poster-fit-cap: calc((var(--poster-room) - 3 * var(--tl-type-poster-note)) / 3.3); }
-  .shell-root .tl-poster[data-poster="process"] .tl-poster-line[data-stack] > .tl-poster-word { font-size: clamp(var(--tl-type-poster-min), calc(var(--fit-w, 0) * 1cqi), var(--poster-cap)); }
-  .shell-root .tl-poster[data-poster="faq"] .tl-poster-head { --f1: var(--f1-stack); --poster-fit-cap: calc((var(--poster-room) - 7 * var(--tl-type-poster-note)) / 4.4); }
+  .shell-root .tl-poster[data-poster="faq"] .tl-poster-head { --f1: var(--f1-stack); --poster-fit-cap: calc((var(--poster-room) - 12 * var(--tl-type-poster-note)) / 4.4); }
 }
+
+/* The one-size compositions with no fit for the reader's language (Russian,
+   Chinese): the rows run as one maxi block that wraps, the stair flush left
+   with its kicker and byline in the flow, the credits centred. */
+.shell-root .tl-poster-stair[data-fit="none"] { --S: min(7cqi, calc(var(--poster-room) * .09)); }
+/* The rows run inline here: the spaces between them are set at their size. */
+.shell-root .tl-poster-stair[data-fit="none"] .tl-poster-rows { font-size: var(--S); line-height: .98; word-spacing: var(--tl-poster-word-space); }
+.shell-root .tl-poster-credits[data-fit="none"] { --S: min(var(--tl-type-lead-static), calc(var(--poster-room) / (var(--rows) * 1.1 + 1))); }
+.shell-root :is(.tl-poster-stair, .tl-poster-credits)[data-fit="none"] .tl-poster-line { width: auto; white-space: normal; line-height: .98; }
+.shell-root :is(.tl-poster-stair, .tl-poster-credits)[data-fit="none"] .tl-poster-line::before,
+.shell-root :is(.tl-poster-stair, .tl-poster-credits)[data-fit="none"] .tl-poster-line::after { content: none; }
+.shell-root .tl-poster-stair[data-fit="none"] .tl-poster-line { display: inline; margin: 0; }
+.shell-root .tl-poster-stair[data-fit="none"] :is(.tl-poster-kicker, .tl-poster-byline) { position: static; width: auto; max-width: none; margin-block: .35em; text-align: left; }
+.shell-root .tl-poster-credits[data-fit="none"] .tl-poster-line { text-align: center; }
 
 /* No fit for the reader's language (Russian, Chinese: the face has no
    glyphs for them): a clause is one maxi line that wraps in its columns,
@@ -368,6 +517,26 @@
       animation-range: contain 45% contain 70%;
     }
     .shell-root .tl-poster-stage .tl-poster-note:focus-within { animation: none; clip-path: none; }
+    /* The one-size rows (05, 08) come in one after another, odd rows from
+       the right and even from the left (`--i`, `--dir`), cut at their
+       gutter; the small register and 12's index columns follow as the note
+       does. A link that takes focus stands seated at once. */
+    .shell-root .tl-poster-stage :is(.tl-poster-stair, .tl-poster-credits) { clip-path: inset(-60% var(--poster-gutter)); }
+    .shell-root .tl-poster-stage :is(.tl-poster-stair, .tl-poster-credits) .tl-poster-line {
+      --from: calc(var(--dir, 1) * 45cqi);
+      animation-range: contain calc(var(--i, 0) * 6%) contain calc(42% + var(--i, 0) * 4%);
+    }
+    .shell-root .tl-poster-stage :is(.tl-poster-kicker, .tl-poster-byline, .tl-credits-label, .tl-poster-index-col) {
+      animation: tl-poster-note linear both;
+      animation-timeline: --lead;
+      animation-timing-function: var(--tl-ease-seat);
+      animation-range: contain 45% contain 70%;
+    }
+    .shell-root .tl-poster-stage .tl-poster-index-col[data-col="b"] { animation-range: contain 48% contain 70%; }
+    .shell-root .tl-poster-stage .tl-poster-index .tl-poster-note { animation-range: contain 51% contain 70%; }
+    .shell-root .tl-poster-stage .tl-poster-index { clip-path: inset(-60% 0); }
+    .shell-root .tl-poster-stage :is(.tl-credits-line:focus-visible, .tl-poster-index-col:focus-within) :is(.tl-poster-line, .tl-credits-label),
+    .shell-root .tl-poster-stage .tl-poster-index-col:focus-within { animation: none; }
   }
 }
 @keyframes tl-lead-ramp {
@@ -389,11 +558,141 @@
   to { transform: none; opacity: 1; }
 }
 
+/* ── THE DATUM — the line the body is drawn from ─────────────────────────
+   (`BandLead`; the approved prototype "Datum Çizgisi", plan 16.) Late in
+   the hold (contain 78–96%) a hairline is drawn under the composition, a
+   rule's width above the stage's foot, in the lead's ink: 05 from the rail,
+   so rail and datum meet in a corner; 08 from the centre out, as its block
+   is centred; 12 out of the "all questions" arrow, down a leader and then
+   both ways (CSS anchor positioning; an engine without it draws 12's from
+   the rail too). It never crosses the type: the composition ends above the
+   foot row it stands on. When the stage leaves with the page the datum
+   stays a foot row above the body's top — and the body's vertical rules
+   grow down from it (EXTENSION LINES). RUNNING only: at rest the body's
+   top edge is the datum's resting form. Transform only. */
+.shell-root .tl-poster-datum,
+.shell-root .tl-poster-leader { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .shell-root .tl-poster-datum {
+      display: block;
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: var(--tl-s5);
+      height: var(--tl-rule-size);
+      pointer-events: none;
+      background: color-mix(in oklab, currentColor 34%, transparent);
+      transform-origin: left center;
+      animation: tl-poster-datum linear both;
+      animation-timeline: --lead;
+      animation-timing-function: var(--tl-ease-seat);
+      animation-range: contain 78% contain 96%;
+    }
+    .shell-root .tl-poster[data-poster="sectors"] .tl-poster-datum { transform-origin: center; }
+    .shell-root .tl-poster-datum[data-half="end"] { display: none; }
+    @supports (anchor-name: --tl-anchor) {
+      .shell-root .tl-poster[data-poster="faq"] .tl-poster-arrow { anchor-name: --tl-faq-arrow; }
+      .shell-root .tl-poster-leader {
+        display: block;
+        position: absolute;
+        left: anchor(--tl-faq-arrow center);
+        top: anchor(--tl-faq-arrow bottom);
+        bottom: var(--tl-s5);
+        width: var(--tl-rule-size);
+        pointer-events: none;
+        background: color-mix(in oklab, currentColor 34%, transparent);
+        transform-origin: center top;
+        animation: tl-poster-leader linear both;
+        animation-timeline: --lead;
+        animation-timing-function: var(--tl-ease-seat);
+        animation-range: contain 76% contain 83%;
+      }
+      .shell-root .tl-poster-datum[data-half="start"] { right: anchor(--tl-faq-arrow center); transform-origin: right center; animation-range: contain 83% contain 96%; }
+      .shell-root .tl-poster-datum[data-half="end"] { display: block; left: anchor(--tl-faq-arrow center); transform-origin: left center; animation-range: contain 83% contain 96%; }
+    }
+  }
+}
+@keyframes tl-poster-datum { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes tl-poster-leader { from { transform: scaleY(0); } to { transform: none; } }
+
+/* ── EXTENSION LINES — the body drawn from the datum ─────────────────────
+   `LeadExtLines` lies over a lead band's body. At rest it is the body's top
+   edge: the datum, drawn. RUNNING, the datum is the edge (a foot row above,
+   where the stage left it), and on the twelve columns the body's own
+   vertical rules — 05's three step rules, 12's resource rule — grow down
+   from it in order (`--k`), each on its own entry into the screen; the
+   rules they stand for are clear meanwhile. Below 1181px those rules turn
+   horizontal or go, and the originals stay. */
+.shell-root .tl-band > .tl-lead ~ :is(.tl-process-body, .tl-faq-body, .tl-sectors-body) { position: relative; }
+.shell-root .tl-lead-ext {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--tl-cols), minmax(0, 1fr));
+  border-top: var(--tl-rule-size) solid color-mix(in oklab, currentColor 30%, transparent);
+  pointer-events: none;
+}
+.shell-root .tl-lead-ext > i {
+  display: none;
+  grid-column: var(--at);
+  grid-row: 1;
+  justify-self: start;
+  width: var(--tl-rule-size);
+  background: color-mix(in oklab, currentColor 30%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .shell-root .tl-lead-ext { border-top-color: transparent; }
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 1181px) {
+  @supports (animation-timeline: view()) {
+    .shell-root .tl-lead-ext { top: calc(-1 * var(--tl-s5)); }
+    .shell-root .tl-lead-ext > i {
+      display: block;
+      transform-origin: center top;
+      animation: tl-lead-ext linear both;
+      animation-timeline: view();
+      animation-timing-function: var(--tl-ease-seat);
+      animation-range: entry calc(var(--k, 0) * 70px) entry calc(320px + var(--k, 0) * 70px);
+    }
+    /* Doubled classes: the motion layer colours the step rules in as their
+       band comes in view (`technical-landing.css`, 0,4,2). */
+    .shell-root .tl-band.tl-band > .tl-lead ~ .tl-process-body.tl-process-body li,
+    .shell-root .tl-band.tl-band > .tl-lead ~ .tl-process-body.tl-process-body .tl-ps-panel { border-right-color: transparent; }
+    .shell-root .tl-band.tl-band > .tl-lead ~ .tl-faq-body.tl-faq-body .tl-resource { border-left-color: transparent; }
+  }
+}
+@keyframes tl-lead-ext { from { transform: scaleY(0); } to { transform: none; } }
+
 /* THE RAIL INDEX over a lead sits at the band's top, i.e. always on the
    ground the lead starts from: it takes that act's ink and its chip inverts
    against it. */
 .shell-root .tl-band:has(> .tl-lead:is([data-ramp="1-2"], [data-ramp="3-4"])) > .tl-band-index { color: var(--tl-white); }
 .shell-root .tl-band:has(> .tl-lead:is([data-ramp="2-3"], [data-ramp="4-1"])) > .tl-band-index { color: var(--tl-ink); }
+/* The sheet number travels with its band (`shell.css`). Over a lead it
+   would cross every step of the ramp in the ink of the first, so a lead
+   band's number stays at the band's top at rest; RUNNING, the band lifts
+   the lead's timeline (`timeline-scope`) and the number travels, its ink
+   turning with the lead's at bronze. */
+.shell-root .tl-band.tl-band:has(> .tl-lead) > .tl-band-index > :is(span, small) { position: static; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .shell-root .tl-band:has(> .tl-poster:not([data-poster="footer"])) { timeline-scope: --lead; }
+    .shell-root .tl-band.tl-band:has(> .tl-poster:not([data-poster="footer"])) > .tl-band-index > :is(span, small) { position: sticky; }
+    .shell-root .tl-band:has(> .tl-poster:not([data-poster="footer"])) > .tl-band-index {
+      animation: tl-lead-index-dark linear both;
+      animation-timeline: --lead;
+      animation-range: contain 0% contain 100%;
+    }
+    .shell-root .tl-band:has(> .tl-poster[data-ramp="2-3"]) > .tl-band-index { animation-name: tl-lead-index-light; }
+  }
+}
+/* From white on the dark act to ink on paper (1-2, 3-4), or back (2-3). */
+@keyframes tl-lead-index-dark { 0%, 49.9% { color: var(--tl-white); } 50%, 100% { color: var(--tl-ink); } }
+@keyframes tl-lead-index-light { 0%, 49.9% { color: var(--tl-ink); } 50%, 100% { color: var(--tl-white); } }
 
 /* ── TRAVEL ───────────────────────────────────────────────────────────────
    The footer's closing statement (`lead-travel.ts`). Where its script runs

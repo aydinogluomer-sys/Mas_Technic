@@ -38,7 +38,8 @@ export function PosterNote({ note, fits }: { note: LeadNote; fits: Record<string
         <li key={link.label}>
           <Link to={link.to}>
             {t(link.label)}
-            {link.more && <span aria-hidden="true">{" →"}</span>}
+            {/* The arrow is 12's anchor: its datum's leader drops from it. */}
+            {link.more && <>{" "}<span className="tl-poster-arrow" aria-hidden="true">→</span></>}
           </Link>
         </li>
       ))}

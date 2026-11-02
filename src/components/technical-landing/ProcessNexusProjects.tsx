@@ -10,9 +10,9 @@ import { useTranslation } from "react-i18next";
 import { ArrowRight } from "lucide-react";
 import { accountLink } from "@/components/navigation/ia";
 import { caseStudies, type CaseStudyImageKey } from "@/content/caseStudies";
-import { nexusKpis, nexusOrders, nexusRedactionNote, technicalProcess, technicalProcessRecord } from "@/data/technicalLandingData";
+import { nexusKpis, nexusOrders, nexusRedactionNote, technicalProcess, technicalProcessKicker, technicalProcessLead, technicalProcessRecord } from "@/data/technicalLandingData";
 import { TechnicalSectionFrame } from "./TechnicalSectionFrame";
-import { BandLead } from "@/components/shell/BandLead";
+import { BandLead, LeadExtLines } from "@/components/shell/BandLead";
 import { ProcessSchematics } from "./ProcessSchematics";
 
 /* Intrinsic sizes per key so each tile reserves the right box; only the
@@ -68,11 +68,14 @@ export function TechnicalProcess() {
         id="tl-process-title"
         poster="process"
         ramp="1-2"
-        first="Karardan parçaya,"
-        second="kanıtla ilerleyen üretim."
+        rows={technicalProcessLead}
+        kicker={technicalProcessKicker}
         note={{ line: technicalProcessRecord }}
       />
       <div className="tl-process-body">
+        {/* The datum's resting edge and, running, the three step rules
+            grown down from it (columns 4, 7, 10). */}
+        <LeadExtLines at={[4, 7, 10]} />
         {/* A-A: the photograph became the four steps drawn in reading order
             (`ProcessSchematics`); the band’s reverse-scroll parallax left with
             it — the landing has no parallax layer any more. */}
