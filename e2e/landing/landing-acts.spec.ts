@@ -148,8 +148,8 @@ test.describe("landing acts — structure", () => {
     await expect(page.locator("#tl-process-title")).toHaveText(/Karardan parçaya: analiz, tasarım, üretim, kalite ve teslimat\./);
     await expect(page.locator(".tl-process > .tl-lead .tl-poster-byline")).toHaveText(/Kontrol planı\. Kurulum onayı\. İlk parça kaydı\. Teslim dosyası\./);
 
-    // 08 — the heading whole for assistive technology (its second clause left the
-    // poster in the owner's Figma edit), then the families in the credits' order.
+    // 08 — the heading, its second clause on the right shoulder, then the families in
+    // the credits' order.
     await expect(page.locator("#tl-sectors-title")).toHaveText(/Çalıştığımız sektörler,\s*pafta pafta\./);
     const families = page.locator(".tl-sectors > .tl-lead ul.tl-credits-list");
     await expect(families).toHaveAttribute("aria-label", /\S/);
@@ -160,6 +160,14 @@ test.describe("landing acts — structure", () => {
       "/endustriyel/kategori/enerji-altyapi",
     ]);
     expect(await families.locator(".tl-credits-label[data-side='start']").allTextContents()).toEqual(["01", "02", "03", "04"]);
+    // Each family carries the band's own sectors filed under it, small on a shoulder:
+    // right of the first two rows, left of the last two (the owner's ask, 2026-11-03).
+    const sectors = await families.locator(".tl-credits-sectors").evaluateAll((spans) => spans.map((span) => ({ side: span.getAttribute("data-side"), text: span.textContent ?? "" })));
+    expect(sectors.map((sector) => sector.side)).toEqual(["end", "end", "start", "start"]);
+    expect(sectors[0].text).toContain("HAVACILIK & UZAY");
+    expect(sectors[3].text).toContain("MADENCİLİK EKİPMANLARI");
+    expect(sectors.reduce((sum, sector) => sum + sector.text.split("·").length, 0), "the thirteen sheets, each once").toBe(13);
+    await expect(page.locator(".tl-sectors > .tl-lead .tl-credits-label[data-side='end']").first()).toHaveText(/pafta pafta\./i);
 
     // 12 — the index: topics that open the band's own questions, doors to the register.
     const topics = page.locator(".tl-faq-band > .tl-lead ol.tl-poster-index-col");
@@ -389,11 +397,16 @@ test.describe("landing acts — the lead runs the ramp while it covers the scree
       const stage = lead.querySelector<HTMLElement>(".tl-poster-stage")!;
       const datums = [...lead.querySelectorAll<HTMLElement>(".tl-poster-datum")].filter((el) => getComputedStyle(el).display !== "none");
       const scale = (el: Element) => { const t = getComputedStyle(el).transform; return t === "none" ? 1 : new DOMMatrixReadOnly(t).a; };
-      /* The type's boxes: a row's line box with its accent spacers (the
-         cedilla's drop included), the small register's blocks. A Range would
-         report the face's whole content area, which runs past its ink. */
-      const ink = [...lead.querySelectorAll<HTMLElement>(".tl-poster-line, .tl-poster-note, .tl-poster-kicker, .tl-poster-byline, .tl-credits-label, .tl-poster-index-col")]
-        .map((el) => el.getBoundingClientRect().bottom);
+      /* A row's ink ends near its drawn baseline: the face's content area is
+         1em, its baseline .75em down, its cedilla .13em under that, and a
+         stretched row's whole area scales with it. The small register's
+         blocks stand as they are. */
+      const rowInk = [...lead.querySelectorAll<HTMLElement>(".tl-poster-line")].map((el) => {
+        const range = document.createRange(); range.selectNodeContents(el);
+        return Math.max(...[...range.getClientRects()].map((r) => r.top + 0.88 * r.height));
+      });
+      const ink = [...rowInk, ...[...lead.querySelectorAll<HTMLElement>(".tl-poster-note, .tl-poster-kicker, .tl-poster-byline, .tl-credits-label, .tl-credits-sectors, .tl-poster-index-col")]
+        .map((el) => el.getBoundingClientRect().bottom)];
       const body = lead.parentElement!.querySelector<HTMLElement>(":scope > .tl-lead ~ div")!;
       const box = (el: Element) => el.getBoundingClientRect();
       return {

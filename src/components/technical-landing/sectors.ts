@@ -89,7 +89,25 @@ const CREDITS_ORDER = [
   "/endustriyel/kategori/seri-uretim-endustriyel",
   "/endustriyel/kategori/enerji-altyapi",
 ];
-export const sectorCredits = [...sectorFamilies].sort((a, b) => CREDITS_ORDER.indexOf(a.to) - CREDITS_ORDER.indexOf(b.to));
+/** On the credits each family carries its sectors, set small on a shoulder:
+ *  the first two rows on the right, the last two on the left (the owner's
+ *  ask, 2026-11-03). The sectors are this band's own, in the menu's order. */
+const CREDITS_SIDE: Record<string, "start" | "end"> = {
+  "/endustriyel/kategori/yuksek-teknoloji": "end",
+  "/endustriyel/kategori/endustriyel-sistemler": "end",
+  "/endustriyel/kategori/seri-uretim-endustriyel": "start",
+  "/endustriyel/kategori/enerji-altyapi": "start",
+};
+export const sectorCredits = [...sectorFamilies]
+  .sort((a, b) => CREDITS_ORDER.indexOf(a.to) - CREDITS_ORDER.indexOf(b.to))
+  .map((family) => {
+    const links = navigationItems.flatMap((item) => item.children ?? []).find((child) => child.path === family.to)?.links ?? [];
+    return {
+      ...family,
+      side: CREDITS_SIDE[family.to],
+      sectors: links.flatMap((link) => sectors.filter((sector) => sector.href === link.path).map((sector) => sector.title)),
+    };
+  });
 
 export const pad2 = (value: number) => String(value).padStart(2, "0");
 

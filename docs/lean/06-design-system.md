@@ -377,6 +377,19 @@ The Fight (05's first-round composition) is retired.
   12: the first clause tight under the header, the second lower, stepped in
   5.4cqi and drawn .95 wide; A on the heading's left ink. The datum is drawn
   at the stage's very foot: it is the body's top edge.
+- **The owner's second Figma pass (2026-11-03), twelve columns.** 05's rows
+  leave the stair's centres: each is placed and drawn as in the edit — its
+  start from the centre (`--x5`, in S), a lift (`--y5`) and its own width and
+  height (`--sx5`/`--sy5`, from its top left), KARARDAN tall, the middle rows
+  wide; S is also held to a ninth and a half of the width (the composition's
+  span). Below 1181px the stair stays. 08: the second clause is back on the
+  right shoulder and each family carries its sectors small on a shoulder —
+  right of the first two rows, left of the last two (the owner's ask; below
+  1181px number and sectors run under the row as a caption). 12: the doors
+  first, on the left under the second clause's step ("all questions" hung
+  out), the protocol at column 8, the topics at the right, lines at 1.14. The
+  datum is tangent to the body: the rules grow from its lower edge with no
+  border between, and 12's question list rises so the datum is its top.
 - **The sheet number travels.** Every band's number holds under the header
   (`top: header + s5`) while its band passes (`shell.css`). Over a lead it
   travels only RUNNING, its ink turning at bronze with the lead's

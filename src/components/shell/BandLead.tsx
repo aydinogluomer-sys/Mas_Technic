@@ -35,8 +35,8 @@ import "@/styles/band-lead.css";
      08 CREDITS  "The rumble jungle": a block of one-size rows spread over
                  the screen — the heading, then the four families the sheets
                  are filed under, each a door to its page, its number raised
-                 on its shoulder (the owner's Figma edit, 2026-11-03: the
-                 second clause and the sheet counts left the shoulders).
+                 on its left shoulder and its sectors set small on a shoulder
+                 (the owner's Figma edit and ask, 2026-11-03).
      12 INDEX    a heading block at the top left and, under it, the 3 / 4 / 5
                  column index: where the answers are, the four topics
                  answered below (each opens its question), the other doors.
@@ -56,8 +56,9 @@ export type LeadRamp = "1-2" | "2-3" | "3-4" | "4-1";
 /** The composition (`band-lead.css`). */
 export type LeadPoster = "process" | "sectors" | "faq" | "footer";
 export type { LeadLink, LeadNote } from "./PosterNote";
-/** A family on 08's credits: its label and its page. */
-export type LeadFamily = { label: string; to: string };
+/** A family on 08's credits: its label, its page, and the sectors filed under
+ *  it, set small on the shoulder `side` (the owner's ask, 2026-11-03). */
+export type LeadFamily = { label: string; to: string; sectors?: readonly string[]; side?: "start" | "end" };
 /** 12's index: the protocol line, and the topics answered below with the id
  *  of the question each opens. */
 export type LeadIndex = { protocol: string; label: string; topics: readonly { label: string; id: string }[] };
@@ -167,8 +168,8 @@ function PosterCredits({ id, Title, first, second, families, fits }: { id?: stri
     >
       <Title id={id} className="tl-lead-title tl-credits-line">
         <span className="tl-credits-label" data-side="start" aria-hidden="true" />
-        <PosterRow text={first} fit={lineFits[0]} part="first" index={0} />
-        <span className="sr-only">{` ${second}`}</span>
+        <PosterRow text={first} fit={lineFits[0]} part="first" index={0} />{" "}
+        <span className="tl-credits-label" data-side="end">{second}</span>
       </Title>
       <ul className="tl-credits-list" aria-label={t(families.label)}>
         {families.links.map((family, i) => (
@@ -176,6 +177,15 @@ function PosterCredits({ id, Title, first, second, families, fits }: { id?: stri
             <Link className="tl-credits-line" to={family.to}>
               <span className="tl-credits-label" data-side="start">{pad2(i + 1)}</span>{" "}
               <PosterRow text={lines[i + 1]} fit={lineFits[i + 1]} part="row" index={i + 1} />
+              {family.sectors?.length ? (
+                <>
+                  {" "}
+                  <span className="tl-credits-sectors" data-side={family.side ?? "end"}>
+                    {/* The dot stays with the name before it: a line never starts on one. */}
+                    {family.sectors.map((sector) => t(sector)).join(" · ")}
+                  </span>
+                </>
+              ) : null}
             </Link>
           </li>
         ))}
@@ -195,6 +205,9 @@ function PosterIndex({ index, note, fits }: { index: LeadIndex; note: LeadNote; 
   };
   return (
     <div className="tl-poster-index">
+      {/* The doors come first: the owner set them on the left, under the
+          second clause (Figma, 2026-11-03); the reading order follows. */}
+      <PosterNote note={note} fits={fits} />
       <p className="tl-poster-index-col" data-col="a">{t(index.protocol)}</p>
       <ol className="tl-poster-index-col" data-col="b" aria-label={t(index.label)}>
         {index.topics.map((topic, i) => (
@@ -205,7 +218,6 @@ function PosterIndex({ index, note, fits }: { index: LeadIndex; note: LeadNote; 
           </li>
         ))}
       </ol>
-      <PosterNote note={note} fits={fits} />
     </div>
   );
 }

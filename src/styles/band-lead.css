@@ -322,8 +322,32 @@
   text-decoration: none;
   translate: calc(100cqi / 24) 0;
 }
-.shell-root .tl-credits-label[data-side="start"] { justify-self: end; text-align: right; margin-top: -.3em; }
-.shell-root .tl-credits-label[data-side="end"] { justify-self: start; }
+/* (The right shoulder loses that half column: its text keeps inside the sheet.) */
+/* Every item in its own cell: an item with a set cell is placed first, and
+   the sectors' would push an auto-placed number and row one cell right. */
+.shell-root .tl-credits-label[data-side="start"] { grid-column: 1; grid-row: 1; justify-self: end; text-align: right; margin-top: -.3em; }
+/* On the shoulders, on the row's baseline as it is drawn: the stretch lowers
+   it by (k − 1) of the row's ascent (its accent spacer and cap, ~.8em). */
+.shell-root .tl-credits-line > .tl-poster-line { grid-column: 2; grid-row: 1; align-self: last baseline; }
+.shell-root :is(.tl-credits-label[data-side="end"], .tl-credits-sectors) {
+  align-self: last baseline;
+  translate: 0 calc((var(--stretch) - 1) * var(--S) * .8);
+}
+.shell-root .tl-credits-label[data-side="end"] { grid-column: 3; grid-row: 1; justify-self: start; }
+/* The sectors filed under a family, small, as the second clause is: right of
+   the first two rows, left of the last two (the owner's ask, 2026-11-03). */
+.shell-root .tl-credits-sectors {
+  grid-row: 1;
+  max-width: min(10em, 100%);
+  font: 500 var(--tl-type-poster-note) / 1 var(--tl-font-poster);
+  letter-spacing: 0;
+  word-spacing: var(--tl-poster-word-space);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.shell-root .tl-credits-sectors[data-side="end"] { grid-column: 3; justify-self: start; text-align: left; margin-left: .35em; max-width: min(10em, 100% - 100cqi / 24 - .35em); }
+.shell-root .tl-credits-sectors[data-side="start"] { grid-column: 1; justify-self: end; text-align: right; margin-right: .35em; }
+.shell-root .tl-credits-label[data-side="end"] { margin-left: .3em; }
 .shell-root .tl-credits-list { grid-row: 2 / -1; display: grid; grid-template-rows: subgrid; margin: 0; padding: 0; list-style: none; }
 .shell-root .tl-credits-list li { display: block; }
 @media (hover: hover) {
@@ -354,7 +378,7 @@
 .shell-root .tl-poster-index-col { min-width: 0; padding: 0 var(--poster-gutter); list-style: none; }
 /* A stands on the heading's left ink (the big face's side-bearing is
    wider than the small one's). */
-.shell-root .tl-poster-index-col[data-col="a"] { grid-column: 1 / 4; padding-top: .35em; padding-left: calc(var(--poster-gutter) + .2em); text-wrap: balance; }
+.shell-root .tl-poster-index-col[data-col="a"] { grid-column: 1 / 4; padding-left: calc(var(--poster-gutter) + .2em); text-wrap: balance; }
 .shell-root .tl-poster-index-col[data-col="b"] { grid-column: 4 / 8; }
 .shell-root .tl-poster-index .tl-poster-note { grid-column: 8 / -1; }
 .shell-root .tl-poster-index-col li { display: block; }
@@ -373,28 +397,56 @@
   font-size: clamp(var(--tl-type-poster-min), calc(var(--fit, 0) * var(--tier) / 100), var(--tl-type-poster-max));
 }
 
+
+/* ── THE OWNER'S FIGMA PASS, SECOND ROUND (2026-11-03) — twelve columns ────
+   05: the rows leave the stair's centres; each is placed and drawn as in the
+   edit — its box's start from the centre (`--x5`, in S), lifted (`--y5`),
+   and its own width and height (`--sx5`, `--sy5`, from its top left) — so
+   KARARDAN stands tall and the middle rows run wide; the kicker under the
+   header, the byline where it was. Measured at 1440×900 against the Figma
+   bounds; every term is in S, so a shorter or narrower screen gets the same
+   composition smaller (S is also held to a ninth and a half of the width,
+   the composition's span). 12: the doors on the left, under the second
+   clause's step (the last, "all questions", hung out); the protocol at
+   column 8, the topics at the right; a little more air between the lines. */
+@media (min-width: 1181px) {
+  .shell-root .tl-poster[data-poster="process"] .tl-poster-stair:not([data-fit="none"]) {
+    --S: min(calc(var(--reach) * var(--minf) * 1cqi), var(--tl-type-poster-max), var(--poster-fit-cap), calc(100cqi / 9.6));
+  }
+  .shell-root .tl-poster[data-poster="process"] .tl-poster-stair:not([data-fit="none"]) .tl-poster-line {
+    margin-left: calc(50cqi + var(--x5) * var(--S));
+    translate: 0 calc(var(--y5) * var(--S));
+    scale: var(--sx5) var(--sy5);
+    transform-origin: 0 0;
+  }
+  .shell-root .tl-poster[data-poster="process"] .tl-poster-stair:not([data-fit="none"]) .tl-poster-line:nth-child(1) { --x5: -1.0468; --y5: -.3353; --sx5: 1.7258; --sy5: 1.7623; }
+  .shell-root .tl-poster[data-poster="process"] .tl-poster-stair:not([data-fit="none"]) .tl-poster-line:nth-child(2) { --x5: -4.1663; --y5: -.0079; --sx5: 1.7269; --sy5: 1.1841; }
+  .shell-root .tl-poster[data-poster="process"] .tl-poster-stair:not([data-fit="none"]) .tl-poster-line:nth-child(3) { --x5: -4.8766; --y5: -.0059; --sx5: 1.6953; --sy5: 1.1007; }
+  .shell-root .tl-poster[data-poster="process"] .tl-poster-stair:not([data-fit="none"]) .tl-poster-line:nth-child(4) { --x5: -2.5479; --y5: -.1092; --sx5: 1.7983; --sy5: 1.3788; }
+  .shell-root .tl-poster[data-poster="process"] .tl-poster-stair:not([data-fit="none"]) .tl-poster-line:nth-child(5) { --x5: -3.9873; --y5: -.0131; --sx5: 1.8125; --sy5: 1.394; }
+  .shell-root .tl-poster[data-poster="process"] .tl-poster-stair:not([data-fit="none"]) .tl-poster-kicker { right: calc(50cqi + .983 * var(--S)); top: calc(-.2561 * var(--S)); }
+  .shell-root .tl-poster[data-poster="process"] .tl-poster-stair:not([data-fit="none"]) .tl-poster-byline { left: calc(50cqi + .6466 * var(--S)); top: calc(4.697 * var(--S)); }
+
+  /* One row: A and B share column 10 (their ink does not meet). */
+  .shell-root .tl-poster-index > * { grid-row: 1; }
+  .shell-root .tl-poster-index .tl-poster-note { grid-column: 1 / 8; padding-left: calc(var(--poster-gutter) + 9.2%); }
+  .shell-root .tl-poster-index .tl-poster-note li:last-child { margin-left: -1.25em; }
+  .shell-root .tl-poster-index-col[data-col="a"] { grid-column: 8 / 11; }
+  .shell-root .tl-poster-index-col[data-col="b"] { grid-column: 10 / -1; padding-left: calc(var(--poster-gutter) + 27%); }
+  .shell-root .tl-poster-index :is(.tl-poster-index-col, .tl-poster-note) li { line-height: 1.14; }
+  /* The looser lines would lift the block (it stands on the foot): it gives
+     its own foot instead, and its top stays where the owner set it. */
+  .shell-root .tl-poster-index { padding-bottom: 0; }
+}
+
 /* Tablet — six columns: the stair reaches further and swings less; 12's
    protocol stands beside the topics, the doors under the topics. */
 @media (max-width: 1180px) {
   .shell-root .tl-poster-stair { --reach: .8; --sway: .8; }
-  .shell-root .tl-poster[data-poster="faq"] .tl-poster-head { --poster-fit-cap: calc((var(--poster-room) - 9 * var(--tl-type-poster-note)) / (1.2 + 1.05 * var(--stretch))); }
-  .shell-root .tl-poster-index-col[data-col="a"] { grid-column: 1 / 3; grid-row: 1 / 3; }
-  .shell-root .tl-poster-index-col[data-col="b"] { grid-column: 3 / -1; grid-row: 1; }
-  .shell-root .tl-poster-index .tl-poster-note { grid-column: 3 / -1; grid-row: 2; padding-top: .6em; }
-  .shell-root .tl-poster[data-poster="footer"] .tl-poster-line[data-part="first"] { --tier: calc(4 * var(--colw) - 2 * var(--poster-gutter)); }
-}
-/* Phone — four columns: the stair takes nearly the width and its kicker and
-   byline stand above and under it; 08's shoulders narrow; 12's columns
-   stack, the topics and the doors run as lines; 14's rows each fill. On a
-   phone 08's shoulders would leave its rows a third of the width: the
-   labels drop under their row, as a caption, and the rows take the width. */
-@media (max-width: 767px) {
-  .shell-root .tl-poster[data-poster] { --poster-gutter: var(--tl-s3); }
-  .shell-root .tl-poster-stair { --reach: .92; --sway: .55; --poster-fit-cap: calc((var(--poster-room) - var(--tl-s4) - 5 * var(--tl-type-poster-note)) / (var(--rows) * 1.06 + .1)); }
-  .shell-root :is(.tl-poster-kicker, .tl-poster-byline) { position: static; width: auto; max-width: none; text-align: left; translate: none; scale: none; }
-  .shell-root .tl-poster-kicker { margin-bottom: .35em; }
-  .shell-root .tl-poster-byline { margin-top: .35em; }
-  .shell-root .tl-poster-credits { --label-room: 0px; --poster-fit-cap: calc((var(--poster-room) - var(--tl-s4)) / (var(--rows) * 1.06 + .1 + (var(--stretch) - 1) * .86) - var(--tl-type-poster-note) * 1.4); }
+  /* 08 below twelve columns: a shoulder would leave its rows a third of the
+     width and its sectors a sliver — each row's number and sectors run under
+     it as a caption, and the rows take the width. */
+  .shell-root .tl-poster-credits { --label-room: 0px; --poster-fit-cap: calc((var(--poster-room) - var(--tl-s4) - 10 * var(--tl-type-poster-note)) / (var(--rows) * 1.06 + .1 + (var(--stretch) - 1) * .86)); }
   .shell-root .tl-credits-line {
     translate: none;
     grid-template-columns: auto auto;
@@ -405,8 +457,25 @@
   }
   .shell-root .tl-credits-line > .tl-poster-line { grid-area: row; justify-self: center; }
   .shell-root .tl-credits-label[data-side="start"] { grid-area: start; margin-top: 0; }
-  .shell-root .tl-credits-label[data-side="end"] { grid-area: end; }
+  .shell-root .tl-credits-label[data-side="end"] { grid-area: end; translate: none; }
+  .shell-root .tl-credits-sectors[data-side] { grid-area: end; justify-self: start; text-align: left; max-width: none; margin: 0; translate: none; }
+  .shell-root .tl-credits-label[data-side="end"] { margin-left: 0; }
   .shell-root .tl-credits-label:empty { display: none; }
+  .shell-root .tl-poster[data-poster="faq"] .tl-poster-head { --poster-fit-cap: calc((var(--poster-room) - 9 * var(--tl-type-poster-note)) / (1.2 + 1.05 * var(--stretch))); }
+  .shell-root .tl-poster-index-col[data-col="a"] { grid-column: 1 / 3; grid-row: 1 / 3; }
+  .shell-root .tl-poster-index-col[data-col="b"] { grid-column: 3 / -1; grid-row: 1; }
+  .shell-root .tl-poster-index .tl-poster-note { grid-column: 3 / -1; grid-row: 2; padding-top: .6em; }
+  .shell-root .tl-poster[data-poster="footer"] .tl-poster-line[data-part="first"] { --tier: calc(4 * var(--colw) - 2 * var(--poster-gutter)); }
+}
+/* Phone — four columns: the stair takes nearly the width and its kicker and
+   byline stand above and under it; 08's shoulders narrow; 12's columns
+   stack, the topics and the doors run as lines; 14's rows each fill. */
+@media (max-width: 767px) {
+  .shell-root .tl-poster[data-poster] { --poster-gutter: var(--tl-s3); }
+  .shell-root .tl-poster-stair { --reach: .92; --sway: .55; --poster-fit-cap: calc((var(--poster-room) - var(--tl-s4) - 5 * var(--tl-type-poster-note)) / (var(--rows) * 1.06 + .1)); }
+  .shell-root :is(.tl-poster-kicker, .tl-poster-byline) { position: static; width: auto; max-width: none; text-align: left; translate: none; scale: none; }
+  .shell-root .tl-poster-kicker { margin-bottom: .35em; }
+  .shell-root .tl-poster-byline { margin-top: .35em; }
   .shell-root .tl-poster[data-poster="faq"] .tl-poster-head { --i2: 0px; --poster-fit-cap: calc((var(--poster-room) - 10 * var(--tl-type-poster-note)) / (1.2 + 1.05 * var(--stretch))); }
   .shell-root .tl-poster[data-poster="faq"] .tl-poster-head .tl-poster-line[data-part="second"] { margin-top: .2em; }
   .shell-root .tl-poster-index { row-gap: .5em; }
@@ -564,7 +633,7 @@
       --from: calc(var(--dir, 1) * 45cqi);
       animation-range: contain calc(var(--i, 0) * 6%) contain calc(42% + var(--i, 0) * 4%);
     }
-    .shell-root .tl-poster-stage :is(.tl-poster-kicker, .tl-poster-byline, .tl-credits-label, .tl-poster-index-col) {
+    .shell-root .tl-poster-stage :is(.tl-poster-kicker, .tl-poster-byline, .tl-credits-label, .tl-credits-sectors, .tl-poster-index-col) {
       animation: tl-poster-note linear both;
       animation-timeline: --lead;
       animation-timing-function: var(--tl-ease-seat);
@@ -683,7 +752,9 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .shell-root .tl-lead-ext { border-top-color: transparent; }
+    /* The datum is the edge now: no resting edge, and no border's width
+       between the datum and the rules that grow from it. */
+    .shell-root .tl-lead-ext { border-top-width: 0; }
   }
 }
 @media (prefers-reduced-motion: no-preference) and (min-width: 1181px) {
@@ -702,6 +773,11 @@
     .shell-root .tl-band.tl-band > .tl-lead ~ .tl-process-body.tl-process-body li,
     .shell-root .tl-band.tl-band > .tl-lead ~ .tl-process-body.tl-process-body .tl-ps-panel { border-right-color: transparent; }
     .shell-root .tl-band.tl-band > .tl-lead ~ .tl-faq-body.tl-faq-body .tl-resource { border-left-color: transparent; }
+    /* 12: the question list's own top rule would run a line under the
+       datum; the list rises to it and the datum is its top. */
+    .shell-root .tl-band.tl-band > .tl-lead ~ .tl-faq-body.tl-faq-body { padding-top: 0; }
+    .shell-root .tl-band.tl-band > .tl-lead ~ .tl-faq-body.tl-faq-body .tl-faq details:first-of-type { border-top-color: transparent; }
+    .shell-root .tl-band.tl-band > .tl-lead ~ .tl-faq-body.tl-faq-body .tl-resource { padding-top: var(--tl-s3); }
   }
 }
 @keyframes tl-lead-ext { from { transform: scaleY(0); } to { transform: none; } }
