@@ -294,8 +294,8 @@ Plan: `docs/landing-redesign/16-poster-mimarisi-datum-plani.md`.
 
 | An | Lead'in ilerlemesi | Ne olur |
 |---|---|---|
-| Bekleme içinde | `contain 78–96%` | Kompozisyonun altına, sahnenin ayak satırının üstüne kıl çizgisi çizilir (lead mürekkebinin %34'ü). 05 raydan başlar ve rayla köşe yapar; 08 ortadan iki yana; 12'de "Tüm sorular" okundan bir kılavuz çizgisi iner (`contain 76–83%`), datum oradan iki yana açılır (CSS anchor positioning; desteklemeyen motorda raydan). Çizgi yazının içinden geçmez. |
-| Bırakma | `exit` | Sahne sayfayla gider; datum gövdenin üst kenarı olarak kalır (gövdenin bir ayak satırı üstünde). |
+| Bekleme içinde | `contain 78–96%` | Kompozisyonun altına, sahnenin tam tabanına kıl çizgisi çizilir (sahibin Figma düzenlemesi, 2026-11-03) (lead mürekkebinin %34'ü). 05 raydan başlar ve rayla köşe yapar; 08 ortadan iki yana; 12'de "Tüm sorular" okundan bir kılavuz çizgisi iner (`contain 76–83%`), datum oradan iki yana açılır (CSS anchor positioning; desteklemeyen motorda raydan). Çizgi yazının içinden geçmez. |
+| Bırakma | `exit` | Sahne sayfayla gider; datum gövdenin üst kenarının tam kendisi olarak kalır. |
 | Gövde girişi | çizginin kendi `view()` girişi, `entry 0 + k·70px → 320px + k·70px` | 05'in üç adım ayracı (4, 7, 10. kolonlar) ve 12'nin kaynaklar ayracı (8. kolon) datumdan aşağı sırayla uzar (`LeadExtLines`, `scaleY`). Temsil ettikleri gerçek kenarlıklar bu sırada saydamdır. Yalnız ≥1181px: altında o çizgiler yataylaşır ya da kalkar, asılları durur. 08'in dikey çizgisi yok (plaka yapışkan ve kendi çerçevesi var); datumu var. |
 
 - **Yalnız transform**, script yok, pin yok. Dinlenmede (azaltılmış hareket,
@@ -314,7 +314,7 @@ Plan: `docs/landing-redesign/16-poster-mimarisi-datum-plani.md`.
   oturmuş hâline geçer.
 - **Test:** `landing-acts` — beklemenin başında datum çizilmemiş, sonunda
   kenardan kenara çizilmiş, yazının altında ve sahnenin içinde; bırakmada
-  gövdenin 0–32 px üstünde kalıyor; 05'in ayraçları gövde girince uzamış,
+  gövdenin üst kenarı; 05'in ayraçları gövde girince uzamış,
   asılları saydam; 05'in numarası bant boyunca header'ın altında.
 
 ### Footer kapanışı — Temas → Taşıma → Geçme → Oturma (2026-10-29)

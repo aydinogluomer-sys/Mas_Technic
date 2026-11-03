@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { TechnicalSectionFrame } from "./TechnicalSectionFrame";
 import { BandLead, LeadExtLines } from "@/components/shell/BandLead";
-import { pad2, SECTOR_SELECT_EVENT, sectorFamilies, sectors } from "./sectors";
+import { pad2, SECTOR_SELECT_EVENT, sectorCredits, sectors } from "./sectors";
 
 /* ══════════════════════════════════════════════════════════════════════════
    08 — SEKTÖRLER, desktop rich profile: THE INDEX UNDER THE PROBE
@@ -114,7 +114,7 @@ export function SectorIndex() {
         ramp="2-3"
         first="Çalıştığımız sektörler,"
         second="pafta pafta."
-        families={{ label: "Sektör aileleri", links: sectorFamilies }}
+        families={{ label: "Sektör aileleri", links: sectorCredits }}
       />
       <div className="tl-sectors-body tl-sx" ref={bodyRef} data-active={active}>
         <LeadExtLines />

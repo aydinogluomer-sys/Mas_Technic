@@ -695,7 +695,6 @@ const dictionary: Record<string, string> = {
   "Diğer sorular": "Другие вопросы",
   "Karardan|parçaya: analiz,|tasarım, üretim,|kalite ve|teslimat.": "От решения|к детали: анализ,|проектирование,|производство,|качество и поставка.",
   "Kanıtla ilerleyen üretim": "Производство, движимое доказательствами",
-  "{{n}} pafta": "{{n}} листа",
   "Dört yanıt bu paftada. Diğer sorular SSS sayfasında.": "Четыре ответа на этом листе. Другие вопросы — на странице FAQ.",
   "Bu paftadaki yanıtlar": "Ответы на этом листе",
   "Dosya formatları": "Форматы файлов",

@@ -358,9 +358,25 @@ The Fight (05's first-round composition) is retired.
   stair is a swing, not a one-way staircase: the specimen's centres go
   left and right.
 - **The datum** (`docs/lean/07`): RUNNING, a hairline drawn under the
-  composition a foot row above the stage's foot, in the lead's ink at 34%;
+  composition at the stage's foot, in the lead's ink at 34%;
   at rest the body's top edge (`LeadExtLines`), at 30% of the body's ink.
   Every composition keeps `--tl-s4` of air above it.
+- **The owner's Figma pass (2026-11-03).** The posters were rebuilt in
+  Figma from the running site (Round 8 as outlines at the browser's glyph
+  positions) and edited there; the edit is the spec. The rows are drawn
+  **taller than the face**: stretched on the vertical only, from their top,
+  into the air under each row (`--stretch`: 05 ×1.24, 08 ×1.14, 12 ×1.58;
+  `scale`, so the entrances still translate). 05: KALİTE VE's centre .567,
+  the kicker on the first row's ink top, the byline on the last row's middle
+  and drawn 1.13 wide so its right edge meets the second row's. 08: the
+  shoulder counts and the second clause's label left the poster (the clause
+  stays in the heading, `sr-only`); the numbers sit raised on each row's
+  left shoulder; the rows run Yüksek Teknoloji, Endüstriyel Sistemler, Seri
+  Üretim, Enerji & Altyapı (`sectorCredits`; the menu keeps its order) and
+  spread from under the header to the foot, half a column right of centre.
+  12: the first clause tight under the header, the second lower, stepped in
+  5.4cqi and drawn .95 wide; A on the heading's left ink. The datum is drawn
+  at the stage's very foot: it is the body's top edge.
 - **The sheet number travels.** Every band's number holds under the header
   (`top: header + s5`) while its band passes (`shell.css`). Over a lead it
   travels only RUNNING, its ink turning at bronze with the lead's

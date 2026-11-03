@@ -32,10 +32,11 @@ import "@/styles/band-lead.css";
                  (`STAIR_CENTRES`), so the block swings left and right down
                  the screen; a kicker glued before the first row, a byline
                  after the last.
-     08 CREDITS  "The rumble jungle": a centred block of one-size rows, a
-                 small role label on each row's shoulders, on the baseline —
-                 the heading, then the four families the sheets are filed
-                 under, each a door to its page.
+     08 CREDITS  "The rumble jungle": a block of one-size rows spread over
+                 the screen — the heading, then the four families the sheets
+                 are filed under, each a door to its page, its number raised
+                 on its shoulder (the owner's Figma edit, 2026-11-03: the
+                 second clause and the sheet counts left the shoulders).
      12 INDEX    a heading block at the top left and, under it, the 3 / 4 / 5
                  column index: where the answers are, the four topics
                  answered below (each opens its question), the other doors.
@@ -55,16 +56,17 @@ export type LeadRamp = "1-2" | "2-3" | "3-4" | "4-1";
 /** The composition (`band-lead.css`). */
 export type LeadPoster = "process" | "sectors" | "faq" | "footer";
 export type { LeadLink, LeadNote } from "./PosterNote";
-/** A family on 08's credits: its label, its page and the sheets filed under it. */
-export type LeadFamily = { label: string; to: string; count: number };
+/** A family on 08's credits: its label and its page. */
+export type LeadFamily = { label: string; to: string };
 /** 12's index: the protocol line, and the topics answered below with the id
  *  of the question each opens. */
 export type LeadIndex = { protocol: string; label: string; topics: readonly { label: string; id: string }[] };
 
 /** Where the specimen centres each of its rows, over the width (measured on
- *  "Master the urban jungle", 2520px: .54 .57 .34 .59 .42 .47). A row is
- *  placed so its centre falls there, kept inside the columns. */
-const STAIR_CENTRES = [0.54, 0.58, 0.35, 0.6, 0.43, 0.5];
+ *  "Master the urban jungle", 2520px: .54 .57 .34 .59 .42 .47; the fourth
+ *  moved left by the owner in Figma, 2026-11-03). A row is placed so its
+ *  centre falls there, kept inside the columns. */
+const STAIR_CENTRES = [0.54, 0.58, 0.35, 0.567, 0.43, 0.5];
 
 /** The face is warmed once it is idle: the posters paint with `font-display:
  *  block`, and the first one is five bands down. */
@@ -130,6 +132,7 @@ function PosterStair({ id, Title, rows, kicker, byline, fits }: { id?: string; T
         "--a-first": rowFits[0]!.above,
         "--c-last": centre(last),
         "--f-last": rowFits[last]!.fit,
+        "--a-last": rowFits[last]!.above,
         "--b-last": rowFits[last]!.below,
       };
   return (
@@ -164,16 +167,15 @@ function PosterCredits({ id, Title, first, second, families, fits }: { id?: stri
     >
       <Title id={id} className="tl-lead-title tl-credits-line">
         <span className="tl-credits-label" data-side="start" aria-hidden="true" />
-        <PosterRow text={first} fit={lineFits[0]} part="first" index={0} />{" "}
-        <span className="tl-credits-label" data-side="end">{second}</span>
+        <PosterRow text={first} fit={lineFits[0]} part="first" index={0} />
+        <span className="sr-only">{` ${second}`}</span>
       </Title>
       <ul className="tl-credits-list" aria-label={t(families.label)}>
         {families.links.map((family, i) => (
           <li key={family.to}>
             <Link className="tl-credits-line" to={family.to}>
               <span className="tl-credits-label" data-side="start">{pad2(i + 1)}</span>{" "}
-              <PosterRow text={lines[i + 1]} fit={lineFits[i + 1]} part="row" index={i + 1} />{" "}
-              <span className="tl-credits-label" data-side="end">{t("{{n}} pafta", { n: family.count })}</span>
+              <PosterRow text={lines[i + 1]} fit={lineFits[i + 1]} part="row" index={i + 1} />
             </Link>
           </li>
         ))}

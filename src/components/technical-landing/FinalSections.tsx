@@ -17,7 +17,7 @@ import { CAD_ACCEPT_ATTR, CAD_FORMAT_HINT, useCadHandoff } from "@/hooks/useCadH
 import { upper } from "@/i18n/upper";
 import { TechnicalSectionFrame } from "./TechnicalSectionFrame";
 import { BandLead, LeadExtLines, type LeadIndex } from "@/components/shell/BandLead";
-import { pad2, sectorFamilies, sectors } from "./sectors";
+import { pad2, sectorCredits, sectors } from "./sectors";
 import { SectorIndex } from "./SectorIndex";
 import { useAaRichProfile } from "./aa-profile";
 
@@ -142,7 +142,7 @@ function SectorTrack() {
         ramp="2-3"
         first="Çalıştığımız sektörler,"
         second="pafta pafta."
-        families={{ label: "Sektör aileleri", links: sectorFamilies }}
+        families={{ label: "Sektör aileleri", links: sectorCredits }}
       />
       <div className="tl-sectors-body">
         <LeadExtLines />

@@ -75,16 +75,21 @@ export const sectors: Sector[] = [
  *  (`ia.ts`): every Endüstriyel category that lists one of the sectors above,
  *  so "Üretim Çözümleri" (production modes) drops out by itself. The rows of
  *  the sectors lead's credits (`BandLead`, 08) — four doors to the category
- *  pages, which the band's body does not link — each with its sheet count. */
+ *  pages, which the band's body does not link (in `sectorCredits`' order). */
 export const sectorFamilies = navigationItems
   .flatMap((item) => item.children ?? [])
   .filter((family) => family.links.some((link) => sectors.some((sector) => sector.href === link.path)))
-  .map((family) => ({
-    label: family.label,
-    to: family.path,
-    /* The sheets filed under it on this band: the sectors' own count. */
-    count: family.links.filter((link) => sectors.some((sector) => sector.href === link.path)).length,
-  }));
+  .map((family) => ({ label: family.label, to: family.path }));
+
+/** The credits' own order (the owner's Figma edit, 2026-11-03): long and short
+ *  rows alternate down the block. The menu keeps its order. */
+const CREDITS_ORDER = [
+  "/endustriyel/kategori/yuksek-teknoloji",
+  "/endustriyel/kategori/endustriyel-sistemler",
+  "/endustriyel/kategori/seri-uretim-endustriyel",
+  "/endustriyel/kategori/enerji-altyapi",
+];
+export const sectorCredits = [...sectorFamilies].sort((a, b) => CREDITS_ORDER.indexOf(a.to) - CREDITS_ORDER.indexOf(b.to));
 
 export const pad2 = (value: number) => String(value).padStart(2, "0");
 

@@ -148,19 +148,18 @@ test.describe("landing acts — structure", () => {
     await expect(page.locator("#tl-process-title")).toHaveText(/Karardan parçaya: analiz, tasarım, üretim, kalite ve teslimat\./);
     await expect(page.locator(".tl-process > .tl-lead .tl-poster-byline")).toHaveText(/Kontrol planı\. Kurulum onayı\. İlk parça kaydı\. Teslim dosyası\./);
 
-    // 08 — the heading's second clause on its shoulder, then the families.
+    // 08 — the heading whole for assistive technology (its second clause left the
+    // poster in the owner's Figma edit), then the families in the credits' order.
     await expect(page.locator("#tl-sectors-title")).toHaveText(/Çalıştığımız sektörler,\s*pafta pafta\./);
     const families = page.locator(".tl-sectors > .tl-lead ul.tl-credits-list");
     await expect(families).toHaveAttribute("aria-label", /\S/);
     expect(await families.locator("a").evaluateAll((links) => links.map((link) => link.getAttribute("href")))).toEqual([
       "/endustriyel/kategori/yuksek-teknoloji",
-      "/endustriyel/kategori/seri-uretim-endustriyel",
       "/endustriyel/kategori/endustriyel-sistemler",
+      "/endustriyel/kategori/seri-uretim-endustriyel",
       "/endustriyel/kategori/enerji-altyapi",
     ]);
-    // Each family's count is the sheets the band files under it: the band's thirteen in all.
-    const counts = (await families.locator(".tl-credits-label[data-side='end']").allTextContents()).map((text) => Number.parseInt(text, 10));
-    expect(counts.reduce((sum, count) => sum + count, 0), "the families' sheets add up to the band's sectors").toBe(13);
+    expect(await families.locator(".tl-credits-label[data-side='start']").allTextContents()).toEqual(["01", "02", "03", "04"]);
 
     // 12 — the index: topics that open the band's own questions, doors to the register.
     const topics = page.locator(".tl-faq-band > .tl-lead ol.tl-poster-index-col");
@@ -257,7 +256,9 @@ test.describe("landing acts — the lead runs the ramp while it covers the scree
         colRight: box.right - parseFloat(style.paddingRight),
         parts: parts.map((el) => {
           const r = el.getBoundingClientRect();
-          return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, moved: moved(el), opacity: parseFloat(getComputedStyle(el).opacity) };
+          // The layout box too: a row is stretched from its top (`scale`, origin top), so its
+          // drawn top is its box's and it draws past its box into the air under it.
+          return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, boxTop: r.top, boxBottom: r.top + (el as HTMLElement).offsetHeight, moved: moved(el), opacity: parseFloat(getComputedStyle(el).opacity) };
         }),
       };
     }, band);
@@ -270,7 +271,7 @@ test.describe("landing acts — the lead runs the ramp while it covers the scree
       expect(Math.abs(approach.stageTop), `${lead.ramp}: held at the screen's top while it approaches`).toBeLessThanOrEqual(1);
       expect(approach.parts.slice(0, 2).some((part) => part.moved), `${lead.ramp}: the rows are moving`).toBe(true);
       expect(approach.clip, `${lead.ramp}: moving type is cut at the head's gutter`).toMatch(new RegExp(`inset\\(-60% ${approach.gutter}px`));
-      expect(approach.parts[0].bottom, `${lead.ramp}: the rows never meet`).toBeLessThanOrEqual(approach.parts[1].top + 1);
+      expect(approach.parts[0].boxBottom, `${lead.ramp}: the rows' boxes never meet`).toBeLessThanOrEqual(approach.parts[1].boxTop + 1);
 
       // SEAT and HOLD — nothing moves while the page scrolls on.
       const holds = [];
@@ -375,8 +376,8 @@ test.describe("landing acts — the lead runs the ramp while it covers the scree
 
   /* THE DATUM (plan 16, the approved prototype). Late in the hold a hairline
      is drawn under the composition, a foot row above the stage's foot; it
-     never crosses the type, and when the stage leaves with the page it is
-     the body's top edge, the body's vertical rules growing down from it
+     never crosses the type, and — drawn at the stage's foot — when the stage
+     leaves with the page it is the body's top edge, the body's rules growing down from it
      (12's datum opens out of its arrow, down a leader). */
   test("the datum is drawn late in the hold, under the type, and stays as the body's top edge", async ({ page }) => {
     await gotoAndSettle(page, "/");
@@ -423,8 +424,8 @@ test.describe("landing acts — the lead runs the ramp while it covers the scree
 
       await coverWithLead(page, lead.band, 1.3);
       const released = await read(lead.band);
-      expect(released.bodyTop - released.datumTop, `${lead.ramp}: it stays, a foot row above the body`).toBeGreaterThan(0);
-      expect(released.bodyTop - released.datumTop, `${lead.ramp}: it stays, a foot row above the body`).toBeLessThanOrEqual(32);
+      // Drawn at the stage's foot: when the stage leaves, it is the body's top edge.
+      expect(Math.abs(released.bodyTop - released.datumTop - 1), `${lead.ramp}: it stays as the body's top edge`).toBeLessThanOrEqual(1.5);
     }
   });
 
