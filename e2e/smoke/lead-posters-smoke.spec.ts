@@ -49,8 +49,8 @@ test("the staged posters stand at rest without scroll timelines and hold seated 
         const stage = element.querySelector<HTMLElement>(".tl-poster-stage")!;
         const box = element.getBoundingClientRect();
         const style = getComputedStyle(element);
-        // The composition (12's head, 05's stair, 08's credits) and its small register.
-        const parts = [element.querySelector(".tl-poster-head, .tl-poster-stair, .tl-poster-credits")!, ...element.querySelectorAll(".tl-poster-note, .tl-poster-kicker, .tl-poster-byline, .tl-poster-index-col")].map((part) => part.getBoundingClientRect());
+        // The composition (05's and 12's stair, 08's credits) and its small register.
+        const parts = [element.querySelector(".tl-poster-stair, .tl-poster-credits")!, ...element.querySelectorAll(".tl-poster-note, .tl-poster-kicker, .tl-poster-byline, .tl-poster-index-col")].map((part) => part.getBoundingClientRect());
         return {
           held: getComputedStyle(stage).position,
           running: element.getAnimations({ subtree: true }).filter((animation) => animation instanceof CSSAnimation).length,

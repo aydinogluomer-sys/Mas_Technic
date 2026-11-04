@@ -246,8 +246,8 @@ test.describe("landing acts — the lead runs the ramp while it covers the scree
     const read = (band: string) => page.evaluate((sel) => {
       const lead = document.querySelector<HTMLElement>(`${sel} > .tl-lead`)!;
       const stage = lead.querySelector<HTMLElement>(".tl-poster-stage")!;
-      // The composition: 12's clause head, 05's stair, 08's credits.
-      const head = lead.querySelector<HTMLElement>(".tl-poster-head, .tl-poster-stair, .tl-poster-credits")!;
+      // The composition: 05's and 12's stair, 08's credits.
+      const head = lead.querySelector<HTMLElement>(".tl-poster-stair, .tl-poster-credits")!;
       const style = getComputedStyle(head);
       const box = head.getBoundingClientRect();
       const moved = (el: Element) => { const t = getComputedStyle(el).transform; return t !== "none" && t !== "matrix(1, 0, 0, 1, 0, 0)"; };
@@ -264,9 +264,7 @@ test.describe("landing acts — the lead runs the ramp while it covers the scree
         colRight: box.right - parseFloat(style.paddingRight),
         parts: parts.map((el) => {
           const r = el.getBoundingClientRect();
-          // The layout box too: a row is stretched from its top (`scale`, origin top), so its
-          // drawn top is its box's and it draws past its box into the air under it.
-          return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, boxTop: r.top, boxBottom: r.top + (el as HTMLElement).offsetHeight, moved: moved(el), opacity: parseFloat(getComputedStyle(el).opacity) };
+          return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, moved: moved(el), opacity: parseFloat(getComputedStyle(el).opacity) };
         }),
       };
     }, band);
@@ -279,7 +277,7 @@ test.describe("landing acts — the lead runs the ramp while it covers the scree
       expect(Math.abs(approach.stageTop), `${lead.ramp}: held at the screen's top while it approaches`).toBeLessThanOrEqual(1);
       expect(approach.parts.slice(0, 2).some((part) => part.moved), `${lead.ramp}: the rows are moving`).toBe(true);
       expect(approach.clip, `${lead.ramp}: moving type is cut at the head's gutter`).toMatch(new RegExp(`inset\\(-60% ${approach.gutter}px`));
-      expect(approach.parts[0].boxBottom, `${lead.ramp}: the rows' boxes never meet`).toBeLessThanOrEqual(approach.parts[1].boxTop + 1);
+      expect(approach.parts[0].bottom, `${lead.ramp}: the rows' boxes never meet`).toBeLessThanOrEqual(approach.parts[1].top + 1);
 
       // SEAT and HOLD — nothing moves while the page scrolls on.
       const holds = [];
@@ -344,14 +342,11 @@ test.describe("landing acts — the lead runs the ramp while it covers the scree
           loose: size > own + 0.5 || box.offsetHeight > size * 1.5,
         };
       };
-      const rows = [...lead.querySelectorAll<HTMLElement>(":is(.tl-poster-head, .tl-poster-stair, .tl-poster-credits) .tl-poster-line")].filter((line) => line.dataset.fit !== "none").flatMap((line) => {
-        const standing = [...line.querySelectorAll<HTMLElement>(".tl-poster-word")].filter((word) => getComputedStyle(word).display === "block");
-        /* A Range sees the glyphs' advances; the oblique's last glyph leans
-           past its advance by up to ~.14em, a larger share of a word
-           standing alone than of a whole row. */
-        if (standing.length) return standing.map((word) => fillOf(word, parseFloat(word.style.getPropertyValue("--fit-w")), 0.075));
-        return [fillOf(line, parseFloat(line.style.getPropertyValue("--fit")), 0.035)];
-      });
+      /* A Range sees the glyphs' advances; the oblique's last glyph leans past
+         its advance, a larger share of a short row than of a long one. */
+      const rows = [...lead.querySelectorAll<HTMLElement>(":is(.tl-poster-head, .tl-poster-stair, .tl-poster-credits) .tl-poster-line")]
+        .filter((line) => line.dataset.fit !== "none")
+        .map((line) => fillOf(line, parseFloat(line.style.getPropertyValue("--fit")), 0.06));
       const fitline = lead.querySelector<HTMLElement>(".tl-poster-fitline:not([data-fit='none'])");
       const notes = fitline ? [fillOf(fitline, parseFloat(fitline.style.getPropertyValue("--fit")), 0.035)] : [];
       const stage = lead.querySelector<HTMLElement>(".tl-poster-stage");
@@ -382,6 +377,39 @@ test.describe("landing acts — the lead runs the ramp while it covers the scree
     }
   });
 
+  /* THE MEASURED COMPOSITIONS (2026-11-04): the owner measured the rows against
+     the face and chose its own proportion. No row is stretched, every poster is
+     one size, its rows on one even pitch: 05 .88em, 08 1.078em, 12 .902em. */
+  test("every poster stands at the face's own proportion, at one size, on an even pitch", async ({ page }) => {
+    await gotoAndSettle(page, "/");
+    await landingReady(page);
+    test.skip((page.viewportSize()?.width ?? 0) < 1181, "the measured pitches are the twelve columns'");
+
+    const pitches: Record<string, number> = { process: 0.88, sectors: 1.078, faq: 0.902 };
+    const posters = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>(".tl-poster:not([data-poster='footer'])")].map((lead) => {
+      const rows = [...lead.querySelectorAll<HTMLElement>(".tl-poster-line:not([data-fit='none'])")];
+      return {
+        poster: lead.dataset.poster!,
+        scales: rows.map((row) => getComputedStyle(row).scale),
+        sizes: rows.map((row) => parseFloat(getComputedStyle(row).fontSize)),
+        tops: rows.map((row) => {
+          /* The row's own place, whatever its entrance has done to it. */
+          const range = document.createRange(); range.selectNodeContents(row);
+          const shift = new DOMMatrixReadOnly(getComputedStyle(row).transform === "none" ? undefined : getComputedStyle(row).transform).f;
+          return range.getClientRects()[0].top - shift;
+        }),
+      };
+    }));
+    expect(posters.map((poster) => poster.poster).sort()).toEqual(Object.keys(pitches).sort());
+    for (const { poster, scales, sizes, tops } of posters) {
+      expect(new Set(scales), `${poster}: no row is stretched`).toEqual(new Set(["none"]));
+      expect(Math.max(...sizes) - Math.min(...sizes), `${poster}: one size`).toBeLessThan(0.01);
+      for (let i = 1; i < tops.length; i += 1) {
+        expect(Math.abs((tops[i] - tops[i - 1]) / sizes[0] - pitches[poster]), `${poster}: row ${i} on the pitch`).toBeLessThan(0.012);
+      }
+    }
+  });
+
   /* THE DATUM (plan 16, the approved prototype). Late in the hold a hairline
      is drawn under the composition, a foot row above the stage's foot; it
      never crosses the type, and — drawn at the stage's foot — when the stage
@@ -397,10 +425,9 @@ test.describe("landing acts — the lead runs the ramp while it covers the scree
       const stage = lead.querySelector<HTMLElement>(".tl-poster-stage")!;
       const datums = [...lead.querySelectorAll<HTMLElement>(".tl-poster-datum")].filter((el) => getComputedStyle(el).display !== "none");
       const scale = (el: Element) => { const t = getComputedStyle(el).transform; return t === "none" ? 1 : new DOMMatrixReadOnly(t).a; };
-      /* A row's ink ends near its drawn baseline: the face's content area is
-         1em, its baseline .75em down, its cedilla .13em under that, and a
-         stretched row's whole area scales with it. The small register's
-         blocks stand as they are. */
+      /* A row's ink ends near its baseline: the face's content area is 1em,
+         its baseline .75em down, its cedilla .13em under that. The small
+         register's blocks stand as they are. */
       const rowInk = [...lead.querySelectorAll<HTMLElement>(".tl-poster-line")].map((el) => {
         const range = document.createRange(); range.selectNodeContents(el);
         return Math.max(...[...range.getClientRects()].map((r) => r.top + 0.88 * r.height));

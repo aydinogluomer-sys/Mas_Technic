@@ -100,6 +100,8 @@ export const technicalProcessRecord = "Kontrol planı. Kurulum onayı. İlk par�
  *  byline is `technicalProcessRecord`. */
 export const technicalProcessLead = "Karardan|parçaya: analiz,|tasarım, üretim,|kalite ve|teslimat.";
 export const technicalProcessKicker = "Kanıtla ilerleyen üretim";
+/** 12's heading, one key, `|` between its rows (each language breaks its own). */
+export const technicalFaqLead = "Üretime|geçmeden önce,|kritik dört yanıt.";
 
 export const technicalProcess = [
   { no: "01", title: "ANALİZ", lines: ["DFM Analizi", "Tolerans Çalışması", "Üretilebilirlik"] },

@@ -313,12 +313,6 @@ posters** (atipo's Round 8 specimen: The Fight, Mockingbird, Float, Synthix):
   thirteen sheets are filed under (links to their category pages, derived
   from the menu), 12 three of the register's other questions and "Tüm
   sorular" (links to `/sss`). The footer has none.
-- **Stacks.** A first clause stands a word a row only with two or three
-  words (`canStack`), and in 05 — where each word takes its own fit — only
-  with words of near one length; the English and German clauses of four and
-  five words stay one row. On a phone held upright (≥560px tall) 05's and
-  12's first clauses stack, 08's at every width; the footer's never (its
-  rows travel).
 - **One screen at any height.** Each staged poster caps its rows by the
   screen's room (`--poster-room`: a screen less the header's clearance and
   the foot; `--poster-fit-cap`: the room less the note, over the rows at
@@ -339,14 +333,14 @@ The Fight (05's first-round composition) is retired.
 
 | Band | Specimen | Composition |
 |---|---|---|
-| 05 | Master the urban jungle | STAIR (`.tl-poster-stair`): the heading in rows of one size, each centred where the specimen centres its row (.54 .58 .35 .60 .43 .50 of the width), so the block swings down the screen; a kicker glued before the first row, the byline after the last, on its cap line. |
+| 05 | Master the urban jungle | STAIR (`.tl-poster-stair`): the heading in rows of one size, each centred at its own offset from the middle of the columns, in the rows' size (`PROCESS_CENTRES`), so the block swings down the screen; a kicker glued before the first row, the byline after the last, on its middle. |
 | 08 | The rumble jungle | CREDITS (`.tl-poster-credits`): a centred block of one-size rows on the act's dark ground, small role labels on the shoulders, on the baseline: the heading with its second clause on the right; the four families, each a door, its number left and its sheets right. Hover or focus dims the others to .3. On a phone the labels drop under their row. |
-| 12 | (the brief's Swiss grid) | INDEX: the two clauses at one size, flush left at the top; at the foot the 3 / 4 / 5 columns (13's split): A where the answers are, B the four topics answered below (each opens its question), C the doors. |
+| 12 | (the brief's Swiss grid) | INDEX: the heading as a stair of three rows (`FAQ_CENTRES`; German four); at the foot, on one first baseline, the doors, A where the answers are, B the four topics answered below (each opens its question). |
 
 - **One size, measured.** A one-size composition's `--S` is the smallest
   fit of its rows over the width it gives them, capped by the room (rows at
   ~1.06em with their accent spacers). A stair row's start is
-  `clamp(0, c·W − S·50/fit, W − S·100/fit)` — `S·100/fit` is its ink width —
+  `clamp(0, W/2 + c·S − S·50/fit, W − S·100/fit)` — `S·100/fit` is its ink width —
   so a row is placed by its centre and never leaves its columns. Nothing is
   measured in the page; `poster-fit.mjs` reads every row a lead sets.
 - **What the brief got wrong for this face.** No `skewX`: Round 8 Four is
@@ -361,42 +355,49 @@ The Fight (05's first-round composition) is retired.
   composition at the stage's foot, in the lead's ink at 34%;
   at rest the body's top edge (`LeadExtLines`), at 30% of the body's ink.
   Every composition keeps `--tl-s4` of air above it.
-- **The owner's Figma pass (2026-11-03).** The posters were rebuilt in
-  Figma from the running site (Round 8 as outlines at the browser's glyph
-  positions) and edited there; the edit is the spec. The rows are drawn
-  **taller than the face**: stretched on the vertical only, from their top,
-  into the air under each row (`--stretch`: 05 ×1.24, 08 ×1.14, 12 ×1.58;
-  `scale`, so the entrances still translate). 05: KALİTE VE's centre .567,
-  the kicker on the first row's ink top, the byline on the last row's middle
-  and drawn 1.13 wide so its right edge meets the second row's. 08: the
-  shoulder counts and the second clause's label left the poster (the clause
-  stays in the heading, `sr-only`); the numbers sit raised on each row's
-  left shoulder; the rows run Yüksek Teknoloji, Endüstriyel Sistemler, Seri
-  Üretim, Enerji & Altyapı (`sectorCredits`; the menu keeps its order) and
-  spread from under the header to the foot, half a column right of centre.
-  12: the first clause tight under the header, the second lower, stepped in
-  5.4cqi and drawn .95 wide; A on the heading's left ink. The datum is drawn
-  at the stage's very foot: it is the body's top edge.
-- **The owner's second Figma pass (2026-11-03), twelve columns.** 05's rows
-  leave the stair's centres: each is placed and drawn as in the edit — its
-  start from the centre (`--x5`, in S), a lift (`--y5`) and its own width and
-  height (`--sx5`/`--sy5`, from its top left), KARARDAN tall, the middle rows
-  wide; S is also held to a ninth and a half of the width (the composition's
-  span). Below 1181px the stair stays. 08: the second clause is back on the
-  right shoulder and each family carries its sectors small on a shoulder —
-  right of the first two rows, left of the last two (the owner's ask; below
-  1181px number and sectors run under the row as a caption). 12: the doors
-  first, on the left under the second clause's step ("all questions" hung
-  out), the protocol at column 8, the topics at the right, lines at 1.14. The
-  datum is tangent to the body: the rules grow from its lower edge with no
-  border between, and 12's question list rises so the datum is its top.
+- **The owner's Figma passes (2026-11-03), then the measured compositions
+  (2026-11-04).** The posters were rebuilt in Figma from the running site
+  (Round 8 as outlines at the browser's glyph positions) and edited there. The
+  owner then said the edits were for placement only: their sizes and spacing
+  were not meant. Measured against the face, those edits stretched rows up to
+  ×1.76 on one axis, so the placement was kept and the rest solved (Figma page
+  "Öneri · ölçülü"). The owner chose it, 12 option A. **Above 1180px every
+  poster is one size at the face's own proportion, its rows on one even pitch**
+  (no `scale`, no stretch; a test guards this), the accent spacers off:
+
+  | At 1440×900 | Size | Pitch | Rows' ink x |
+  |---|---|---|---|
+  | 05 | 182px | 160 (.88em) | 689–1201 · 308–1130 · 218–1066 · 482–920 · 303–747 |
+  | 08 | 153px | 165 (1.078em) | on the axis x≈746 |
+  | 12 | 215px | 194 (.902em) | 88–560 · 328–1249 · 156–1192 |
+
+  The pitches are tighter than the spacers would allow: the Turkish rows are
+  placed so that their accents fall clear (05 and 12 leave 5–9px at the closest
+  point), which is why the centres are numbers and not a rule. The small
+  register has one pitch (`--poster-small-line`, 36px at 1440). 05: the kicker
+  ends 8px before the first row's ink, on its cap line; the byline starts 16px
+  after the last row, its two lines centred on the row's middle. 08: the rows are
+  as wide as their ink, so the shoulders measure from it; each sector name is a
+  block on its line (`.tl-credits-sector`), wrapping only if wider than the
+  shoulder; the last line stands on the row's baseline; a taller block never
+  grows its row. The numbers stand 17px above the cap line (6px higher than the
+  proposal, so 04 clears the three-line shoulder under it). On 08 the small
+  register scales with the rows (.207 S, floor 24px); in other languages .165 S,
+  with the left shoulder clear of the number. 12: doors under the last row's
+  start ("all questions" hung out), protocol at column 8, topics at the right.
+  Below 1181px the stair stays, with spacers; 08's number and sectors run under
+  the row as a caption; on a screen under 600px tall the sectors leave (the
+  band's own sheets name every one just below). The datum is tangent to the body: the
+  rules grow from its lower edge with no border between, and 12's question list
+  rises so the datum is its top.
 - **The sheet number travels.** Every band's number holds under the header
   (`top: header + s5`) while its band passes (`shell.css`). Over a lead it
   travels only RUNNING, its ink turning at bronze with the lead's
   (`timeline-scope: --lead`); at rest it stays at the band's top.
 
-In Russian and Chinese (no glyphs in the face) a clause is a wrapping maxi
-line in the fallback stack and the note line is the note block.
+In Russian and Chinese (no glyphs in the face) a clause or a stair's rows are
+a wrapping maxi block in the fallback stack, 08's numbers and sectors run under
+its rows at every width, and the note line is the note block.
 
 A face is selected through its token. A raw `font-family: "IBM Plex Mono",
 monospace` in a public stylesheet is font-rule drift and is treated as a

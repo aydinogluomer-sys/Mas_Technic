@@ -77,6 +77,7 @@
   --poster-rows: calc(var(--gnav-h) + var(--shell-safe-top, 0px) + var(--tl-poster-clear)) auto minmax(0, 1fr) auto auto var(--tl-s5);
   --poster-room: calc(100svh - var(--gnav-h) - var(--shell-safe-top, 0px) - var(--tl-poster-clear) - var(--tl-s5));
   --poster-gutter: var(--tl-s4);
+  --poster-small-line: 1.136;
   box-sizing: border-box;
   padding-block: var(--lead-pad);
   grid-template-rows: minmax(0, 1fr);
@@ -144,15 +145,6 @@
 .shell-root .tl-poster-head .tl-poster-line::after { content: ""; display: block; height: calc(var(--above-em, 0) * 1em); }
 .shell-root .tl-poster-head .tl-poster-line::after { height: calc(var(--below-em, 0) * 1em); }
 
-/* A GROUP — 08 and 12 set their two clauses at one size: the smaller of
-   the two rows' fits, each over the width it has. `BandLead` writes both
-   rows' fits and the first clause's stacked fit (`groupFits`); a
-   composition picks which the first row uses. */
-.shell-root .tl-poster-head[data-group] { --f1: var(--f1-line); --f2: var(--f2-line); }
-.shell-root .tl-poster-head[data-group] .tl-poster-line {
-  font-size: clamp(var(--tl-type-poster-min), min(calc(var(--f1, 999) * (100cqi - var(--i1, 0px)) / 100), calc(var(--f2, 999) * (100cqi - var(--i2, 0px)) / 100)), var(--poster-cap));
-}
-
 /* THE NOTE — the poster's small register (`PosterNote`): the poster face at
    one size, a tight block glued to the big type, in its columns' gutter. At
    24px and up it is large text: bronze clears it at 3:1 in either ink, and
@@ -162,7 +154,7 @@
   margin: 0;
   padding: 0 var(--poster-gutter);
   list-style: none;
-  font: 500 var(--tl-type-poster-note) / 1 var(--tl-font-poster);
+  font: 500 var(--tl-type-poster-note) / var(--poster-small-line) var(--tl-font-poster);
   letter-spacing: 0;
   word-spacing: var(--tl-poster-word-space);
   text-transform: uppercase;
@@ -190,10 +182,10 @@
 
 /* The small register of the third round — 05's kicker and byline, 08's role
    labels, 12's index columns — is the note's: the poster face at the note
-   size, uppercase, glued to the big type. */
+   size, uppercase, glued to the big type, its lines on one pitch. */
 .shell-root :is(.tl-poster-kicker, .tl-poster-byline, .tl-credits-label, .tl-poster-index-col) {
   margin: 0;
-  font: 500 var(--tl-type-poster-note) / 1 var(--tl-font-poster);
+  font: 500 var(--tl-type-poster-note) / var(--poster-small-line) var(--tl-font-poster);
   letter-spacing: 0;
   word-spacing: var(--tl-poster-word-space);
   text-transform: uppercase;
@@ -224,25 +216,13 @@
 .shell-root :is(.tl-poster-stair, .tl-poster-credits) .tl-poster-line::after { height: calc(var(--below-em, 0) * 1em); }
 .shell-root .tl-poster-rows { margin: 0; font: 500 var(--tl-type-body) / 1 var(--tl-font-poster); letter-spacing: 0; }
 
-/* THE STRETCH (the owner's Figma edit, 2026-11-03): the one-size rows and
-   12's clauses are drawn taller than the face — stretched on the vertical
-   only, from their top, into the air under each row: 05 ×1.24, 08 ×1.14,
-   12 ×1.58. `scale`, not `transform`, so the entrances (which translate)
-   still run; the rows keep their boxes, so the stretch moves no row. The
-   stair's last row runs on into its foot (the composition's and the
-   stage's); the credits and 12's head count the extra depth in their caps. */
-.shell-root .tl-poster { --stretch: 1; }
-.shell-root .tl-poster[data-poster="process"] { --stretch: 1.24; }
-.shell-root .tl-poster[data-poster="sectors"] { --stretch: 1.14; }
-.shell-root .tl-poster[data-poster="faq"] { --stretch: 1.58; }
-.shell-root .tl-poster:not([data-poster="footer"]) .tl-poster-line:not([data-fit="none"]) { scale: 1 var(--stretch); transform-origin: 50% 0; }
-
-/* 05 — STAIR ("Master the urban jungle"): the heading in rows of one size,
-   each centred where the specimen centres its row (`--c`, `BandLead`), so
-   the block swings left and right down the screen; `--reach` is the share
-   of the width the longest row takes, `--sway` how far the centres swing.
-   A row's start is its centre less half its ink, kept inside the columns:
-   clamp(0, c·W − S·50/fit, W − S·100/fit) — S·100/fit is the row's ink
+/* 05 — STAIR ("Master the urban jungle"), and 12's head: the heading in rows
+   of one size, each centred where the composition centres it (`--c`,
+   `BandLead`: from the middle of the columns, in the rows' own size), so the
+   block swings left and right down the screen; `--reach` is the share of the
+   width the longest row takes, `--sway` how far the centres swing. A row's
+   start is its centre less half its ink, kept inside the columns:
+   clamp(0, W/2 + c·S − S·50/fit, W − S·100/fit) — S·100/fit is the row's ink
    width. The kicker ends where the first row starts, on its ink top; the
    byline starts where the last row ends, on the row's middle. */
 .shell-root .tl-poster-stair {
@@ -251,7 +231,9 @@
   /* A row is .88em plus its accent spacers (Ö, Ü, İ rise up to .2em): a
      little over 1.05em a row, plus the composition's foot. */
   --poster-fit-cap: calc((var(--poster-room) - var(--tl-s4)) / (var(--rows) * 1.06 + .1));
-  --S: min(calc(var(--reach) * var(--minf) * 1cqi), var(--tl-type-poster-max), var(--poster-fit-cap));
+  /* (The floor: a cap that counts a phone's small lines goes under zero on a
+     low screen; there the stage grows.) */
+  --S: min(calc(var(--reach) * var(--minf) * 1cqi), var(--tl-type-poster-max), max(var(--poster-fit-cap), var(--tl-s6)));
   grid-column: 1 / -1;
   grid-row: 2 / 6;
   align-self: center;
@@ -261,93 +243,81 @@
    a little air above it, so the line never meets a cedilla. */
 .shell-root :is(.tl-poster-stair, .tl-poster-credits, .tl-poster-index) { padding-bottom: var(--tl-s4); }
 .shell-root .tl-poster-stair .tl-poster-line {
-  --cc: calc(.5 + (var(--c) - .5) * var(--sway));
-  margin-left: clamp(0px, var(--cc) * 100cqi - var(--S) * 50 / var(--fit), 100cqi - var(--S) * 100 / var(--fit));
+  margin-left: clamp(0px, 50cqi + var(--c) * var(--sway) * var(--S) - var(--S) * 50 / var(--fit), 100cqi - var(--S) * 100 / var(--fit));
 }
 .shell-root .tl-poster-kicker {
-  --cc: calc(.5 + (var(--c-first) - .5) * var(--sway));
   position: absolute;
   top: calc(var(--S) * (var(--a-first) + .014));
-  right: calc(100cqi - clamp(0px, var(--cc) * 100cqi - var(--S) * 50 / var(--f-first), 100cqi - var(--S) * 100 / var(--f-first)) + .32em);
+  right: calc(100cqi - clamp(0px, 50cqi + var(--c-first) * var(--sway) * var(--S) - var(--S) * 50 / var(--f-first), 100cqi - var(--S) * 100 / var(--f-first)) + .25em);
   max-width: 9em;
   text-align: right;
   text-wrap: balance;
 }
 .shell-root .tl-poster-byline {
-  --cc: calc(.5 + (var(--c-last) - .5) * var(--sway));
-  --end: calc(clamp(0px, var(--cc) * 100cqi - var(--S) * 50 / var(--f-last), 100cqi - var(--S) * 100 / var(--f-last)) + var(--S) * 100 / var(--f-last));
+  --end: calc(clamp(0px, 50cqi + var(--c-last) * var(--sway) * var(--S) - var(--S) * 50 / var(--f-last), 100cqi - var(--S) * 100 / var(--f-last)) + var(--S) * 100 / var(--f-last));
   position: absolute;
   /* The last row's ink runs from its box top (+.03em) over its accent and
-     cap height (a-last + .66em), stretched; the byline's middle is there. */
-  top: calc(100% - var(--S) * (.88 + var(--a-last, 0) + var(--b-last)) + var(--S) * .03 + var(--stretch) * (var(--a-last, 0) + .66) * var(--S) / 2);
-  left: calc(var(--end) + .45em);
-  width: min(9.5em, (100cqi - var(--end) - .45em) / 1.13);
+     cap height (a-last + .66em); the byline's middle is there. */
+  top: calc(100% - var(--S) * (.88 + var(--a-last, 0) + var(--b-last)) + var(--S) * .03 + (var(--a-last, 0) + .66) * var(--S) / 2);
+  left: calc(var(--end) + .375em);
+  width: min(17em, 100cqi - var(--end) - .375em);
   translate: 0 -50%;
-  scale: 1.13 1;
-  transform-origin: 0 50%;
   text-wrap: balance;
 }
 
-/* 08 — CREDITS ("The rumble jungle"), as the owner set it in Figma
-   (2026-11-03): one-size rows spread over the screen from under the header
-   to the foot (`space-between`; the list's rows are the block's, a subgrid),
-   the heading, then the four families, each a door, its number raised on
-   its left shoulder (cap line, a little above), the block half a column
-   right of centre. The rows keep their own lengths, so both edges run
-   ragged. The size is the rows' smallest fit over the width two columns a
-   side leave (`--label-room`). Hovering or focusing one family dims the
-   others. */
+/* 08 — CREDITS ("The rumble jungle"): one-size rows, the heading, then the
+   four families, each a door, its number raised on its left shoulder and its
+   sectors set small on a shoulder (the owner's ask, 2026-11-03). The rows keep
+   their own lengths on one axis, so both edges run ragged. The size is the
+   rows' smallest fit over the width the shoulders leave (`--label-room`).
+   Hovering or focusing one family dims the others. */
 .shell-root .tl-poster-credits {
-  --label-room: calc(100cqi / 6);
-  --poster-fit-cap: calc((var(--poster-room) - var(--tl-s4)) / (var(--rows) * 1.06 + .1 + (var(--stretch) - 1) * .86));
-  --S: min(calc(var(--minf) * (100cqi - 2 * var(--label-room)) / 100), var(--tl-type-poster-max), var(--poster-fit-cap));
+  --label-room: calc(100cqi / 7);
+  --poster-fit-cap: calc((var(--poster-room) - var(--tl-s4)) / (var(--rows) * 1.06 + .1));
+  --S: min(calc(var(--minf) * (100cqi - 2 * var(--label-room)) / 100), var(--tl-type-poster-max), max(var(--poster-fit-cap), var(--tl-s6)));
   grid-column: 1 / -1;
   grid-row: 2 / 6;
   align-self: stretch;
   display: grid;
   grid-template-rows: repeat(5, auto);
   align-content: space-between;
-  /* The heading's ink just under the header, the last row's on the foot. */
-  margin-top: calc(var(--S) * -.3);
-  padding-bottom: 0;
 }
 .shell-root .tl-credits-line {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: start;
-  column-gap: .1em;
   margin: 0;
   color: inherit;
-  font: 500 var(--tl-type-poster-note) / 1 var(--tl-font-poster);
+  font: 500 var(--tl-type-poster-note) / var(--poster-small-line) var(--tl-font-poster);
   text-decoration: none;
-  translate: calc(100cqi / 24) 0;
 }
-/* (The right shoulder loses that half column: its text keeps inside the sheet.) */
 /* Every item in its own cell: an item with a set cell is placed first, and
-   the sectors' would push an auto-placed number and row one cell right. */
-.shell-root .tl-credits-label[data-side="start"] { grid-column: 1; grid-row: 1; justify-self: end; text-align: right; margin-top: -.3em; }
-/* On the shoulders, on the row's baseline as it is drawn: the stretch lowers
-   it by (k − 1) of the row's ascent (its accent spacer and cap, ~.8em). */
+   the sectors' would push an auto-placed number and row one cell right.
+   The number stands off the row's cap line, 6px from its ink at 1440. */
+.shell-root .tl-credits-label[data-side="start"] { grid-column: 1; grid-row: 1; justify-self: end; text-align: right; margin: calc(var(--S) * -.01 - .655em) .19em 0 0; }
+/* On the shoulders, on the row's baseline; a block taller than its row never
+   grows the row (the negative margin), so the pitch stays even. */
 .shell-root .tl-credits-line > .tl-poster-line { grid-column: 2; grid-row: 1; align-self: last baseline; }
 .shell-root :is(.tl-credits-label[data-side="end"], .tl-credits-sectors) {
   align-self: last baseline;
-  translate: 0 calc((var(--stretch) - 1) * var(--S) * .8);
+  margin-top: -6em;
 }
-.shell-root .tl-credits-label[data-side="end"] { grid-column: 3; grid-row: 1; justify-self: start; }
+.shell-root .tl-credits-label[data-side="end"] { grid-column: 3; grid-row: 1; justify-self: start; margin-left: .25em; }
 /* The sectors filed under a family, small, as the second clause is: right of
-   the first two rows, left of the last two (the owner's ask, 2026-11-03). */
+   the first two rows, left of the last two (the owner's ask, 2026-11-03). Each
+   name is a block on its line, so a name wraps only when it is wider than the
+   shoulder. */
 .shell-root .tl-credits-sectors {
   grid-row: 1;
-  max-width: min(10em, 100%);
-  font: 500 var(--tl-type-poster-note) / 1 var(--tl-font-poster);
+  max-width: calc(100% - .44em);
+  font: 500 var(--tl-type-poster-note) / var(--poster-small-line) var(--tl-font-poster);
   letter-spacing: 0;
   word-spacing: var(--tl-poster-word-space);
   text-transform: uppercase;
-  text-wrap: balance;
 }
-.shell-root .tl-credits-sectors[data-side="end"] { grid-column: 3; justify-self: start; text-align: left; margin-left: .35em; max-width: min(10em, 100% - 100cqi / 24 - .35em); }
-.shell-root .tl-credits-sectors[data-side="start"] { grid-column: 1; justify-self: end; text-align: right; margin-right: .35em; }
-.shell-root .tl-credits-label[data-side="end"] { margin-left: .3em; }
+.shell-root .tl-credits-sector { display: inline-block; }
+.shell-root .tl-credits-sectors[data-side="end"] { grid-column: 3; justify-self: start; text-align: left; margin-left: .25em; }
+.shell-root .tl-credits-sectors[data-side="start"] { grid-column: 1; justify-self: end; text-align: right; margin-right: .44em; }
 .shell-root .tl-credits-list { grid-row: 2 / -1; display: grid; grid-template-rows: subgrid; margin: 0; padding: 0; list-style: none; }
 .shell-root .tl-credits-list li { display: block; }
 @media (hover: hover) {
@@ -358,16 +328,16 @@
   .shell-root .tl-credits-line { transition: opacity var(--tl-dur-short) var(--tl-ease-out); }
 }
 
-/* 12 — INDEX (Gemini's brief: a heading block at the top left, a 3 / 4 / 5
-   Swiss grid under it — the same split as 13's): the two clauses at one
-   size, flush left at the top; at the foot A the protocol, B the topics
-   answered below, C the doors. */
-.shell-root .tl-poster[data-poster="faq"] .tl-poster-head { --i2: 5.4cqi; --poster-fit-cap: calc((var(--poster-room) - 5 * var(--tl-type-poster-note)) / (1.2 + 1.05 * var(--stretch))); grid-column: 1 / -1; grid-row: 2; }
-/* The owner's Figma edit (2026-11-03): the first clause tight under the
-   header, the second lower and stepped in (`--i2`, which the group's size
-   already counts), so the two stretched clauses just touch. */
-.shell-root .tl-poster[data-poster="faq"] .tl-poster-head .tl-poster-line[data-part="first"] { margin-top: -.16em; }
-.shell-root .tl-poster[data-poster="faq"] .tl-poster-head .tl-poster-line[data-part="second"] { --indent: var(--i2); margin-top: .36em; scale: .95 var(--stretch); transform-origin: 0 0; }
+/* 12 — INDEX: the heading in rows that swing as 05's do, and at its foot the
+   doors, A the protocol, B the topics answered below. Its foot's lines count
+   in the cap. */
+.shell-root .tl-poster[data-poster="faq"] .tl-poster-stair {
+  --reach: .92;
+  --sway: .8;
+  --poster-fit-cap: calc((var(--poster-room) - var(--tl-s4) - 9 * var(--poster-small-line) * var(--tl-type-poster-note)) / (var(--rows) * 1.06 + .1));
+  grid-row: 2;
+  align-self: start;
+}
 .shell-root .tl-poster-index {
   grid-column: 1 / -1;
   grid-row: 4;
@@ -398,45 +368,110 @@
 }
 
 
-/* ── THE OWNER'S FIGMA PASS, SECOND ROUND (2026-11-03) — twelve columns ────
-   05: the rows leave the stair's centres; each is placed and drawn as in the
-   edit — its box's start from the centre (`--x5`, in S), lifted (`--y5`),
-   and its own width and height (`--sx5`, `--sy5`, from its top left) — so
-   KARARDAN stands tall and the middle rows run wide; the kicker under the
-   header, the byline where it was. Measured at 1440×900 against the Figma
-   bounds; every term is in S, so a shorter or narrower screen gets the same
-   composition smaller (S is also held to a ninth and a half of the width,
-   the composition's span). 12: the doors on the left, under the second
-   clause's step (the last, "all questions", hung out); the protocol at
-   column 8, the topics at the right; a little more air between the lines. */
+/* ── THE MEASURED COMPOSITIONS (2026-11-04) — twelve columns ───────────────
+   The owner's placement in Figma at the sizes measured from the face (Figma
+   page "Öneri · ölçülü"): every poster at one size and the face's own
+   proportion, its rows on one even pitch. The pitches are tighter than the
+   accent spacers would allow on their own: the rows are placed so that their
+   accents fall clear of each other (05, 12), or they are far enough apart (08),
+   so the spacers go. Each block runs from just under the header to just over
+   the datum; a width that holds the size down centres it in that height. Every
+   term is in S or the small register's em, so a shorter or narrower screen gets
+   the same composition smaller. At 1440x900: 05 182px on a pitch of 160, 08
+   153px on 165, 12 215px on 194. */
 @media (min-width: 1181px) {
-  .shell-root .tl-poster[data-poster="process"] .tl-poster-stair:not([data-fit="none"]) {
-    --S: min(calc(var(--reach) * var(--minf) * 1cqi), var(--tl-type-poster-max), var(--poster-fit-cap), calc(100cqi / 9.6));
-  }
-  .shell-root .tl-poster[data-poster="process"] .tl-poster-stair:not([data-fit="none"]) .tl-poster-line {
-    margin-left: calc(50cqi + var(--x5) * var(--S));
-    translate: 0 calc(var(--y5) * var(--S));
-    scale: var(--sx5) var(--sy5);
-    transform-origin: 0 0;
-  }
-  .shell-root .tl-poster[data-poster="process"] .tl-poster-stair:not([data-fit="none"]) .tl-poster-line:nth-child(1) { --x5: -1.0468; --y5: -.3353; --sx5: 1.7258; --sy5: 1.7623; }
-  .shell-root .tl-poster[data-poster="process"] .tl-poster-stair:not([data-fit="none"]) .tl-poster-line:nth-child(2) { --x5: -4.1663; --y5: -.0079; --sx5: 1.7269; --sy5: 1.1841; }
-  .shell-root .tl-poster[data-poster="process"] .tl-poster-stair:not([data-fit="none"]) .tl-poster-line:nth-child(3) { --x5: -4.8766; --y5: -.0059; --sx5: 1.6953; --sy5: 1.1007; }
-  .shell-root .tl-poster[data-poster="process"] .tl-poster-stair:not([data-fit="none"]) .tl-poster-line:nth-child(4) { --x5: -2.5479; --y5: -.1092; --sx5: 1.7983; --sy5: 1.3788; }
-  .shell-root .tl-poster[data-poster="process"] .tl-poster-stair:not([data-fit="none"]) .tl-poster-line:nth-child(5) { --x5: -3.9873; --y5: -.0131; --sx5: 1.8125; --sy5: 1.394; }
-  .shell-root .tl-poster[data-poster="process"] .tl-poster-stair:not([data-fit="none"]) .tl-poster-kicker { right: calc(50cqi + .983 * var(--S)); top: calc(-.2561 * var(--S)); }
-  .shell-root .tl-poster[data-poster="process"] .tl-poster-stair:not([data-fit="none"]) .tl-poster-byline { left: calc(50cqi + .6466 * var(--S)); top: calc(4.697 * var(--S)); }
+  .shell-root .tl-poster { --poster-top: calc(var(--gnav-h) + var(--shell-safe-top, 0px)); }
+  .shell-root :is(.tl-poster-stair, .tl-poster-credits) .tl-poster-line::before,
+  .shell-root :is(.tl-poster-stair, .tl-poster-credits) .tl-poster-line::after { content: none; }
+  .shell-root :is(.tl-poster-stair, .tl-poster-credits) { padding-bottom: 0; }
 
-  /* One row: A and B share column 10 (their ink does not meet). */
+  /* 05 — pitch .88em: the line boxes stand on each other. */
+  .shell-root .tl-poster[data-poster="process"] .tl-poster-stair {
+    --poster-fit-cap: calc((100svh - var(--poster-top) - var(--tl-s5) - var(--tl-s1)) / (var(--rows) * .88));
+    grid-row: 1 / -1;
+    margin-block: calc(var(--poster-top) + var(--tl-s5)) var(--tl-s1);
+  }
+  /* A row's line box starts on its cap line (.88 leading: −.01em); the small
+     register's cap line is .118em into its line. */
+  .shell-root .tl-poster-stair:not([data-fit="none"]) .tl-poster-kicker { top: calc(var(--S) * -.01 - .09em); }
+  /* The last row's cap line to its baseline, halved: .54em above the block's
+     foot. The block's two lines are centred on their ink (.1em under the box's
+     own middle). */
+  .shell-root .tl-poster-stair:not([data-fit="none"]) .tl-poster-byline { top: calc(100% - var(--S) * .54); translate: 0 calc(-50% + .13em); }
+
+  /* 08 — pitch 1.078em, on an axis just left of the middle of the columns. */
+  .shell-root .tl-poster-credits {
+    --poster-fit-cap: calc((100svh - var(--poster-top) - var(--tl-s6) - var(--tl-s1)) / (var(--rows) * .88 + (var(--rows) - 1) * .198 - .03));
+    grid-row: 1 / -1;
+    align-self: center;
+    align-content: start;
+    row-gap: calc(var(--S) * .198);
+    margin-top: calc(var(--poster-top) + var(--tl-s6) + var(--tl-s1));
+  }
+  /* The shoulders scale with the rows, so a block never outgrows its row. (Not
+     the fallback's, whose size counts the small register.) */
+  .shell-root .tl-poster-credits:not([data-fit="none"]) { --tl-type-poster-note: clamp(24px, calc(var(--S) * .207), 36px); }
+  /* The last row's box ends on the stage's foot: under its baseline it holds
+     only a cedilla's depth, and the stage's foot is below that. */
+  .shell-root .tl-credits-list li:last-child .tl-credits-line { margin-bottom: calc(var(--S) * -.03); }
+  .shell-root .tl-credits-line { translate: calc(var(--S) * -.0355) 0; }
+  /* A row is as wide as its ink, which leans past its advance: the shoulders
+     are measured from the ink. A shoulder holds a name or two a line, and the
+     right one has the axis's offset to spare. */
+  .shell-root .tl-credits-line > .tl-poster-line:not([data-fit="none"]) { width: calc(var(--S) * 100 / var(--fit)); }
+  .shell-root .tl-credits-sectors { max-width: min(10.5em, 100% - .25em + var(--S) * .0355); }
+  /* The shoulders were measured for the Turkish names. Another language's run
+     longer and its rows wider: a smaller small register, and the left shoulder
+     clear of the raised number, however many lines it takes. */
+  .shell-root:not(:lang(tr)) .tl-poster-credits:not([data-fit="none"]) { --tl-type-poster-note: clamp(24px, calc(var(--S) * .165), 36px); }
+  .shell-root:not(:lang(tr)) .tl-credits-sectors[data-side="start"] { margin-right: 1.3em; }
+
+  /* 12 — pitch .902em, under the header with its accents in the air above it;
+     the foot's four lines in the cap. */
+  .shell-root .tl-poster[data-poster="faq"] .tl-poster-stair {
+    --reach: .78;
+    --sway: 1;
+    --poster-fit-cap: calc((var(--poster-room) - 4 * var(--poster-small-line) * var(--tl-type-poster-note) - var(--tl-s5)) / (var(--rows) * .902 + .03));
+    margin-top: calc(var(--S) * .03);
+  }
+  .shell-root .tl-poster[data-poster="faq"] .tl-poster-stair .tl-poster-line { line-height: .902; }
+
+  /* The foot: one row, one first baseline. The doors under the last row's
+     start, the last of them ("all questions") hung out; the protocol at
+     column 8, the topics at the right (A and B share column 10: their ink does
+     not meet). */
   .shell-root .tl-poster-index > * { grid-row: 1; }
   .shell-root .tl-poster-index .tl-poster-note { grid-column: 1 / 8; padding-left: calc(var(--poster-gutter) + 9.2%); }
   .shell-root .tl-poster-index .tl-poster-note li:last-child { margin-left: -1.25em; }
   .shell-root .tl-poster-index-col[data-col="a"] { grid-column: 8 / 11; }
-  .shell-root .tl-poster-index-col[data-col="b"] { grid-column: 10 / -1; padding-left: calc(var(--poster-gutter) + 27%); }
-  .shell-root .tl-poster-index :is(.tl-poster-index-col, .tl-poster-note) li { line-height: 1.14; }
-  /* The looser lines would lift the block (it stands on the foot): it gives
-     its own foot instead, and its top stays where the owner set it. */
-  .shell-root .tl-poster-index { padding-bottom: 0; }
+  .shell-root .tl-poster-index-col[data-col="b"] { grid-column: 10 / -1; padding-left: calc(var(--poster-gutter) + 25.5%); }
+  .shell-root .tl-poster-index { padding-bottom: var(--tl-s1); }
+}
+
+/* 08 with no fit for the reader's language (Russian, Chinese): its rows are set
+   smaller and closer in another face, and a shoulder would run into the row
+   above. Number and sectors run under each row, as they do below twelve columns. */
+@media (min-width: 1181px) {
+  .shell-root .tl-poster-credits[data-fit="none"] .tl-credits-line {
+    translate: none;
+    column-gap: .35em;
+    grid-template-columns: auto auto;
+    grid-template-areas: "row row" "start end";
+    justify-content: center;
+    margin-bottom: .45em;
+  }
+  .shell-root .tl-poster-credits[data-fit="none"] .tl-credits-line > .tl-poster-line { grid-area: row; justify-self: center; }
+  .shell-root .tl-poster-credits[data-fit="none"] .tl-credits-label[data-side="start"] { grid-area: start; margin: 0; }
+  .shell-root .tl-poster-credits[data-fit="none"] .tl-credits-label[data-side="end"] { grid-area: end; margin: 0; }
+  .shell-root .tl-poster-credits[data-fit="none"] .tl-credits-sectors[data-side] { grid-area: end; justify-self: start; text-align: left; max-width: none; margin: 0; }
+  .shell-root .tl-poster-credits[data-fit="none"] .tl-credits-sector { display: inline; }
+  .shell-root .tl-poster-credits[data-fit="none"] .tl-credits-label:empty { display: none; }
+}
+
+/* A low screen holds the small register at its floor while the rows go on
+   shrinking: the left shoulder then stands clear of the raised number. */
+@media (min-width: 1181px) and (max-height: 700px) {
+  .shell-root .tl-credits-sectors[data-side="start"] { margin-right: 1.3em; }
 }
 
 /* Tablet — six columns: the stair reaches further and swings less; 12's
@@ -446,9 +481,9 @@
   /* 08 below twelve columns: a shoulder would leave its rows a third of the
      width and its sectors a sliver — each row's number and sectors run under
      it as a caption, and the rows take the width. */
-  .shell-root .tl-poster-credits { --label-room: 0px; --poster-fit-cap: calc((var(--poster-room) - var(--tl-s4) - 10 * var(--tl-type-poster-note)) / (var(--rows) * 1.06 + .1 + (var(--stretch) - 1) * .86)); }
+  .shell-root .tl-poster-credits { --label-room: 0px; --poster-fit-cap: calc((var(--poster-room) - var(--tl-s4) - 12 * var(--poster-small-line) * var(--tl-type-poster-note)) / (var(--rows) * 1.06 + .1)); }
   .shell-root .tl-credits-line {
-    translate: none;
+    column-gap: .35em;
     grid-template-columns: auto auto;
     grid-template-areas: "row row" "start end";
     justify-content: center;
@@ -456,32 +491,32 @@
     margin-bottom: .45em;
   }
   .shell-root .tl-credits-line > .tl-poster-line { grid-area: row; justify-self: center; }
-  .shell-root .tl-credits-label[data-side="start"] { grid-area: start; margin-top: 0; }
-  .shell-root .tl-credits-label[data-side="end"] { grid-area: end; translate: none; }
-  .shell-root .tl-credits-sectors[data-side] { grid-area: end; justify-self: start; text-align: left; max-width: none; margin: 0; translate: none; }
+  .shell-root .tl-credits-label[data-side="start"] { grid-area: start; margin: 0; }
+  .shell-root .tl-credits-label[data-side="end"] { grid-area: end; margin-top: 0; }
+  .shell-root .tl-credits-sectors[data-side] { grid-area: end; justify-self: start; text-align: left; max-width: none; margin: 0; text-wrap: balance; }
+  .shell-root .tl-credits-sector { display: inline; }
   .shell-root .tl-credits-label[data-side="end"] { margin-left: 0; }
   .shell-root .tl-credits-label:empty { display: none; }
-  .shell-root .tl-poster[data-poster="faq"] .tl-poster-head { --poster-fit-cap: calc((var(--poster-room) - 9 * var(--tl-type-poster-note)) / (1.2 + 1.05 * var(--stretch))); }
   .shell-root .tl-poster-index-col[data-col="a"] { grid-column: 1 / 3; grid-row: 1 / 3; }
   .shell-root .tl-poster-index-col[data-col="b"] { grid-column: 3 / -1; grid-row: 1; }
   .shell-root .tl-poster-index .tl-poster-note { grid-column: 3 / -1; grid-row: 2; padding-top: .6em; }
   .shell-root .tl-poster[data-poster="footer"] .tl-poster-line[data-part="first"] { --tier: calc(4 * var(--colw) - 2 * var(--poster-gutter)); }
 }
 /* Phone — four columns: the stair takes nearly the width and its kicker and
-   byline stand above and under it; 08's shoulders narrow; 12's columns
-   stack, the topics and the doors run as lines; 14's rows each fill. */
+   byline stand above and under it; 12's columns stack, the topics and the doors
+   run as lines; 14's rows each fill. */
 @media (max-width: 767px) {
   .shell-root .tl-poster[data-poster] { --poster-gutter: var(--tl-s3); }
   .shell-root .tl-poster-stair { --reach: .92; --sway: .55; --poster-fit-cap: calc((var(--poster-room) - var(--tl-s4) - 5 * var(--tl-type-poster-note)) / (var(--rows) * 1.06 + .1)); }
-  .shell-root :is(.tl-poster-kicker, .tl-poster-byline) { position: static; width: auto; max-width: none; text-align: left; translate: none; scale: none; }
+  .shell-root :is(.tl-poster-kicker, .tl-poster-byline) { position: static; width: auto; max-width: none; text-align: left; translate: none; }
   .shell-root .tl-poster-kicker { margin-bottom: .35em; }
   .shell-root .tl-poster-byline { margin-top: .35em; }
-  .shell-root .tl-poster[data-poster="faq"] .tl-poster-head { --i2: 0px; --poster-fit-cap: calc((var(--poster-room) - 10 * var(--tl-type-poster-note)) / (1.2 + 1.05 * var(--stretch))); }
-  .shell-root .tl-poster[data-poster="faq"] .tl-poster-head .tl-poster-line[data-part="second"] { margin-top: .2em; }
+  .shell-root .tl-poster[data-poster="faq"] .tl-poster-stair { --reach: .98; --sway: .55; --poster-fit-cap: calc((var(--poster-room) - var(--tl-s4) - 11 * var(--poster-small-line) * var(--tl-type-poster-note)) / (var(--rows) * 1.06 + .1)); }
   .shell-root .tl-poster-index { row-gap: .5em; }
   .shell-root .tl-poster-index > * { grid-column: 1 / -1; grid-row: auto; }
   .shell-root .tl-poster-index-col[data-col] { grid-column: 1 / -1; grid-row: auto; }
-  .shell-root .tl-poster-index .tl-poster-note { grid-column: 1 / -1; grid-row: auto; padding-top: 0; }
+  /* The doors last: the datum's leader drops from their arrow, clear of the rest. */
+  .shell-root .tl-poster-index .tl-poster-note { grid-column: 1 / -1; grid-row: auto; padding-top: 0; order: 1; }
   .shell-root :is(.tl-poster-index-col[data-col="b"], .tl-poster-index .tl-poster-note) li { display: inline; }
   .shell-root :is(.tl-poster-index-col[data-col="b"], .tl-poster-index .tl-poster-note) li + li::before { content: " · "; }
   .shell-root .tl-poster[data-poster="footer"] .tl-poster-line[data-part="first"] { --tier: 100cqi; width: auto; }
@@ -490,41 +525,45 @@
    window): 12's topics and doors run as lines, so its index takes three
    lines, not eight, and the poster stays one screen. */
 @media (min-width: 768px) and (max-width: 1180px) and (max-height: 560px) {
-  .shell-root .tl-poster[data-poster="faq"] .tl-poster-head { --poster-fit-cap: calc((var(--poster-room) - 5 * var(--tl-type-poster-note)) / (1.2 + 1.05 * var(--stretch))); }
+  .shell-root .tl-poster[data-poster="faq"] .tl-poster-stair { --poster-fit-cap: calc((var(--poster-room) - var(--tl-s4) - 5 * var(--poster-small-line) * var(--tl-type-poster-note)) / (var(--rows) * 1.06 + .1)); }
   .shell-root .tl-poster-index .tl-poster-note { padding-top: .35em; }
   .shell-root :is(.tl-poster-index-col[data-col="b"], .tl-poster-index .tl-poster-note) li { display: inline; }
   .shell-root :is(.tl-poster-index-col[data-col="b"], .tl-poster-index .tl-poster-note) li + li::before { content: " · "; }
 }
-/* A phone held upright (a screen at least 560px tall): 12's first clause
-   stands a word a row at the group's one size, the longest word filling.
-   On its side (or in a zoomed window) it stays a row: there is width to
-   spare and no height. */
-@media (max-width: 767px) and (min-height: 560px) {
-  .shell-root .tl-poster .tl-poster-line[data-stack] > .tl-poster-word { display: block; }
-  .shell-root .tl-poster .tl-poster-line[data-stack]::before,
-  .shell-root .tl-poster .tl-poster-line[data-stack]::after { content: none; }
-  .shell-root .tl-poster .tl-poster-line[data-stack] > .tl-poster-word::before,
-  .shell-root .tl-poster .tl-poster-line[data-stack] > .tl-poster-word::after { content: ""; display: block; height: calc(var(--above-em-w, 0) * 1em); }
-  .shell-root .tl-poster .tl-poster-line[data-stack] > .tl-poster-word::after { height: calc(var(--below-em-w, 0) * 1em); }
-  .shell-root .tl-poster[data-poster="faq"] .tl-poster-head { --f1: var(--f1-stack); --poster-fit-cap: calc((var(--poster-room) - 12 * var(--tl-type-poster-note)) / (4.4 * var(--stretch))); }
-  /* A stack stretches word by word, each word's box grown by its stretch. */
-  /* (The line rule is 0,5,0: this must outweigh it.) */
-  .shell-root .tl-poster:not([data-poster="footer"]) .tl-poster-line[data-stack]:not([data-fit="none"]) { scale: none; }
-  .shell-root .tl-poster .tl-poster-line[data-stack] > .tl-poster-word { scale: 1 var(--stretch); transform-origin: 50% 0; margin-bottom: calc((var(--stretch) - 1) * .88em); }
+/* 08 on a low screen below twelve columns (a small phone, a phone on its side, a
+   zoomed window): a sectors caption under every row would leave the rows no
+   height. The sectors wait for the band's own sheets just below, which name every
+   one of them; where the width allows, the number and the second clause go back
+   on the shoulders. */
+@media (max-width: 1180px) and (max-height: 600px) {
+  .shell-root .tl-poster-credits { --poster-fit-cap: calc((var(--poster-room) - var(--tl-s4) - 6 * var(--poster-small-line) * var(--tl-type-poster-note)) / (var(--rows) * 1.06 + .1)); }
+  .shell-root .tl-credits-sectors[data-side] { display: none; }
+}
+@media (min-width: 568px) and (max-width: 1180px) and (max-height: 600px) {
+  .shell-root .tl-poster-credits { --poster-fit-cap: calc((var(--poster-room) - var(--tl-s4)) / (var(--rows) * 1.06 + .1)); }
+  .shell-root .tl-credits-line {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas: "start row end";
+    justify-content: stretch;
+    margin-bottom: 0;
+  }
+  .shell-root .tl-credits-label[data-side="start"] { justify-self: end; }
 }
 
 /* The one-size compositions with no fit for the reader's language (Russian,
    Chinese): the rows run as one maxi block that wraps, the stair flush left
    with its kicker and byline in the flow, the credits centred. */
 .shell-root .tl-poster-stair[data-fit="none"] { --S: min(7cqi, calc(var(--poster-room) * .09)); }
+/* 12's head has no kicker or byline beside it: it takes the void's share. */
+.shell-root .tl-poster[data-poster="faq"] .tl-poster-stair[data-fit="none"] { --S: min(var(--tl-type-lead-static), calc(var(--poster-room) * .14)); }
 /* The rows run inline here: the spaces between them are set at their size. */
 .shell-root .tl-poster-stair[data-fit="none"] .tl-poster-rows { font-size: var(--S); line-height: .98; word-spacing: var(--tl-poster-word-space); }
-.shell-root .tl-poster-credits[data-fit="none"] { --S: min(var(--tl-type-lead-static), calc(var(--poster-room) / (var(--rows) * 1.1 + 1))); }
+.shell-root .tl-poster-credits[data-fit="none"] { --S: min(var(--tl-type-lead-static), calc((var(--poster-room) - 7 * var(--poster-small-line) * var(--tl-type-poster-note)) / (var(--rows) * 1.1 + 1))); }
 .shell-root :is(.tl-poster-stair, .tl-poster-credits)[data-fit="none"] .tl-poster-line { width: auto; white-space: normal; line-height: .98; }
 .shell-root :is(.tl-poster-stair, .tl-poster-credits)[data-fit="none"] .tl-poster-line::before,
 .shell-root :is(.tl-poster-stair, .tl-poster-credits)[data-fit="none"] .tl-poster-line::after { content: none; }
 .shell-root .tl-poster-stair[data-fit="none"] .tl-poster-line { display: inline; margin: 0; }
-.shell-root .tl-poster-stair[data-fit="none"] :is(.tl-poster-kicker, .tl-poster-byline) { position: static; width: auto; max-width: none; margin-block: .35em; text-align: left; translate: none; scale: none; }
+.shell-root .tl-poster-stair[data-fit="none"] :is(.tl-poster-kicker, .tl-poster-byline) { position: static; width: auto; max-width: none; margin-block: .35em; text-align: left; translate: none; }
 .shell-root .tl-poster-credits[data-fit="none"] .tl-poster-line { text-align: center; }
 
 /* No fit for the reader's language (Russian, Chinese: the face has no

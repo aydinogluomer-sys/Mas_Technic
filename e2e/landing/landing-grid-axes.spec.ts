@@ -46,7 +46,7 @@ const PROBE_TARGETS = [
   { band: "Manifesto", root: ".tl-manifesto", blocks: [".tl-manifesto-body", ".tl-manifesto-copy"] },
   { band: "Quality", root: ".tl-quality", blocks: [".tl-quality-body", ".tl-quality-strip", ".tl-quality-strip > .tl-cert"] },
   { band: "References", root: ".tl-references", blocks: [".tl-reference-grid", ".tl-reference-grid > li"] },
-  { band: "FAQ", root: ".tl-faq-band", blocks: [".tl-faq-band > .tl-lead .tl-poster-stage", ".tl-faq-band > .tl-lead .tl-lead-title", ".tl-faq-band > .tl-lead .tl-poster-index-col", ".tl-faq-band > .tl-lead .tl-poster-index > .tl-poster-note", ".tl-faq-body", ".tl-faq", ".tl-resource"] },
+  { band: "FAQ", root: ".tl-faq-band", blocks: [".tl-faq-band > .tl-lead .tl-poster-stage", ".tl-faq-band > .tl-lead .tl-poster-stair", ".tl-faq-band > .tl-lead .tl-poster-index-col", ".tl-faq-band > .tl-lead .tl-poster-index > .tl-poster-note", ".tl-faq-body", ".tl-faq", ".tl-resource"] },
   { band: "RFQ", root: ".tl-rfq", blocks: [".tl-rfq-body", ".tl-rfq-head", ".tl-cad-drop", ".tl-rfq-body > ol"] },
   { band: "Footer", root: ".tl-footer", blocks: [".tl-footer > .tl-lead .tl-lead-title", ".tl-footer-body", ".tl-footer-brand", ".tl-footer-body > nav", ".tl-footer-body > nav > div", ".tl-title-block"] },
 ] as const;

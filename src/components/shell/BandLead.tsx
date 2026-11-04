@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, type CSSProperties, type ElementType } fro
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
-import { canStack, fitVars, groupFits, posterWords, type PosterFit } from "./poster-words";
+import { fitVars, type PosterFit } from "./poster-words";
 import { POSTER_FIT } from "./poster-fit";
 import { PosterNote, type LeadNote } from "./PosterNote";
 import "@/styles/band-lead.css";
@@ -28,18 +28,19 @@ import "@/styles/band-lead.css";
    specimens, `docs/landing-redesign/16-poster-mimarisi-datum-plani.md`):
 
      05 STAIR    "Master the urban jungle": the heading in rows of one
-                 size, each row centred where the specimen centres its own
-                 (`STAIR_CENTRES`), so the block swings left and right down
-                 the screen; a kicker glued before the first row, a byline
-                 after the last.
-     08 CREDITS  "The rumble jungle": a block of one-size rows spread over
-                 the screen — the heading, then the four families the sheets
-                 are filed under, each a door to its page, its number raised
-                 on its left shoulder and its sectors set small on a shoulder
-                 (the owner's Figma edit and ask, 2026-11-03).
-     12 INDEX    a heading block at the top left and, under it, the 3 / 4 / 5
-                 column index: where the answers are, the four topics
-                 answered below (each opens its question), the other doors.
+                 size at the face's own proportion, each centred where the
+                 composition centres it (`PROCESS_CENTRES`), so the block
+                 swings left and right down the screen; a kicker glued
+                 before the first row, a byline after the last.
+     08 CREDITS  "The rumble jungle": a block of one-size rows on one axis
+                 at an even pitch — the heading, then the four families the
+                 sheets are filed under, each a door to its page, its number
+                 raised on its left shoulder and its sectors set small on a
+                 shoulder (the owner's ask, 2026-11-03).
+     12 INDEX    the heading in three rows that swing as 05's do
+                 (`FAQ_CENTRES`) and, at its foot, the doors, where the
+                 answers are, and the four topics answered below (each opens
+                 its question).
      14 FOOTER   unchanged: its lines leave the poster and seat in the
                  conversion row (`lead-travel.ts`).
 
@@ -63,11 +64,13 @@ export type LeadFamily = { label: string; to: string; sectors?: readonly string[
  *  of the question each opens. */
 export type LeadIndex = { protocol: string; label: string; topics: readonly { label: string; id: string }[] };
 
-/** Where the specimen centres each of its rows, over the width (measured on
- *  "Master the urban jungle", 2520px: .54 .57 .34 .59 .42 .47; the fourth
- *  moved left by the owner in Figma, 2026-11-03). A row is placed so its
- *  centre falls there, kept inside the columns. */
-const STAIR_CENTRES = [0.54, 0.58, 0.35, 0.567, 0.43, 0.5];
+/** Where a stair centres each of its rows: from the middle of the columns, in
+ *  the rows' own size, so the composition scales whole (the owner's placement
+ *  in Figma, measured, with the rows at the face's own proportion: the
+ *  neighbouring rows' accents fall clear of each other there, 2026-11-04). A
+ *  row is kept inside the columns. A set longer than its list takes the last. */
+const PROCESS_CENTRES = [1.0621, -0.1703, -0.6236, -0.2797, -1.2748];
+const FAQ_CENTRES = [-1.9963, 0.1754, -0.3529, -0.3529];
 
 /** The face is warmed once it is idle: the posters paint with `font-display:
  *  block`, and the first one is five bands down. */
@@ -75,29 +78,20 @@ let warmed = false;
 
 const pad2 = (value: number) => String(value).padStart(2, "0");
 
-/** One clause of the two-clause posters (12, 14): a row, its words inline,
- *  each carrying its own trailing space (so the space is set at the row's
- *  size) and its own fit for a stack (`stack`: the clause may stand a word a
- *  row, `canStack`). With no fit for the language the clause is one maxi
- *  line that wraps. */
-function PosterLine({ part, text, fits, stack = false }: { part: "first" | "second"; text: string; fits: Record<string, PosterFit> | undefined; stack?: boolean }) {
+/** One clause of the footer's statement: a row at its fit. With no fit for
+ *  the language it is one maxi line that wraps. */
+function PosterLine({ part, text, fits }: { part: "first" | "second"; text: string; fits: Record<string, PosterFit> | undefined }) {
   const fit = fits?.[text];
-  if (!fit) return <span className="tl-lead-line tl-poster-line" data-part={part} data-fit="none">{text}</span>;
-  const words = posterWords(text);
   return (
-    <span className="tl-lead-line tl-poster-line" data-part={part} data-stack={stack ? "" : undefined} style={fitVars(fit) as CSSProperties}>
-      {words.map((word, i) => (
-        <span key={`${i}-${word}`} className="tl-poster-word" style={fitVars(fits?.[word], "-w") as CSSProperties}>
-          {i < words.length - 1 ? `${word} ` : word}
-        </span>
-      ))}
+    <span className="tl-lead-line tl-poster-line" data-part={part} data-fit={fit ? undefined : "none"} style={fitVars(fit) as CSSProperties}>
+      {text}
     </span>
   );
 }
 
-/** A row of the one-size compositions (05, 08): the text whole, its fit, its
- *  place in the entrance (`--i`, `--dir`: odd rows from the right, even from
- *  the left) and, on the stair, the centre it is set on (`--c`). */
+/** A row of the one-size compositions (05, 08, 12): the text whole, its fit,
+ *  its place in the entrance (`--i`, `--dir`: odd rows from the right, even
+ *  from the left) and, on a stair, the centre it is set on (`--c`). */
 function PosterRow({ text, fit, part, index, centre }: { text: string; fit: PosterFit | undefined; part: "first" | "row"; index: number; centre?: number }) {
   return (
     <span
@@ -116,12 +110,12 @@ function PosterRow({ text, fit, part, index, centre }: { text: string; fit: Post
 const smallestFit = (fits: (PosterFit | undefined)[]) =>
   fits.every(Boolean) ? Math.min(...fits.map((fit) => (fit as PosterFit).fit)) : undefined;
 
-/** 05 — STAIR. */
-function PosterStair({ id, Title, rows, kicker, byline, fits }: { id?: string; Title: ElementType; rows: string; kicker: string; byline: string; fits: Record<string, PosterFit> | undefined }) {
+/** 05 and 12's head — a STAIR; 05 has the kicker and the byline. */
+function PosterStair({ id, Title, rows, centres, kicker, byline, fits }: { id?: string; Title: ElementType; rows: string; centres: readonly number[]; kicker?: string; byline?: string; fits: Record<string, PosterFit> | undefined }) {
   const texts = rows.split("|").map((row) => row.trim()).filter(Boolean);
   const rowFits = texts.map((text) => fits?.[text]);
   const minf = smallestFit(rowFits);
-  const centre = (i: number) => STAIR_CENTRES[Math.min(i, STAIR_CENTRES.length - 1)];
+  const centre = (i: number) => centres[Math.min(i, centres.length - 1)];
   const last = texts.length - 1;
   const vars = minf === undefined
     ? { "--rows": texts.length }
@@ -139,7 +133,7 @@ function PosterStair({ id, Title, rows, kicker, byline, fits }: { id?: string; T
   return (
     <div className="tl-poster-stair" data-fit={minf === undefined ? "none" : undefined} style={vars as CSSProperties}>
       <div className="tl-poster-stair-in">
-        <p className="tl-poster-kicker">{kicker}</p>
+        {kicker && <p className="tl-poster-kicker">{kicker}</p>}
         <Title id={id} className="tl-lead-title tl-poster-rows">
           {texts.map((text, i) => (
             <Fragment key={`${i}-${text}`}>
@@ -148,7 +142,7 @@ function PosterStair({ id, Title, rows, kicker, byline, fits }: { id?: string; T
             </Fragment>
           ))}
         </Title>
-        <p className="tl-poster-byline">{byline}</p>
+        {byline && <p className="tl-poster-byline">{byline}</p>}
       </div>
     </div>
   );
@@ -181,8 +175,14 @@ function PosterCredits({ id, Title, first, second, families, fits }: { id?: stri
                 <>
                   {" "}
                   <span className="tl-credits-sectors" data-side={family.side ?? "end"}>
-                    {/* The dot stays with the name before it: a line never starts on one. */}
-                    {family.sectors.map((sector) => t(sector)).join(" · ")}
+                    {/* A name wraps as one block, its dot with it: a line never
+                        starts on a dot, nor runs on from one name into the next. */}
+                    {family.sectors.map((sector, s) => (
+                      <Fragment key={sector}>
+                        {s > 0 && " "}
+                        <span className="tl-credits-sector">{t(sector)}{s < family.sectors!.length - 1 && " ·"}</span>
+                      </Fragment>
+                    ))}
                   </span>
                 </>
               ) : null}
@@ -206,7 +206,7 @@ function PosterIndex({ index, note, fits }: { index: LeadIndex; note: LeadNote; 
   return (
     <div className="tl-poster-index">
       {/* The doors come first: the owner set them on the left, under the
-          second clause (Figma, 2026-11-03); the reading order follows. */}
+          last row (Figma, 2026-11-03); the reading order follows. */}
       <PosterNote note={note} fits={fits} />
       <p className="tl-poster-index-col" data-col="a">{t(index.protocol)}</p>
       <ol className="tl-poster-index-col" data-col="b" aria-label={t(index.label)}>
@@ -240,11 +240,11 @@ export function BandLead({
   id?: string;
   poster: LeadPoster;
   ramp: LeadRamp;
-  /** Turkish keys of the two clauses (08, 12, 14). On 08 the second is the
-   *  small label on the first row's shoulder. */
+  /** Turkish keys of the two clauses (08, 14). On 08 the second is the small
+   *  label on the first row's shoulder. */
   first?: string;
   second?: string;
-  /** 05: the heading's rows, one key, `|` between rows. */
+  /** 05, 12: the heading's rows, one key, `|` between rows. */
   rows?: string;
   /** 05: the kicker before the first row. */
   kicker?: string;
@@ -296,26 +296,25 @@ export function BandLead({
   let content;
   if (poster === "process" && rows) {
     const byline = note && "line" in note ? t(note.line) : "";
-    content = <PosterStair id={id} Title={Title} rows={t(rows)} kicker={kicker ? t(kicker) : ""} byline={byline} fits={fits} />;
+    content = <PosterStair id={id} Title={Title} rows={t(rows)} centres={PROCESS_CENTRES} kicker={kicker ? t(kicker) : ""} byline={byline} fits={fits} />;
+  } else if (poster === "faq" && rows && index && note) {
+    content = (
+      <>
+        <PosterStair id={id} Title={Title} rows={t(rows)} centres={FAQ_CENTRES} fits={fits} />
+        <PosterIndex index={index} note={note} fits={fits} />
+      </>
+    );
   } else if (poster === "sectors" && families) {
     content = <PosterCredits id={id} Title={Title} first={firstText} second={secondText} families={families} fits={fits} />;
   } else {
-    /* The two-clause head (12, 14). The footer's first clause never stacks
-       (its rows travel whole); 12's shares the group's one size. */
-    const stack = poster !== "footer" && canStack(firstText, fits, false);
-    const group = poster === "faq" ? groupFits(firstText, secondText, fits, stack) : undefined;
+    /* The two-clause head (14). */
     content = (
       <>
-        <Title
-          id={id}
-          className="tl-lead-title tl-poster-head"
-          data-group={group ? "" : undefined}
-          style={group ? ({ "--f1-line": group.line1, "--f2-line": group.line2, "--f1-stack": group.stack1 } as CSSProperties) : undefined}
-        >
-          <PosterLine part="first" text={firstText} fits={fits} stack={stack} />{" "}
+        <Title id={id} className="tl-lead-title tl-poster-head">
+          <PosterLine part="first" text={firstText} fits={fits} />{" "}
           <PosterLine part="second" text={secondText} fits={fits} />
         </Title>
-        {poster === "faq" && index && note ? <PosterIndex index={index} note={note} fits={fits} /> : note && <PosterNote note={note} fits={fits} />}
+        {note && <PosterNote note={note} fits={fits} />}
       </>
     );
   }

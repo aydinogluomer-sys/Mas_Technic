@@ -11,7 +11,7 @@ import manifestoPortrait640 from "@/assets/hero-tolerans-hassasiyet-portrait-640
 import { coverSizes, responsive } from "@/components/BlurImage";
 import {
   qualityCertificates, referenceLogos,
-  rfqSteps, technicalFaqId, technicalFaqIndex, technicalFaqMore, technicalFaqs, technicalResources,
+  rfqSteps, technicalFaqId, technicalFaqIndex, technicalFaqLead, technicalFaqMore, technicalFaqs, technicalResources,
 } from "@/data/technicalLandingData";
 import { CAD_ACCEPT_ATTR, CAD_FORMAT_HINT, useCadHandoff } from "@/hooks/useCadHandoff";
 import { upper } from "@/i18n/upper";
@@ -300,8 +300,7 @@ export function FaqSection() {
         id="tl-faq-title"
         poster="faq"
         ramp="3-4"
-        first="Üretime geçmeden önce,"
-        second="kritik dört yanıt."
+        rows={technicalFaqLead}
         index={faqIndex}
         note={{ label: "Diğer sorular", links: technicalFaqMore }}
       />
