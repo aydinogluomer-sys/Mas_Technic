@@ -3,7 +3,7 @@
  * LANDING WHEEL LAB — what the page costs while a person scrolls it.
  *
  *   node scripts/perf-wheel.mjs --url http://127.0.0.1:4191/ --label before
- *     [--width 1440] [--height 900] [--cpu 1] [--runs 2] [--deep]
+ *     [--width 1440] [--height 900] [--cpu 1] [--runs 2] [--deep] [--inject a.css]
  *
  * WHY NOT `window.scrollTo`
  * -------------------------
@@ -39,6 +39,7 @@ const height = Number(arg("height", 900));
 const cpu = Number(arg("cpu", 1));
 const runs = Number(arg("runs", 2));
 const deep = process.argv.includes("--deep");
+const inject = arg("inject", "");
 
 const STEPS = 40;
 const STEP_PX = 120;
@@ -60,6 +61,7 @@ const open = async () => {
   await page.goto(url, { waitUntil: "load" });
   await page.waitForSelector(".tl-footer .tl-lead", { state: "attached", timeout: 60000 });
   await page.waitForFunction(() => !!window.__lenis, null, { timeout: 30000 }).catch(() => {});
+  if (inject) await page.addStyleTag({ path: inject });
   await page.waitForTimeout(5000);
   await page.mouse.move(width / 2, height / 2);
   return { context, page, client };
@@ -178,11 +180,15 @@ if (deep) {
   const trace = JSON.parse(readFileSync(tracePath, "utf8"));
   rmSync(tracePath, { force: true });
   const reasons = new Map();
+  const nodes = new Map();
   for (const e of trace.traceEvents) {
     if (!/InvalidationTracking/.test(e.name)) continue;
     const reason = e.args?.data?.reason || "(none)";
     const key = `${e.name.replace("InvalidationTracking", "")}: ${reason}`;
     reasons.set(key, (reasons.get(key) || 0) + 1);
+    const node = String(e.args?.data?.nodeName || "?").slice(0, 70);
+    const nodeKey = `${key} @ ${node}`;
+    nodes.set(nodeKey, (nodes.get(nodeKey) || 0) + 1);
   }
   const sum = (name) => trace.traceEvents.filter((e) => e.name === name && e.ph === "X").reduce((s, e) => [s[0] + (e.dur || 0) / 1000, s[1] + 1], [0, 0]);
   const legs = starts(pageHeight).length;
@@ -192,6 +198,11 @@ if (deep) {
     selfMs: top(self, 30),
     forcedBy: top(callers, 14),
     invalidations: top(reasons, 40),
+    invalidatedNodes: top(nodes, 40),
+    styleElements: (() => {
+      const counts = trace.traceEvents.filter((e) => e.name === "UpdateLayoutTree" && e.ph === "X").map((e) => e.args?.elementCount || 0).sort((a, b) => a - b);
+      return { p50: counts[Math.floor(counts.length / 2)] || 0, p90: counts[Math.floor(counts.length * 0.9)] || 0, max: counts[counts.length - 1] || 0 };
+    })(),
     updateLayoutTreeMs: Math.round(sum("UpdateLayoutTree")[0] / legs),
     updateLayoutTreeCount: Math.round(sum("UpdateLayoutTree")[1] / legs),
     layoutMs: Math.round(sum("Layout")[0] / legs),
@@ -223,4 +234,6 @@ if (profile) {
   profile.forcedBy.forEach(([k, v]) => console.log(`  ${String(v).padStart(6)} ms ${k}`));
   console.log("  style", profile.updateLayoutTreeMs, "ms /", profile.updateLayoutTreeCount, "· layout", profile.layoutMs, "ms /", profile.layoutCount, "· paint", profile.paintMs, "ms");
   profile.invalidations.slice(0, 22).forEach(([k, v]) => console.log(`  ${String(v).padStart(6)} ${k}`));
+  console.log("  elements per style pass", JSON.stringify(profile.styleElements));
+  profile.invalidatedNodes.forEach(([k, v]) => console.log(`  ${String(v).padStart(6)} ${k}`));
 }

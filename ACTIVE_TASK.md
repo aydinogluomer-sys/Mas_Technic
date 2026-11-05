@@ -3,6 +3,13 @@
 
 ---
 
+## Aktif Paket — Landing kalan hatalar (2026-11-05)
+**Branch:** `claude/landing-kalan-hatalar` · paket: `docs/landing-redesign/22-kalan-hatalar-uygulama-paketi.md` (sahibin izlenmeyen klasöründe) · rapor: `reports/performance/wheel-2026-11-05.md`.
+
+Durum: P0 1.1, 1.2, 1.3 ve iki ek kök neden commit'li; masaüstü 59,9 fps, long task < 0,2 s / 4 s. **1.4'te duruldu:** "Animation invalidasyonu < 300 / 4 s" 60 fps'te posterler kaldırılmadan sağlanamıyor (raporda); sahipten karar bekleniyor. 1.5 ve P1 başlamadı. §6'ya dokunulmaz.
+
+---
+
 ## Aktif Program — Üç İmza (2026-10-21)
 **Branch:** `claude/uc-imza` (`claude/uzayan-bantlar` 5cfca46'dan) · plan: `docs/landing-redesign/13-uc-imza-plani.md`
 (sahibin izlenmeyen klasöründe) · kaynak: Gemini önerisi; sahip "bana sorma, ne öneriyorsun" → kararlar planda → "uygula".
