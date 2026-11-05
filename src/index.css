@@ -761,16 +761,16 @@ a:focus-visible,
    pointer away on its own; taking it away is only safe as the second half of a
    swap, so the rule is now gated on the first half having happened.
 
-   `[data-custom-cursor]` is the marker `CustomCursor` puts on the dot and the
-   ring. `:has()` makes their presence the condition, which means the guarantee
-   holds for every future reason the replacement might not mount, not just the
-   two known ones. `!important` stays: element rules such as
+   `[data-cursor-replaced]` is the marker `CustomCursor` keeps on `<html>` for as
+   long as the dot and the ring are mounted, which means the guarantee holds for
+   every future reason the replacement might not mount, not just the two known
+   ones. `!important` stays: element rules such as
    `.tl-cad-drop { cursor: pointer }` out-specify a bare selector, and a
    half-hidden cursor is worse than either state. */
 @media (min-width: 901px) and (pointer: fine) {
-  html:has([data-custom-cursor]),
-  html:has([data-custom-cursor]) body,
-  html:has([data-custom-cursor]) :is(a, button, [role="button"]) {
+  html[data-cursor-replaced],
+  html[data-cursor-replaced] body,
+  html[data-cursor-replaced] :is(a, button, [role="button"]) {
     cursor: none !important;
   }
 }

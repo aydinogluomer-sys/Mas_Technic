@@ -109,7 +109,7 @@ export function PageShell({
       data-testid={testId}
     >
       {navigation && <Header />}
-      <div ref={sheetRef} className="tl-sheet shell-sheet">
+      <div ref={sheetRef} className="tl-sheet shell-sheet" data-sheet-layout={layout}>
         <main id="main-content" className="shell-main" data-shell-layout={layout} {...mainData}>
           {layout === "band" && (
             <div className="shell-rail" aria-hidden="true">

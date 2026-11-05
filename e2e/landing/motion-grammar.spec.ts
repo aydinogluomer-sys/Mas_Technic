@@ -182,6 +182,27 @@ test.describe("motion grammar", () => {
     expect(kept).toEqual({ value: true, dro: true });
   });
 
+  test("no :has() is armed on an element that holds the whole page", async ({ page }) => {
+    /* Armed on `html` or the sheet with a descendant after it, any node inserted
+       anywhere restyles every element below: a 90 ms frame for one row's change. */
+    await gotoAndSettle(page, "/");
+    await landingReady(page);
+    const offenders = await page.evaluate(() => {
+      const found: string[] = [];
+      const walk = (rules: CSSRuleList) => {
+        for (const rule of Array.from(rules)) {
+          if (rule instanceof CSSStyleRule && /(^|,s*)(html|body|.shell-root|.tl-sheet|.shell-sheet)(:not()?:has(/.test(rule.selectorText)) found.push(rule.selectorText);
+          if ("cssRules" in rule) walk((rule as CSSGroupingRule).cssRules);
+        }
+      };
+      for (const sheet of Array.from(document.styleSheets)) {
+        try { walk(sheet.cssRules); } catch { /* a cross-origin sheet has no rules to read */ }
+      }
+      return found;
+    });
+    expect(offenders).toEqual([]);
+  });
+
   test("mobile arms fewer elements than desktop", async ({ page }) => {
     /* Deliberately measured inside ONE test at two widths rather than as two
        per-project assertions with hardcoded thresholds. The claim is a

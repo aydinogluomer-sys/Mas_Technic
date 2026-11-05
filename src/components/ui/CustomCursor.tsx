@@ -45,7 +45,7 @@
  * packet's write allowlist, so it is reported rather than edited.)
  */
 
-import { useEffect, useRef, useCallback, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useCallback, useState } from "react";
 import { createPortal } from "react-dom";
 import { gsap } from "@/hooks/use-gsap";
 import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
@@ -204,7 +204,18 @@ export const CustomCursor = () => {
     };
   }, [prefersReduced, isMobile, finePointer, handlePointerMove, handlePointerOver, setArmed]);
 
-  if (isMobile || !finePointer) return null;
+  /* The native cursor hides only while the replacement is mounted. An attribute
+     on `<html>`, not `html:has([data-custom-cursor])`: that rule made every node
+     inserted anywhere on the page restyle the whole document. */
+  const replaced = !isMobile && finePointer;
+  useLayoutEffect(() => {
+    if (!replaced) return;
+    const root = document.documentElement;
+    root.setAttribute("data-cursor-replaced", "");
+    return () => root.removeAttribute("data-cursor-replaced");
+  }, [replaced]);
+
+  if (!replaced) return null;
 
   return createPortal(
     <>
