@@ -88,6 +88,7 @@ function setupHero(root: HTMLElement, local: Array<() => void>) {
 
   const setCut = gsap.quickSetter(hero, "--cut") as (value: number) => void;
   const setDock = gsap.quickSetter(hero, "--dock") as (value: number) => void;
+  const writeDro = dro ? textWriter(dro) : () => undefined;
   let lastDro = "";
   let dockProgress = 0;
 
@@ -128,7 +129,7 @@ function setupHero(root: HTMLElement, local: Array<() => void>) {
            rendered "0.000 mm" would read as a tolerance (claims gate). */
         const z = (PART_HEIGHT_MM * (1 - cutValue)).toFixed(3).padStart(7, "0");
         const text = `Z ${z}`;
-        if (text !== lastDro) { dro.textContent = text; lastDro = text; }
+        if (text !== lastDro) { writeDro(text); lastDro = text; }
       }
     },
   });
@@ -165,6 +166,18 @@ function setupHero(root: HTMLElement, local: Array<() => void>) {
     own never erases another’s. The most recent owner wins. */
 type Instrument = { setReading: (owner: string, text: string | null) => void };
 
+/* A readout's digits go into its one text node. `textContent =` replaces the
+   node, and a childList mutation makes Chrome re-evaluate the page's `:has()`
+   rules; `html:has(…) :is(a, …)` and `.shell-sheet:not(:has(…)) .tl-lead` then
+   invalidate their whole subtree. Measured: a full style pass of 2295 elements
+   on every scroll frame, for one changing number. */
+function textWriter(element: HTMLElement) {
+  const only = element.childNodes.length === 1 ? element.firstChild : null;
+  const node = only instanceof Text ? only : document.createTextNode(element.textContent ?? "");
+  if (node !== only) element.replaceChildren(node);
+  return (text: string) => { node.data = text; };
+}
+
 function setupInstrument(root: HTMLElement, local: Array<() => void>): Instrument {
   const instrument = root.querySelector<HTMLElement>(".tl-aa");
   const value = instrument?.querySelector<HTMLElement>(".tl-aa-value");
@@ -176,9 +189,10 @@ function setupInstrument(root: HTMLElement, local: Array<() => void>): Instrumen
      sheet read. Five digits cover the whole landing. A band that reads
      something else while it is under the line (08: the sector sheet) sets an
      override; the depth returns when it clears it. */
+  const writeValue = textWriter(value);
   let last = "";
   const write = (text: string) => {
-    if (text !== last) { value.textContent = text; last = text; }
+    if (text !== last) { writeValue(text); last = text; }
   };
   const onScroll = () => {
     if (overrides.size) return;

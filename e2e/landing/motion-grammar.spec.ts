@@ -147,6 +147,41 @@ test.describe("motion grammar", () => {
     expect(whenOffScreen, "the marquee must not run while it is off screen").toBe("paused");
   });
 
+  test("the rail's readouts change digits, never nodes", async ({ page }, testInfo) => {
+    /* A replaced text node is a childList mutation: Chrome re-evaluates the
+       page's `:has()` rules and two of them restyle the whole sheet, 2295
+       elements per scroll frame. This one test is what stands in front of 15 fps. */
+    test.skip(testInfo.project.name !== "critical-1280", "the rail readout is the rich profile's");
+    await gotoAndSettle(page, "/");
+    await landingReady(page);
+    await page.waitForFunction(() => document.querySelector(".tl-aa-value") && (window as unknown as { __lenis?: unknown }).__lenis);
+    await page.evaluate(() => {
+      const value = document.querySelector(".tl-aa-value")!;
+      const dro = document.querySelector(".tl-hero-dro")!;
+      const w = window as unknown as Record<string, unknown>;
+      w.__valueNode = value.firstChild;
+      w.__droNode = dro.firstChild;
+      w.__valueBefore = value.textContent;
+    });
+    await page.evaluate(() => {
+      const lenis = (window as unknown as { __lenis: { resize?: () => void; scrollTo: (y: number, o: object) => void } }).__lenis;
+      lenis.resize?.();
+      lenis.scrollTo(900, { immediate: true, force: true });
+    });
+    await expect.poll(() => page.evaluate(() => {
+      const w = window as unknown as Record<string, unknown>;
+      return document.querySelector(".tl-aa-value")!.textContent !== w.__valueBefore;
+    })).toBe(true);
+    const kept = await page.evaluate(() => {
+      const w = window as unknown as Record<string, unknown>;
+      return {
+        value: document.querySelector(".tl-aa-value")!.firstChild === w.__valueNode,
+        dro: document.querySelector(".tl-hero-dro")!.firstChild === w.__droNode,
+      };
+    });
+    expect(kept).toEqual({ value: true, dro: true });
+  });
+
   test("mobile arms fewer elements than desktop", async ({ page }) => {
     /* Deliberately measured inside ONE test at two widths rather than as two
        per-project assertions with hardcoded thresholds. The claim is a
