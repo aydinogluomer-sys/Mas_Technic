@@ -11,17 +11,47 @@ import { gotoAndSettle, landingReady } from "../helpers";
    style the scroll-driven animations had just dirtied). Now it reads the
    sheets once and a scroll compares numbers.
 
-   So two things are pinned here. The cost: a burst of scroll frames does not
+   So three things are pinned here. The cost: a burst of scroll frames does not
    read the sheets per frame. The answer: wherever the page is, however it got
    there, the readout says what the rule says when read from live rects, and
-   the numbers do not go stale behind the reader's back.
+   the numbers do not go stale behind the reader's back. And the way there: what
+   a move prints on its way to the right answer, because a settled read cannot
+   see a wrong sheet that stood for one frame.
    ══════════════════════════════════════════════════════════════════════════ */
 
 type Lenis = { resize?: () => void; scrollTo: (to: number, options: { immediate: boolean; force: boolean }) => void };
-type ReadoutWindow = Window & { __lenis?: Lenis; __sheetRects?: { reads: number } };
+type ReadoutWindow = Window & { __lenis?: Lenis; __sheetRects?: { reads: number }; __prints?: string[] };
 
 const READOUT = ".tl-header-context > span:first-child";
 const ZONE = ".tl-header-zone";
+
+/** From here on, every text the readout prints, in order. It reads nothing but the text. */
+const recordPrints = (page: Page) => page.evaluate(() => {
+  const read = () => document.querySelector(".tl-header-context")?.textContent ?? "";
+  const prints = [read()];
+  (window as ReadoutWindow).__prints = prints;
+  new MutationObserver(() => {
+    if (read() !== prints[prints.length - 1]) prints.push(read());
+  }).observe(document.getElementById("shared-header-host")!, { subtree: true, childList: true, characterData: true });
+});
+const printed = (page: Page) => page.evaluate(() => (window as ReadoutWindow).__prints!);
+/** "PAFTA 05/14 · SÜREÇ" is 05 on the landing, and no sheet of the landing's on any other page. */
+const landingSheetOf = (print: string) => print.match(/^PAFTA (\d\d)\/14 /)?.[1];
+/** The zone is the last run of the readout: "PAFTA 02/25 · HİZMETLER › CNC FREZELEME · 01 HİZMET" is 01 HİZMET. */
+const zoneOf = (print: string) => print.match(/· (\d\d\b.*)$/)?.[1];
+
+/** Opens the menu where the page stands and presses one of its links, recording from the press on. */
+async function leaveThroughMenu(page: Page, href: string) {
+  await page.locator("[data-menu-trigger]").first().dispatchEvent("click");
+  const menu = page.locator("[data-fullscreen-menu]");
+  await expect(menu).toBeVisible();
+  const link = menu.locator(`a[href="${href}"]`).first();
+  /* Phones and short screens open with the categories folded. */
+  if (!await link.count()) await menu.locator("[data-nav-category]").first().dispatchEvent("click");
+  await link.waitFor({ state: "attached" });
+  await recordPrints(page);
+  await link.dispatchEvent("click");
+}
 
 /** Before the page's own code runs: every rect read of a sheet, by anyone. */
 const countSheetRects = () => {
@@ -263,6 +293,60 @@ test.describe("the header's sheet readout", () => {
     await page.goForward();
     await expect(page.getByTestId("technical-landing-root")).toBeVisible({ timeout: 20_000 });
     await expectSheet(page, "02", "AÇILIŞ");
+  });
+
+  /* The new page's header mounts while the page still stands at the old page's
+     offset: the open menu kept Lenis from going to the top, and the lock's
+     release writes the offset back. A sheet read at that offset is queued, and
+     it must be replaced before React prints it. It stood for one frame, with the
+     curtain not yet over the bar, and every settled read says the right thing. */
+  test("a route change through the menu from mid page prints no sheet of the old offset", async ({ page }) => {
+    await open(page);
+    await jumpTo(page, Math.round(await edgeOf(page, "#sektorler")) + 200);
+    await expectSheet(page, "08", "SEKTÖRLER");
+
+    await leaveThroughMenu(page, "/hizmetler/cnc-frezeleme");
+    const zone = page.locator(ZONE);
+    await expect(zone).toHaveText(/· \d\d /, { timeout: 20_000 });
+    await page.waitForTimeout(800);
+    const toDetail = await printed(page);
+    const zones = toDetail.filter((print) => print.includes("CNC FREZELEME")).map(zoneOf).filter(Boolean);
+    expect(new Set(zones).size, toDetail.join(" > ")).toBe(1);
+
+    await jumpTo(page, Math.round(await edgeOf(page, 'main [data-sheet-no="05"]')) + 200);
+    await expect(zone).toHaveText(/· 05 /);
+
+    await leaveThroughMenu(page, "/");
+    await expect(page.getByTestId("technical-landing-root")).toBeVisible({ timeout: 20_000 });
+    await page.waitForTimeout(800);
+    /* 02 is what the bar prints before it has any answer. The last one is where
+       the page really stands. Anything else is a sheet of the old offset. */
+    const toLanding = (await printed(page)).map(landingSheetOf).filter(Boolean);
+    const last = toLanding[toLanding.length - 1];
+    expect(toLanding.filter((no) => no !== "02" && no !== last), toLanding.join(" > ")).toEqual([]);
+  });
+
+  /* Below the rich profile the bands are `content-visibility: auto`, and their
+     tops are estimates until they are rendered. The bands above take their real
+     height under the jump, and scroll anchoring moves the page in that layout:
+     tops and `scrollY` move together, and the first must not be compared with the
+     old value of the other. */
+  test("a jump into bands never laid out names no sheet twice", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "critical-1280", "needs a desktop width below the rich profile, once is enough");
+    await page.setViewportSize({ width: 1440, height: 650 });
+    await open(page);
+    /* Far enough into the band that its estimate names it, and near enough to
+       its top that the page moving up under the jump takes it off the line. */
+    const y = await page.locator('main [data-sheet-no="07"]').evaluate((band) =>
+      Math.round(band.getBoundingClientRect().top + window.scrollY) + 308);
+    await recordPrints(page);
+    await page.evaluate((top) => {
+      (window as ReadoutWindow).__lenis!.scrollTo(top, { immediate: true, force: true });
+    }, y);
+    await page.waitForTimeout(1200);
+    const sheets = (await printed(page)).map(landingSheetOf);
+    expect(new Set(sheets).size, sheets.join(" > ")).toBe(sheets.length);
+    expect(sheets[sheets.length - 1]).toBe(await ruleAnswer(page));
   });
 
   test("a band that grows above the line changes the answer with no scroll", async ({ page }) => {

@@ -241,9 +241,17 @@ export const Header = ({ isFirstVisit: _isFirstVisit = false }: HeaderProps) => 
      sheet changing size (it holds `<main>` and the footer: route data, a
      `content-visibility` band taking its real height, an open accordion), the
      header changing size, a late face. The first scroll of a burst and the end
-     of one re-read too, so a shift nothing reported heals itself. Every re-read
+     of one re-read too, so a shift nothing reported heals itself. A re-read
      waits for the frame to finish, where style and layout are clean and the
-     read forces nothing; until it lands, the previous numbers answer. */
+     read forces nothing; until it lands, the previous numbers answer.
+
+     The size observer does not wait: it reports right after the frame's layout,
+     clean as well, in time for what a task later would miss. A band above taking
+     its real height moves the page, and scroll anchoring moves `scrollY` in that
+     same layout: the scroll event saying so opens the next frame, and against
+     the old tops it named the wrong sheet (measured at 1440x650, a jump: 07 > 06
+     > 07). */
+  const answered = useRef(false);
   const headerShown = owns && !!headerHost;
   useEffect(() => {
     const selector = onLanding ? "main [data-sheet-no], footer[data-sheet-no]" : "main [data-sheet-no]";
@@ -273,6 +281,7 @@ export const Header = ({ isFirstVisit: _isFirstVisit = false }: HeaderProps) => 
       if (tops.length && y >= footAt) index = tops.length - 1;
       if (index === shown) return;
       shown = index;
+      answered.current = true;
       const current = index < 0 ? null : sheets[index];
       const no = current?.dataset.sheetNo ?? null;
       setActiveSection((previous) => (previous === no ? previous : no));
@@ -308,11 +317,22 @@ export const Header = ({ isFirstVisit: _isFirstVisit = false }: HeaderProps) => 
       }, READOUT_QUIET_MS);
       pick(window.scrollY);
     };
-    pick(measure());
+    /* A bar that has just mounted has nothing on screen to correct, and a page
+       standing anywhere but the top may be about to move. A route change through
+       the menu mounts it while the page still stands at the old page's offset
+       (the open menu stopped Lenis, and its release writes the offset back), and
+       an answer from here printed that offset's zone for a frame, with the
+       curtain not yet over the bar. So that answer waits for the observer's first
+       report: `ScrollToTop` moves the page in the next frame's callbacks, and the
+       observer reports after them. A page that keeps its bar (the same template)
+       is still showing the old page's zone: that goes now. */
+    const y = measure();
+    if (answered.current || y === 0) pick(y);
+    else measureAfterFrame();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", measureAfterFrame, { passive: true });
     document.fonts?.addEventListener("loadingdone", measureAfterFrame);
-    const resize = "ResizeObserver" in window ? new ResizeObserver(measureAfterFrame) : null;
+    const resize = "ResizeObserver" in window ? new ResizeObserver(() => pick(measure())) : null;
     for (const node of [document.querySelector(".shell-sheet"), headerRef.current]) {
       if (node) resize?.observe(node);
     }
