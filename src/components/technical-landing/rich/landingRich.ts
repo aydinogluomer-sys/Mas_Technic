@@ -358,21 +358,39 @@ function setupRfq(root: HTMLElement, local: Array<() => void>) {
 /* ── 04 MARQUEE — breathing with the reader ───────────────────────────────── */
 function setupMarquee(root: HTMLElement, local: Array<() => void>) {
   const track = root.querySelector<HTMLElement>(".tl-marquee-track");
+  const band = root.querySelector<HTMLElement>(".tl-marquee");
   const lenis = window.__lenis;
-  if (!track || !lenis || typeof track.getAnimations !== "function") return;
+  if (!track || !band || !lenis || typeof track.getAnimations !== "function") return;
+  /* `getAnimations` flushes style, so the belt's animations are taken once and
+     only asked for again while there are none yet. */
+  let belt: Animation[] = [];
+  const animations = () => (belt.length ? belt : (belt = track.getAnimations()));
+  const write = (rate: number) => animations().forEach((animation) => { animation.playbackRate = rate; });
   const proxy = { rate: 1 };
-  const apply = () => track.getAnimations().forEach((animation) => { animation.playbackRate = proxy.rate; });
+  let written = 1;
+  let target = 1;
+  const apply = () => {
+    if (proxy.rate !== target && Math.abs(proxy.rate - written) < 0.005) return;
+    written = proxy.rate;
+    write(written);
+  };
+  const rateTo = gsap.quickTo(proxy, "rate", { duration: 0.4, ease: "power2.out", onUpdate: apply });
   const onScroll = () => {
     /* ×0.7–1.3 around the CSS speed, by direction: scrolling down pulls the
        belt along, scrolling back holds it — a belt the reader is handling,
-       not a race. Lenis eases its velocity to 0, so the rate settles at 1. */
-    const target = 1 + Math.max(-0.3, Math.min(0.3, lenis.velocity / 60));
-    gsap.to(proxy, { rate: target, duration: 0.4, ease: "power2.out", overwrite: true, onUpdate: apply });
+       not a race. Lenis eases its velocity to 0, so the rate settles at 1.
+       Off screen the belt is paused (`.tl-onscreen`), nothing to write. */
+    const next = band.classList.contains("tl-onscreen")
+      ? Math.round((1 + Math.max(-0.3, Math.min(0.3, lenis.velocity / 60))) * 50) / 50
+      : 1;
+    if (next === target) return;
+    target = next;
+    rateTo(next);
   };
   lenis.on("scroll", onScroll);
   local.push(() => {
     lenis.off("scroll", onScroll);
-    proxy.rate = 1;
-    apply();
+    gsap.killTweensOf(proxy);
+    write(1);
   });
 }
