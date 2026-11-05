@@ -1,0 +1,47 @@
+{
+  "url": "http://127.0.0.1:4191/",
+  "width": 1440,
+  "height": 900,
+  "cpu": 4,
+  "summary": {
+    "fpsP50": 2.4,
+    "fpsP50Worst": 1.6,
+    "longTaskMsMedian": 3968,
+    "longTaskMsWorst": 4327,
+    "worstFrameMs": 950,
+    "moved": 380
+  },
+  "legs": [
+    {
+      "run": 0,
+      "start": 0,
+      "fpsP50": 1.6,
+      "fpsMean": 2.5,
+      "worstMs": 950,
+      "longTaskCount": 6,
+      "longTaskMs": 4327,
+      "moved": 380
+    },
+    {
+      "run": 0,
+      "start": 5231,
+      "fpsP50": 2.4,
+      "fpsMean": 3,
+      "worstMs": 767,
+      "longTaskCount": 7,
+      "longTaskMs": 3773,
+      "moved": 383
+    },
+    {
+      "run": 0,
+      "start": 10462,
+      "fpsP50": 2.9,
+      "fpsMean": 3.5,
+      "worstMs": 567,
+      "longTaskCount": 10,
+      "longTaskMs": 3968,
+      "moved": 566
+    }
+  ],
+  "profile": null
+}

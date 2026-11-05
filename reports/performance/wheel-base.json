@@ -1,0 +1,272 @@
+{
+  "url": "http://127.0.0.1:4191/",
+  "width": 1440,
+  "height": 900,
+  "cpu": 1,
+  "summary": {
+    "fpsP50": 20,
+    "fpsP50Worst": 20,
+    "longTaskMsMedian": 2543,
+    "longTaskMsWorst": 2752,
+    "worstFrameMs": 117,
+    "moved": 1800
+  },
+  "legs": [
+    {
+      "run": 0,
+      "start": 0,
+      "fpsP50": 20,
+      "fpsMean": 17.5,
+      "worstMs": 117,
+      "longTaskCount": 41,
+      "longTaskMs": 2752,
+      "moved": 1841
+    },
+    {
+      "run": 0,
+      "start": 5231,
+      "fpsP50": 20,
+      "fpsMean": 19.3,
+      "worstMs": 117,
+      "longTaskCount": 42,
+      "longTaskMs": 2543,
+      "moved": 1800
+    },
+    {
+      "run": 0,
+      "start": 10462,
+      "fpsP50": 20,
+      "fpsMean": 19,
+      "worstMs": 117,
+      "longTaskCount": 38,
+      "longTaskMs": 2281,
+      "moved": 1909
+    }
+  ],
+  "profile": {
+    "note": "all figures are per 4 s leg (the mean of the three legs)",
+    "selfMs": [
+      [
+        "checkVisibility",
+        2807
+      ],
+      [
+        "getBoundingClientRect",
+        2561
+      ],
+      [
+        "(program)",
+        1147
+      ],
+      [
+        "l",
+        484
+      ],
+      [
+        "bn",
+        366
+      ],
+      [
+        "(idle)",
+        216
+      ],
+      [
+        "(anonymous)",
+        165
+      ],
+      [
+        "$e",
+        87
+      ],
+      [
+        "querySelectorAll",
+        35
+      ],
+      [
+        "getAnimations",
+        34
+      ],
+      [
+        "Ue",
+        24
+      ],
+      [
+        "scrollTo",
+        20
+      ],
+      [
+        "g",
+        16
+      ],
+      [
+        "(garbage collector)",
+        16
+      ],
+      [
+        "F.IntersectionObserver.rootMargin",
+        16
+      ],
+      [
+        "hasAttribute",
+        13
+      ],
+      [
+        "querySelector",
+        12
+      ],
+      [
+        "matches",
+        8
+      ],
+      [
+        "a",
+        7
+      ],
+      [
+        "getComputedStyle",
+        6
+      ],
+      [
+        "requestAnimationFrame",
+        4
+      ],
+      [
+        "m",
+        4
+      ],
+      [
+        "e",
+        3
+      ],
+      [
+        "g.update",
+        3
+      ],
+      [
+        "setProperty",
+        3
+      ],
+      [
+        "advance",
+        3
+      ],
+      [
+        "t",
+        3
+      ],
+      [
+        "sr",
+        2
+      ],
+      [
+        "e.updateRoot",
+        2
+      ],
+      [
+        "setScroll",
+        2
+      ]
+    ],
+    "forcedBy": [
+      [
+        "checkVisibility ← Ue PageShell-B7YP6Tu8.js:15:36193",
+        2807
+      ],
+      [
+        "getBoundingClientRect ← g PageShell-B7YP6Tu8.js:15:11497",
+        2550
+      ],
+      [
+        "getAnimations ← e landingRich-Di1wc9Aj.js:1:8237",
+        34
+      ],
+      [
+        "getBoundingClientRect ← G lead-travel-DGwAhCd-.js:0:3200",
+        11
+      ],
+      [
+        "getComputedStyle ← $e PageShell-B7YP6Tu8.js:15:34580",
+        6
+      ],
+      [
+        "getBoundingClientRect ← d landingRich-Di1wc9Aj.js:1:6724",
+        0
+      ]
+    ],
+    "invalidations": [
+      [
+        "Layout: Removed from layout",
+        713
+      ],
+      [
+        "Layout: Added to layout",
+        713
+      ],
+      [
+        "StyleRecalc: Animation",
+        643
+      ],
+      [
+        "Layout: Anchor positioning",
+        444
+      ],
+      [
+        "StyleRecalc: Related style rule",
+        363
+      ],
+      [
+        "ScheduleStyle: (none)",
+        349
+      ],
+      [
+        "StyleRecalc: Affected by :has()",
+        313
+      ],
+      [
+        "StyleInvalidator: Invalidation set invalidates subtree",
+        298
+      ],
+      [
+        "StyleRecalc: Node was inserted into tree",
+        143
+      ],
+      [
+        "StyleRecalc: Inline CSS style declaration was mutated",
+        77
+      ],
+      [
+        "StyleInvalidator: Invalidation set matched tagName",
+        34
+      ],
+      [
+        "StyleInvalidator: Element has pending invalidation list",
+        26
+      ],
+      [
+        "StyleInvalidator: Invalidation set invalidates self",
+        19
+      ],
+      [
+        "Layout: Style changed",
+        18
+      ],
+      [
+        "Layout: Text changed",
+        12
+      ],
+      [
+        "StyleInvalidator: Invalidation set matched class",
+        12
+      ],
+      [
+        "StyleRecalc: PseudoClass",
+        7
+      ]
+    ],
+    "updateLayoutTreeMs": 5432,
+    "updateLayoutTreeCount": 731,
+    "layoutMs": 132,
+    "layoutCount": 159,
+    "paintMs": 111
+  }
+}
