@@ -66,6 +66,8 @@ function isScrollable(element: Element): boolean {
   return scrollsX || scrollsY;
 }
 
+const SCROLL_QUIET_MS = 200;
+
 const FOCUS_STOP = "a[href], button:not([disabled]), input:not([disabled]),"
   + " select:not([disabled]), textarea:not([disabled]), summary,"
   + " [contenteditable=''], [contenteditable='true'], [tabindex]:not([tabindex^='-'])";
@@ -185,14 +187,37 @@ export function useScrollableRegionAccess(ref: { current: HTMLElement | null }) 
     const root = ref.current;
     if (!root || typeof ResizeObserver === "undefined") return;
 
+    /* A sweep reads the whole tree, and every read during a scroll flushes the
+       style the scroll-driven animations have just dirtied: measured at 2.8 s of
+       a 4 s wheel leg on the landing. So nothing sweeps while the page moves; what
+       asks for one meanwhile is answered once, when the scroll has been quiet. */
     let frame = 0;
-    const schedule = () => {
-      if (frame) return;
+    let settling = 0;
+    let owed = false;
+    const run = () => {
+      owed = false;
       frame = requestAnimationFrame(() => {
         frame = 0;
         sweep(root);
       });
     };
+    const schedule = () => {
+      if (settling) owed = true;
+      else if (!frame) run();
+    };
+    const onScroll = () => {
+      if (frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        owed = true;
+      }
+      clearTimeout(settling);
+      settling = window.setTimeout(() => {
+        settling = 0;
+        if (owed) run();
+      }, SCROLL_QUIET_MS);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
 
     /* `childList` only: attribute churn from the motion layer must not make
        this run on every frame, and a class change cannot create an overflow
@@ -219,6 +244,8 @@ export function useScrollableRegionAccess(ref: { current: HTMLElement | null }) 
       resize.disconnect();
       root.removeEventListener("load", schedule, true);
       root.removeEventListener("contentvisibilityautostatechange", schedule, true);
+      window.removeEventListener("scroll", onScroll);
+      clearTimeout(settling);
       if (frame) cancelAnimationFrame(frame);
       for (const element of root.querySelectorAll(`[${OWNED}]`)) revoke(element);
     };
