@@ -191,7 +191,7 @@ test.describe("motion grammar", () => {
       const found: string[] = [];
       const walk = (rules: CSSRuleList) => {
         for (const rule of Array.from(rules)) {
-          if (rule instanceof CSSStyleRule && /(^|,s*)(html|body|.shell-root|.tl-sheet|.shell-sheet)(:not()?:has(/.test(rule.selectorText)) found.push(rule.selectorText);
+          if (rule instanceof CSSStyleRule && /(^|,\s*)(html|body|\.shell-root|\.tl-sheet|\.shell-sheet)(:not\()?:has\(/.test(rule.selectorText)) found.push(rule.selectorText);
           if ("cssRules" in rule) walk((rule as CSSGroupingRule).cssRules);
         }
       };
