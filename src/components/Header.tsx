@@ -161,6 +161,8 @@ const SHEET_LABELS: Record<string, string> = {
   "06": "Nexus", "07": "Projeler", "08": "Sektörler", "09": "Manifesto",
   "10": "Kalite", "11": "Referanslar", "12": "SSS", "13": "Teklif", "14": "Alt bilgi",
 };
+/** A scroll this long gone ends the burst, and the sheets are read again. */
+const READOUT_QUIET_MS = 200;
 const decodePath = (path: string) => {
   try { return decodeURI(path); } catch { return path; }
 };
@@ -223,32 +225,55 @@ export const Header = ({ isFirstVisit: _isFirstVisit = false }: HeaderProps) => 
      last 130px of the viewport, so it won the ratio contest while the reader
      was still looking at the hero.
 
-     One rAF-throttled passive scroll listener, one rect per sheet per frame at
-     most. It replaces the previous header's scroll sampler, which read every
-     `[data-surface]` zone on the page in order to invert its own contrast —
-     the bar is opaque graphite now, so that whole mechanism is gone. A page
-     body that lands after the header (route data) changes `<main>`'s size,
-     and the resize observer reads the sheets again. */
+     ONE MEASUREMENT, THEN NUMBERS. This used to run `querySelectorAll` and a
+     rect per sheet on every scroll frame: 300-550 ms per 4 s wheel leg under
+     the profiler, each read flushing the style the scroll-driven animations
+     had just dirtied. A sheet's top on the page does not move with the scroll
+     (measured: zero drift on all 13 sheets, top to foot, 1440x900), so the tops
+     are read once and a scroll only compares numbers.
+
+     An IntersectionObserver was the other candidate. It reports the crossings
+     of a strip, so a jump leaves it knowing nothing about a band it skipped,
+     and the rule's other half (the foot of the page, the footer's height, a
+     line that follows the header) would still need these same numbers.
+
+     The numbers go stale, and whatever moves them re-reads them: a resize, the
+     sheet changing size (it holds `<main>` and the footer: route data, a
+     `content-visibility` band taking its real height, an open accordion), the
+     header changing size, a late face. The first scroll of a burst and the end
+     of one re-read too, so a shift nothing reported heals itself. Every re-read
+     waits for the frame to finish, where style and layout are clean and the
+     read forces nothing; until it lands, the previous numbers answer. */
+  const headerShown = owns && !!headerHost;
   useEffect(() => {
-    let frame = 0;
     const selector = onLanding ? "main [data-sheet-no], footer[data-sheet-no]" : "main [data-sheet-no]";
-    const pick = () => {
-      frame = 0;
-      const line = (headerRef.current?.getBoundingClientRect().height ?? 0) + 8;
-      let current: HTMLElement | null = null;
-      const sheets = document.querySelectorAll<HTMLElement>(selector);
-      for (const node of sheets) {
-        if (node.getBoundingClientRect().top <= line) current = node;
-      }
+    const root = document.documentElement;
+    let sheets: HTMLElement[] = [];
+    let tops: number[] = [];
+    let line = 0;
+    let footAt = Infinity;
+    let shown: number | null = null;
+    const measure = () => {
+      const y = window.scrollY;
+      line = (headerRef.current?.getBoundingClientRect().height ?? 0) + 8;
+      sheets = [...document.querySelectorAll<HTMLElement>(selector)];
+      tops = sheets.map((node) => node.getBoundingClientRect().top + y);
+      footAt = root.scrollHeight - 2 - window.innerHeight;
+      shown = null;
+      return y;
+    };
+    const pick = (y: number) => {
+      let index = -1;
+      for (let i = 0; i < tops.length; i += 1) if (tops[i] - y <= line) index = i;
       /* An inner page's first band starts below the shell's top space: until
          it reaches the line, it is still the zone being read. */
-      if (!onLanding && !current && sheets.length) current = sheets[0];
+      if (!onLanding && index < 0 && tops.length) index = 0;
       /* A short last sheet never reaches the header line: at the foot of the
          page the last one is the one being read. */
-      const root = document.documentElement;
-      if (sheets.length && window.scrollY + window.innerHeight >= root.scrollHeight - 2) {
-        current = sheets[sheets.length - 1];
-      }
+      if (tops.length && y >= footAt) index = tops.length - 1;
+      if (index === shown) return;
+      shown = index;
+      const current = index < 0 ? null : sheets[index];
       const no = current?.dataset.sheetNo ?? null;
       setActiveSection((previous) => (previous === no ? previous : no));
       if (!onLanding) {
@@ -257,20 +282,52 @@ export const Header = ({ isFirstVisit: _isFirstVisit = false }: HeaderProps) => 
         setActiveZone((previous) => (previous === zone ? previous : zone));
       }
     };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(pick); };
-    pick();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule, { passive: true });
-    const main = document.getElementById("main-content");
-    const resize = main && "ResizeObserver" in window ? new ResizeObserver(schedule) : null;
-    if (main) resize?.observe(main);
+    let frame = 0;
+    let settled = 0;
+    let quiet = 0;
+    const measureAfterFrame = () => {
+      if (frame || settled) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        settled = window.setTimeout(() => {
+          settled = 0;
+          pick(measure());
+        }, 0);
+      });
+    };
+    /* Compared here, not in a frame callback: in the scroll event the style is
+       still clean and this `scrollY` is free (measured: 2.5 ms of listener per
+       4 s leg). In a frame callback the same read is a flush: the rail's costs
+       230-270 ms per leg. */
+    const onScroll = () => {
+      if (quiet) window.clearTimeout(quiet);
+      else measureAfterFrame();
+      quiet = window.setTimeout(() => {
+        quiet = 0;
+        measureAfterFrame();
+      }, READOUT_QUIET_MS);
+      pick(window.scrollY);
+    };
+    pick(measure());
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", measureAfterFrame, { passive: true });
+    document.fonts?.addEventListener("loadingdone", measureAfterFrame);
+    const resize = "ResizeObserver" in window ? new ResizeObserver(measureAfterFrame) : null;
+    for (const node of [document.querySelector(".shell-sheet"), headerRef.current]) {
+      if (node) resize?.observe(node);
+    }
     return () => {
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", measureAfterFrame);
+      document.fonts?.removeEventListener("loadingdone", measureAfterFrame);
       resize?.disconnect();
       if (frame) cancelAnimationFrame(frame);
+      window.clearTimeout(settled);
+      window.clearTimeout(quiet);
     };
-  }, [onLanding, location.key]);
+    /* The bar arrives after the first run (see `useHeaderOwnership`), and the
+       line is its height: the run it lands in is the one that reads it. */
+  }, [onLanding, location.key, headerShown]);
 
   /* ── Which family owns the current route ──────────────────────────────── */
   const currentFamily = groups.findIndex((group) =>
