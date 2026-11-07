@@ -255,7 +255,7 @@
   .tl-part-passport dt, .tl-part-passport > p, .tl-pp-eyebrow,
   .tl-hero-titleblock span, .tl-proof article > span, .tl-proof-no,
   .tl-marquee-track li, .tl-nexus-kpis span, .tl-nexus-sheet-head p,
-  .tl-nexus th, .tl-nexus td, .tl-nexus td span, .tl-report-no, .tl-report-no a,
+  .tl-nexus th, .tl-nexus td, .tl-nexus td span, .tl-report-no, .tl-report-no a, .tl-project-grid th,
   .tl-sx-legend, .tl-sx-meta, .tl-rfq-probe, .tl-resource-list em
 ) { font-size: var(--tl-fs-meta); }
 .tl-root .tl-nexus td::before { font-size: var(--tl-fs-meta); }
