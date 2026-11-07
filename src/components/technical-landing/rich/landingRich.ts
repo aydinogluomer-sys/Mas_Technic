@@ -216,6 +216,28 @@ function setupInstrument(root: HTMLElement, local: Array<() => void>): Instrumen
   }
   onScroll();
 
+  /* A band's label rises through the line on its way to its sticky seat, and
+     the plate cut it in half on the way. It steps aside 20 px before the plate
+     (half a plate is 20 px), and comes back past it. */
+  const labels = root.querySelectorAll<HTMLElement>(".tl-band > .tl-band-index > :is(span, small)");
+  const LABEL_CLEARANCE = 40;
+  let atLine: IntersectionObserver | null = null;
+  const watchLine = () => {
+    atLine?.disconnect();
+    const line = instrument.getBoundingClientRect().top;
+    atLine = new IntersectionObserver((entries) => {
+      for (const entry of entries) entry.target.toggleAttribute("data-at-line", entry.isIntersecting);
+    }, { rootMargin: `${LABEL_CLEARANCE - line}px 0px ${LABEL_CLEARANCE - (window.innerHeight - line)}px 0px` });
+    labels.forEach((label) => atLine?.observe(label));
+  };
+  watchLine();
+  window.addEventListener("resize", watchLine, { passive: true });
+  local.push(() => {
+    atLine?.disconnect();
+    window.removeEventListener("resize", watchLine);
+    labels.forEach((label) => label.removeAttribute("data-at-line"));
+  });
+
   /* The ground under the line, and the stamp when a band crosses it: a
      0.1%-tall observation strip at 75% of the viewport. */
   let pulseTimer = 0;

@@ -402,6 +402,11 @@
     background: var(--tl-black);
   }
   .tl-aa[data-ground="paper"]::before { background: var(--tl-paper); }
+  /* A label steps aside as it nears the plate (`landingRich.ts`). */
+  .tl-root[data-motion] .tl-band.tl-band > .tl-band-index > :is(span, small) {
+    transition: color .5s ease, background .5s ease, opacity var(--tl-dur-micro) linear;
+  }
+  .tl-root[data-motion] .tl-band.tl-band > .tl-band-index > [data-at-line] { opacity: 0; }
   .tl-aa-tick {
     position: absolute;
     top: -.5px;
