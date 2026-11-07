@@ -6,7 +6,7 @@
 ## Aktif Paket — Landing kalan hatalar (2026-11-05)
 **Branch:** `claude/landing-kalan-hatalar` · paket: `docs/landing-redesign/22-kalan-hatalar-uygulama-paketi.md` (sahibin izlenmeyen klasöründe) · rapor: `reports/performance/p0-kapanis-2026-11-05.md`.
 
-Durum: **P0 kapandı** (1.1–1.5, 1.7), goldenler temiz snapshot'tan geçti. Sıra: P1 2.1 → 2.6, sonra §6/§7 (çelişkide §7 kazanır), sonra §5 kabul testleri. 3.1 ve 3.2 sahibin kararıyla en sona bırakıldı. Kalan kırmızı: 05 posteri axe, madde 2.6'da.
+Durum: **P0 ve P1 kapandı** (1.1–1.5, 1.7; 2.1–2.6). P1 kapısı (temiz snapshot, 7c48acb): kritik 227 geçti, 10 atlandı; görsel 145 geçti, 18 atlandı; bundle geçti; tekerlek 59,9 fps. Bellek baskısında iki kırmızı (1440 tam sayfa golden, menü rota testi `ERR_INSUFFICIENT_RESOURCES`), ikisi de tek başına koşunca geçti. Sıra: §6/§7 palet portu (çelişkide §7 kazanır), sonra §5 kabul testleri. 3.1 ve 3.2 sahibin kararıyla en sona bırakıldı.
 
 ---
 
