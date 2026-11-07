@@ -106,8 +106,7 @@ export function SectorIndex() {
 
   return (
     <TechnicalSectionFrame no="08" id="sektorler" label="SEKTÖRLER" className="tl-sectors tl-sectors--index" labelledBy="tl-sectors-title">
-      {/* The heading is the band’s lead; the head block below keeps its
-          derived height so row 01 still meets the A-A line with the plate. */}
+      {/* The heading is the band’s lead; the head block below names the index. */}
       <BandLead
         id="tl-sectors-title"
         poster="sectors"

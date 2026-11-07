@@ -181,6 +181,29 @@ test.describe("motion grammar", () => {
     for (const gap of floor.cells) expect(gap).toBeLessThan(200);
   });
 
+  test("08's index starts level with its plate, and the plate has no floor", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "critical-1280", "the index under the probe is the rich profile's");
+    await gotoAndSettle(page, "/");
+    await landingReady(page);
+    await page.waitForFunction(() => (window as unknown as { __lenis?: unknown }).__lenis
+      && !!document.querySelector(".tl-sx-plate"));
+    await page.evaluate(() => {
+      const top = document.querySelector(".tl-sx")!.getBoundingClientRect().top + window.scrollY;
+      const lenis = (window as unknown as { __lenis: { resize?: () => void; scrollTo: (y: number, o: object) => void } }).__lenis;
+      lenis.resize?.();
+      lenis.scrollTo(top - 300, { immediate: true, force: true });
+    });
+    await expect(page.locator(".tl-sx-plate")).toBeVisible();
+    const measured = await page.evaluate(() => {
+      const rect = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+      const column = [".tl-sx-dro", ".tl-sx-name", ".tl-sx-meta", ".tl-sx-cta", ".tl-sx-controls"].map(rect);
+      const gaps = column.slice(1).map((box, i) => box.top - column[i].bottom);
+      return { gaps, indexTop: rect(".tl-sx-legend").top, plateTop: rect(".tl-sx-plate").top };
+    });
+    expect(Math.abs(measured.indexTop - measured.plateTop), "the index and the plate start on one line").toBeLessThan(12);
+    for (const gap of measured.gaps) expect(gap).toBeLessThan(120);
+  });
+
   test("the rail's readouts change digits, never nodes", async ({ page }, testInfo) => {
     /* A replaced text node is a childList mutation: Chrome re-evaluates the
        page's `:has()` rules and two of them restyle the whole sheet, 2295
