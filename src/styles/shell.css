@@ -60,11 +60,11 @@
   align-items: center;
   gap: 5px;
   border-right: var(--tl-rule-size) solid var(--tl-rule);
-  padding: var(--tl-s5) 4px 0;
+  padding: var(--tl-s5) 2px 0;
   font-family: var(--tl-font-mono);
 }
 .tl-band-index span { font-size: 15px; line-height: 1; letter-spacing: .02em; }
-.tl-band-index small { font-size: 9px; line-height: 1.35; letter-spacing: .04em; text-align: center; text-wrap: balance; }
+.tl-band-index small { font-size: var(--tl-fs-meta); line-height: 1.35; letter-spacing: 0; text-align: center; text-wrap: balance; }
 
 /* The sheet number travels with its band (the owner, on the Datum
    prototype, 2026-11-02): it holds just under the fixed header while its
@@ -479,8 +479,9 @@
 .tl-footer nav { grid-column: 5 / -1; align-content: start; padding-block: var(--tl-s4) var(--tl-s5); }
 .tl-footer nav div { grid-column: span 2; min-width: 0; border-left: 1px solid var(--tl-rule); padding-left: var(--tl-s4); }
 .tl-footer nav div:last-child { padding-right: var(--tl-s4); }
-.tl-footer nav h3 { margin-bottom: var(--tl-s3); font: 600 10px/1 var(--tl-font-mono); letter-spacing: .1em; }
-.tl-footer nav a { display: block; margin-top: 6px; color: var(--tl-on-dark-body); font-size: 11px; text-decoration: none; transition: color .25s ease; }
+.tl-footer nav h3 { margin-bottom: var(--tl-s3); font: 600 var(--tl-fs-meta)/1 var(--tl-font-mono); letter-spacing: .1em; }
+/* A 24 px target on the pitch the 18 px link and its 6 px margin already had. */
+.tl-footer nav a { display: flex; min-height: 24px; align-items: center; color: var(--tl-on-dark-body); font-size: var(--tl-fs-read); text-decoration: none; transition: color .25s ease; }
 .tl-footer nav a:hover { color: var(--tl-white); }
 /* The watermark is centred on the gap between "TARİH" in the meta run and the
    legal run on the right. That gap's centre is exactly 163px right of the
@@ -533,9 +534,9 @@
 .tl-social a:hover { border-color: var(--tl-white); color: var(--tl-white); }
 .tl-social svg { width: 15px; stroke-width: 1.5; }
 .tl-meta-run { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tl-s5); min-height: 32px; padding-inline: var(--tl-s4); }
-.tl-meta-run span { color: var(--tl-on-dark-meta); font: 500 10px/1 var(--tl-font-mono); letter-spacing: .06em; }
+.tl-meta-run span { color: var(--tl-on-dark-meta); font: 500 var(--tl-fs-meta)/1 var(--tl-font-mono); letter-spacing: .06em; }
 .tl-legal { display: flex; height: 100%; align-items: center; gap: var(--tl-s4); border-left: 1px solid var(--tl-rule); padding-inline: var(--tl-s4); }
-.tl-legal a { display: inline-flex; min-height: 44px; align-items: center; color: var(--tl-on-dark-meta); font: 500 10px/1 var(--tl-font-mono); letter-spacing: .06em; text-decoration: none; }
+.tl-legal a { display: inline-flex; min-height: 44px; align-items: center; color: var(--tl-on-dark-meta); font: 500 var(--tl-fs-meta)/1 var(--tl-font-mono); letter-spacing: .06em; text-decoration: none; }
 .tl-legal a:hover { color: var(--tl-white); }
 .tl-crosshair { width: 16px; fill: none; stroke: var(--tl-on-dark-dim); stroke-width: 1; }
 
@@ -763,7 +764,7 @@
   gap: var(--tl-s3);
   padding-inline: var(--tl-s4);
   color: var(--tl-white);
-  font: 600 10px/1 var(--tl-font-mono);
+  font: 600 var(--tl-fs-meta)/1 var(--tl-font-mono);
   letter-spacing: .12em;
   text-align: left;
 }

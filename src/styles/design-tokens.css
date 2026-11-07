@@ -55,6 +55,10 @@
      style, weight 500. Impact is the metric fallback that paints if the
      face is ever late (`font-display: block` makes that rare). */
   --tl-font-poster: "Round 8", "Poster Fallback", Impact, "Arial Narrow", sans-serif;
+  /* The type floor: labels and data no smaller than 11 px, text a reader is
+     meant to read no smaller than 12 px. Under that only aria-hidden ornament. */
+  --tl-fs-meta: 11px;
+  --tl-fs-read: 12px;
 
   /* ── SURFACES ───────────────────────────────────────────────────────────
      Graphite/charcoal field, warm technical-paper evidence bands.

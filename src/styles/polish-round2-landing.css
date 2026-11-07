@@ -245,3 +245,29 @@
 @media (hover: none) and (pointer: coarse) {
   .tl-part-frame .tl-dimension-lines { display: none; }
 }
+
+/* ── THE TYPE FLOOR ─────────────────────────────────────────────────────────
+   Scattered 8, 9 and 10 px labels, each once somebody's fit, rise here to the
+   two sizes the tokens name. Above the 1181 px rail the sheet code is at the
+   floor as well (`shell.css`); under it the narrower rail keeps 9 px, which is
+   aria-hidden ornament there. */
+.tl-root :is(
+  .tl-part-passport dt, .tl-part-passport > p, .tl-pp-eyebrow,
+  .tl-hero-titleblock span, .tl-proof article > span, .tl-proof-no,
+  .tl-marquee-track li, .tl-nexus-kpis span, .tl-nexus-sheet-head p,
+  .tl-nexus th, .tl-nexus td, .tl-nexus td span, .tl-report-no, .tl-report-no a,
+  .tl-sx-legend, .tl-sx-meta, .tl-rfq-probe, .tl-resource-list em
+) { font-size: var(--tl-fs-meta); }
+.tl-root .tl-nexus td::before { font-size: var(--tl-fs-meta); }
+/* One line in the passport at the floor. */
+.tl-root .tl-pp-eyebrow { letter-spacing: .04em; }
+.tl-root :is(
+  .tl-proof-note, .tl-nexus-sheet-head .tl-nexus-sheet-note, .tl-project-note,
+  .tl-cad-drop small, .tl-rfq-body > ol span, .tl-cert > p, .tl-cert-foot,
+  .tl-resource-list a > span
+) { font-size: var(--tl-fs-read); }
+/* Targets of at least 24 px (WCAG 2.5.8). The phones' 44 px rule above wins there. */
+.tl-report-no a { display: inline-flex; min-height: 24px; align-items: center; }
+/* The taller link takes the margin around it, so the tile keeps its height. */
+.tl-root .tl-report-no { margin-block: 0 var(--tl-s2); }
+.tl-root .tl-sx-cta { display: inline-flex; min-height: 24px; align-items: center; }

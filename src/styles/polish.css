@@ -470,7 +470,7 @@
 .shell-root .tl-footer address { margin-top: var(--tl-s5); gap: var(--tl-s3) var(--tl-s6); }
 .shell-root .tl-footer address p { font-size: 12px; }
 .shell-root .tl-footer nav { padding-block: var(--tl-s7) var(--tl-s6); }
-.shell-root .tl-footer nav h3 { margin-bottom: var(--tl-s4); font-size: 10px; color: var(--tl-on-dark-faint); }
+.shell-root .tl-footer nav h3 { margin-bottom: var(--tl-s4); font-size: var(--tl-fs-meta); color: var(--tl-on-dark-faint); }
 .shell-root .tl-footer nav a { margin-top: 10px; font-size: 14px; line-height: 1.3; }
 .shell-root .tl-footer nav a:hover { color: var(--tl-bronze-light); }
 

@@ -642,7 +642,7 @@ export const Header = ({ isFirstVisit: _isFirstVisit = false }: HeaderProps) => 
           <div className="tl-header">
             <Link className="tl-brand" to="/" aria-label={t("MAS Technic ana sayfa")}>
               <strong>MAS <em>TECHNIC</em></strong>
-              <span>PRECISION CNC</span>
+              <span aria-hidden="true">PRECISION CNC</span>
             </Link>
             <p className="tl-header-context" aria-hidden="true">
               <span>{context}</span>
