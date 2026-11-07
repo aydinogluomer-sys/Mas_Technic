@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page } from "@playwright/test";
 
 /**
@@ -15,6 +16,56 @@ export const LANDING_SCENE_IDS = [
   "sss",
   "iletisim",
 ] as const;
+
+/**
+ * Serious and critical axe violations on the landing, measured as a reader meets
+ * it. A poster's rows arrive by scrolling: at the top of the page they stand off
+ * screen at opacity .22, where axe reads a ground that is not there (#ffffff under
+ * a row of paper ink). So the page is walked once for its one-way reveals, the
+ * document is scanned without the leads, and each lead is scanned on its own,
+ * seated: at the end of its entrance, walked into as a reader would.
+ */
+export async function landingAxeViolations(page: Page, scope?: string) {
+  const go = (y: number) => page.evaluate(async (top) => {
+    const lenis = (window as unknown as { __lenis?: { resize?: () => void; scrollTo: (y: number, o: object) => void } }).__lenis;
+    if (lenis) { lenis.resize?.(); lenis.scrollTo(top, { immediate: true, force: true }); } else window.scrollTo(0, top);
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  }, y);
+  const blocking = (violations: { id: string; impact?: string | null; nodes: { target: unknown[] }[] }[]) => violations
+    .filter((violation) => violation.impact === "serious" || violation.impact === "critical")
+    .map((violation) => ({ id: violation.id, impact: violation.impact, nodes: violation.nodes.map((node) => node.target.join(" ")) }));
+
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < height; y += 500) {
+    await go(y);
+    await page.waitForTimeout(60);
+  }
+  await go(0);
+  await page.waitForTimeout(1200);
+
+  const whole = new AxeBuilder({ page }).exclude(".tl-lead");
+  if (scope) whole.include(scope);
+  const found = blocking((await whole.analyze()).violations);
+
+  const leads = await page.locator(".tl-lead").count();
+  for (let index = 0; index < leads; index += 1) {
+    const seat = await page.evaluate((at) => {
+      const lead = document.querySelectorAll(".tl-lead")[at];
+      lead.setAttribute("data-axe-seated", "");
+      const box = lead.getBoundingClientRect();
+      return box.top + window.scrollY + Math.max(0, box.height - window.innerHeight) * 0.74;
+    }, index);
+    for (let step = 5; step >= 0; step -= 1) {
+      await go(seat - step * 80);
+      await page.waitForTimeout(80);
+    }
+    await page.waitForTimeout(900);
+    found.push(...blocking((await new AxeBuilder({ page }).include("[data-axe-seated]").analyze()).violations));
+    await page.evaluate((at) => document.querySelectorAll(".tl-lead")[at].removeAttribute("data-axe-seated"), index);
+  }
+  await go(0);
+  return found;
+}
 
 export async function settleRendering(page: Page) {
   await page.evaluate(async () => {

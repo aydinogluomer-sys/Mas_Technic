@@ -137,14 +137,17 @@
 
 .shell-root ::selection { color: var(--tl-black); background: var(--tl-paper); }
 
-/* Focus is visible on both grounds: `currentColor` inverts with the surface,
-   so one rule covers graphite and paper without a second token. */
+/* Focus shows on every ground: a ring of the surface's ink over a band of its
+   opposite. `currentColor` alone followed the text, and a grey label on a grey
+   panel gave a ring of 2.6:1. Between themselves the two tones reach well over
+   9:1, so one of them is at least 3:1 against any colour. */
 .shell-root a:focus-visible,
 .shell-root button:focus-visible,
 .shell-root summary:focus-visible,
 .shell-root [tabindex]:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 4px;
+  outline: 2px solid var(--sf-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--sf-invert-soft);
 }
 
 .shell-sheet {
@@ -987,6 +990,7 @@
   --sf-ground: var(--tl-void);
   --sf-invert: var(--tl-paper);
   --sf-on-invert: var(--tl-black);
+  --sf-invert-soft: var(--tl-black);
 }
 
 /* Graphite gets the dark UA form controls too: a native date/time picker on a
@@ -1011,6 +1015,7 @@
   --sf-ground: var(--tl-paper-sunken);
   --sf-invert: var(--tl-ink);
   --sf-on-invert: var(--tl-paper);
+  --sf-invert-soft: var(--tl-paper);
 }
 .shell-root .tl-band[data-band-tone="paper"] {
   color-scheme: light;

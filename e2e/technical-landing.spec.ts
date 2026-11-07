@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { landingAxeViolations } from "./helpers";
 
 /** Referans pafta 01–14 arası bantlardan oluşur; sıra ve numaralandırma sözleşmedir. */
 const BAND_INDICES = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14"];
@@ -430,9 +431,8 @@ test.describe("technical editorial landing phase 1", () => {
   });
 
   test("has no serious or critical accessibility violations", async ({ page }) => {
-    const results = await new AxeBuilder({ page }).include(".tl-root").analyze();
-    const blocking = results.violations.filter((item) => item.impact === "serious" || item.impact === "critical");
-    expect(blocking).toEqual([]);
+    test.setTimeout(150_000);
+    expect(await landingAxeViolations(page, ".tl-root")).toEqual([]);
   });
 
   /**

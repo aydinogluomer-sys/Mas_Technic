@@ -1,6 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { gotoAndSettle, landingReady } from "../helpers";
+import { gotoAndSettle, landingAxeViolations, landingReady } from "../helpers";
 
 /**
  * Gerçek `/` rotasının erişilebilirlik taraması.
@@ -18,15 +17,8 @@ test.describe("production landing accessibility", () => {
   });
 
   test("has no serious or critical axe violations on the whole document", async ({ page }) => {
-    const results = await new AxeBuilder({ page }).analyze();
-    const blocking = results.violations
-      .filter((violation) => violation.impact === "serious" || violation.impact === "critical")
-      .map((violation) => ({
-        id: violation.id,
-        impact: violation.impact,
-        nodes: violation.nodes.map((node) => node.target.join(" ")),
-      }));
-    expect(blocking).toEqual([]);
+    test.setTimeout(150_000);
+    expect(await landingAxeViolations(page)).toEqual([]);
   });
 
   test("exposes one landmark set and a working skip link target", async ({ page }) => {

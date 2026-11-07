@@ -8,7 +8,6 @@
   font-family:var(--tl-font-sans);
 }
 .tl-root ::selection{color:var(--tl-black);background:var(--tl-paper)}
-.tl-root a:focus-visible,.tl-root button:focus-visible,.tl-root summary:focus-visible{outline:2px solid currentColor;outline-offset:4px}
 .tl-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* `.tl-band-index`, `.tl-status-badge` and the `.tl-sheet` mobile override:
    MOVED to `src/styles/shell.css`. Every public route mounts bands now — the
@@ -201,7 +200,7 @@
 .tl-nexus-sheet-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--tl-s2) var(--tl-s4);min-height:40px;border-bottom:1px solid var(--tl-rule);padding:var(--tl-s2) var(--tl-s3);font:600 10px/1.4 var(--tl-font-mono);letter-spacing:.08em}
 .tl-nexus-sheet-head p{margin:0}.tl-nexus-sheet-note{color:var(--tl-muted)}
 .tl-redact{display:inline-block;width:calc(var(--n,4) * .62em);height:.7em;vertical-align:-.04em;border-radius:1px;background:currentColor;opacity:.5}
-.tl-nexus-table-wrap{flex:1;overflow:auto;scrollbar-color:var(--tl-muted) var(--tl-panel)}.tl-nexus-table-wrap:focus-visible{outline:2px solid var(--tl-paper);outline-offset:-2px}
+.tl-nexus-table-wrap{flex:1;overflow:auto;scroll-margin-block:96px;scrollbar-color:var(--tl-muted) var(--tl-panel)}.tl-nexus-table-wrap:focus-visible{outline:2px solid var(--tl-paper);outline-offset:-2px}
 .tl-nexus table,.tl-projects table{width:100%;border-collapse:collapse;font-family:var(--tl-font-mono);font-variant-numeric:tabular-nums}
 .tl-nexus th,.tl-nexus td{height:32px;border-bottom:1px solid var(--tl-rule);padding-inline:var(--tl-s3);font-size: 10px;text-align:left;white-space:nowrap}
 .tl-nexus th{color:var(--tl-muted);font-size: 10px;letter-spacing:.06em}

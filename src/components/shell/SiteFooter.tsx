@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useState, useSyncExternalStore } from "react";
 import { ArrowRight, ChevronDown, Facebook, Instagram, Linkedin, Mail, MapPin, Phone } from "lucide-react";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -84,6 +84,16 @@ const SOCIAL = [
    `<h2><button aria-expanded aria-controls>` over a `role="region"` panel that
    carries a real `hidden` attribute — so a closed column is out of the tab
    order and out of the accessibility tree, not merely invisible. */
+/* Below 768 px the disclosures, above it the four columns. They were both in the
+   DOM with one hidden by CSS, so every group's heading existed twice. */
+const PHONE_FOOTER = "(max-width: 767px)";
+const subscribePhoneFooter = (notify: () => void) => {
+  const query = window.matchMedia(PHONE_FOOTER);
+  query.addEventListener("change", notify);
+  return () => query.removeEventListener("change", notify);
+};
+const isPhoneFooter = () => window.matchMedia(PHONE_FOOTER).matches;
+
 function FooterDisclosure({ group }: { group: FooterLinkGroup }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -126,6 +136,7 @@ function FooterDisclosure({ group }: { group: FooterLinkGroup }) {
 
 export function SiteFooter({ no = "14", label = "FOOTER" }: { no?: string; label?: string }) {
   const { t } = useTranslation();
+  const phoneFooter = useSyncExternalStore(subscribePhoneFooter, isPhoneFooter);
   /* The title block names the sheet it closes. On `/` that is sheet 14 of a
      fourteen-sheet set (the header readout says 14/14 at the same moment), so
      the run says so. Inner pages are not numbered sets of fourteen and keep
@@ -192,24 +203,26 @@ export function SiteFooter({ no = "14", label = "FOOTER" }: { no?: string; label
             </address>
           </div>
 
-          <nav aria-label={t("Altbilgi navigasyonu")}>
-            {footerGroups.map((group) => (
-              <div key={group.title}>
-                <h3>{t(group.title)}</h3>
-                {group.items.map((item) => (
-                  <Link key={item.href + item.label} to={item.href}>{t(item.label)}</Link>
-                ))}
-              </div>
-            ))}
-          </nav>
-
           {/* The same four groups as disclosures below 768px. Two renderings of
               one derived list — never two lists. */}
-          <div className="shell-footer-disclosures">
-            {footerGroups.map((group) => (
-              <FooterDisclosure key={group.title} group={group} />
-            ))}
-          </div>
+          {phoneFooter ? (
+            <div className="shell-footer-disclosures">
+              {footerGroups.map((group) => (
+                <FooterDisclosure key={group.title} group={group} />
+              ))}
+            </div>
+          ) : (
+            <nav aria-label={t("Altbilgi navigasyonu")}>
+              {footerGroups.map((group) => (
+                <div key={group.title}>
+                  <h3>{t(group.title)}</h3>
+                  {group.items.map((item) => (
+                    <Link key={item.href + item.label} to={item.href}>{t(item.label)}</Link>
+                  ))}
+                </div>
+              ))}
+            </nav>
+          )}
 
           {/* The wordmark, resolved: full measure, never cropped by a rule or
               covered by a control. Each letter fills on hover. */}
