@@ -363,8 +363,7 @@ export function RfqSection() {
   return (
     <TechnicalSectionFrame no="13" id="iletisim" label="RFQ" className="tl-rfq" labelledBy="tl-rfq-title">
       <div className="tl-rfq-body">
-        {/* The head column carries the heading AND the probe caption, so the
-            caption never adds a row (the band keeps its <0.115 ratio). The
+        {/* The head column carries the heading AND the probe caption. The
             caption’s rule runs to the drop zone’s edge: the next measurement
             point is the reader’s part. */}
         <div className="tl-rfq-head">
@@ -375,6 +374,9 @@ export function RfqSection() {
           ref={inputRef}
           type="file"
           className="tl-visually-hidden"
+          /* The button below opens it. A second, invisible tab stop would be a
+             focus nobody can see. */
+          tabIndex={-1}
           aria-label={t("Çizim dosyası seç")}
           accept={CAD_ACCEPT_ATTR}
           onChange={(event) => {

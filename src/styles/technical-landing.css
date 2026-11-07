@@ -334,15 +334,14 @@
 .tl-resource-list em{margin-left:auto;color:var(--tl-ink-soft);font-size: 10px;font-style:normal}
 .tl-resource-list li svg{width:13px;flex:none;color:var(--tl-ink-soft);stroke-width:1.6}
 
-/* 13 — RFQ: gerçek 12 birimlik bölme — 3 / 4 / 5.
-   ÖNCESİ: `4fr 5fr 5fr` = 14 birim. Ne 12'ye toplanıyor ne de master
-   ızgaradan türüyordu; üstüne `gap:var(--tl-s6)` sınırları bir kez daha
-   kaydırıyordu (1600'de bırakma alanı sol kenarı C4'ün 52.47px solunda). */
-.tl-rfq-body{align-items:center;padding-block:var(--tl-s4)}
-.tl-rfq-head{grid-column:1/span 3;min-width:0}
+/* 13 — RFQ: the page's conversion band, at least 60svh. Head and drop zone on
+   the master split 5 / 7, the four steps under them across the full width. It
+   was one 142 px row (3 / 4 / 5), with the drop zone 100 px tall. */
+.tl-rfq-body{grid-template-rows:1fr auto;align-items:stretch;min-height:60svh}
+.tl-rfq-head{grid-column:1/span 5;min-width:0;align-self:center;padding-block:var(--tl-s5)}
 .tl-rfq-head>h2{padding:0 var(--tl-s6) 0 var(--tl-s4)}
-.tl-cad-drop{grid-column:4/span 4}
-.tl-rfq-body>ol{grid-column:8/-1;padding:0 var(--tl-s4) 0 var(--tl-s6)}
+.tl-cad-drop{grid-column:6/-1;margin-block:var(--tl-s5)}
+.tl-rfq-body>ol{grid-column:1/-1;padding:var(--tl-s5) var(--tl-s4);border-top:var(--tl-rule-size) solid var(--tl-paper-rule)}
 /* THE BOUNDARY IS THE WHOLE CONTROL, so it is a control rule and not a
    decorative hairline. This is a `<button>` with a transparent fill on the
    `--tl-paper` RFQ band: nothing but the dashed edge says a control is there,
@@ -352,7 +351,7 @@
    paper ground took in 09b-1-C1; measured 3.67:1 against `--tl-paper` and
    re-measured rendered at 1280 and 375 in `reports/09b1c2/`. Geometry is
    untouched: same 1px, same `dashed`, so only the edge's colour moves. */
-.tl-cad-drop{width:100%;min-height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--tl-s2);border:1px dashed var(--tl-paper-control-rule);padding:var(--tl-s3);color:inherit;background:transparent;font:inherit;text-align:center;cursor:pointer;transition:border-color .3s ease,background .3s ease}
+.tl-cad-drop{width:100%;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--tl-s2);border:1px dashed var(--tl-paper-control-rule);padding:var(--tl-s3);color:inherit;background:transparent;font:inherit;text-align:center;cursor:pointer;transition:border-color .3s ease,background .3s ease}
 .tl-cad-drop:hover,.tl-cad-drop[data-dragging]{border-color:var(--tl-ink);background:var(--tl-ink-tint)}
 .tl-cad-drop[data-dragging]{border-style:solid}
 .tl-cad-drop:disabled{cursor:wait;opacity:.8}
@@ -462,7 +461,7 @@
   .tl-quality-body{padding-top:var(--tl-s7)}
   .tl-reference-grid li:nth-child(3n){border-right:0}.tl-reference-grid li:nth-child(-n+3){border-bottom:1px solid var(--tl-rule)}
   .tl-faq-body{grid-template-rows:none;row-gap:var(--tl-s6)}.tl-faq-title,.tl-faq,.tl-resource{grid-column:1/-1;grid-row:auto}.tl-resource{border-left:0;padding-inline:var(--tl-s4)}.tl-faq-title,.tl-faq{padding-inline:var(--tl-s4)}.tl-resource-list li{flex:none}.tl-faq-title{margin-bottom:0}
-  .tl-rfq-body{row-gap:var(--tl-s5)}.tl-rfq-head,.tl-cad-drop,.tl-rfq-body>ol{grid-column:1/-1}.tl-rfq-head>h2,.tl-rfq-probe,.tl-cad-drop,.tl-rfq-body>ol{padding-inline:var(--tl-s4)}
+  .tl-rfq-body{grid-template-rows:none;align-content:center;row-gap:var(--tl-s5);padding-block:var(--tl-s5)}.tl-rfq-head,.tl-cad-drop,.tl-rfq-body>ol{grid-column:1/-1}.tl-rfq-head{padding-block:0}.tl-cad-drop{margin-block:0}.tl-rfq-body>ol{border-top:0;padding-block:0}.tl-rfq-head>h2,.tl-rfq-probe,.tl-cad-drop,.tl-rfq-body>ol{padding-inline:var(--tl-s4)}
   /* 14 — footer: MOVED to `src/styles/shell.css`.
      The title block is the SITE's footer from Phase 04 on and ships on every
      public route, so its rules cannot live in a stylesheet only `/` loads. */

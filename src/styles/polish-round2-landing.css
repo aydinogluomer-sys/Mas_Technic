@@ -140,8 +140,7 @@
    (`technical-landing.css` .tl-process li / ::after). Last step: neither.
    Mobile: the run stacks, the hairline turns horizontal and the arrow ↓. */
 .shell-root .tl-rfq-body > ol { column-gap: 0; }
-/* No vertical padding: the band keeps its compact reference ratio
-   (technical-landing.spec, height/width < 0.115); the hairline spans the step. */
+/* No vertical padding: the hairline spans the step. */
 .shell-root .tl-rfq-body > ol li {
   border-right: 1px solid var(--tl-paper-rule);
   padding: 0 var(--tl-s4);
