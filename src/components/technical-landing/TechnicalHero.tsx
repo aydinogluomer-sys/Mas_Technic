@@ -145,7 +145,11 @@ export function TechnicalHero() {
             its datum face; everything above the line is the drawing, the
             hatched strip rides on the line. `--dock` 0 → 1 then carries the
             drawing into the passport slot. Both are transforms of fixed-size
-            boxes: nothing here changes layout. */}
+            boxes: nothing here changes layout. The same section stays behind
+            where the part stood, drawn in as the moving copy leaves. */}
+        <div className="tl-cut-rest" aria-hidden="true">
+          <PartDrawing prefix="tl-cd" />
+        </div>
         <div className="tl-cut" aria-hidden="true">
           <div className="tl-cut-reveal">
             <div className="tl-cut-drawing">

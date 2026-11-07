@@ -25,6 +25,7 @@
 /* Paint-only layers exist in the DOM everywhere and show nowhere outside the
    rich profile. */
 .tl-cut,
+.tl-cut-rest,
 .tl-hero-titleblock { display: none; }
 
 /* FIRST RENDER OUTSIDE THE RICH PROFILE — skip what is off screen.
@@ -203,6 +204,9 @@
     margin: 0;
     min-width: 0;
     flex-direction: column;
+    /* The row is a quarter of the screen tall: set at the top, a cell kept
+       170 px of floor under its value at 900 and 215 px at 1080. */
+    justify-content: center;
     gap: var(--tl-s2);
     border-right: var(--tl-rule-size) solid var(--tl-rule-soft);
     padding: var(--tl-s3) var(--tl-s4);
@@ -245,7 +249,19 @@
     background: var(--tl-black);
     transform: translateY(calc((1 - var(--cut, 0)) * 100%));
   }
-  .tl-cut-drawing svg {
+  /* What the drawing leaves where the part stood. Without it the stage released
+     a 386 px empty box at 1440×900, four registration marks around nothing, for
+     the whole second screen of the band. */
+  .tl-cut-rest {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    /* After the steel has mostly gone, so the two never read on top of each other. */
+    opacity: max(0, calc((var(--dock, 0) - .5) * 2));
+  }
+  :is(.tl-cut-drawing, .tl-cut-rest) svg {
     height: 84%;
     max-width: 92%;
     aspect-ratio: 240 / 176;
@@ -253,14 +269,14 @@
     stroke: var(--tl-on-dark-soft);
     stroke-width: 1;
   }
-  .tl-cut-drawing svg * { vector-effect: non-scaling-stroke; }
-  .tl-cut-drawing .tl-cd-body { stroke: var(--tl-on-dark-body); }
-  .tl-cut-drawing .tl-cd-bore { stroke: var(--tl-white); }
-  .tl-cut-drawing .tl-cd-holes { stroke: var(--tl-on-dark-meta); }
-  .tl-cut-drawing .tl-cd-center { stroke: var(--tl-steel-light); stroke-dasharray: 10 3 2 3; opacity: .7; }
-  .tl-cut-drawing .tl-cd-hidden { stroke: var(--tl-on-dark-faint); stroke-dasharray: 3 3; }
-  .tl-cut-drawing .tl-cd-dim { stroke: color-mix(in srgb, var(--tl-on-dark-soft) 60%, transparent); }
-  .tl-cut-drawing .tl-cd-text text { fill: var(--tl-on-dark-soft); stroke: none; font: 500 8px var(--tl-font-mono); letter-spacing: .04em; }
+  :is(.tl-cut-drawing, .tl-cut-rest) svg * { vector-effect: non-scaling-stroke; }
+  :is(.tl-cut-drawing, .tl-cut-rest) .tl-cd-body { stroke: var(--tl-on-dark-body); }
+  :is(.tl-cut-drawing, .tl-cut-rest) .tl-cd-bore { stroke: var(--tl-white); }
+  :is(.tl-cut-drawing, .tl-cut-rest) .tl-cd-holes { stroke: var(--tl-on-dark-meta); }
+  :is(.tl-cut-drawing, .tl-cut-rest) .tl-cd-center { stroke: var(--tl-steel-light); stroke-dasharray: 10 3 2 3; opacity: .7; }
+  :is(.tl-cut-drawing, .tl-cut-rest) .tl-cd-hidden { stroke: var(--tl-on-dark-faint); stroke-dasharray: 3 3; }
+  :is(.tl-cut-drawing, .tl-cut-rest) .tl-cd-dim { stroke: color-mix(in srgb, var(--tl-on-dark-soft) 60%, transparent); }
+  :is(.tl-cut-drawing, .tl-cut-rest) .tl-cd-text text { fill: var(--tl-on-dark-soft); stroke: none; font: 500 8px var(--tl-font-mono); letter-spacing: .04em; }
 
   /* The cut edge: a full-frame box moving with the reveal; the line is its
      bottom edge, the hatch the section face just under it. */

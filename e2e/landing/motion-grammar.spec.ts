@@ -147,6 +147,40 @@ test.describe("motion grammar", () => {
     expect(whenOffScreen, "the marquee must not run while it is off screen").toBe("paused");
   });
 
+  test("when the hero's stage lets go, the section stands where the part stood", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "critical-1280", "the hold is the rich profile's");
+    await gotoAndSettle(page, "/");
+    await landingReady(page);
+    await page.waitForFunction(() => (window as unknown as { __lenis?: unknown }).__lenis
+      && getComputedStyle(document.querySelector(".tl-cut-rest")!).display !== "none");
+    await page.evaluate(() => {
+      const hero = document.querySelector(".tl-hero")!.getBoundingClientRect();
+      const lenis = (window as unknown as { __lenis: { resize?: () => void; scrollTo: (y: number, o: object) => void } }).__lenis;
+      lenis.resize?.();
+      lenis.scrollTo(hero.bottom + window.scrollY - window.innerHeight + 150, { immediate: true, force: true });
+    });
+    const rest = page.locator(".tl-cut-rest");
+    await expect.poll(() => rest.evaluate((node) => Number(getComputedStyle(node).opacity)), { timeout: 10_000 }).toBe(1);
+
+    const floor = await page.evaluate(() => {
+      const box = document.querySelector(".tl-part-holder")!.getBoundingClientRect();
+      const drawing = document.querySelector(".tl-cut-rest svg")!.getBoundingClientRect();
+      const cells = [...document.querySelectorAll<HTMLElement>(".tl-hero-titleblock p")].map((cell) => {
+        const own = cell.getBoundingClientRect();
+        return Math.max(
+          cell.firstElementChild!.getBoundingClientRect().top - own.top,
+          own.bottom - cell.lastElementChild!.getBoundingClientRect().bottom,
+        );
+      });
+      return { aboveDrawing: drawing.top - box.top, belowDrawing: box.bottom - drawing.bottom, cells };
+    });
+    /* The package's bar: no floor taller than 200 px anywhere in the band. */
+    expect(floor.aboveDrawing).toBeLessThan(200);
+    expect(floor.belowDrawing).toBeLessThan(200);
+    expect(floor.cells.length).toBe(6);
+    for (const gap of floor.cells) expect(gap).toBeLessThan(200);
+  });
+
   test("the rail's readouts change digits, never nodes", async ({ page }, testInfo) => {
     /* A replaced text node is a childList mutation: Chrome re-evaluates the
        page's `:has()` rules and two of them restyle the whole sheet, 2295
