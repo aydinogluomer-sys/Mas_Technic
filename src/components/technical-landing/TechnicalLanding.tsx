@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useLayoutEffect, useRef } from "react";
+import { Suspense, lazy, useEffect, useRef } from "react";
 import { PageShell } from "@/components/shell/PageShell";
 import { TechnicalHero } from "./TechnicalHero";
 import { ProofStrip } from "./ProofStrip";
@@ -84,14 +84,6 @@ export function TechnicalLanding() {
   const rich = useAaRichProfile();
   useTechnicalLandingMotion(rootRef);
   useLandingRich(rootRef, rich);
-
-  /* The header stands outside this root: the palette has to reach it from above.
-     Before the first paint, gone with the page. */
-  useLayoutEffect(() => {
-    const html = document.documentElement;
-    html.dataset.palette = "mono";
-    return () => { delete html.dataset.palette; };
-  }, []);
 
   /* `data-intro="done"` releases the hero’s paused G1 entrance and the
      instrument’s pen-down (`landing-aa.css`) once the entry cover has gone. */

@@ -206,6 +206,10 @@ export const Header = ({ isFirstVisit: _isFirstVisit = false }: HeaderProps) => 
      below reads the decoded form, or that page would match no family. */
   const pathname = decodePath(location.pathname);
   const onLanding = pathname === "/";
+  /* The header and the menu stand outside the landing's root, so the palette
+     reaches them by name (`landing-tones.css`). An attribute on <html>, set once
+     the page had mounted, restyled the whole document a second time. */
+  const palette = onLanding ? "mono" : undefined;
 
   useLayoutEffect(() => {
     setHeaderHost(document.getElementById("shared-header-host"));
@@ -636,6 +640,7 @@ export const Header = ({ isFirstVisit: _isFirstVisit = false }: HeaderProps) => 
           ref={headerRef}
           id="main-header"
           data-fullscreen-header
+          data-palette={palette}
           className={`tl-header-band${modalActive ? " is-behind-modal" : ""}`}
         >
           <div className="tl-band-index" aria-hidden="true"><span>01</span><small>HEADER</small></div>
@@ -707,6 +712,7 @@ export const Header = ({ isFirstVisit: _isFirstVisit = false }: HeaderProps) => 
               aria-modal="true"
               aria-label={t("Ana menü")}
               data-fullscreen-menu
+              data-palette={palette}
               className="tl-menu"
               variants={navSheetVariants}
               initial={reducedMotion ? "visible" : "hidden"}

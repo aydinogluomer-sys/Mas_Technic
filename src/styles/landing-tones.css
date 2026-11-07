@@ -15,9 +15,9 @@
    one meaning in both schemes; the rules that used `--tl-paper` as "the opposite
    of the ground" now say `--ink` and `--ground`.
 
-   Landing only: every selector starts at `.tl-root`, and `<html data-palette>`
-   lives only while the landing is mounted (the header stands outside the root).
-   The inner pages keep their own tokens.
+   Landing only: every selector starts at `.tl-root`, and the header and the menu,
+   which stand outside the root, carry `data-palette` while the route is `/`. The
+   inner pages keep their own tokens.
 
    THE GROUND. While motion is allowed the bands are transparent and the tone
    stands behind them in one fixed layer (`LandingGround`). Each change is a
@@ -36,7 +36,7 @@
 
 /* ── OUTSIDE THE BANDS — the header, the menu, the sheet's own rules ──────
    These were authored on graphite and keep that reading of the names. */
-html[data-palette="mono"] {
+[data-palette="mono"] {
   --tl-void: var(--t-0b);
   --tl-black: var(--t-0b);
   --tl-panel: var(--t-1a);
@@ -74,7 +74,6 @@ html[data-palette="mono"] {
   --tl-molten-ink: var(--t-bronze-ink);
   --tl-chrome: var(--t-d9);
   --tl-lamp: var(--t-ff);
-  background-color: var(--t-0b);
 }
 
 /* ── THE TWO SCHEMES ─────────────────────────────────────────────────────── */

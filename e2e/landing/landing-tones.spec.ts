@@ -302,13 +302,13 @@ test.describe("the palette stays on the landing", () => {
   test("it reaches the header on /, and leaves with the page", async ({ page }) => {
     await gotoAndSettle(page, "/");
     await landingReady(page);
-    await expect(page.locator("html")).toHaveAttribute("data-palette", "mono");
+    await expect(page.locator("[data-fullscreen-header]")).toHaveAttribute("data-palette", "mono");
     const onLanding = await page.locator("[data-fullscreen-header]").evaluate((node) => getComputedStyle(node).getPropertyValue("--tl-white").trim());
     expect(onLanding.toLowerCase()).toBe("#ffffff");
 
     await page.goto("/hakkimizda", { waitUntil: "domcontentloaded" });
     await expect(page.locator("main#main-content")).toBeVisible({ timeout: 20_000 });
-    await expect(page.locator("html")).not.toHaveAttribute("data-palette", "mono");
+    await expect(page.locator("[data-fullscreen-header]")).not.toHaveAttribute("data-palette", "mono");
     await expect(page.locator(".tl-ground")).toHaveCount(0);
     await expect(page.locator("[data-tone='dark'], [data-tone='light']")).toHaveCount(0);
   });
@@ -320,6 +320,6 @@ test.describe("the palette stays on the landing", () => {
       window.history.pushState({}, "", "/hakkimizda");
       window.dispatchEvent(new PopStateEvent("popstate"));
     });
-    await expect(page.locator("html")).not.toHaveAttribute("data-palette", "mono", { timeout: 15_000 });
+    await expect(page.locator("[data-fullscreen-header]")).not.toHaveAttribute("data-palette", "mono", { timeout: 15_000 });
   });
 });

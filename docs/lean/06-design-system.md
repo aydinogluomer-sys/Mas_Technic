@@ -223,6 +223,36 @@ One weight (`--tl-rule-size: 1px`), four tones.
 
 `--tl-tint-faint` · `--tl-tint-hover` · `--tl-tint-raise` · `--tl-ink-tint`.
 
+### The landing's six tones (`src/styles/landing-tones.css`)
+
+The tables above are the inner pages' values. On `/` the page is one rise and one
+descent, 0B → 1A → 33 → D9 → FF → 6B → 33 → 0B, in three layers:
+
+- **Raw tones:** `--t-0b --t-1a --t-33 --t-6b --t-d9 --t-ff`, plus the bronze
+  family. No other tone exists there (`landing-tones.spec.ts` walks the page for one).
+- **Roles:** `--ground --plate --ink --body --meta --rule --rule-soft --accent`.
+- **Schemes:** `[data-tone="dark"]`, `[data-tone="light"]`, with `data-ground` for
+  a step of the scheme's ground. A band takes these and nothing else; the older
+  `--tl-*` and `--sf-*` names are aliases of the roles inside a scheme.
+
+The band table is `technical-landing/band-palette.ts`. Rules:
+
+- `#6B6B6B` never carries text under 18 px. Band 12 keeps its poster on it and
+  seats its body on a plate of 33 (`data-plate`).
+- Bronze has four roles only: the ramps at the two thresholds (08, 12), the datum
+  line, the selected state, serif italic emphasis. Never a button.
+- Motion allowed: bands are transparent, the tone and its texture stand behind them
+  in `LandingGround`, a fixed stack of opaque layers fading in on the view timeline
+  of the band that owns the change. Opacity only, one animation at a time. An
+  animation in range costs a style pass every frame even where its keyframes stand
+  still, so each runs only for the stretch it changes.
+- Reduced motion, or no scroll timelines: each band paints its own ground and
+  texture, and the leads draw the ramp.
+- Textures: the master grid's scale (120 / 24 px), within 4% of the ground, pitch
+  of 8 px or more, no concentric patterns.
+- The header and the menu stand outside the root and carry `data-palette="mono"`
+  while the route is `/`.
+
 ---
 
 ## Typography — four faces, four jobs
