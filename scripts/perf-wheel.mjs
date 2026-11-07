@@ -165,49 +165,78 @@ if (deep) {
       }
     });
   }
+  /* One trace per leg, from just before the meters to just after the window, so
+     jumps and settling stay out and the frame count is the traced window's own. */
   const tracePath = join(tmpdir(), `wheel-trace-${process.pid}.json`);
-  await browser.startTracing(page, {
-    path: tracePath,
-    categories: ["devtools.timeline", "disabled-by-default-devtools.timeline", "disabled-by-default-devtools.timeline.invalidationTracking"],
-  });
-  for (const y of starts(pageHeight)) {
-    await jump(page, y);
-    await startMeters(page);
-    await wheel(page);
-    await page.evaluate(() => window.__wheel);
-  }
-  await browser.stopTracing();
-  const trace = JSON.parse(readFileSync(tracePath, "utf8"));
-  rmSync(tracePath, { force: true });
   const reasons = new Map();
   const nodes = new Map();
-  for (const e of trace.traceEvents) {
-    if (!/InvalidationTracking/.test(e.name)) continue;
-    const reason = e.args?.data?.reason || "(none)";
-    const key = `${e.name.replace("InvalidationTracking", "")}: ${reason}`;
-    reasons.set(key, (reasons.get(key) || 0) + 1);
-    const node = String(e.args?.data?.nodeName || "?").slice(0, 70);
-    const nodeKey = `${key} @ ${node}`;
-    nodes.set(nodeKey, (nodes.get(nodeKey) || 0) + 1);
+  const totals = { styleMs: 0, styleCount: 0, layoutMs: 0, layoutCount: 0, paintMs: 0 };
+  const elementCounts = [];
+  const perLeg = [];
+  for (const y of starts(pageHeight)) {
+    await jump(page, y);
+    await browser.startTracing(page, {
+      path: tracePath,
+      categories: ["devtools.timeline", "disabled-by-default-devtools.timeline", "disabled-by-default-devtools.timeline.invalidationTracking"],
+    });
+    await startMeters(page);
+    await wheel(page);
+    const { gaps } = await page.evaluate(() => window.__wheel);
+    await browser.stopTracing();
+    const trace = JSON.parse(readFileSync(tracePath, "utf8"));
+    rmSync(tracePath, { force: true });
+    const count = { animation: 0, styleRecalc: 0, added: 0, removed: 0, anchor: 0 };
+    for (const e of trace.traceEvents) {
+      if (/InvalidationTracking/.test(e.name)) {
+        const reason = e.args?.data?.reason || "(none)";
+        const key = `${e.name.replace("InvalidationTracking", "")}: ${reason}`;
+        reasons.set(key, (reasons.get(key) || 0) + 1);
+        const nodeKey = `${key} @ ${String(e.args?.data?.nodeName || "?").slice(0, 70)}`;
+        nodes.set(nodeKey, (nodes.get(nodeKey) || 0) + 1);
+        if (key.startsWith("StyleRecalc:")) count.styleRecalc += 1;
+        if (key === "StyleRecalc: Animation") count.animation += 1;
+        if (key === "Layout: Added to layout") count.added += 1;
+        if (key === "Layout: Removed from layout") count.removed += 1;
+        if (key === "Layout: Anchor positioning") count.anchor += 1;
+      }
+      if (e.ph !== "X") continue;
+      const ms = (e.dur || 0) / 1000;
+      if (e.name === "UpdateLayoutTree") { totals.styleMs += ms; totals.styleCount += 1; elementCounts.push(e.args?.elementCount || 0); }
+      if (e.name === "Layout") { totals.layoutMs += ms; totals.layoutCount += 1; }
+      if (e.name === "Paint") totals.paintMs += ms;
+    }
+    perLeg.push({
+      start: y,
+      frames: gaps.length,
+      animationPerFrame: Number((count.animation / gaps.length).toFixed(2)),
+      styleRecalcPerFrame: Number((count.styleRecalc / gaps.length).toFixed(2)),
+      ...count,
+    });
   }
-  const sum = (name) => trace.traceEvents.filter((e) => e.name === name && e.ph === "X").reduce((s, e) => [s[0] + (e.dur || 0) / 1000, s[1] + 1], [0, 0]);
-  const legs = starts(pageHeight).length;
+  const legs = perLeg.length;
   const top = (map, n) => [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => [k, Math.round(v / legs)]);
+  const frames = perLeg.reduce((n, leg) => n + leg.frames, 0);
+  const all = (key) => perLeg.reduce((n, leg) => n + leg[key], 0);
+  elementCounts.sort((a, b) => a - b);
   profile = {
-    note: "all figures are per 4 s leg (the mean of the three legs)",
+    note: "self, forcedBy, invalidations and totals are per 4 s leg (the mean of the three legs)",
+    perLeg,
+    animationPerFrame: Number((all("animation") / frames).toFixed(2)),
+    styleRecalcPerFrame: Number((all("styleRecalc") / frames).toFixed(2)),
     selfMs: top(self, 30),
     forcedBy: top(callers, 14),
     invalidations: top(reasons, 40),
     invalidatedNodes: top(nodes, 40),
-    styleElements: (() => {
-      const counts = trace.traceEvents.filter((e) => e.name === "UpdateLayoutTree" && e.ph === "X").map((e) => e.args?.elementCount || 0).sort((a, b) => a - b);
-      return { p50: counts[Math.floor(counts.length / 2)] || 0, p90: counts[Math.floor(counts.length * 0.9)] || 0, max: counts[counts.length - 1] || 0 };
-    })(),
-    updateLayoutTreeMs: Math.round(sum("UpdateLayoutTree")[0] / legs),
-    updateLayoutTreeCount: Math.round(sum("UpdateLayoutTree")[1] / legs),
-    layoutMs: Math.round(sum("Layout")[0] / legs),
-    layoutCount: Math.round(sum("Layout")[1] / legs),
-    paintMs: Math.round(sum("Paint")[0] / legs),
+    styleElements: {
+      p50: elementCounts[Math.floor(elementCounts.length / 2)] || 0,
+      p90: elementCounts[Math.floor(elementCounts.length * 0.9)] || 0,
+      max: elementCounts[elementCounts.length - 1] || 0,
+    },
+    updateLayoutTreeMs: Math.round(totals.styleMs / legs),
+    updateLayoutTreeCount: Math.round(totals.styleCount / legs),
+    layoutMs: Math.round(totals.layoutMs / legs),
+    layoutCount: Math.round(totals.layoutCount / legs),
+    paintMs: Math.round(totals.paintMs / legs),
   };
   await context.close();
 }
@@ -231,6 +260,8 @@ console.log(`${label} ${width}x${height} cpu×${cpu}`, JSON.stringify(summary));
 results.forEach((r) => console.log(`  run ${r.run} from ${String(r.start).padStart(6)}: fps p50 ${r.fpsP50} mean ${r.fpsMean}, long tasks ${r.longTaskMs} ms (${r.longTaskCount}), worst ${r.worstMs} ms, moved ${r.moved}`));
 if (profile) {
   console.log("  self ms:", profile.selfMs.slice(0, 16).map(([k, v]) => `${k}=${v}`).join(" "));
+  console.log(`  StyleRecalc: Animation per frame ${profile.animationPerFrame} (all StyleRecalc ${profile.styleRecalcPerFrame})`);
+  profile.perLeg.forEach((leg) => console.log(`    from ${String(leg.start).padStart(6)}: ${leg.frames} frames, animation/frame ${leg.animationPerFrame}, all/frame ${leg.styleRecalcPerFrame}, added ${leg.added}, removed ${leg.removed}, anchor ${leg.anchor}`));
   profile.forcedBy.forEach(([k, v]) => console.log(`  ${String(v).padStart(6)} ms ${k}`));
   console.log("  style", profile.updateLayoutTreeMs, "ms /", profile.updateLayoutTreeCount, "· layout", profile.layoutMs, "ms /", profile.layoutCount, "· paint", profile.paintMs, "ms");
   profile.invalidations.slice(0, 22).forEach(([k, v]) => console.log(`  ${String(v).padStart(6)} ${k}`));

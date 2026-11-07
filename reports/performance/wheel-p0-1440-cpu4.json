@@ -4,43 +4,43 @@
   "height": 900,
   "cpu": 4,
   "summary": {
-    "fpsP50": 15,
-    "fpsP50Worst": 10,
-    "longTaskMsMedian": 3012,
-    "longTaskMsWorst": 3277,
-    "worstFrameMs": 317,
-    "moved": 1373
+    "fpsP50": 20,
+    "fpsP50Worst": 12,
+    "longTaskMsMedian": 2996,
+    "longTaskMsWorst": 3393,
+    "worstFrameMs": 383,
+    "moved": 1405
   },
   "legs": [
     {
       "run": 0,
       "start": 0,
-      "fpsP50": 10,
-      "fpsMean": 9.8,
-      "worstMs": 217,
-      "longTaskCount": 23,
-      "longTaskMs": 3277,
-      "moved": 1373
+      "fpsP50": 12,
+      "fpsMean": 11,
+      "worstMs": 233,
+      "longTaskCount": 28,
+      "longTaskMs": 3393,
+      "moved": 1405
     },
     {
       "run": 0,
       "start": 5231,
-      "fpsP50": 15,
-      "fpsMean": 16.5,
-      "worstMs": 317,
+      "fpsP50": 20,
+      "fpsMean": 17.8,
+      "worstMs": 383,
       "longTaskCount": 40,
-      "longTaskMs": 3012,
-      "moved": 1997
+      "longTaskMs": 2996,
+      "moved": 2039
     },
     {
       "run": 0,
       "start": 10462,
-      "fpsP50": 20,
-      "fpsMean": 17.3,
-      "worstMs": 300,
-      "longTaskCount": 32,
-      "longTaskMs": 2346,
-      "moved": 1889
+      "fpsP50": 29.9,
+      "fpsMean": 24,
+      "worstMs": 167,
+      "longTaskCount": 16,
+      "longTaskMs": 1323,
+      "moved": 2114
     }
   ],
   "profile": null
