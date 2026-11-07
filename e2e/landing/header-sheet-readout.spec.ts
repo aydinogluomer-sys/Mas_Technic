@@ -300,6 +300,28 @@ test.describe("the header's sheet readout", () => {
      release writes the offset back. A sheet read at that offset is queued, and
      it must be replaced before React prints it. It stood for one frame, with the
      curtain not yet over the bar, and every settled read says the right thing. */
+  /* The rule is `top <= line`: a sheet whose top stands exactly at the line is the
+     current one. A band's top can be fractional and a scroll offset cannot, so the
+     band is nudged to a whole pixel first; the readout re-reads on its own, since
+     the sheet changed size. */
+  test("a sheet whose top is exactly at the line is the one read", async ({ page }) => {
+    await open(page);
+    const edge = await edgeOf(page, "#surec");
+    await page.locator("#surec").evaluate((band, fraction) => {
+      (band as HTMLElement).style.marginTop = `${fraction}px`;
+    }, Math.ceil(edge) - edge);
+    const whole = await edgeOf(page, "#surec");
+    expect(Number.isInteger(whole), `edge at ${whole}`).toBe(true);
+
+    /* From below the edge, so the frame that lands on it is the answer. */
+    await jumpTo(page, whole - 1);
+    await expectSheet(page, "04", "HİZMET ŞERİDİ");
+    await jumpTo(page, whole);
+    expect(await page.evaluate(() => window.scrollY)).toBe(whole);
+    await expectSheet(page, "05", "SÜREÇ");
+    expect(await ruleAnswer(page)).toBe("05");
+  });
+
   test("a route change through the menu from mid page prints no sheet of the old offset", async ({ page }) => {
     await open(page);
     await jumpTo(page, Math.round(await edgeOf(page, "#sektorler")) + 200);

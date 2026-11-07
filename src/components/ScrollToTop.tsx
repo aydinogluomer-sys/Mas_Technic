@@ -42,9 +42,12 @@ export const ScrollToTop = () => {
     document.documentElement.style.scrollBehavior = "auto";
     document.body.style.overflow = "";
 
+    /* `force`: a link out of the open menu gets here with Lenis still stopped,
+       and a stopped Lenis ignores a plain `scrollTo`. The menu's release runs
+       after this effect and restarts it. */
     const toTop = () => {
       if (window.__lenis) {
-        window.__lenis.scrollTo(0, { immediate: true });
+        window.__lenis.scrollTo(0, { immediate: true, force: true });
       } else {
         window.scrollTo(0, 0);
       }

@@ -318,14 +318,11 @@ export const Header = ({ isFirstVisit: _isFirstVisit = false }: HeaderProps) => 
       pick(window.scrollY);
     };
     /* A bar that has just mounted has nothing on screen to correct, and a page
-       standing anywhere but the top may be about to move. A route change through
-       the menu mounts it while the page still stands at the old page's offset
-       (the open menu stopped Lenis, and its release writes the offset back), and
-       an answer from here printed that offset's zone for a frame, with the
-       curtain not yet over the bar. So that answer waits for the observer's first
-       report: `ScrollToTop` moves the page in the next frame's callbacks, and the
-       observer reports after them. A page that keeps its bar (the same template)
-       is still showing the old page's zone: that goes now. */
+       standing anywhere but the top may be about to move: an answer from there
+       printed that offset's zone for a frame, with the curtain not yet over the
+       bar. So that answer waits for the observer's first report. A page that keeps
+       its bar (the same template) is still showing the old page's zone: that goes
+       now. */
     const y = measure();
     if (answered.current || y === 0) pick(y);
     else measureAfterFrame();
@@ -468,6 +465,8 @@ export const Header = ({ isFirstVisit: _isFirstVisit = false }: HeaderProps) => 
   useEffect(() => {
     if (!modalActive) return;
     const scrollY = window.scrollY;
+    const addressOf = () => window.location.pathname + window.location.search + window.location.hash;
+    const openedAt = addressOf();
     const lenis = window.__lenis;
     const shouldRestartLenis = !!lenis && !lenis.isStopped;
     const overflow = [document.body.style.overflow, document.documentElement.style.overflow];
@@ -525,9 +524,14 @@ export const Header = ({ isFirstVisit: _isFirstVisit = false }: HeaderProps) => 
         window.scrollTo(0, scrollY);
         lenis?.scrollTo(scrollY, { immediate: true, force: true });
       };
-      restoreScroll();
+      /* The offset is the old page's. A link out of the menu has already moved
+         the address, and `ScrollToTop` owns where the new page stands: writing
+         the offset back raced its reset and could leave the new page mid-way
+         down (measured: y=4087 at 1440x900, y=6788 at 390x844). */
+      const stayed = addressOf() === openedAt;
+      if (stayed) restoreScroll();
       if (shouldRestartLenis) lenis.start();
-      if (restoreFocus.current) window.requestAnimationFrame(restoreScroll);
+      if (stayed && restoreFocus.current) window.requestAnimationFrame(restoreScroll);
       window.removeEventListener("keydown", keydown, true);
     };
   }, [modalActive, requestClose]);
