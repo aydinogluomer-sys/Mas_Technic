@@ -29,6 +29,38 @@ const PALETTE = [
   /* status, semantic only */ "#8ea56a", "#4f5f3a",
 ].map(HEX);
 
+/** Every colour the matched elements draw with that is not in the palette. */
+const strayColours = async (page: Page, selector: string) => {
+  const found = await page.evaluate((query) => {
+    const parse = (value: string): number[] | null => {
+      if (!value || value === "none" || value === "transparent") return null;
+      const srgb = value.match(/^color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?\)/);
+      if (srgb) return srgb[4] === "0" ? null : [+srgb[1] * 255, +srgb[2] * 255, +srgb[3] * 255];
+      const rgb = value.match(/^rgba?\(([\d.]+), ([\d.]+), ([\d.]+)(?:, ([\d.]+))?\)/);
+      if (rgb) return rgb[4] === "0" ? null : [+rgb[1], +rgb[2], +rgb[3]];
+      return null;
+    };
+    const seen = new Map<string, string>();
+    const properties = ["color", "backgroundColor", "borderTopColor", "borderRightColor", "borderBottomColor", "borderLeftColor", "fill", "stroke", "outlineColor"] as const;
+    for (const node of document.querySelectorAll<HTMLElement>(query)) {
+      if (node.closest(".tl-ground") || node.getClientRects().length === 0) continue;
+      const style = getComputedStyle(node);
+      const drawn = node instanceof SVGGeometryElement || node instanceof SVGTextElement;
+      for (const property of properties) {
+        /* Paint properties answer on what can paint; a border nobody can see has no colour to answer for. */
+        if ((property === "fill" || property === "stroke") && !drawn) continue;
+        if (property.startsWith("border") && parseFloat(style[property.replace("Color", "Width") as "borderTopWidth"]) === 0) continue;
+        if (property === "outlineColor" && style.outlineStyle === "none") continue;
+        const rgb = parse(style[property]);
+        if (rgb) seen.set(rgb.map((channel) => Math.round(channel)).join(","), `${node.tagName.toLowerCase()}.${String(node.getAttribute("class") ?? "").split(" ")[0]} ${property}`);
+      }
+    }
+    return [...seen];
+  }, selector);
+  const near = (rgb: number[]) => PALETTE.some((tone) => tone.every((channel, i) => Math.abs(channel - rgb[i]) <= 2));
+  return found.filter(([key]) => !near(key.split(",").map(Number)));
+};
+
 const jumpTo = async (page: Page, y: number) => {
   await page.evaluate((top) => {
     const lenis = (window as unknown as { __lenis?: { resize?: () => void; scrollTo: (to: number, o: object) => void } }).__lenis;
@@ -82,36 +114,15 @@ test.describe("the six tones at rest", () => {
   });
 
   test("no colour outside the palette, in any band, on any property", async ({ page }) => {
-    const found = await page.evaluate(() => {
-      const parse = (value: string): number[] | null => {
-        if (!value || value === "none" || value === "transparent") return null;
-        const srgb = value.match(/^color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)(?: \/ ([\d.]+))?\)/);
-        if (srgb) return srgb[4] === "0" ? null : [+srgb[1] * 255, +srgb[2] * 255, +srgb[3] * 255];
-        const rgb = value.match(/^rgba?\(([\d.]+), ([\d.]+), ([\d.]+)(?:, ([\d.]+))?\)/);
-        if (rgb) return rgb[4] === "0" ? null : [+rgb[1], +rgb[2], +rgb[3]];
-        return null;
-      };
-      const seen = new Map<string, string>();
-      const properties = ["color", "backgroundColor", "borderTopColor", "borderRightColor", "borderBottomColor", "borderLeftColor", "fill", "stroke", "outlineColor"] as const;
-      for (const node of document.querySelectorAll<HTMLElement>(".tl-root *")) {
-        if (node.closest(".tl-ground") || node.getClientRects().length === 0) continue;
-        const style = getComputedStyle(node);
-        const drawn = node instanceof SVGGeometryElement || node instanceof SVGTextElement;
-        for (const property of properties) {
-          /* Paint properties answer on what can paint; a border nobody can see has no colour to answer for. */
-          if ((property === "fill" || property === "stroke") && !drawn) continue;
-          if (property.startsWith("border") && parseFloat(style[property.replace("Color", "Width") as "borderTopWidth"]) === 0) continue;
-          if (property === "outlineColor" && style.outlineStyle === "none") continue;
-          const value = style[property];
-          const rgb = parse(value);
-          if (rgb) seen.set(rgb.map((channel) => Math.round(channel)).join(","), `${node.tagName.toLowerCase()}.${String((node as unknown as { className?: { baseVal?: string } }).className?.baseVal ?? node.className).split(" ")[0]} "${(node.textContent ?? "").trim().slice(0, 16)}" in ${String((node.closest("[class]:not(text)") as HTMLElement | null)?.getAttribute("class") ?? "").split(" ")[0]} ${property}`);
-        }
-      }
-      return [...seen];
-    });
-    const near = (rgb: number[]) => PALETTE.some((tone) => tone.every((channel, i) => Math.abs(channel - rgb[i]) <= 2));
-    const stray = found.filter(([key]) => !near(key.split(",").map(Number)));
-    expect(stray).toEqual([]);
+    expect(await strayColours(page, ".tl-root *")).toEqual([]);
+  });
+
+  test("nor in the header, nor in the open menu", async ({ page }) => {
+    await page.getByRole("button", { name: "Menüyü aç" }).click();
+    const menu = page.locator("[data-fullscreen-menu]");
+    await expect(menu).toBeVisible();
+    await page.waitForTimeout(800);
+    expect(await strayColours(page, "[data-fullscreen-header], [data-fullscreen-header] *, [data-fullscreen-menu], [data-fullscreen-menu] *")).toEqual([]);
   });
 
   test("steel carries no text under 18 px", async ({ page }) => {
