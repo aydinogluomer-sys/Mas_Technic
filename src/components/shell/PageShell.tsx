@@ -64,6 +64,8 @@ export type PageShellProps = {
    * plain block — the landing.
    */
   layout?: "band" | "bands";
+  /** The landing's scheme for the root (`landing-tones.css`). */
+  tone?: "dark" | "light";
   /** Mount the global navigation. `false` only for surfaces that must not
    *  offer a way out mid-task (the auth flow). */
   navigation?: boolean;
@@ -82,6 +84,7 @@ export type PageShellProps = {
 export function PageShell({
   children,
   surface = "paper",
+  tone,
   layout = "band",
   navigation = true,
   footer = true,
@@ -106,6 +109,7 @@ export function PageShell({
       ref={rootRef}
       className={`shell-root ${className}`.trim()}
       data-shell-surface={surface}
+      data-tone={tone}
       data-testid={testId}
     >
       {navigation && <Header />}

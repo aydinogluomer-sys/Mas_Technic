@@ -8,4 +8,5 @@
 export {
   ShellBand as TechnicalSectionFrame,
   type ShellBandProps as TechnicalSectionFrameProps,
+  type BandPalette,
 } from "@/components/shell/ShellBand";

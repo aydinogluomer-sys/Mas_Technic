@@ -149,6 +149,7 @@ export function SiteFooter({ no = "14", label = "FOOTER" }: { no?: string; label
         no={no}
         label={label}
         className="tl-footer shell-footer"
+        palette={isLanding ? { tone: "dark", texture: "grid" } : undefined}
         data-sheet-no="14"
         ariaLabel="Site altbilgisi"
       >

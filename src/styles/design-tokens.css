@@ -60,6 +60,23 @@
   --tl-fs-meta: 11px;
   --tl-fs-read: 12px;
 
+  /* ── THE SIX TONES AND THE BRONZE ──────────────────────────────────────
+     The landing's palette (`landing-tones.css`): no other tone exists there.
+     Bronze keeps its four roles and its near steps for the two thresholds. */
+  --t-0b: #0b0b0b;
+  --t-1a: #1a1a1a;
+  --t-33: #333333;
+  --t-6b: #6b6b6b;
+  --t-d9: #d9d9d9;
+  --t-ff: #ffffff;
+  --t-bronze: #8a7359;
+  --t-bronze-lit: #c9b699;
+  --t-bronze-deep: #4b4436;
+  --t-bronze-steel: #7b7061;
+  --t-bronze-ink: #54442f;
+  --t-status-lit: #8ea56a;
+  --t-status-ink: #4f5f3a;
+
   /* ── SURFACES ───────────────────────────────────────────────────────────
      Graphite/charcoal field, warm technical-paper evidence bands.
      ---------------------------------------------------------------------- */

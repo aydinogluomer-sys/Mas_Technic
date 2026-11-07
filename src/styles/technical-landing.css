@@ -7,7 +7,7 @@
   min-height:100vh; overflow-x:clip; color:var(--tl-white); background:var(--tl-void);
   font-family:var(--tl-font-sans);
 }
-.tl-root ::selection{color:var(--tl-black);background:var(--tl-paper)}
+.tl-root ::selection{color:var(--opposite);background:var(--ink)}
 .tl-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* `.tl-band-index`, `.tl-status-badge` and the `.tl-sheet` mobile override:
    MOVED to `src/styles/shell.css`. Every public route mounts bands now — the
@@ -48,7 +48,7 @@
    Tip ölçeği yeniden tasarlanmadı; yalnız tavan ölçüye uyarlandı. */
 .tl-hero-copy h1{font-size:clamp(30px,2.9vw,44px);font-weight:700;line-height:1.05;letter-spacing:-.005em;text-wrap:balance}
 .tl-hero-copy>p{max-width:34ch;margin-top:var(--tl-s5);color:var(--tl-on-dark-body);font-size:17px;line-height:1.5}
-.tl-hero-copy>a{width:max-content;min-height:48px;display:flex;align-items:center;gap:var(--tl-s6);margin-top:var(--tl-s6);padding-inline:var(--tl-s5);color:var(--tl-ink);background:var(--tl-paper);font-size:13px;font-weight:700;letter-spacing:.06em;line-height:1;text-decoration:none}
+.tl-hero-copy>a{width:max-content;min-height:48px;display:flex;align-items:center;gap:var(--tl-s6);margin-top:var(--tl-s6);padding-inline:var(--tl-s5);color:var(--opposite);background:var(--ink);font-size:13px;font-weight:700;letter-spacing:.06em;line-height:1;text-decoration:none}
 .tl-hero-copy>a svg{width:26px;flex:none;fill:none;stroke:currentColor;stroke-width:1.4}
 .tl-part-stage{position:relative;grid-column:5/span 6;grid-row:1;display:grid;min-width:0;align-content:center}
 /* The holder is the frame's box plus the A-A section layer, which must be free
@@ -62,7 +62,7 @@
    optik merkezine çekiyor (referansta parça merkezi ~%60). */
 /* Referansta parça bandın öznesi: yakın kadraj ve altındaki plaka bandın alt
    kenarıyla kesiliyor — bu yüzden alt yumuşatma yok, yalnız üst kenar. */
-.tl-part-stage img{width:100%;height:100%;object-fit:cover;object-position:67% center;transform:scale(1.16);transform-origin:58% 55%;filter:contrast(1.06) saturate(.72);-webkit-mask-image:linear-gradient(180deg,transparent,#000 11%,#000 100%);mask-image:linear-gradient(180deg,transparent,#000 11%,#000 100%)}
+.tl-part-stage img{width:100%;height:100%;object-fit:cover;object-position:67% center;transform:scale(1.16);transform-origin:58% 55%;filter:grayscale(1) contrast(1.04);-webkit-mask-image:linear-gradient(180deg,transparent,#000 11%,#000 100%);mask-image:linear-gradient(180deg,transparent,#000 11%,#000 100%)}
 /* Fotoğrafın siyahını bant siyahına yükseltir; parlak pikseller değişmez. */
 .tl-part-blend{position:absolute;z-index:1;inset:0;background:var(--tl-black);mix-blend-mode:lighten;pointer-events:none}
 /* Granit ölçüm plakası: üst yüzey benekli, önde pah çizgisi, altında daha
@@ -89,19 +89,19 @@
 /* Yarıçap politikası: köşe yarıçapı sıfır (bkz. design-tokens.css). Ölçü
    etiketleri teknik resimde keskin dikdörtgen kutulardır; buradaki 3px yerel
    yuvarlatma sistemle çelişiyordu ve kaldırıldı. */
-.tl-measure{position:absolute;z-index:3;border:1px solid var(--tl-label-rule);border-radius:var(--tl-radius);padding:7px 12px;background:var(--tl-label-surface);color:var(--tl-paper);font-size:15px;font-weight:600;letter-spacing:-.01em;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tl-measure{position:absolute;z-index:3;border:1px solid var(--tl-label-rule);border-radius:var(--tl-radius);padding:7px 12px;background:var(--tl-label-surface);color:var(--ink);font-size:15px;font-weight:600;letter-spacing:-.01em;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* Konumlar SVG ile aynı uzayda: sol% = viewBox x / 10, üst% = viewBox y / 5.63 */
 .tl-measure-top{top:6.4%;left:58%;transform:translateX(-50%)}
 .tl-measure-left{top:55%;left:32.5%;display:grid;justify-items:center;gap:2px;transform:translate(-50%,-50%)}
 .tl-measure-left b{font-weight:600}
 .tl-measure-finish{top:89%;left:84%;transform:translate(-50%,-50%)}
 /* Tolerans çerçevesi ve datum — hücrelere bölünmüş gerçek FCF */
-.tl-fcf{position:absolute;z-index:3;display:flex;border-radius:var(--tl-radius);background:var(--tl-label-surface);color:var(--tl-paper);font-size:15px;font-weight:600;letter-spacing:-.01em;line-height:1;font-variant-numeric:tabular-nums}
+.tl-fcf{position:absolute;z-index:3;display:flex;border-radius:var(--tl-radius);background:var(--tl-label-surface);color:var(--ink);font-size:15px;font-weight:600;letter-spacing:-.01em;line-height:1;font-variant-numeric:tabular-nums}
 .tl-fcf i,.tl-fcf b{display:grid;place-items:center;min-height:32px;border:1px solid var(--tl-label-rule);padding-inline:11px;font-style:normal;font-weight:600}
 .tl-fcf b{border-left:0}
 .tl-fcf-top{top:6.4%;left:76%}
 .tl-fcf-bottom{top:87%;left:4%}
-.tl-datum{position:absolute;z-index:3;top:88%;left:55%;display:grid;width:34px;height:34px;place-items:center;border:1px solid var(--tl-label-rule);border-radius:var(--tl-radius);background:var(--tl-label-surface);color:var(--tl-paper);font-size:15px;font-weight:600;line-height:1}
+.tl-datum{position:absolute;z-index:3;top:88%;left:55%;display:grid;width:34px;height:34px;place-items:center;border:1px solid var(--tl-label-rule);border-radius:var(--tl-radius);background:var(--tl-label-surface);color:var(--ink);font-size:15px;font-weight:600;line-height:1}
 /* KALDIRILAN TELAFİ: panel `11/span 3` ile master 10–12'yi kaplayıp sahnenin
    üstüne biniyor, sonra `margin-right:42px` / `margin-left:59px` ile optik
    olarak geri çekiliyordu. Yani gerçek kenarı hiçbir hatta değildi (1440'ta
@@ -200,7 +200,7 @@
 .tl-nexus-sheet-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--tl-s2) var(--tl-s4);min-height:40px;border-bottom:1px solid var(--tl-rule);padding:var(--tl-s2) var(--tl-s3);font:600 10px/1.4 var(--tl-font-mono);letter-spacing:.08em}
 .tl-nexus-sheet-head p{margin:0}.tl-nexus-sheet-note{color:var(--tl-muted)}
 .tl-redact{display:inline-block;width:calc(var(--n,4) * .62em);height:.7em;vertical-align:-.04em;border-radius:1px;background:currentColor;opacity:.5}
-.tl-nexus-table-wrap{flex:1;overflow:auto;scroll-margin-block:96px;scrollbar-color:var(--tl-muted) var(--tl-panel)}.tl-nexus-table-wrap:focus-visible{outline:2px solid var(--tl-paper);outline-offset:-2px}
+.tl-nexus-table-wrap{flex:1;overflow:auto;scroll-margin-block:96px;scrollbar-color:var(--tl-muted) var(--tl-panel)}.tl-nexus-table-wrap:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 .tl-nexus table,.tl-projects table{width:100%;border-collapse:collapse;font-family:var(--tl-font-mono);font-variant-numeric:tabular-nums}
 .tl-nexus th,.tl-nexus td{height:32px;border-bottom:1px solid var(--tl-rule);padding-inline:var(--tl-s3);font-size: 10px;text-align:left;white-space:nowrap}
 .tl-nexus th{color:var(--tl-muted);font-size: 10px;letter-spacing:.06em}
@@ -271,7 +271,7 @@
 .tl-manifesto-body::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--tl-scrim-strong) 0 42%,var(--tl-scrim-soft))}
 .tl-manifesto-copy{grid-column:1/span 7;position:relative;z-index:2;padding:var(--tl-s8) var(--tl-s6)}
 .tl-manifesto h2{max-width:720px;font-size:clamp(48px,6vw,86px);font-weight:700;line-height:.9;letter-spacing:-.035em}
-.tl-manifesto h2 strong{color:var(--tl-paper);font-weight:700}.tl-manifesto p{margin-top:var(--tl-s5);color:var(--tl-on-dark-body)}
+.tl-manifesto h2 strong{color:var(--ink);font-weight:700}.tl-manifesto p{margin-top:var(--tl-s5);color:var(--tl-on-dark-body)}
 
 /* 10 — kalite dosyası: 6 kanıt kartı × 2 master sütun = 12.
    ÖNCESİ: `repeat(6,minmax(0,1fr)) 132px` — yedinci track SAHTE bir master
@@ -419,13 +419,11 @@
 
 /* Bant numarası: bant görüş alanına girdiğinde ters kontrasta geçer. */
 .tl-root[data-motion="ready"] .tl-band:not(.tl-hero)>.tl-band-index span{transition:color .5s ease,background .5s ease}
-.tl-root[data-motion="ready"] .tl-band.tl-inview>.tl-band-index span{color:var(--tl-black);background:var(--tl-paper)}
-.tl-root[data-motion="ready"] .tl-process.tl-inview .tl-band-index span,.tl-root[data-motion="ready"] .tl-projects.tl-inview .tl-band-index span,.tl-root[data-motion="ready"] .tl-quality.tl-inview .tl-band-index span,.tl-root[data-motion="ready"] .tl-faq-band.tl-inview .tl-band-index span,.tl-root[data-motion="ready"] .tl-rfq.tl-inview .tl-band-index span{color:var(--tl-paper);background:var(--tl-ink)}
 
 @keyframes tl-draw-measure{to{stroke-dashoffset:0}}
 @keyframes tl-label-lock-down{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
 @keyframes tl-label-lock-up{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}
-@keyframes tl-part-expose{from{filter:contrast(1.06) saturate(.72) brightness(.25)}to{filter:contrast(1.06) saturate(.72) brightness(1)}}
+@keyframes tl-part-expose{from{filter:grayscale(1) contrast(1.04) brightness(.25)}to{filter:grayscale(1) contrast(1.04) brightness(1)}}
 
 /* ══ TABLET — six master columns ═════════════════════════════════════════
    `--tl-rail` / `--tl-cols` are NOT set here: master grid tokens live in
@@ -1047,9 +1045,9 @@
   .tl-hero:has(.tl-measure-left:hover)   .tl-dim--height,
   .tl-hero:has(.tl-fcf-bottom:hover)     .tl-dim--perp,
   .tl-hero:has(.tl-measure-finish:hover) .tl-dim--finish,
-  .tl-hero:has(.tl-datum:hover)          .tl-dim--datum{stroke:var(--tl-paper)}
-  .tl-hero :is(.tl-measure,.tl-fcf,.tl-datum):hover{border-color:var(--tl-paper)}
-  .tl-hero .tl-fcf:hover :is(i,b){border-color:var(--tl-paper)}
+  .tl-hero:has(.tl-datum:hover)          .tl-dim--datum{stroke:var(--ink)}
+  .tl-hero :is(.tl-measure,.tl-fcf,.tl-datum):hover{border-color:var(--ink)}
+  .tl-hero .tl-fcf:hover :is(i,b){border-color:var(--ink)}
 }
 
 @media (prefers-reduced-motion:reduce){.tl-root *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}

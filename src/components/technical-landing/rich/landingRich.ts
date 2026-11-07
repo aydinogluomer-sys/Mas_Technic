@@ -31,11 +31,6 @@ import { setupSectionStage } from "../webgl/section-stage/host";
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 const ramp = (value: number, from: number, to: number) => clamp01((value - from) / (to - from));
 
-/* The act each band belongs to decides the instrument’s ground
-   (`landing-acts.css`): II and IV are paper, III is bronze graphite. */
-const PAPER_BANDS = ["tl-process", "tl-nexus", "tl-projects", "tl-faq-band", "tl-rfq"];
-const BRONZE_BANDS = ["tl-sectors", "tl-manifesto", "tl-quality", "tl-references"];
-
 /** Hero scrub windows, in hero progress (0 = band top at viewport top). */
 const CUT_FROM = 0.1;
 const CUT_TO = 0.65;
@@ -238,59 +233,12 @@ function setupInstrument(root: HTMLElement, local: Array<() => void>): Instrumen
     labels.forEach((label) => label.removeAttribute("data-at-line"));
   });
 
-  /* The ground under the line, and the stamp when a band crosses it: a
+  /* The stamp when a band crosses the line: a
      0.1%-tall observation strip at 75% of the viewport. */
   let pulseTimer = 0;
-  /* Over a band lead (`landing-acts.css`) the ground is the act the lead
-     has reached: it flips together with the lead’s text, where its ramp
-     passes bronze. On a staged poster that runs (`band-lead.css` RUNNING)
-     it is halfway through the approach, `--lead-approach` / 2 after the
-     lead’s top has met the screen’s (read resolved, on every refresh); at
-     rest, and on the footer’s lead, it is the plateau’s middle: the lead’s
-     midpoint at the middle of the screen. A ScrollTrigger keeps that rule,
-     not an observer: a lead is two screens tall, so a jump inside it (its
-     end to its start) carries the flip from above the screen to below it
-     without crossing any observed edge. A lead is observed after its band
-     (document order), so when both cross the line at once the lead wins. */
-  const staged = CSS.supports("animation-timeline: view()");
-  const ACT_GROUND: Record<string, string> = { 1: "graphite", 2: "paper", 3: "bronze", 4: "paper" };
-  let lead: HTMLElement | null = null;
-  const readLead = () => {
-    if (!lead) return;
-    const [from, to] = (lead.dataset.ramp ?? "1-1").split("-");
-    instrument.dataset.ground = ACT_GROUND[lead.hasAttribute("data-mixed") ? to : from] ?? "graphite";
-  };
-  root.querySelectorAll<HTMLElement>(".tl-lead").forEach((node) => {
-    const mix = (on: boolean) => {
-      node.toggleAttribute("data-mixed", on);
-      if (node === lead) readLead();
-    };
-    const bronze = () => {
-      const approach = parseFloat(getComputedStyle(node).getPropertyValue("--lead-approach"));
-      return staged && approach > 0 && node.querySelector(":scope > .tl-poster-stage") ? `top+=${approach / 2} top` : "50% 50%";
-    };
-    const trigger = ScrollTrigger.create({
-      trigger: node,
-      start: bronze,
-      end: "max",
-      onToggle: (self) => mix(self.isActive),
-    });
-    mix(trigger.isActive);
-    local.push(() => { trigger.kill(); node.removeAttribute("data-mixed"); });
-  });
   const observer = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
-      const band = entry.target as HTMLElement;
-      if (band.classList.contains("tl-lead")) {
-        lead = band;
-        readLead();
-        continue;
-      }
-      lead = null;
-      const paper = PAPER_BANDS.some((name) => band.classList.contains(name));
-      const bronze = BRONZE_BANDS.some((name) => band.classList.contains(name));
-      instrument.dataset.ground = paper ? "paper" : bronze ? "bronze" : "graphite";
       instrument.removeAttribute("data-pulse");
       void instrument.offsetWidth;
       instrument.setAttribute("data-pulse", "");
@@ -298,7 +246,7 @@ function setupInstrument(root: HTMLElement, local: Array<() => void>): Instrumen
       pulseTimer = window.setTimeout(() => instrument.removeAttribute("data-pulse"), 260);
     }
   }, { rootMargin: "-75% 0px -24.9% 0px", threshold: 0 });
-  root.querySelectorAll(".tl-band, .tl-lead").forEach((band) => observer.observe(band));
+  root.querySelectorAll(".tl-band").forEach((band) => observer.observe(band));
   local.push(() => { observer.disconnect(); window.clearTimeout(pulseTimer); });
   return { setReading };
 }

@@ -387,7 +387,6 @@
     color: var(--tl-bronze-light);
     pointer-events: none;
   }
-  .tl-aa[data-ground="paper"] { color: var(--tl-bronze-ink); }
   /* The plate. Rail labels scroll through the line on their way to their
      sticky seat; without a ground of its own the readout would print over
      them. The plate takes the colour of the band under the line, inset 1px
@@ -401,7 +400,6 @@
     height: 40px;
     background: var(--tl-black);
   }
-  .tl-aa[data-ground="paper"]::before { background: var(--tl-paper); }
   /* A label steps aside as it nears the plate (`landingRich.ts`). */
   .tl-root[data-motion] .tl-band.tl-band > .tl-band-index > :is(span, small) {
     transition: color .5s ease, background .5s ease, opacity var(--tl-dur-micro) linear;
@@ -535,10 +533,10 @@
   .tl-sx-row span { color: var(--tl-on-dark-meta); font: 500 12px/1 var(--tl-font-mono); font-variant-numeric: tabular-nums; }
   .tl-sx-row b { overflow: hidden; font: 600 14px/1.2 var(--tl-font-sans); letter-spacing: .02em; text-overflow: ellipsis; white-space: nowrap; }
   .tl-sx-row i { color: var(--tl-on-dark-meta); font: 500 14px/1 var(--tl-font-mono); font-style: normal; }
-  .tl-sx-row[aria-current] { color: var(--tl-ink); background: var(--tl-paper); }
-  .tl-sx-row[aria-current] :is(span, i) { color: var(--tl-ink-soft); }
-  .tl-root .tl-sx-row:focus-visible { outline: 2px solid var(--tl-paper); outline-offset: -4px; }
-  .tl-root .tl-sx-row[aria-current]:focus-visible { outline-color: var(--tl-ink); }
+  .tl-sx-row[aria-current] { color: var(--opposite); background: var(--ink); }
+  .tl-sx-row[aria-current] :is(span, i) { color: inherit; }
+  .tl-root .tl-sx-row:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
+  .tl-root .tl-sx-row[aria-current]:focus-visible { outline-color: var(--opposite); }
 
   /* The plate fills the column from under the header to the A-A line (it
      was a fixed 400px, which left the lower third of the column empty while
@@ -628,7 +626,7 @@
     transition: background var(--tl-dur-micro) ease, color var(--tl-dur-micro) ease;
   }
   .tl-sx-controls button svg { width: 18px; height: 18px; }
-  .tl-sx-controls button:not([aria-disabled="true"]):is(:hover, :focus-visible) { color: var(--tl-ink); background: var(--tl-paper); }
+  .tl-sx-controls button:not([aria-disabled="true"]):is(:hover, :focus-visible) { color: var(--opposite); background: var(--ink); }
   .tl-sx-controls button[aria-disabled="true"] { opacity: .35; cursor: default; }
 
   /* Entrance at the line: rows settle in order (capped at eight steps), the

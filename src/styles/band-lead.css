@@ -597,7 +597,7 @@
   color: var(--tl-white);
   background:
     var(--lead-rule),
-    linear-gradient(to bottom, var(--lead-0), var(--lead-1) calc(var(--lead-pad) * .4), var(--tl-bronze) var(--lead-pad), var(--tl-bronze) calc(100% - var(--lead-pad)), var(--lead-3) calc(100% - var(--lead-pad) * .4), var(--lead-4));
+    linear-gradient(to bottom, var(--lead-0), var(--lead-1) calc(var(--lead-pad) * .4), var(--lead-2, var(--tl-bronze)) var(--lead-pad), var(--lead-2, var(--tl-bronze)) calc(100% - var(--lead-pad)), var(--lead-3) calc(100% - var(--lead-pad) * .4), var(--lead-4));
 }
 
 /* ── RUNNING — APPROACH, SEAT, HOLD, RELEASE ──────────────────────────────
@@ -890,7 +890,7 @@
   grid-template-rows: repeat(6, 0);
   background:
     var(--lead-rule),
-    linear-gradient(to bottom, var(--lead-0), var(--lead-1) 25%, var(--tl-bronze) 50%, var(--lead-3) 75%, var(--lead-4));
+    linear-gradient(to bottom, var(--lead-0), var(--lead-1) 25%, var(--lead-2, var(--tl-bronze)) 50%, var(--lead-3) 75%, var(--lead-4));
 }
 .shell-root .tl-lead[data-seated] .tl-lead-title { height: 0; }
 .shell-root .tl-lead[data-seated] .tl-lead-line { white-space: nowrap; transform-origin: 0 0; }

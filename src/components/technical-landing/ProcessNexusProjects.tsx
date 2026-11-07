@@ -1,3 +1,4 @@
+import { BAND_PALETTE } from "./band-palette";
 import { Fragment, type CSSProperties } from "react";
 import projectDefense from "@/assets/industry-defense.webp";
 import projectDefense640 from "@/assets/industry-defense-640.webp";
@@ -61,7 +62,7 @@ function Masked({ text, label }: { text: string; label: string }) {
 export function TechnicalProcess() {
   const { t } = useTranslation();
   return (
-    <TechnicalSectionFrame id="surec" no="05" label="SÜREÇ" className="tl-process" labelledBy="tl-process-title">
+    <TechnicalSectionFrame id="surec" no="05" label="SÜREÇ" className="tl-process" labelledBy="tl-process-title" palette={BAND_PALETTE.process}>
       {/* Perde II opens here: the heading is the band’s lead (`BandLead`),
           and the schematics take the row it used to share. */}
       <BandLead
@@ -117,7 +118,7 @@ export function TechnicalProcess() {
 export function NexusEvidence() {
   const { t } = useTranslation();
   return (
-    <TechnicalSectionFrame id="nexus" no="06" label="NEXUS" className="tl-nexus" labelledBy="tl-nexus-title">
+    <TechnicalSectionFrame id="nexus" no="06" label="NEXUS" className="tl-nexus" labelledBy="tl-nexus-title" palette={BAND_PALETTE.nexus}>
       <div className="tl-nexus-body">
         <header>
           <h2 id="tl-nexus-title">{t("Üretiminiz,")}<br /><em>{t("siz sormadan görünür.")}</em></h2>
@@ -141,7 +142,7 @@ export function NexusEvidence() {
             ))}
           </div>
         </header>
-        <div className="tl-nexus-app">
+        <div className="tl-nexus-app" data-tone="dark">
           <div className="tl-nexus-main">
             <div className="tl-nexus-sheet-head">
               <p>{t("İŞ EMRİ LİSTESİ")}</p>
@@ -197,7 +198,7 @@ export function NexusEvidence() {
 export function MeasuredProjects() {
   const { t } = useTranslation();
   return (
-    <TechnicalSectionFrame id="projeler" no="07" label="KABİLİYET PROFİLLERİ" className="tl-projects" labelledBy="tl-projects-title">
+    <TechnicalSectionFrame id="projeler" no="07" label="KABİLİYET PROFİLLERİ" className="tl-projects" palette={BAND_PALETTE.projects} labelledBy="tl-projects-title">
       <div className="tl-projects-body">
         {/* Referansta bant başlığı yok; bandı sol raydaki "07 / KABİLİYET
             PROFİLLERİ" etiketi adlandırıyor, başlık yalnızca erişilebilirlik

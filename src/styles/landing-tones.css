@@ -1,0 +1,452 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   THE LANDING'S TONES — six greys, one curve, two thresholds (2026-11-07)
+
+   The page is one rise and one descent: 0B → 1A → 33 → D9 → FF → 6B → 33 → 0B.
+   It has no zebra by construction. Three layers, nothing else:
+
+     raw tones   `--t-*` (`design-tokens.css`), no other tone exists
+     roles       --ground --plate --ink --body --meta --rule --rule-soft --accent
+     schemes     [data-tone="dark"] and [data-tone="light"]
+
+   A band takes `data-tone` and one step of its scheme's ground (`data-ground`)
+   and nothing more: no variable is overridden band by band. The older names
+   (`--tl-*`, `--sf-*`) are aliases of the roles here, so the rules written
+   before this file read the scheme of the band they stand in. Each role keeps
+   one meaning in both schemes; the rules that used `--tl-paper` as "the opposite
+   of the ground" now say `--ink` and `--ground`.
+
+   Landing only: every selector starts at `.tl-root`, and `<html data-palette>`
+   lives only while the landing is mounted (the header stands outside the root).
+   The inner pages keep their own tokens.
+
+   THE GROUND. While motion is allowed the bands are transparent and the tone
+   stands behind them in one fixed layer (`LandingGround`). Each change is a
+   stack of opaque layers fading in on the view timeline of the band that owns
+   the change: opacity only, so it runs on the compositor and no frame costs a
+   style pass of the page. The timeline is the BAND's, never the lead's: below
+   the rich profile a band off screen is skipped (`content-visibility`), a lead
+   inside it has no box, and its timeline would go inactive. The band keeps a
+   box, and the ranges count from its top, the one edge that is always right.
+
+   Reduced motion and engines without scroll timelines: every band paints its
+   own ground and texture, the leads draw their ramp. A whole-screen tone change
+   that jumped under half-read text would be worse than an edge, so "instant"
+   means the texture and tone simply belong to the band.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── OUTSIDE THE BANDS — the header, the menu, the sheet's own rules ──────
+   These were authored on graphite and keep that reading of the names. */
+html[data-palette="mono"] {
+  --tl-void: var(--t-0b);
+  --tl-black: var(--t-0b);
+  --tl-panel: var(--t-1a);
+  --tl-panel-soft: var(--t-1a);
+  --tl-header-surface: color-mix(in srgb, var(--t-0b) 98%, transparent);
+  --tl-label-surface: color-mix(in srgb, var(--t-0b) 92%, transparent);
+  --tl-paper: var(--t-ff);
+  --tl-paper-raised: var(--t-ff);
+  --tl-paper-sunken: var(--t-ff);
+  --tl-white: var(--t-ff);
+  --tl-muted: var(--t-d9);
+  --tl-on-dark-body: var(--t-d9);
+  --tl-on-dark-soft: var(--t-d9);
+  --tl-on-dark-meta: color-mix(in srgb, var(--t-d9) 70%, transparent);
+  --tl-on-dark-faint: color-mix(in srgb, var(--t-d9) 70%, transparent);
+  --tl-on-dark-dim: color-mix(in srgb, var(--t-d9) 70%, transparent);
+  --tl-ink: var(--t-0b);
+  --tl-ink-muted: var(--t-33);
+  --tl-ink-faint: var(--t-33);
+  --tl-ink-soft: var(--t-33);
+  --tl-rule: var(--t-33);
+  --tl-rule-soft: var(--t-33);
+  --tl-label-rule: var(--t-6b);
+  --tl-control-rule: color-mix(in srgb, var(--t-d9) 70%, transparent);
+  --tl-paper-rule: var(--t-6b);
+  --tl-paper-rule-strong: var(--t-6b);
+  --tl-paper-rule-soft: var(--t-d9);
+  --tl-paper-control-rule: var(--t-6b);
+  --tl-bronze: var(--t-bronze);
+  --tl-bronze-light: var(--t-bronze-lit);
+  --tl-bronze-ink: var(--t-bronze-ink);
+  --tl-steel: var(--t-33);
+  --tl-steel-light: var(--t-d9);
+  --tl-molten: var(--t-bronze-lit);
+  --tl-molten-ink: var(--t-bronze-ink);
+  --tl-chrome: var(--t-d9);
+  --tl-lamp: var(--t-ff);
+  background-color: var(--t-0b);
+}
+
+/* ── THE TWO SCHEMES ─────────────────────────────────────────────────────── */
+.shell-root.tl-root[data-tone="dark"],
+.tl-root [data-tone="dark"] {
+  --ground: var(--t-0b);
+  --plate: var(--t-1a);
+  --ink: var(--t-ff);
+  --body: var(--t-d9);
+  --meta: color-mix(in srgb, var(--t-d9) 70%, transparent);
+  --rule: var(--t-33);
+  --rule-soft: var(--t-33);
+  --accent: var(--t-bronze-lit);
+  --control: var(--meta);
+  --opposite: var(--t-0b);
+  --chip: color-mix(in srgb, var(--t-0b) 92%, transparent);
+  --tint: color-mix(in srgb, var(--t-ff) 5%, transparent);
+  --status: var(--t-status-lit);
+  --danger: var(--tl-stamp-light);
+}
+.shell-root.tl-root[data-tone="light"],
+.tl-root [data-tone="light"] {
+  --ground: var(--t-d9);
+  --plate: var(--t-ff);
+  --ink: var(--t-0b);
+  --body: var(--t-33);
+  --meta: color-mix(in srgb, var(--t-33) 80%, transparent);
+  --rule: var(--t-6b);
+  --rule-soft: color-mix(in srgb, var(--t-6b) 50%, transparent);
+  --accent: var(--t-bronze-ink);
+  --control: var(--t-6b);
+  --opposite: var(--t-ff);
+  --chip: color-mix(in srgb, var(--t-ff) 92%, transparent);
+  --tint: color-mix(in srgb, var(--t-0b) 4%, transparent);
+  --status: var(--t-status-ink);
+  --danger: var(--tl-stamp);
+}
+
+/* One step of the scheme's ground, and what follows from it. */
+.tl-root [data-tone="dark"][data-ground="1a"] { --ground: var(--t-1a); --plate: var(--t-33); }
+.tl-root [data-tone="dark"][data-ground="33"] { --ground: var(--t-33); --plate: var(--t-1a); --rule: var(--t-6b); --rule-soft: var(--t-6b); }
+/* Steel carries no text under 18 px: a band on it keeps its poster on the
+   ground and seats its body on a plate of 33 (`data-plate`). */
+.tl-root [data-tone="dark"][data-ground="6b"] { --ground: var(--t-6b); --plate: var(--t-33); --rule: var(--t-d9); --rule-soft: var(--t-d9); --meta: var(--t-ff); --body: var(--t-ff); --accent: var(--t-ff); }
+.tl-root [data-tone="light"][data-ground="ff"] { --ground: var(--t-ff); --rule: var(--t-d9); --rule-soft: var(--t-d9); }
+
+/* ── EVERY OLDER NAME, ONE ROLE ──────────────────────────────────────────── */
+.shell-root.tl-root[data-tone],
+.tl-root [data-tone] {
+  color: var(--ink);
+
+  --tl-void: var(--ground);
+  --tl-black: var(--ground);
+  --tl-paper: var(--ground);
+  --tl-ground-graphite: var(--ground);
+  --tl-ground-bronze: var(--ground);
+  --tl-ground-paper: var(--ground);
+  --tl-panel: var(--plate);
+  --tl-panel-soft: var(--plate);
+  --tl-paper-raised: var(--plate);
+  --tl-paper-sunken: var(--plate);
+  --tl-label-surface: var(--chip);
+
+  --tl-white: var(--ink);
+  --tl-ink: var(--ink);
+  --tl-chrome: var(--ink);
+  --tl-lamp: var(--ink);
+  --tl-dim-mark: var(--body);
+  --tl-muted: var(--body);
+  --tl-on-dark-body: var(--body);
+  --tl-on-dark-soft: var(--body);
+  --tl-ink-muted: var(--body);
+  --tl-steel: var(--body);
+  --tl-on-dark-meta: var(--meta);
+  --tl-on-dark-faint: var(--meta);
+  --tl-on-dark-dim: var(--meta);
+  --tl-ink-faint: var(--meta);
+  --tl-ink-soft: var(--meta);
+  --tl-steel-light: var(--meta);
+
+  --tl-rule: var(--rule);
+  --tl-paper-rule: var(--rule);
+  --tl-paper-rule-strong: var(--rule);
+  --tl-rule-soft: var(--rule-soft);
+  --tl-paper-rule-soft: var(--rule-soft);
+  --tl-label-rule: var(--control);
+  --tl-control-rule: var(--control);
+  --tl-paper-control-rule: var(--control);
+
+  --tl-bronze: var(--accent);
+  --tl-bronze-light: var(--accent);
+  --tl-bronze-ink: var(--accent);
+  --tl-molten: var(--accent);
+  --tl-molten-ink: var(--accent);
+
+  --tl-status: var(--status);
+  --tl-green: var(--status);
+  --tl-green-ink: var(--status);
+  --tl-green-paper: var(--status);
+
+  --tl-tint-faint: var(--tint);
+  --tl-tint-hover: var(--tint);
+  --tl-tint-raise: var(--tint);
+  --tl-ink-tint: var(--tint);
+  --tl-dim-stroke: color-mix(in srgb, var(--ink) 34%, transparent);
+  --tl-dim-ext: color-mix(in srgb, var(--ink) 50%, transparent);
+  --tl-scrim-strong: color-mix(in srgb, var(--ground) 97%, transparent);
+  --tl-scrim-soft: color-mix(in srgb, var(--ground) 22%, transparent);
+
+  --sf-ink: var(--ink);
+  --sf-body: var(--body);
+  --sf-meta: var(--meta);
+  --sf-faint: var(--meta);
+  --sf-rule: var(--rule);
+  --sf-rule-soft: var(--rule-soft);
+  --sf-control-rule: var(--control);
+  --sf-accent: var(--accent);
+  --sf-danger: var(--danger);
+  --sf-raise: var(--tint);
+  --sf-hover: var(--tint);
+  --sf-field: var(--plate);
+  --sf-ground: var(--ground);
+  --sf-invert: var(--ink);
+  --sf-on-invert: var(--opposite);
+  --sf-invert-soft: var(--opposite);
+}
+
+/* ── THE TEXTURES ────────────────────────────────────────────────────────────
+   One scale, the master grid's (120 / 24 px); no more than 4% from the ground
+   (10 levels of 255); a pitch of 8 px or more, so nothing beats against a 1x
+   screen's pixels. Noise where a line would (brushed metal). Never a concentric
+   pattern: on a light ground it interferes with the poster face. */
+:root {
+  --tex-grid:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cpath d='M0 7H0M240 232v16M232 240h16' stroke='white' stroke-opacity='.04' fill='none'/%3E%3Ccircle cx='240' cy='240' r='5' stroke='white' stroke-opacity='.04' fill='none'/%3E%3C/svg%3E") 0 0 / 480px 480px,
+    linear-gradient(rgb(255 255 255 / .024) 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(90deg, rgb(255 255 255 / .024) 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(rgb(255 255 255 / .016) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, rgb(255 255 255 / .016) 1px, transparent 1px) 0 0 / 24px 24px;
+  --tex-brushed:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='400'%3E%3Cfilter id='b' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.002 .25' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 -.02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E") 0 0 / 1000px 400px;
+  --tex-machined: repeating-linear-gradient(90deg, rgb(11 11 11 / .014) 0 1px, transparent 1px 8px);
+  --tex-dots:
+    radial-gradient(circle at 12px 12px, rgb(11 11 11 / .04) 1.2px, transparent 1.7px) 0 0 / 24px 24px;
+  --tex-knurl:
+    repeating-linear-gradient(45deg, rgb(255 255 255 / .016) 0 1px, transparent 1px 12px),
+    repeating-linear-gradient(-45deg, rgb(255 255 255 / .016) 0 1px, transparent 1px 12px);
+}
+
+/* ── AT REST — each band paints its own ground and texture ───────────────── */
+.tl-root .tl-band[data-tone] { background: var(--ground); border-color: var(--rule); }
+.tl-root .tl-band[data-tex="grid"] { background: var(--tex-grid), var(--ground); }
+.tl-root .tl-band[data-tex="brushed"] { background: var(--tex-brushed), var(--ground); }
+.tl-root .tl-band[data-tex="machined"] { background: var(--tex-machined), var(--ground); }
+.tl-root .tl-band[data-tex="dots"] { background: var(--tex-dots), var(--ground); }
+.tl-root .tl-band[data-tex="knurl"] { background: var(--tex-knurl), var(--ground); }
+.tl-root [data-plate] { background: var(--ground); color: var(--ink); }
+
+/* The soft slides have no lead to draw them: at rest the target band opens on
+   the tone behind it. Inks agree on both sides of all three. */
+.tl-root .tl-projects[data-tone] { background: linear-gradient(var(--t-1a), transparent 40svh), var(--tex-brushed), var(--ground); }
+.tl-root .tl-quality[data-tone] { background: linear-gradient(var(--t-d9), transparent 40svh), var(--tex-dots), var(--ground); }
+.tl-root .tl-rfq[data-tone] { background: linear-gradient(var(--t-6b), transparent 40svh), var(--tex-knurl), var(--ground); }
+
+/* The passport's top edge, where it stacks on the narrow layouts: it had no
+   colour of its own and took the app shell's default border. */
+.tl-root .tl-part-passport { border-color: var(--rule); }
+
+/* ── THE RAIL ────────────────────────────────────────────────────────────────
+   The number and its caption are chips in the band's own scheme, so they read
+   on whatever step of a ramp passes behind them; no ink turns. The chip inverts
+   once the band has reached the reading line. */
+.shell-root.tl-root .tl-band.tl-band > .tl-band-index {
+  color: var(--ink);
+  border-right-color: var(--rule);
+  animation: none;
+}
+.tl-root .tl-band > .tl-band-index > :is(span, small) {
+  padding: 2px;
+  margin-inline: -2px;
+  background: var(--chip);
+}
+/* 12's rail stands beside its plate, and its foot on the plate of 13. */
+.tl-root .tl-band[data-ground="6b"] { border-bottom-color: var(--t-6b); }
+.shell-root.tl-root .tl-band.tl-band[data-ground="6b"] > .tl-band-index { border-right-color: var(--t-6b); }
+.tl-root[data-motion] .tl-band.tl-inview > .tl-band-index > span {
+  color: var(--opposite);
+  background: var(--ink);
+}
+
+/* ── THE LEADS ───────────────────────────────────────────────────────────────
+   Bronze at the two thresholds where the ink changes side (08: 33 → D9, 12:
+   FF → 6B); 05 and 14 are neighbouring tones and take a plain step. */
+.tl-root .tl-process > .tl-lead { --lead-0: var(--t-0b); --lead-1: var(--t-1a); --lead-2: var(--t-1a); --lead-3: var(--t-1a); --lead-4: var(--t-1a); --lead-from-ink: var(--t-ff); --lead-to-ink: var(--t-ff); }
+.tl-root .tl-sectors > .tl-lead { --lead-0: var(--t-33); --lead-1: var(--t-bronze-deep); --lead-2: var(--t-bronze); --lead-3: var(--t-bronze-lit); --lead-4: var(--t-d9); --lead-from-ink: var(--t-ff); --lead-to-ink: var(--t-0b); }
+.tl-root .tl-faq-band > .tl-lead { --lead-0: var(--t-ff); --lead-1: var(--t-bronze-lit); --lead-2: var(--t-bronze); --lead-3: var(--t-bronze-steel); --lead-4: var(--t-6b); --lead-from-ink: var(--t-0b); --lead-to-ink: var(--t-ff); }
+.tl-root .tl-footer > .tl-lead { --lead-0: var(--t-33); --lead-1: var(--t-0b); --lead-2: var(--t-0b); --lead-3: var(--t-0b); --lead-4: var(--t-0b); --lead-from-ink: var(--t-ff); --lead-to-ink: var(--t-ff); }
+/* At rest every plateau is dark or bronze: white holds on all of them. */
+.shell-root.tl-root .tl-lead { color: var(--t-ff); --sf-ink: currentColor; --sf-accent: currentColor; --sf-meta: currentColor; --sf-body: currentColor; }
+
+/* A ring on a poster stands on whatever step of the ramp is passing: white over
+   black holds on all of them, whichever way the ink has turned. */
+.shell-root.tl-root .tl-lead :is(a, button, summary, [tabindex]):focus-visible {
+  outline-color: var(--t-ff);
+  box-shadow: 0 0 0 4px var(--t-0b);
+}
+
+/* ── IMAGES ──────────────────────────────────────────────────────────────── */
+.tl-root .tl-band img { filter: grayscale(1) contrast(1.04); }
+.tl-root .tl-band[data-tone="light"] img { filter: grayscale(1) contrast(1.04) brightness(1.06); mix-blend-mode: normal; }
+.tl-root .tl-hero img { mix-blend-mode: lighten; }
+/* A tile lifts its blacks to the band's ground by itself, against a ground it
+   owns: a band with `content-visibility` is its own stacking context, and an
+   image blending with the fixed layer through it would blend with nothing. */
+.tl-root .tl-project-media { background: var(--ground); isolation: isolate; }
+.tl-root .tl-project-grid img { mix-blend-mode: lighten; }
+/* The hero's part melts into the ground on all four edges. */
+.tl-root :is(.tl-part-blend, .tl-cut-drawing) {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent), linear-gradient(transparent, #000 15%, #000 92%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent), linear-gradient(transparent, #000 15%, #000 92%, transparent);
+  mask-composite: intersect;
+}
+/* 09: on a light ground the photograph prints instead of glowing. */
+.tl-root .tl-manifesto-body::after { background: none; }
+.tl-root .tl-manifesto-media { background: transparent; }
+.tl-root .tl-manifesto-media img {
+  -webkit-mask-image: linear-gradient(90deg, transparent 30%, rgb(0 0 0 / .25) 48%, rgb(0 0 0 / .7) 64%, #000 82%);
+  mask-image: linear-gradient(90deg, transparent 30%, rgb(0 0 0 / .25) 48%, rgb(0 0 0 / .7) 64%, #000 82%);
+}
+
+@media (max-width: 1180px) {
+  .tl-root .tl-manifesto-media img {
+    -webkit-mask-image: linear-gradient(180deg, transparent 42%, rgb(0 0 0 / .5) 58%, #000 76%);
+    mask-image: linear-gradient(180deg, transparent 42%, rgb(0 0 0 / .5) 58%, #000 76%);
+  }
+}
+
+/* ── BRONZE'S OTHER ROLES ───────────────────────────────────────────────────
+   The datum line, in the one bronze that stands on every ground; the selected
+   row. Serif italic emphasis reads `--accent`. Never on a button. */
+.tl-root .tl-aa :is(.tl-aa-line, .tl-aa-tick) { background: var(--t-bronze); }
+.tl-root .tl-manifesto-media::before { box-shadow: inset 0 -1px 0 var(--t-bronze); }
+.tl-root .tl-manifesto-media::after { box-shadow: inset 0 1px 0 var(--t-bronze); }
+.tl-root .tl-sx-row[aria-current] { box-shadow: inset 3px 0 0 var(--t-bronze-lit); }
+
+/* Everything else that used to be bronze stands in ink: a cue, a call to action,
+   a hover, a focus ring, a label. The accent's rarity is what makes it read. */
+.tl-root .tl-faq summary:hover,
+.tl-root .tl-hero-titleblock .tl-hero-cue b,
+.tl-root .tl-sx-cta,
+.shell-root.tl-root .tl-footer nav a:hover,
+.shell-root.tl-root .tl-resource-list a:is(:hover, :focus-visible),
+.shell-root.tl-root .tl-resource-list a:is(:hover, :focus-visible) svg,
+.shell-root.tl-root .tl-resource-list a:hover em { color: var(--ink); }
+.shell-root.tl-root .tl-resource-list a:is(:hover, :focus-visible) > span { text-decoration-color: var(--ink); }
+.shell-root.tl-root .tl-pp-eyebrow { color: var(--meta); }
+.tl-root .tl-ps-draw .tl-ps-accent { stroke: var(--ink); }
+.tl-root :is(.tl-image-link, .tl-project-media):focus-visible { outline-color: var(--ink); }
+
+/* ── THE FIXED GROUND ────────────────────────────────────────────────────── */
+.tl-ground { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (timeline-scope: --a) {
+    .shell-root.tl-root {
+      isolation: isolate;
+      timeline-scope: --g05, --g07, --g08, --g10, --g12, --g13, --g14;
+      /* From the band's top meeting the screen's foot (cover 0). A slide runs
+         while that top climbs from 90% of the screen to 10%; a ramp from 35%
+         above the poster's first contact to 85% of its run. */
+      --slide: cover 10svh cover 90svh;
+      --ramp-from: 65svh;
+      --ramp-len: calc(35svh + .85 * (var(--lead-approach) + var(--lead-hold)));
+      --ramp: cover var(--ramp-from) cover calc(var(--ramp-from) + var(--ramp-len));
+      /* An animation in its range costs a style pass every frame, even where its
+         keyframes stand still, so each one runs only for the stretch it changes:
+         the four steps one after another (eased over the whole, bronze at its
+         middle), the ink only as it turns. */
+      --ramp-a: cover var(--ramp-from) cover calc(var(--ramp-from) + .3264 * var(--ramp-len));
+      --ramp-b: cover calc(var(--ramp-from) + .3264 * var(--ramp-len)) cover calc(var(--ramp-from) + .5 * var(--ramp-len));
+      --ramp-c: cover calc(var(--ramp-from) + .5 * var(--ramp-len)) cover calc(var(--ramp-from) + .6736 * var(--ramp-len));
+      --ramp-d: cover calc(var(--ramp-from) + .6736 * var(--ramp-len)) cover calc(var(--ramp-from) + var(--ramp-len));
+      --ramp-ink: cover calc(var(--ramp-from) + .475 * var(--ramp-len)) cover calc(var(--ramp-from) + .525 * var(--ramp-len));
+      --ramp-plate-08: cover calc(var(--ramp-from) + .555 * var(--ramp-len)) cover calc(var(--ramp-from) + .556 * var(--ramp-len));
+      --ramp-plate-12: cover calc(var(--ramp-from) + .445 * var(--ramp-len)) cover calc(var(--ramp-from) + .446 * var(--ramp-len));
+      --smooth: cubic-bezier(.45, 0, .55, 1);
+    }
+    .tl-root .tl-process { view-timeline: --g05 block; }
+    .tl-root .tl-projects { view-timeline: --g07 block; }
+    .tl-root .tl-sectors { view-timeline: --g08 block; }
+    .tl-root .tl-quality { view-timeline: --g10 block; }
+    .tl-root .tl-faq-band { view-timeline: --g12 block; }
+    .tl-root .tl-rfq { view-timeline: --g13 block; }
+    .tl-root .tl-footer { view-timeline: --g14 block; }
+
+    .tl-root .shell-sheet,
+    .tl-root .shell-main,
+    .tl-root .tl-band[data-tone],
+    .tl-root .tl-band[data-tex] { background: transparent; }
+
+    .tl-ground {
+      position: fixed;
+      inset: 0 0 auto;
+      display: block;
+      height: 100lvh;
+      overflow: hidden;
+      pointer-events: none;
+      background: var(--tex-grid), var(--t-0b);
+      contain: strict;
+    }
+    .tl-ground i { position: absolute; inset: 0; display: block; }
+
+    /* The stack of tones, each opaque over the last, and each carrying its
+       texture: a change of tone is the change of texture, with one animation
+       running at a time. A threshold's middle steps are plain, so bronze is. */
+    .tl-ground [data-t] { opacity: 0; animation: tg-in linear both; animation-timing-function: var(--smooth); animation-range: var(--slide); }
+    .tl-ground [data-t="05"] { background: var(--tex-brushed), var(--t-1a); animation-timeline: --g05; }
+    .tl-ground [data-t="07"] { background: var(--tex-brushed), var(--t-33); animation-timeline: --g07; }
+    .tl-ground [data-t="10"] { background: var(--tex-dots), var(--t-ff); animation-timeline: --g10; }
+    .tl-ground [data-t="13"] { background: var(--tex-knurl), var(--t-33); animation-timeline: --g13; }
+    .tl-ground [data-t="14"] { background: var(--tex-grid), var(--t-0b); animation-timeline: --g14; }
+
+    /* A ramp is four layers, one after another: near, bronze, near, target. */
+    .tl-ground :is([data-t="08a"], [data-t="08b"], [data-t="08c"], [data-t="08d"]) { animation-timeline: --g08; }
+    .tl-ground :is([data-t="12a"], [data-t="12b"], [data-t="12c"], [data-t="12d"]) { animation-timeline: --g12; }
+    .tl-ground :is([data-t="08a"], [data-t="12a"]) { animation-range: var(--ramp-a); animation-timing-function: ease-in; }
+    .tl-ground :is([data-t="08b"], [data-t="12b"]) { animation-range: var(--ramp-b); animation-timing-function: linear; }
+    .tl-ground :is([data-t="08c"], [data-t="12c"]) { animation-range: var(--ramp-c); animation-timing-function: linear; }
+    .tl-ground :is([data-t="08d"], [data-t="12d"]) { animation-range: var(--ramp-d); animation-timing-function: ease-out; }
+    .tl-ground [data-t="08a"] { background: var(--t-bronze-deep); }
+    .tl-ground [data-t="08b"] { background: var(--t-bronze); }
+    .tl-ground [data-t="08c"] { background: var(--t-bronze-lit); }
+    .tl-ground [data-t="08d"] { background: var(--tex-machined), var(--t-d9); }
+    .tl-ground [data-t="12a"] { background: var(--t-bronze-lit); }
+    .tl-ground [data-t="12b"] { background: var(--t-bronze); }
+    .tl-ground [data-t="12c"] { background: var(--t-bronze-steel); }
+    .tl-ground [data-t="12d"] { background: var(--tex-knurl), var(--t-6b); }
+
+    /* The leads carry their ink only: the tone is behind them. Both clocks are
+       the band's, so ink and ground cannot part. */
+    .shell-root.tl-root .tl-band > .tl-lead {
+      color: var(--t-ff);
+      background: var(--lead-rule);
+      animation: none;
+    }
+    .shell-root.tl-root .tl-sectors > .tl-lead,
+    .shell-root.tl-root .tl-faq-band > .tl-lead {
+      color: var(--lead-from-ink);
+      animation: tl-lead-ink linear both;
+      animation-range: var(--ramp-ink);
+    }
+    .shell-root.tl-root .tl-sectors > .tl-lead { animation-timeline: --g08; }
+    .shell-root.tl-root .tl-faq-band > .tl-lead { animation-timeline: --g12; }
+
+    /* 07's tiles wait under a cover of the ground. Its slide is under way when
+       they come in, so the cover keeps pace until the wipe takes it. */
+    .tl-root[data-motion="ready"] .tl-projects:not(.tl-inview) .tl-project-grid article::after { animation: tg-p07 linear both; animation-timing-function: var(--smooth); animation-timeline: --g07; animation-range: var(--slide); }
+    .tl-root[data-motion="ready"] .tl-project-grid article::after { transition: transform var(--tl-in) var(--tl-ease-precision), background-color var(--tl-in) linear; }
+
+    /* The rail instrument stands on the ground itself: rail labels step aside
+       before they reach it (`landingRich.ts`), so its plate has nothing to hide
+       and no tone to chase. Only its ink turns, where the tone's weighted
+       luminance crosses 140; each later turn wins once reached and has no effect
+       before it (`forwards`, no backwards fill). */
+    .tl-root .tl-aa { color: var(--t-ff); animation: tg-ink-08 linear forwards, tg-ink-12 linear forwards; animation-timeline: --g08, --g12; animation-range: var(--ramp-plate-08), var(--ramp-plate-12); }
+    .tl-root .tl-aa::before { background: transparent; }
+  }
+}
+
+@keyframes tg-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tl-lead-ink { from { color: var(--lead-from-ink); } to { color: var(--lead-to-ink); } }
+@keyframes tg-p07 { from { background-color: var(--t-1a); } to { background-color: var(--t-33); } }
+@keyframes tg-ink-08 { from { color: var(--t-ff); } to { color: var(--t-0b); } }
+@keyframes tg-ink-12 { from { color: var(--t-0b); } to { color: var(--t-ff); } }

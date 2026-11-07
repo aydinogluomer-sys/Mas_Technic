@@ -1,3 +1,4 @@
+import { BAND_PALETTE } from "./band-palette";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -105,7 +106,7 @@ export function SectorIndex() {
   const name = t(current.title);
 
   return (
-    <TechnicalSectionFrame no="08" id="sektorler" label="SEKTÖRLER" className="tl-sectors tl-sectors--index" labelledBy="tl-sectors-title">
+    <TechnicalSectionFrame no="08" id="sektorler" label="SEKTÖRLER" className="tl-sectors tl-sectors--index" labelledBy="tl-sectors-title" palette={BAND_PALETTE.sectors}>
       {/* The heading is the band’s lead; the head block below names the index. */}
       <BandLead
         id="tl-sectors-title"

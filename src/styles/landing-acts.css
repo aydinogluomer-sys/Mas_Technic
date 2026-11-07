@@ -1,95 +1,19 @@
-/* ══════════════════════════════════════════════════════════════════════════
-   PERDE YAPISI — the landing read in four acts (2026-10)
+/* ═══════════════════════════════════════════════════════════════════════════
+   THE LEADS' DEBTS — what the bands gave up for their leads
 
-   The sheet used to change ground at almost every band (graphite, paper,
-   graphite, paper …): eight hard edges in thirteen bands. The bands are now
-   grouped into four acts, each with ONE ground:
+   The sheet's colour moved to `landing-tones.css`: one curve of six tones, not
+   four acts. No band is added at a change of ground; the band that opens one
+   grows a LEAD (`BandLead`), its own heading set as a poster.
+   ═══════════════════════════════════════════════════════════════════════════ */
 
-     I   02 hero · 03 proof · 04 marquee                         graphite
-     II  05 process · 06 NEXUS · 07 profiles                     paper
-     III 08 sectors · 09 manifesto · 10 quality · 11 references  bronze graphite
-     IV  12 FAQ · 13 RFQ                                         paper
-     —   14 footer                                               graphite
-
-   WHERE THE COLOUR LIVES. The act palettes are global tokens
-   (`--tl-ground-*`, `design-tokens.css`). Every band paints its act's
-   ground, so a band is right at rest, in a deep link and in a full-page
-   capture.
-
-   WHERE THE ACT CHANGES. No band is added for it (an earlier draft put
-   interstitial "openings" between the acts — sheets outside the fourteen,
-   with nothing of their own to say). The band that opens an act grows a LEAD
-   instead (`BandLead`): its own heading, two maxi lines set wider than the
-   screen with a long gap between them, while the band's top runs a warm
-   five-step ramp from the act behind it to its own:
-
-     graphite → deep bronze → BRONZE → sand → paper   (and the reverse legs)
-
-   The text changes side at the bronze step, where both inks clear 3:1 for
-   maxi type (paper-white 3.95:1, ink 4.0:1). 05, 08 and 12 open acts II–IV;
-   the footer takes a lead too, on `/` and on every page with the site footer
-   (`band-lead.css`), so the sheet's last edge is a ramp.
-   ══════════════════════════════════════════════════════════════════════════ */
-
-/* ── ACT II — 06 NEXUS joins the paper act ────────────────────────────────
-   The band becomes paper; the portal preview stays a dark screen object on
-   it, with its own on-dark colours. */
-.tl-root .tl-nexus {
-  color: var(--tl-ink);
-  background-color: var(--tl-ground-paper);
-  border-color: var(--tl-paper-rule);
-}
-.tl-root .tl-nexus .tl-band-index { border-color: var(--tl-paper-rule); }
-.tl-root[data-motion] .tl-nexus.tl-inview .tl-band-index span { color: var(--tl-paper); background: var(--tl-ink); }
-.tl-root .tl-nexus-body h2 em { color: var(--tl-bronze-ink); }
-.tl-root .tl-nexus-cta p { color: var(--tl-ink-soft); }
-.tl-root .tl-nexus-login { color: var(--tl-paper); background: var(--tl-ink); }
-.tl-root .tl-nexus-login:is(:hover, :focus-visible) { background: var(--tl-ink-muted); }
-.tl-root .tl-nexus-kpis { border-color: var(--tl-paper-rule); }
-.tl-root .tl-nexus-kpis div + div::before { background: var(--tl-paper-rule); }
-.tl-root .tl-nexus-kpis :is(span, small) { color: var(--tl-ink-soft); }
-.tl-root .tl-nexus-kpis div[data-tone="green"] :is(strong, span) { color: var(--tl-green-paper); }
-.tl-root .tl-nexus-app {
-  color: var(--tl-white);
-  background: var(--tl-ground-graphite);
-}
-
-/* ── ACT III — bronze graphite ─────────────────────────────────────────── */
-.tl-root :is(.tl-sectors, .tl-manifesto, .tl-references) { background-color: var(--tl-ground-bronze); }
-
-/* 10 QUALITY leaves the paper act: the band is dark, the certificates stay
-   paper — documents laid on the dark table. */
-.tl-root .tl-quality {
-  color: var(--tl-white);
-  background-color: var(--tl-ground-bronze);
-  border-color: var(--tl-rule);
-}
-.tl-root .tl-quality .tl-band-index { border-color: var(--tl-rule); }
-.tl-root[data-motion] .tl-quality.tl-inview .tl-band-index span { color: var(--tl-black); background: var(--tl-paper); }
-.tl-root .tl-quality .tl-cert { color: var(--tl-ink); }
-
-/* 09 MANIFESTO — the photograph's blacks melt into the act ground instead of
-   cutting a black rectangle out of it (`lighten` keeps every highlight), and
-   the reading scrim and the letterbox curtains are the ground's colour. */
-.tl-root .tl-manifesto-media { background-color: var(--tl-ground-bronze); }
-.tl-root .tl-manifesto-media img { mix-blend-mode: lighten; }
-.tl-root .tl-manifesto-body::after {
-  background: linear-gradient(90deg,
-    color-mix(in oklab, var(--tl-ground-bronze) 97%, transparent) 0 42%,
-    color-mix(in oklab, var(--tl-ground-bronze) 22%, transparent));
-}
-.tl-root .tl-manifesto-media::before,
-.tl-root .tl-manifesto-media::after,
-.tl-root[data-motion] .tl-manifesto-media::before,
-.tl-root[data-motion] .tl-manifesto-media::after { background-color: var(--tl-ground-bronze); }
-
-/* The rail instrument's plate takes the act it reads (`landingRich.ts`). */
-.tl-aa[data-ground="bronze"]::before { background: var(--tl-ground-bronze); }
-
-/* Band leads live in `band-lead.css`; on `/` the rail chip over a lead also
-   inverts once the landing's motion layer marks the band in view. */
-.tl-root[data-motion] .tl-band.tl-inview:has(> .tl-lead:is([data-ramp="1-2"], [data-ramp="3-4"])) > .tl-band-index span { color: var(--tl-black); background: var(--tl-paper); }
-.tl-root[data-motion] .tl-band.tl-inview:has(> .tl-lead:is([data-ramp="2-3"], [data-ramp="4-1"])) > .tl-band-index span { color: var(--tl-paper); background: var(--tl-ink); }
+/* 06: the portal preview is a dark screen object on its band. */
+.tl-root .tl-nexus-body h2 em { color: var(--accent); }
+.tl-root .tl-nexus-cta p { color: var(--meta); }
+.tl-root .tl-nexus-kpis :is(span, small) { color: var(--meta); }
+.tl-root .tl-nexus-kpis div[data-tone="green"] :is(strong, span) { color: var(--status); }
+.tl-root .tl-nexus-kpis div + div::before { background: var(--rule); }
+.tl-root .tl-nexus-kpis { border-color: var(--rule); }
+.tl-root .tl-nexus-app { color: var(--ink); background: var(--ground); }
 
 /* ── WHAT THE BANDS GIVE TO THEIR LEADS ────────────────────────────────── */
 /* 05: the schematics take the row the heading shared. */

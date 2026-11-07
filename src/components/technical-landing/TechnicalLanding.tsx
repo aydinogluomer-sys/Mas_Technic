@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef } from "react";
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef } from "react";
 import { PageShell } from "@/components/shell/PageShell";
 import { TechnicalHero } from "./TechnicalHero";
 import { ProofStrip } from "./ProofStrip";
@@ -6,10 +6,12 @@ import { MeasuredProjects, NexusEvidence, TechnicalProcess } from "./ProcessNexu
 import { FaqSection, MeasurementManifesto, QualityFile, ReferenceBand, RfqSection, TechnicalSectors } from "./FinalSections";
 import { MarqueeBand } from "./MarqueeBand";
 import { RailInstrument } from "./RailInstrument";
+import { LandingGround } from "./LandingGround";
 import { useAaRichProfile } from "./aa-profile";
 import "@/styles/technical-landing.css";
 import "@/styles/landing-aa.css";
 import "@/styles/landing-acts.css";
+import "@/styles/landing-tones.css";
 import { useTechnicalLandingMotion } from "@/hooks/useTechnicalLandingMotion";
 import { whenIntroDone } from "@/lib/hero-shell";
 
@@ -83,6 +85,14 @@ export function TechnicalLanding() {
   useTechnicalLandingMotion(rootRef);
   useLandingRich(rootRef, rich);
 
+  /* The header stands outside this root: the palette has to reach it from above.
+     Before the first paint, gone with the page. */
+  useLayoutEffect(() => {
+    const html = document.documentElement;
+    html.dataset.palette = "mono";
+    return () => { delete html.dataset.palette; };
+  }, []);
+
   /* `data-intro="done"` releases the hero’s paused G1 entrance and the
      instrument’s pen-down (`landing-aa.css`) once the entry cover has gone. */
   useEffect(() => {
@@ -94,11 +104,13 @@ export function TechnicalLanding() {
   return (
     <PageShell
       surface="graphite"
+      tone="dark"
       layout="bands"
       className="tl-root"
       rootRef={rootRef}
       testId="technical-landing-root"
     >
+      <LandingGround />
       {rich && <RailInstrument />}
       <TechnicalHero />
       <ProofStrip />

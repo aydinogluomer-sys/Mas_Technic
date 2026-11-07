@@ -1,3 +1,4 @@
+import { BAND_PALETTE } from "./band-palette";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -133,7 +134,7 @@ function SectorTrack() {
   };
 
   return (
-    <TechnicalSectionFrame no="08" id="sektorler" label="SEKTÖRLER" className="tl-sectors" labelledBy="tl-sectors-title">
+    <TechnicalSectionFrame no="08" id="sektorler" label="SEKTÖRLER" className="tl-sectors" labelledBy="tl-sectors-title" palette={BAND_PALETTE.sectors}>
       {/* Perde III opens here: the band’s heading, visible on every profile
           now (it used to exist only in the desktop index). */}
       <BandLead
@@ -187,7 +188,7 @@ function SectorTrack() {
 export function MeasurementManifesto() {
   const { t } = useTranslation();
   return (
-    <TechnicalSectionFrame no="09" label="MANİFESTO" className="tl-manifesto" labelledBy="tl-manifesto-title">
+    <TechnicalSectionFrame no="09" label="MANİFESTO" className="tl-manifesto" labelledBy="tl-manifesto-title" palette={BAND_PALETTE.manifesto}>
       <div className="tl-manifesto-body">
         {/* A-A: the reverse-scroll parallax is gone. On desktop the band holds
             under the header and two graphite curtains open the photograph
@@ -235,7 +236,7 @@ export function QualityFile() {
   /* Revision 4: the whole strip is set in capitals, language-aware (İ/ı). */
   const caps = (text: string) => upper(t(text), i18n.language);
   return (
-    <TechnicalSectionFrame no="10" id="kalite" label="KALİTE DOSYASI" className="tl-quality" labelledBy="tl-quality-title">
+    <TechnicalSectionFrame no="10" id="kalite" label="KALİTE DOSYASI" className="tl-quality" labelledBy="tl-quality-title" palette={BAND_PALETTE.quality}>
       <div className="tl-quality-body">
         <h2 id="tl-quality-title" className="tl-visually-hidden">{t("Kalite dosyası")}</h2>
         {/* ROUND 2 — ONE WIREFRAME. Every card: code line, title, subtitle,
@@ -252,7 +253,7 @@ export function QualityFile() {
             { title: "MALZEME İZLENEBİLİRLİĞİ", sub: "Parti ve döküm kaydı", foot: "ÜRETİM KAYDI" },
             { title: "KALİTE DOSYASI", sub: "Kalite politikası · Ölçüm ekipmanları · Paketleme · Tedarikçi kuralları", foot: "KAYNAKLAR BÖLÜMÜNDEN İNDİRİLEBİLİR" },
           ].map((card, index) => (
-            <article className="tl-cert" key={card.title}>
+            <article className="tl-cert" data-tone="light" data-ground="ff" key={card.title}>
               <p className="tl-cert-code" aria-hidden="true">Q-{String(index + 1).padStart(2, "0")}</p>
               <h3>{caps(card.title)}</h3>
               <p>{caps(card.sub)}</p>
@@ -272,7 +273,7 @@ export function QualityFile() {
 export function ReferenceBand() {
   const { t } = useTranslation();
   return (
-    <TechnicalSectionFrame no="11" label="REFERANSLAR" className="tl-references" ariaLabel={t("Referanslar")}>
+    <TechnicalSectionFrame no="11" label="REFERANSLAR" className="tl-references" ariaLabel={t("Referanslar")} palette={BAND_PALETTE.references}>
       <ul className="tl-reference-grid">
         {referenceLogos.map(({ name, brand }) => (
           <li key={name} data-brand={brand}>{name}</li>
@@ -293,7 +294,7 @@ const faqIndex: LeadIndex = {
 export function FaqSection() {
   const { t } = useTranslation();
   return (
-    <TechnicalSectionFrame no="12" id="sss" label="SSS" className="tl-faq-band" labelledBy="tl-faq-title">
+    <TechnicalSectionFrame no="12" id="sss" label="SSS" className="tl-faq-band" labelledBy="tl-faq-title" palette={BAND_PALETTE.faq}>
       {/* Perde IV opens here: the heading is the band’s lead. The questions
           and the resource index below start on the same line. */}
       <BandLead
@@ -304,7 +305,7 @@ export function FaqSection() {
         index={faqIndex}
         note={{ label: "Diğer sorular", links: technicalFaqMore }}
       />
-      <div className="tl-faq-body">
+      <div className="tl-faq-body" data-tone="dark" data-ground="33" data-plate="">
         {/* The datum's resting edge and, running, the resource column's rule
             grown down from it (column 8). */}
         <LeadExtLines at={[8]} />
@@ -361,7 +362,7 @@ export function RfqSection() {
   const { handleFile, isUploading, progress, fileName } = useCadHandoff(DRAFT_RFQ_ID);
 
   return (
-    <TechnicalSectionFrame no="13" id="iletisim" label="RFQ" className="tl-rfq" labelledBy="tl-rfq-title">
+    <TechnicalSectionFrame no="13" id="iletisim" label="RFQ" className="tl-rfq" labelledBy="tl-rfq-title" palette={BAND_PALETTE.rfq}>
       <div className="tl-rfq-body">
         {/* The head column carries the heading AND the probe caption. The
             caption’s rule runs to the drop zone’s edge: the next measurement

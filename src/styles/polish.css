@@ -709,15 +709,15 @@
   align-items: center;
   gap: var(--tl-s4);
   padding-inline: var(--tl-s5);
-  color: var(--tl-ink);
-  background: var(--tl-paper);
+  color: var(--opposite);
+  background: var(--ink);
   font: 700 12px/1 var(--tl-font-mono);
   letter-spacing: .08em;
   text-decoration: none;
   transition: background .3s ease;
 }
 .tl-nexus-login svg { width: 16px; height: 16px; transition: transform .35s var(--pl-ease, ease); }
-.tl-nexus-login:is(:hover, :focus-visible) { background: var(--tl-paper-raised); }
+.tl-nexus-login:is(:hover, :focus-visible) { background: var(--body); }
 .tl-nexus-login:is(:hover, :focus-visible) svg { transform: translateX(4px); }
 .tl-nexus-cta p { margin: 0; color: var(--tl-on-dark-body); font-size: 12px; }
 

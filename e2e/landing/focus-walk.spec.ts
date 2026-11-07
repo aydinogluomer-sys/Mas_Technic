@@ -27,9 +27,20 @@ const readStop = (page: Page) => page.evaluate((): Stop | null => {
   const box = node.getBoundingClientRect();
   const style = getComputedStyle(node);
   const parse = (color: string) => (color.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number) as [number, number, number];
-  /* An inset ring stands on the element's own fill, so it is judged against that. */
+  /* An inset ring stands on the element's own fill, or on the band's ground where
+     it has none, so it is judged against that. */
   const inset = parseFloat(style.outlineOffset) < 0;
-  const shadow = inset ? style.backgroundColor : style.boxShadow.match(/rgba?\([^)]+\)(?= 0px 0px 0px 4px)/)?.[0];
+  const groundUnder = () => {
+    const probe = document.createElement("i");
+    probe.style.background = "var(--ground)";
+    (node.closest("[data-tone]") ?? document.body).appendChild(probe);
+    const colour = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return colour;
+  };
+  const shadow = inset
+    ? (style.backgroundColor === "rgba(0, 0, 0, 0)" ? groundUnder() : style.backgroundColor)
+    : style.boxShadow.match(/rgba?\([^)]+\)(?= 0px 0px 0px 4px)/)?.[0];
   return {
     name: `${node.tagName.toLowerCase()} "${(node.getAttribute("aria-label") ?? node.textContent ?? "").trim().slice(0, 36)}"`,
     outline: style.outlineStyle,

@@ -1,3 +1,4 @@
+import { BAND_PALETTE } from "./band-palette";
 import { marqueeItems } from "@/data/technicalLandingData";
 import { TechnicalSectionFrame } from "./TechnicalSectionFrame";
 import { useTranslation } from "react-i18next";
@@ -6,7 +7,7 @@ import { useTranslation } from "react-i18next";
 export function MarqueeBand() {
   const { t } = useTranslation();
   return (
-    <TechnicalSectionFrame no="04" label="MARQUEE" className="tl-marquee" ariaLabel={t("Üretim kabiliyetleri")}>
+    <TechnicalSectionFrame no="04" label="MARQUEE" className="tl-marquee" ariaLabel={t("Üretim kabiliyetleri")} palette={BAND_PALETTE.marquee}>
       <div className="tl-marquee-viewport">
         <div className="tl-marquee-track">
           <ul>{marqueeItems.map((item) => <li key={item}>{t(item)}</li>)}</ul>

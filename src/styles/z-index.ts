@@ -1,4 +1,7 @@
 export const Z = {
+  /* The landing's fixed ground (`LandingGround`): behind every band, inside the
+     root's own stacking context. */
+  ground: -1,
   base: 0,
   content: 1,
   ambientGlow: 2,

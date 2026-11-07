@@ -2,20 +2,19 @@ import { expect, test, type Page } from "@playwright/test";
 import { gotoAndSettle, landingReady } from "../helpers";
 
 /**
- * PERDE YAPISI (`src/styles/landing-acts.css`). The landing reads in four
- * acts, each with one ground. No band is added between the acts: the band
- * that opens an act grows a LEAD (`BandLead`) — its own heading as a
- * one-screen poster — and the lead's ground runs a five-step warm ramp from
- * the act behind it to its own, bronze in the middle, where the text
- * changes side.
+ * THE LEADS (`band-lead.css`). No band is added at a change of ground: the band
+ * that opens one grows a LEAD (`BandLead`), its own heading as a one-screen poster.
+ * The tones themselves are `landing-tones.css` (`landing-tones.spec.ts`):
  *
- *   I graphite (02–04) · II paper (05–07) · III bronze (08–11) · IV paper (12–13) · 14 graphite
+ *   0B → 1A (05, a plain step) → 33 → D9 (08, through bronze) → FF → 6B (12, through
+ *   bronze) → 33 → 0B (14, a plain step)
+ *
+ * The ink changes side at bronze, at 08 and 12 only.
  *
  * The posters of 05, 08 and 12 stand on a STAGE that is held while the lead
  * runs (`band-lead.css` RUNNING): their rows APPROACH and seat over the first
- * 70% of the run (the ramp runs over the same stretch), HOLD — nothing moves
- * — over the rest, and leave with the page (RELEASE). The footer's lead keeps
- * the ramp over its whole run; its lines travel (`footer-lead-travel.spec.ts`).
+ * 70% of the run, HOLD — nothing moves — over the rest, and leave with the page
+ * (RELEASE). The footer's lines travel (`footer-lead-travel.spec.ts`).
  *
  * Colours are compared as rendered sRGB bytes (a 1×1 canvas resolves
  * `color-mix()`/`oklab()` and hex alike), within a small tolerance.
@@ -24,15 +23,24 @@ import { gotoAndSettle, landingReady } from "../helpers";
 /** `seat`: where the ramp ends, as contain progress (0: the lead's top at the
  *  screen's top, 1: its bottom at the screen's bottom). */
 const LEADS = [
-  { band: ".tl-process", ramp: "1-2", title: "#tl-process-title", seat: 0.7, from: "--tl-ground-graphite", to: "--tl-ground-paper", fromInk: "--tl-white", toInk: "--tl-ink" },
-  { band: ".tl-sectors", ramp: "2-3", title: "#tl-sectors-title", seat: 0.7, from: "--tl-ground-paper", to: "--tl-ground-bronze", fromInk: "--tl-ink", toInk: "--tl-white" },
-  { band: ".tl-faq-band", ramp: "3-4", title: "#tl-faq-title", seat: 0.7, from: "--tl-ground-bronze", to: "--tl-ground-paper", fromInk: "--tl-white", toInk: "--tl-ink" },
-  { band: "footer.tl-footer", ramp: "4-1", title: null, seat: 1, from: "--tl-ground-paper", to: "--tl-ground-graphite", fromInk: "--tl-ink", toInk: "--tl-white" },
+  { band: ".tl-process", ramp: "1-2", title: "#tl-process-title", seat: 0.7 },
+  { band: ".tl-sectors", ramp: "2-3", title: "#tl-sectors-title", seat: 0.7 },
+  { band: ".tl-faq-band", ramp: "3-4", title: "#tl-faq-title", seat: 0.7 },
+  { band: "footer.tl-footer", ramp: "4-1", title: null, seat: 1 },
 ] as const;
 const STAGED = LEADS.filter((lead) => lead.title);
 
-const PAPER_ACT_BANDS = ["tl-process", "tl-nexus", "tl-projects", "tl-faq-band", "tl-rfq"];
-const BRONZE_ACT_BANDS = ["tl-sectors", "tl-manifesto", "tl-quality", "tl-references"];
+const T33: [number, number, number] = [51, 51, 51];
+const TD9: [number, number, number] = [217, 217, 217];
+const TFF: [number, number, number] = [255, 255, 255];
+const T6B: [number, number, number] = [107, 107, 107];
+const T0B: [number, number, number] = [11, 11, 11];
+const BRONZE: [number, number, number] = [138, 115, 89];
+/** The two thresholds, where the ink changes side. */
+const THRESHOLDS = [
+  { band: ".tl-sectors", from: T33, to: TD9, fromInk: TFF, toInk: T0B },
+  { band: ".tl-faq-band", from: TFF, to: T6B, fromInk: T0B, toInk: TFF },
+] as const;
 
 type Rgb = [number, number, number];
 
@@ -104,6 +112,27 @@ async function coverWithLead(page: Page, band: string, p: number) {
 }
 
 const scrollTimelines = (page: Page) => page.evaluate(() => CSS.supports("animation-timeline: view()"));
+
+/** The fixed ground as the screen shows it: the stack of tones, composited. */
+const groundNow = (page: Page) => page.evaluate((): Rgb => {
+  let colour = [11, 11, 11];
+  for (const layer of document.querySelectorAll(".tl-ground [data-t]")) {
+    const style = getComputedStyle(layer);
+    const alpha = parseFloat(style.opacity);
+    const rgb = (style.backgroundColor.match(/[\d.]+/g) ?? []).map(Number);
+    colour = colour.map((value, i) => value + (rgb[i] - value) * alpha);
+  }
+  return colour.map(Math.round) as Rgb;
+});
+
+/** A ramp runs from 35svh before the lead's contact with the screen's top to 85%
+ *  of its run. As contain progress, `k` of the way along. */
+const rampAt = (page: Page, band: string, k: number) => page.evaluate(([sel, at]) => {
+  const lead = document.querySelector<HTMLElement>(`${sel as string} > .tl-lead`)!;
+  const run = lead.offsetHeight - window.innerHeight;
+  const before = (0.35 * window.innerHeight) / run;
+  return -before + (at as number) * (0.85 + before);
+}, [band, k] as const);
 
 test.describe("landing acts — structure", () => {
   test("no band is added: the act-opening bands carry the leads, and the register still counts fourteen", async ({ page }) => {
@@ -196,39 +225,29 @@ test.describe("landing acts — structure", () => {
     await expect(page.locator(target)).toHaveAttribute("open", "");
   });
 
-  test("every band of an act paints that act's ground", async ({ page }) => {
-    await gotoAndSettle(page, "/");
-    await landingReady(page);
-
-    const paper = await rgbOf(page, { token: "--tl-ground-paper" });
-    const bronze = await rgbOf(page, { token: "--tl-ground-bronze" });
-    for (const band of PAPER_ACT_BANDS) expectClose(await rgbOf(page, { selector: `.tl-root .${band}` }), paper, band);
-    for (const band of BRONZE_ACT_BANDS) expectClose(await rgbOf(page, { selector: `.tl-root .${band}` }), bronze, band);
-  });
 });
 
-test.describe("landing acts — the lead runs the ramp while it covers the screen", () => {
-  test("ground: the previous act, bronze halfway through the ramp, the band's own act at its end and after; the text changes side at bronze", async ({ page }) => {
+test.describe("the leads — the ramp at the two thresholds", () => {
+  test("ground: the tone behind it, bronze halfway through the ramp, the band's own at its end and after; the ink changes side at bronze", async ({ page }) => {
     await gotoAndSettle(page, "/");
     await landingReady(page);
     test.skip(!(await scrollTimelines(page)), "no scroll-driven animations in this engine; the at-rest test covers it");
 
-    const bronze = await rgbOf(page, { token: "--tl-bronze" });
-    for (const lead of LEADS) {
+    for (const lead of THRESHOLDS) {
       const selector = `${lead.band} > .tl-lead`;
-      await coverWithLead(page, lead.band, 0);
-      expectClose(await rgbOf(page, { selector }), await rgbOf(page, { token: lead.from }), `${lead.ramp} at the start`);
-      await coverWithLead(page, lead.band, lead.seat / 2);
-      expectClose(await rgbOf(page, { selector }), bronze, `${lead.ramp} halfway through the ramp`, 6);
-      await coverWithLead(page, lead.band, lead.seat);
-      expectClose(await rgbOf(page, { selector }), await rgbOf(page, { token: lead.to }), `${lead.ramp} at the ramp's end`);
+      await coverWithLead(page, lead.band, await rampAt(page, lead.band, 0));
+      expectClose(await groundNow(page), lead.from, `${lead.band} at the start`);
+      await coverWithLead(page, lead.band, await rampAt(page, lead.band, 0.5));
+      expectClose(await groundNow(page), BRONZE, `${lead.band} halfway through the ramp`, 6);
+      await coverWithLead(page, lead.band, await rampAt(page, lead.band, 1));
+      expectClose(await groundNow(page), lead.to, `${lead.band} at the ramp's end`);
       await coverWithLead(page, lead.band, 1);
-      expectClose(await rgbOf(page, { selector }), await rgbOf(page, { token: lead.to }), `${lead.ramp} through the hold`);
+      expectClose(await groundNow(page), lead.to, `${lead.band} through the hold`);
 
-      await coverWithLead(page, lead.band, lead.seat * 0.4);
-      expectClose(await rgbOf(page, { selector, prop: "color" }), await rgbOf(page, { token: lead.fromInk }), `${lead.ramp} ink before bronze`);
-      await coverWithLead(page, lead.band, lead.seat * 0.6);
-      expectClose(await rgbOf(page, { selector, prop: "color" }), await rgbOf(page, { token: lead.toInk }), `${lead.ramp} ink after bronze`);
+      await coverWithLead(page, lead.band, await rampAt(page, lead.band, 0.46));
+      expectClose(await rgbOf(page, { selector, prop: "color" }), lead.fromInk, `${lead.band} ink before bronze`);
+      await coverWithLead(page, lead.band, await rampAt(page, lead.band, 0.54));
+      expectClose(await rgbOf(page, { selector, prop: "color" }), lead.toInk, `${lead.band} ink after bronze`);
     }
   });
 
@@ -501,7 +520,7 @@ test.describe("landing acts — the lead runs the ramp while it covers the scree
     }
   });
 
-  test("a deep link lands at the lead's start, on the act behind it", async ({ page }) => {
+  test("a deep link lands at the lead's start, in the ink of the tone behind it", async ({ page }) => {
     await gotoAndSettle(page, "/#sss");
     await landingReady(page);
     test.skip(!(await scrollTimelines(page)), "no scroll-driven animations in this engine");
@@ -513,15 +532,16 @@ test.describe("landing acts — the lead runs the ramp while it covers the scree
       return top >= headerHeight - 4 && top <= headerHeight + 32;
     }, { timeout: 15_000, intervals: [200, 400, 800] }).toBe(true);
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-    expectClose(await rgbOf(page, { selector: ".tl-faq-band > .tl-lead" }), await rgbOf(page, { token: "--tl-ground-bronze" }), "#sss");
+    expectClose(await rgbOf(page, { selector: ".tl-faq-band > .tl-lead", prop: "color" }), T0B, "#sss: the ink has not turned");
+    expect((await groundNow(page))[0], "#sss: the ground is still on the light side of bronze").toBeGreaterThan(170);
   });
 });
 
-test.describe("landing acts — at rest", () => {
+test.describe("the leads — at rest", () => {
   /* The footer's lead is not here: at rest its statement is placed in its
      seat in the conversion row and the lead is the ramp alone
      (`e2e/footer-lead-travel.spec.ts`). */
-  test("reduced motion: the ramp is drawn, the poster stands on the bronze plateau, nothing is held and nothing moves", async ({ page }) => {
+  test("reduced motion: the ramp is drawn, the poster stands on its plateau, nothing is held and nothing moves", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await gotoAndSettle(page, "/");
     await landingReady(page);
@@ -543,7 +563,7 @@ test.describe("landing acts — at rest", () => {
         moved: [...lines, ...small].filter((el) => getComputedStyle(el).transform !== "none").length,
         datum: [...lead.querySelectorAll(".tl-poster-datum, .tl-poster-leader")].filter((el) => getComputedStyle(el).display !== "none").length,
         drawn: style.backgroundImage.includes("linear-gradient"),
-        /* The plateau is bronze between the two legs (`--lead-pad`, the lead's padding). */
+        /* The plateau lies between the two legs (`--lead-pad`, the lead's padding). */
         pad: parseFloat(style.paddingTop) / box.height,
         top: (Math.min(...parts.map((r) => r.top)) - box.top) / box.height,
         bottom: (Math.max(...parts.map((r) => r.bottom)) - box.top) / box.height,
@@ -563,53 +583,48 @@ test.describe("landing acts — at rest", () => {
   });
 });
 
-test.describe("landing acts — the rail instrument reads the act", () => {
-  test("its plate takes each act's ground, and over a lead flips where the lead's ink does, at bronze", async ({ page }) => {
+test.describe("the rail instrument stands on the ground", () => {
+  test("it has no plate of its own, and its ink turns where the tone crosses the middle", async ({ page }) => {
     const viewport = page.viewportSize();
     test.skip(!viewport || viewport.width < 1181 || viewport.height < 720, "the instrument is part of the rich profile only");
     await gotoAndSettle(page, "/");
     await landingReady(page);
+    test.skip(!(await scrollTimelines(page)), "no scroll-driven animations in this engine");
     const instrument = page.locator(".tl-aa");
     await expect(instrument).toHaveCount(1);
+    const ink = () => rgbOf(page, { selector: ".tl-aa", prop: "color" });
 
-    const readAt = async (selector: string) => {
-      // Put the element under the instrument's reading line (75% down).
+    expect(await instrument.evaluate((node) => getComputedStyle(node, "::before").backgroundColor)).toBe("rgba(0, 0, 0, 0)");
+
+    const under = async (selector: string) => {
       const y = await page.evaluate((sel) => {
-        const element = document.querySelector<HTMLElement>(sel);
-        if (!element) throw new Error(`no ${sel}`);
-        const top = element.getBoundingClientRect().top + window.scrollY;
-        return top + Math.min(element.offsetHeight / 2, 200) - window.innerHeight * 0.75;
+        const element = document.querySelector<HTMLElement>(sel)!;
+        return element.getBoundingClientRect().top + window.scrollY + Math.min(element.offsetHeight / 2, 200) - window.innerHeight * 0.75;
       }, selector);
       await jumpTo(page, y);
-      return instrument;
     };
+    await under(".tl-root .tl-process-body");
+    expectClose(await ink(), TFF, "over 05");
+    await under(".tl-root .tl-manifesto");
+    expectClose(await ink(), T0B, "over 09");
+    await under(".tl-root .tl-faq-body");
+    expectClose(await ink(), TFF, "over 12's body");
 
-    await expect(await readAt(".tl-root .tl-process-body")).toHaveAttribute("data-ground", "paper");
-    await expect(await readAt(".tl-root .tl-manifesto")).toHaveAttribute("data-ground", "bronze");
-    await expect(await readAt(".tl-root .tl-faq-body")).toHaveAttribute("data-ground", "paper");
-
-    // Either side of bronze, where the lead's ink changes side.
-    const staged = await scrollTimelines(page);
-    const bronzeAt = staged ? STAGED[1].seat / 2 : 0.5;
-    await coverWithLead(page, ".tl-sectors", bronzeAt + 0.08);
-    await expect(instrument).toHaveAttribute("data-ground", "bronze");
-    await coverWithLead(page, ".tl-sectors", bronzeAt - 0.08);
-    await expect(instrument).toHaveAttribute("data-ground", "paper");
-
-    // A jump inside the lead (its end to its start) carries the flip across
-    // the screen without crossing an observed edge; the plate must still follow.
-    await coverWithLead(page, ".tl-sectors", 1);
-    await expect(instrument).toHaveAttribute("data-ground", "bronze");
+    // Either side of each turn, and across a jump that crosses no edge.
+    await coverWithLead(page, ".tl-sectors", await rampAt(page, ".tl-sectors", 0.5));
+    expectClose(await ink(), TFF, "08, on bronze");
+    await coverWithLead(page, ".tl-sectors", await rampAt(page, ".tl-sectors", 0.6));
+    expectClose(await ink(), T0B, "08, past the middle");
     await coverWithLead(page, ".tl-sectors", 0);
-    await expect(instrument).toHaveAttribute("data-ground", "paper");
-
-    // And a jump back over the whole lead: past it, Home, then its start.
     await coverWithLead(page, ".tl-sectors", 1);
-    const faqTop = await page.evaluate(() => document.querySelector(".tl-root .tl-faq-band")!.getBoundingClientRect().top + window.scrollY);
-    await jumpTo(page, faqTop);
+    expectClose(await ink(), T0B, "08, a jump to its end");
+    await coverWithLead(page, ".tl-faq-band", await rampAt(page, ".tl-faq-band", 0.4));
+    expectClose(await ink(), T0B, "12, before the middle");
+    await coverWithLead(page, ".tl-faq-band", await rampAt(page, ".tl-faq-band", 0.5));
+    expectClose(await ink(), TFF, "12, on bronze");
+
+    // And back over all of it.
     await jumpTo(page, 0);
-    await coverWithLead(page, ".tl-sectors", 0);
-    await expect(page.locator(".tl-sectors > .tl-lead")).not.toHaveAttribute("data-mixed", "");
-    await expect(instrument).toHaveAttribute("data-ground", "paper");
+    expectClose(await ink(), TFF, "home again");
   });
 });

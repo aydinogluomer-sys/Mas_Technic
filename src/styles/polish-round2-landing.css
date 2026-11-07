@@ -15,7 +15,7 @@
   scrollbar-width: none;
 }
 .shell-root .tl-sector-track::-webkit-scrollbar { display: none; }
-.shell-root .tl-sector-track:focus-visible { outline: 2px solid var(--tl-paper); outline-offset: -2px; }
+.shell-root .tl-sector-track:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 .shell-root .tl-sector-track > .tl-sector-card {
   flex: 0 0 25%;
   min-width: 0;
@@ -69,7 +69,7 @@
   transition: background .25s ease, color .25s ease, border-color .25s ease;
 }
 .tl-sector-controls button svg { width: 18px; height: 18px; }
-.tl-sector-controls button:not(:disabled):is(:hover, :focus-visible) { color: var(--tl-ink); background: var(--tl-paper); border-color: var(--tl-paper); }
+.tl-sector-controls button:not(:disabled):is(:hover, :focus-visible) { color: var(--opposite); background: var(--ink); border-color: var(--ink); }
 .tl-sector-controls button:disabled { opacity: .35; cursor: default; }
 
 @media (max-width: 1180px) {

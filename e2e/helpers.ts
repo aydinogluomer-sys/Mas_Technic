@@ -18,52 +18,41 @@ export const LANDING_SCENE_IDS = [
 ] as const;
 
 /**
- * Serious and critical axe violations on the landing, measured as a reader meets
- * it. A poster's rows arrive by scrolling: at the top of the page they stand off
- * screen at opacity .22, where axe reads a ground that is not there (#ffffff under
- * a row of paper ink). So the page is walked once for its one-way reveals, the
- * document is scanned without the leads, and each lead is scanned on its own,
- * seated: at the end of its entrance, walked into as a reader would.
+ * Serious and critical axe violations on the landing. Axe judges contrast against
+ * what it finds under the text, and the live ground is a fixed layer that stands
+ * only under what is on screen, so a band below the fold would be judged against
+ * the wrong tone. Contrast is therefore measured under reduced motion, where each
+ * band paints its own ground; every other rule on the page as it runs. The posters
+ * stand on a drawn ramp at rest, which axe does not judge:
+ * `landing-tones.spec.ts` measures them seated.
  */
 export async function landingAxeViolations(page: Page, scope?: string) {
-  const go = (y: number) => page.evaluate(async (top) => {
-    const lenis = (window as unknown as { __lenis?: { resize?: () => void; scrollTo: (y: number, o: object) => void } }).__lenis;
-    if (lenis) { lenis.resize?.(); lenis.scrollTo(top, { immediate: true, force: true }); } else window.scrollTo(0, top);
-    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
-  }, y);
   const blocking = (violations: { id: string; impact?: string | null; nodes: { target: unknown[] }[] }[]) => violations
     .filter((violation) => violation.impact === "serious" || violation.impact === "critical")
     .map((violation) => ({ id: violation.id, impact: violation.impact, nodes: violation.nodes.map((node) => node.target.join(" ")) }));
-
-  const height = await page.evaluate(() => document.documentElement.scrollHeight);
-  for (let y = 0; y < height; y += 500) {
-    await go(y);
-    await page.waitForTimeout(60);
-  }
-  await go(0);
-  await page.waitForTimeout(1200);
-
-  const whole = new AxeBuilder({ page }).exclude(".tl-lead");
-  if (scope) whole.include(scope);
-  const found = blocking((await whole.analyze()).violations);
-
-  const leads = await page.locator(".tl-lead").count();
-  for (let index = 0; index < leads; index += 1) {
-    const seat = await page.evaluate((at) => {
-      const lead = document.querySelectorAll(".tl-lead")[at];
-      lead.setAttribute("data-axe-seated", "");
-      const box = lead.getBoundingClientRect();
-      return box.top + window.scrollY + Math.max(0, box.height - window.innerHeight) * 0.74;
-    }, index);
-    for (let step = 5; step >= 0; step -= 1) {
-      await go(seat - step * 80);
-      await page.waitForTimeout(80);
+  /* Once down the page, for the one-way reveals and the skipped bands. */
+  const walk = async () => {
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y < height; y += 500) {
+      await page.evaluate(async (top) => {
+        const lenis = (window as unknown as { __lenis?: { resize?: () => void; scrollTo: (y: number, o: object) => void } }).__lenis;
+        if (lenis) { lenis.resize?.(); lenis.scrollTo(top, { immediate: true, force: true }); } else window.scrollTo(0, top);
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      }, y);
+      await page.waitForTimeout(60);
     }
-    await page.waitForTimeout(900);
-    found.push(...blocking((await new AxeBuilder({ page }).include("[data-axe-seated]").analyze()).violations));
-    await page.evaluate((at) => document.querySelectorAll(".tl-lead")[at].removeAttribute("data-axe-seated"), index);
-  }
-  await go(0);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(1200);
+  };
+  const axe = () => (scope ? new AxeBuilder({ page }).include(scope) : new AxeBuilder({ page }));
+
+  await walk();
+  const found = blocking((await axe().disableRules(["color-contrast"]).analyze()).violations);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await walk();
+  found.push(...blocking((await axe().withRules(["color-contrast"]).analyze()).violations));
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   return found;
 }
 

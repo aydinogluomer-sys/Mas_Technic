@@ -1,3 +1,4 @@
+import { BAND_PALETTE } from "./band-palette";
 import { Link } from "react-router-dom";
 import heroPart from "@/assets/technical-landing/hero-manifold-v1.webp";
 import { heroPartFacts } from "@/data/technicalLandingData";
@@ -20,7 +21,7 @@ export function TechnicalHero() {
   const { t } = useTranslation();
   useHeroPaintedSignal();
   return (
-    <TechnicalSectionFrame no="02" label="HERO" className="tl-hero" labelledBy="tl-hero-title">
+    <TechnicalSectionFrame no="02" label="HERO" className="tl-hero" labelledBy="tl-hero-title" palette={BAND_PALETTE.hero}>
       {/* A-A — THE STAGE. One subgrid over master columns 1–12 that carries
           the three hero blocks. In the desktop rich profile
           (≥1181 × ≥720, motion allowed) the BAND is 200svh and this stage is

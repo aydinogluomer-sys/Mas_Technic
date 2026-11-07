@@ -11,7 +11,8 @@ import { Z } from "@/styles/z-index";
  *
  * Paint only: `aria-hidden`, no pointer events, no focusable content. It is
  * rendered in the rich profile only (`useAaRichProfile`); the readout and
- * the ground it sits on are written by `rich/landingRich.ts`.
+ * its plate follows the tone behind it on the bands' own timelines
+ * (`landing-tones.css`).
  *
  * `position: fixed` with `left: auto` keeps the element at its STATIC
  * position — the inline start of `main`, which is the sheet’s rail — so it
@@ -20,7 +21,7 @@ import { Z } from "@/styles/z-index";
  */
 export function RailInstrument() {
   return (
-    <div className="tl-aa" aria-hidden="true" data-ground="graphite" style={{ zIndex: Z.dotNav }}>
+    <div className="tl-aa" aria-hidden="true" style={{ zIndex: Z.dotNav }}>
       <i className="tl-aa-line" />
       <i className="tl-aa-tick" />
       <b className="tl-aa-glyph">A</b>
