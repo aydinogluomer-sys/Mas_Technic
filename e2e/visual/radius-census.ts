@@ -125,7 +125,7 @@ export const RADIUS_SOURCES: {
   file: string;
   lines: string;
 }[] = [
-  /* The cursor dot and ring (`CustomCursor.tsx:212-225`, `228-241`) left
+  /* The cursor dot and ring (`CustomCursor.tsx:223-236`, `239-252`) left
      the register in round 2: parked at opacity 0 until the first
      pointermove, they paint nothing for the census's unmoved pointer.
      The three `MaterialMorphScroll` meters left it on 2026-10-26, when the
