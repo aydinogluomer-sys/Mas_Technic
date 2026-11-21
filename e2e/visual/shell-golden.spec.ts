@@ -83,3 +83,59 @@ test.describe("shell golden screenshots", () => {
     });
   }
 });
+
+/* ══════════════════════════════════════════════════════════════════════════
+   THE PAGES WITHOUT THE SHARED HEADER — art direction, Phase 6, U00
+
+   `/giris` renders in `AuthLayout` with no shared header, and `/admin/login`
+   is on the panel branch, which keeps its own chrome (`App.tsx`). Neither has
+   `.shell-root`'s header or footer, so the captures above never saw them.
+   The landing's art direction must leave both exactly as they are
+   (uygulama-paketi §0.5 #4; the panels are out of scope, CLAUDE.md), so they
+   are pinned, banked from the clean snapshot of 8e9c509.
+
+   `/giris` is pinned as the whole viewport; `cursor-overlay-guard.spec.ts`
+   measures that route (PAGE_SCOPED_GOLDENS). `/admin/login` is pinned as its
+   login card, not the viewport: on the panel branch the custom cursor's two
+   layers are opaque before the first `pointermove`, parked over the viewport
+   origin, so a viewport capture there would bake a foreign fixed overlay into
+   the baseline (the defect A2 removed). The card stands in the middle of the
+   page, clear of the corner, and holds everything the page draws.
+
+   The wall clock is fixed like the other captures that could print a time;
+   reduced motion keeps every entrance at rest. `/giris` embeds the hCaptcha
+   widget, a third-party frame whose content depends on the network (today it
+   prints its own initialisation error), so its requests are refused and the
+   capture holds the page alone.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+const BARE_PAGES = [
+  { slug: "giris", path: "/giris", ready: "form.shell-auth-form", frame: null },
+  { slug: "admin-login", path: "/admin/login", ready: "form", frame: "div:has(> form)" },
+] as const;
+
+test.describe("pages without the shared header, golden screenshots", () => {
+  for (const bare of BARE_PAGES) {
+    test(`${bare.slug} keeps its own page`, async ({ page }) => {
+      await installFontRetry(page);
+      await page.route(/hcaptcha\.com/, (route) => route.abort());
+      await page.clock.setFixedTime(new Date("2026-10-19T09:00:00+03:00"));
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await gotoAndSettle(page, bare.path);
+      await expect(page.locator(bare.ready).first()).toBeVisible({ timeout: 20_000 });
+      await expect(page.locator("[data-fullscreen-header]")).toHaveCount(0);
+      await freezeVisualState(page);
+      await awaitRealFaces(page);
+      await hideForeignOverlays(page);
+
+      const options = { animations: "disabled", caret: "hide", maxDiffPixels: 200, timeout: 30_000 } as const;
+      if (bare.frame) {
+        const frame = page.locator(bare.frame);
+        await expect(frame).toHaveCount(1);
+        await expect(frame).toHaveScreenshot(`shell-page-${bare.slug}.png`, options);
+      } else {
+        await expect(page).toHaveScreenshot(`shell-page-${bare.slug}.png`, options);
+      }
+    });
+  }
+});

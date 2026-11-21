@@ -76,11 +76,17 @@ const PROJECTS = (playwrightConfig.projects ?? []) as unknown as ProjectShape[];
 const PROBE_ROUTE = "/hakkimizda";
 
 /**
- * The route the one page-scoped golden is captured on. Pinned rather than
+ * The routes the page-scoped goldens are captured on. Pinned rather than
  * derived: a regex over spec source can tell that a page-scoped capture EXISTS,
- * but not which URL it happens at.
+ * but not which URL it happens at. One spec may capture on several routes;
+ * each page-framed route is listed and measured. `shell-golden.spec.ts` frames
+ * `/giris` as the page (U00 of the art direction); its `/admin/login` capture
+ * is the login card, clear of the parked cursor, so it is not page-scoped.
  */
-const PAGE_SCOPED_GOLDENS = [{ spec: "landing-golden.spec.ts", route: "/" }] as const;
+const PAGE_SCOPED_GOLDENS = [
+  { spec: "landing-golden.spec.ts", route: "/" },
+  { spec: "shell-golden.spec.ts", route: "/giris" },
+] as const;
 
 type PointerKind = "fine" | "coarse" | "isMobile-without-touch";
 
@@ -204,7 +210,7 @@ test.describe("H4 — the goldens are clean, and the reason is measured", () => 
 
   for (const project of finePointerProjects) {
     for (const golden of PAGE_SCOPED_GOLDENS) {
-      test(`${project.name}: the cursor contributes no pixel to ${golden.spec}`, async ({
+      test(`${project.name}: the cursor contributes no pixel to ${golden.spec} on ${golden.route}`, async ({
         browser,
         baseURL,
       }) => {
@@ -342,7 +348,7 @@ test.describe("H4 — the configuration the safety depends on", () => {
       "a spec now banks a baseline whose frame is the PAGE, which includes the viewport "
         + "origin where both cursor layers are parked. Add it to PAGE_SCOPED_GOLDENS with the "
         + "route it captures, so the occlusion measurement covers it",
-    ).toEqual(PAGE_SCOPED_GOLDENS.map((golden) => golden.spec));
+    ).toEqual([...new Set(PAGE_SCOPED_GOLDENS.map((golden) => golden.spec))]);
   });
 
   test("the detector is red on the defect it exists to catch", () => {
