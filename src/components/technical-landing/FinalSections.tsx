@@ -223,7 +223,7 @@ export function MeasurementManifesto() {
         <Link className="tl-image-link" to="/kabiliyetler/tolerans-hassasiyet" aria-label={t("Tolerans & Hassasiyet")} />
         <div className="tl-manifesto-copy">
           <h2 id="tl-manifesto-title">{t("HASSASİYET")}<br />{t("İDDİA EDİLMEZ.")}<br /><strong>{t("ÖLÇÜLÜR.")}</strong></h2>
-          <p>{t("Ölçer, kaydeder, raporlar ve teslim ederiz.")}</p>
+          <p>{t("Ölçer, kaydeder ve teslim ederiz.")}</p>
         </div>
       </div>
     </TechnicalSectionFrame>
@@ -249,17 +249,12 @@ export function QualityFile() {
         <div className="tl-quality-strip">
           {[
             ...qualityCertificates.map(({ code, name }) => ({ title: code, sub: name, foot: "YÖNETİM SİSTEMİ BELGESİ" })),
-            { title: "ÖLÇÜM KAYDI", sub: "Kontrol planına göre", foot: "ÜRETİM KAYDI" },
-            { title: "MALZEME İZLENEBİLİRLİĞİ", sub: "Parti ve döküm kaydı", foot: "ÜRETİM KAYDI" },
             { title: "KALİTE DOSYASI", sub: "Kalite politikası · Ölçüm ekipmanları · Paketleme · Tedarikçi kuralları", foot: "KAYNAKLAR BÖLÜMÜNDEN İNDİRİLEBİLİR" },
           ].map((card, index) => (
             <article className="tl-cert" data-tone="light" data-ground="ff" key={card.title}>
               <p className="tl-cert-code" aria-hidden="true">Q-{String(index + 1).padStart(2, "0")}</p>
               <h3>{caps(card.title)}</h3>
               <p>{caps(card.sub)}</p>
-              <div className="tl-cert-doc" aria-hidden="true">
-                {Array.from({ length: 9 }, (_, row) => <i key={row} />)}
-              </div>
               <p className="tl-cert-foot">{caps(card.foot)}</p>
             </article>
           ))}

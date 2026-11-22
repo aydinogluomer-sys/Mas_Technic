@@ -1,7 +1,7 @@
 import { BAND_PALETTE } from "./band-palette";
 import { Link } from "react-router-dom";
 import heroPart from "@/assets/technical-landing/hero-manifold-v1.webp";
-import { heroPartFacts } from "@/data/technicalLandingData";
+import { heroPartFacts, heroSubline, LANDING_AXES } from "@/data/technicalLandingData";
 import { useTranslation } from "react-i18next";
 import { TechnicalSectionFrame } from "./TechnicalSectionFrame";
 import { PartDrawing } from "./PartDrawing";
@@ -34,14 +34,14 @@ export function TechnicalHero() {
       <div className="tl-hero-stage">
       <div className="tl-hero-copy">
         <h1 id="tl-hero-title" data-testid="technical-hero-title">{t("HAM GEOMETRİDEN")}<br />{t("DOĞRULANMIŞ")}<br />{t("HASSASİYETE")}</h1>
-        <p>{t("MAS TECHNIC, 5 eksen CNC teknolojileri ve sıkı kalite kontrol süreçleriyle ham geometriden doğrulanmış hassasiyete ulaştırır.")}</p>
+        <p>{t(heroSubline, LANDING_AXES)}</p>
         <Link to="/teklif-al" data-testid="technical-hero-cta">
           {t("TEKLİF AL")}
           <svg viewBox="0 0 40 12" aria-hidden="true"><path d="M0 6h37M31 1l6 5-6 5" /></svg>
         </Link>
       </div>
 
-      <div className="tl-part-stage" aria-label={t("Ölçülendirilmiş CNC manifold parçası çizimi")}>
+      <div className="tl-part-stage" aria-label={t("MT-ÖRNEK-01 örnek parça çizimi")}>
         {/* The holder carries the frame AND the section layer above it. The
             frame clips its photograph; the section layer must not be clipped
             by it, because it leaves the frame when it docks into the
@@ -52,7 +52,7 @@ export function TechnicalHero() {
         <div className="tl-part-frame">
           <img
             src={heroPart}
-            alt={t("Koyu bir ölçüm masası üzerindeki hassas işlenmiş metal hidrolik manifold")}
+            alt={t("MT-ÖRNEK-01 örnek parçasının ön ve yan görünüşü")}
             width="1672"
             height="941"
             /* React 18 forwards the attribute only in its DOM spelling; the
@@ -98,22 +98,20 @@ export function TechnicalHero() {
                 çekilir. Çizim okumanın kendisi budur — hangi sayı hangi
                 yüzeyi anlatıyor. */}
             <g className="tl-dim-line">
-              {/* Ø 28.000 — kutu altından iner, üst yüzeyde ok ile biter */}
+              {/* Ø 28 — kutu altından iner, üst yüzeyde ok ile biter */}
               <path className="tl-dim--bore" d="M580 82V120" markerEnd="url(#tl-arrow)" />
 
-              {/* Ø 0.010 — tolerans çerçevesinden çıkıp delik yüzeyine iner */}
+              {/* Ø 0.01 — tolerans çerçevesinden çıkıp delik yüzeyine iner */}
               <path className="tl-dim--tol" d="M786 82L742 146" markerEnd="url(#tl-arrow)" />
 
-              {/* 72.000 — gerçek ölçü çizgisi: uzatma çizgileri + çift ok */}
+              {/* 72 — gerçek ölçü çizgisi: uzatma çizgileri + çift ok */}
               <path className="tl-ext tl-dim--height" d="M285 124H480M285 496H500" />
               <path className="tl-dim--height" d="M325 130V490" markerStart="url(#tl-arrow)" markerEnd="url(#tl-arrow)" />
 
-              {/* ⊥ 0.010 A — kutudan dirsekle parçanın alt oturma yüzeyine.
-                  Yol, 72.000 ölçü çizgisinin alt okunun altından geçer. */}
+              {/* ⊥ 0.01 A — kutudan dirsekle parçanın alt oturma yüzeyine.
+                  Yol, 72 ölçü çizgisinin alt okunun altından geçer. */}
               <path className="tl-dim--perp" d="M243 516H330L486 498" markerEnd="url(#tl-dot)" />
 
-              {/* Ra 0.4 µm — parçanın daraldığı alt hizada, kutudan sola nokta */}
-              <path className="tl-dim--finish" d="M764 501L716 478" markerEnd="url(#tl-dot)" />
 
               {/* A datumu — kutudan yukarı, datum yüzeyinde ok ile biter */}
               <path className="tl-dim--datum" d="M571 495V466" markerEnd="url(#tl-arrow)" />
@@ -127,18 +125,18 @@ export function TechnicalHero() {
           {/* Every printed tolerance is the verified floor from
               `src/content/claims.ts` (§D ±0.01 mm). The hero used to carry
               ±0.005 in three places — twice the capability MAS TECHNIC has —
-              and a surface-finish value (`Ra 0.4 µm`) that `USER_INPUTS.md`
-              never supplies at all. The third leader now names a datum
-              feature: drawing vocabulary, asserting nothing about capability. */}
-          <span className="tl-measure tl-measure-top" data-dim="bore">Ø 28.000 ±0.010</span>
-          <span className="tl-measure tl-measure-left" data-dim="height"><b>72.000</b><b>±0.010</b></span>
-          <span className="tl-measure tl-measure-finish" data-dim="finish">Ra 0.4 µm</span>
+              and a surface-finish value that `USER_INPUTS.md` never supplies
+              at all; that value and its leader are gone (art direction, U03,
+              SANAT-YONU §6.2 #4). Values carry no trailing zeros: a third
+              decimal reads as a micrometre claim (the drawing-value class). */}
+          <span className="tl-measure tl-measure-top" data-dim="bore">Ø 28 ±0.01</span>
+          <span className="tl-measure tl-measure-left" data-dim="height"><b>72</b><b>±0.01</b></span>
 
           {/* Tolerans çerçeveleri: referansta hücrelere bölünmüş kutular */}
           {/* U+2300 ⌀ IBM Plex Mono’da yok ve minik bir yedeğe düşüyordu;
               U+00D8 Ø hem grotesk hem yedek yüzlerde tam cap yüksekliğinde. */}
-          <span className="tl-fcf tl-fcf-top" data-dim="tol" aria-hidden="true"><i>Ø</i><b>0.010</b></span>
-          <span className="tl-fcf tl-fcf-bottom" data-dim="perp" aria-hidden="true"><i>⊥</i><b>0.010</b><b>A</b></span>
+          <span className="tl-fcf tl-fcf-top" data-dim="tol" aria-hidden="true"><i>Ø</i><b>0.01</b></span>
+          <span className="tl-fcf tl-fcf-bottom" data-dim="perp" aria-hidden="true"><i>⊥</i><b>0.01</b><b>A</b></span>
           <span className="tl-datum" data-dim="datum" aria-hidden="true">A</span>
         </div>
         {/* A-A SECTION LAYER — paint only (aria-hidden, no pointer events).
@@ -176,7 +174,7 @@ export function TechnicalHero() {
         <h2>{t("PARÇA BİLGİSİ")}</h2>
         <dl>{heroPartFacts.map(([term, value]) => <div key={term}><dt>{t(term)}</dt><dd>{t(value)}</dd></div>)}</dl>
         <PartDrawing prefix="tl-pp" className="tl-pp-drawing" />
-        <p>{t("ÖN · YAN GÖRÜNÜŞ · ÖLÇEK 1:2")}</p>
+        <p>{t("ÖN · YAN GÖRÜNÜŞ · ÖLÇEKSİZ")}</p>
       </aside>
 
       {/* THE TITLE BLOCK — under the A-A line, the strip a drawing sheet
@@ -187,10 +185,9 @@ export function TechnicalHero() {
           resting text is the uncut part. */}
       <div className="tl-hero-titleblock" aria-hidden="true">
         <p><span>{t("ÇİZİM NO")}</span><b>{t("MT-ÖRNEK-01")}</b></p>
-        <p><span>{t("ÖLÇEK")}</span><b>1:2</b></p>
         <p><span>{t("KESİT")}</span><b>A-A</b></p>
-        <p><span>{t("DERİNLİK")}</span><b className="tl-hero-dro">Z 072.000</b></p>
-        <p><span>{t("MALZEME")}</span><b>{t("17–4 PH Paslanmaz Çelik")}</b></p>
+        <p><span>{t("DERİNLİK · Z")}</span><b className="tl-hero-dro">72</b></p>
+        <p><span>{t("MALZEME")}</span><b>{t("17-4 PH Paslanmaz Çelik")}</b></p>
         <p className="tl-hero-cue"><span>{t("KAYDIRIN")}</span><b>{t("KESİT İNER")} ↓</b></p>
       </div>
       </div>

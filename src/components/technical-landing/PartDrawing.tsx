@@ -48,7 +48,7 @@ export function PartDrawing({ prefix, className }: { prefix: "tl-pp" | "tl-cd"; 
         <text x="83" y="162" textAnchor="middle">120.00</text>
         <text x="209" y="162" textAnchor="middle">68.00</text>
         <text x="8" y="76" textAnchor="middle" transform="rotate(-90 8 73)">72.00</text>
-        <text x="83" y="16" textAnchor="middle">Ø 28.000</text>
+        <text x="83" y="16" textAnchor="middle">Ø 28</text>
       </g>
     </svg>
   );

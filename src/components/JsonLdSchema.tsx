@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { heroSublineText } from "@/data/technicalLandingData";
 
 interface FAQItem {
   question: string;
@@ -81,8 +82,10 @@ export const JsonLdSchema = (props: JsonLdSchemaProps) => {
         "@type": "Organization",
         name: "Mas Technic",
         url: origin,
-        description:
-          "CNC Freze, Torna ve Talaşlı İmalatta yüksek hassasiyet, proses kontrollü üretim ve zamanında teslimat.",
+        /* One string with 02's visible subline (SANAT-YONU §6.2 #1, #40;
+           C024): no "zamanında teslimat", which the ledger does not
+           support. */
+        description: heroSublineText,
         address: {
           "@type": "PostalAddress",
           addressLocality: "İzmir",

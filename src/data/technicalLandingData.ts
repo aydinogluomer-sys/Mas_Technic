@@ -1,7 +1,9 @@
 import {
   CERTIFICATIONS,
   CMM_COVERAGE_SHORT,
+  MAX_AXES,
   MINIMUM_TOLERANCE,
+  TOLERANCE_NOTE,
   QUOTE_RESPONSE_TIME,
   QUOTE_RESPONSE_TIME_DISPLAY,
   QUALITY_RESOURCES,
@@ -33,12 +35,19 @@ import {
    said nothing the figure did not.
    ══════════════════════════════════════════════════════════════════════════ */
 
+/** The axis count every "{{axes}}" key on the landing reads (claims.ts MAX_AXES). */
+export const LANDING_AXES = { axes: MAX_AXES } as const;
+
 export const technicalProof = [
   { value: MINIMUM_TOLERANCE, label: "TOLERANS" },
   { value: QUOTE_RESPONSE_TIME_DISPLAY, label: "TEKLİF DÖNÜŞÜ" },
-  { value: CMM_COVERAGE_SHORT, label: "AKREDİTE CMM ÖLÇÜMÜ" },
-  { value: "İZLENEBİLİR", label: "ÜRETİM" },
-  { value: "5 EKSEN", label: "CNC İŞLEME" },
+  { value: CMM_COVERAGE_SHORT, label: "AKREDİTE 3. TARAF CMM" },
+  /* Until the owner answers question 5 (traceability; K-032, one gate) the
+     cell carries the ledger's neutral entry, on two lines on purpose. */
+  { value: "TEKLİFLE|BİRLİKTE", label: "TERMİN" },
+  /* "5 EKSEN" read as every job being five-axis; the offer is 3, 4 and 5
+     (MAX_AXES). */
+  { value: "{{axes}} EKSENE KADAR", label: "CNC İŞLEME" },
   { value: CERTIFICATIONS[0].code, label: CERTIFICATIONS[0].name },
 ] as const;
 
@@ -50,11 +59,20 @@ export const technicalProof = [
  * note states the one thing that genuinely varies per job: which tolerance a
  * given geometry can actually hold.
  */
-export const technicalProofNote =
-  "Ulaşılabilir tolerans; geometri, malzeme ve ölçü zincirine göre değişir, her parça için teknik incelemede belirlenir.";
+export const technicalProofNote = TOLERANCE_NOTE;
+
+/**
+ * 02's subline. One string for the visible line and the Organization JSON-LD
+ * (SANAT-YONU §6.2 #1, C024): "5 eksene kadar" from `MAX_AXES`, and no
+ * "sıkı" — a quality the ledger has no entry for. The meta copy follows in
+ * U50 (`index.html`, the owner's file).
+ */
+export const heroSubline =
+  "MAS TECHNIC, {{axes}} eksene kadar CNC teknolojileri ve kalite kontrol süreçleriyle ham geometriden doğrulanmış hassasiyete ulaştırır.";
+export const heroSublineText = heroSubline.replace("{{axes}}", String(MAX_AXES));
 
 export const marqueeItems = [
-  "5 EKSEN CNC İŞLEME",
+  "CNC FREZELEME",
   "CNC TORNALAMA",
   "MİKRO İŞLEME",
   "YÜZEY İŞLEMLERİ",
@@ -81,9 +99,8 @@ export const marqueeItems = [
    `MT-20xx-nnnn`, the fabricated-record shape). */
 export const heroPartFacts = [
   ["ÖLÇÜLER", "120.00 × 72.00 × 68.00 mm"],
-  ["TOLERANS", "±0.010 mm"],
-  ["YÜZEY", "Ra 0.4 µm"],
-  ["MALZEME", "17–4 PH Paslanmaz Çelik"],
+  ["TOLERANS", MINIMUM_TOLERANCE],
+  ["MALZEME", "17-4 PH Paslanmaz Çelik"],
   ["ÇİZİM NO", "MT-ÖRNEK-01"],
 ] as const;
 
@@ -106,7 +123,7 @@ export const technicalFaqLead = "Üretime|geçmeden önce,|kritik dört yanıt."
 export const technicalProcess = [
   { no: "01", title: "ANALİZ", lines: ["DFM Analizi", "Tolerans Çalışması", "Üretilebilirlik"] },
   { no: "02", title: "TASARIM", lines: ["CAD Optimizasyon", "Proses Planlama", "Takım & Fikstür Tasarımı"] },
-  { no: "03", title: "ÜRETİM", lines: ["5 Eksen CNC İşleme", "Proses Kontrol", "Ara Kontroller"] },
+  { no: "03", title: "ÜRETİM", lines: ["CNC işleme, {{axes}} eksene kadar", "Proses Kontrol", "Ara Kontroller"] },
   { no: "04", title: "KALİTE & TESLİMAT", lines: ["Kontrol Planına Göre Ölçüm", "Ölçüm Kaydı", "Güvenli Paketleme"] },
 ] as const;
 
@@ -181,11 +198,11 @@ export const technicalFaqs = [
   ],
   [
     "Minimum tolerans değerleri nedir?",
-    `Ulaşılabilir tolerans; geometri, malzeme, parça ölçüsü ve proses planına göre değişir. Standart çalışma aralığımız ${MINIMUM_TOLERANCE} olup her parça teknik incelemeden sonra teyit edilir.`,
+    technicalProofNote,
   ],
   [
     "Ölçüm ve kalite kontrol süreçleriniz nelerdir?",
-    "Her iş için bir kontrol planı oluşturulur; ara kontroller proses sırasında, son kontrol bu plana göre yapılır. Akredite üçüncü taraf CMM ölçümü talebe bağlı olarak sağlanır ve ölçüm kaydı teslimat dosyasına eklenir.",
+    "Her iş için bir kontrol planı oluşturulur; ara kontroller proses sırasında, son kontrol bu plana göre yapılır. Akredite üçüncü taraf CMM ölçümü talebe bağlı olarak sağlanır ve ölçüm kaydı talep edilirse teslimat dosyasına eklenir.",
   ],
   [
     "Teslim süreniz ne kadardır?",
@@ -234,7 +251,7 @@ export const footerColumns = [
   {
     title: "YETENEKLER",
     links: [
-      ["5 Eksen CNC", "/hizmetler/cnc-frezeleme"],
+      ["CNC Frezeleme", "/hizmetler/cnc-frezeleme"],
       ["Malzemeler", "/malzemeler"],
       ["Toleranslar", "/kabiliyetler/tolerans-hassasiyet"],
       ["Yüzey İşlemleri", "/kabiliyetler/yuzey-islemleri-muhendislik"],

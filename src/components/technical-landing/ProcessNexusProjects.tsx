@@ -11,7 +11,7 @@ import { useTranslation } from "react-i18next";
 import { ArrowRight } from "lucide-react";
 import { accountLink } from "@/components/navigation/ia";
 import { caseStudies, type CaseStudyImageKey } from "@/content/caseStudies";
-import { nexusKpis, nexusOrders, nexusRedactionNote, technicalProcess, technicalProcessKicker, technicalProcessLead, technicalProcessRecord } from "@/data/technicalLandingData";
+import { LANDING_AXES, nexusKpis, nexusOrders, nexusRedactionNote, technicalProcess, technicalProcessKicker, technicalProcessLead, technicalProcessRecord } from "@/data/technicalLandingData";
 import { TechnicalSectionFrame } from "./TechnicalSectionFrame";
 import { BandLead, LeadExtLines } from "@/components/shell/BandLead";
 import { ProcessSchematics } from "./ProcessSchematics";
@@ -89,7 +89,7 @@ export function TechnicalProcess() {
             <li key={step.no}>
               <span>{step.no}</span>
               <h3>{t(step.title)}</h3>
-              {step.lines.map((line) => <p key={line}>{t(line)}</p>)}
+              {step.lines.map((line) => <p key={line}>{t(line, LANDING_AXES)}</p>)}
             </li>
           ))}
         </ol>
@@ -123,14 +123,15 @@ export function NexusEvidence() {
         <header>
           <h2 id="tl-nexus-title">{t("Üretiminiz,")}<br /><em>{t("siz sormadan görünür.")}</em></h2>
           {/* The band described the customer portal and offered no way into
-              it. The entry is the existing sign-in route; accounts are
-              opened with the first quote request. */}
+              it. The entry is the existing sign-in route. The line under it
+              ("Hesap ilk teklif talebinizle açılır.") stated how accounts are
+              opened, which no source confirms; it is gone (art direction, U03,
+              SANAT-YONU §6.2 #15; question 12 holds the proposed wording). */}
           <div className="tl-nexus-cta">
             <Link to={accountLink.path} className="tl-nexus-login" data-testid="nexus-login">
               {t("NEXUS’A GİRİŞ YAP")}
               <ArrowRight aria-hidden="true" />
             </Link>
-            <p>{t("Hesap ilk teklif talebinizle açılır.")}</p>
           </div>
           <div className="tl-nexus-kpis">
             {nexusKpis.map((kpi, index) => (

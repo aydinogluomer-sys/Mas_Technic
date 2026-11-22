@@ -214,6 +214,34 @@ export const MINIMUM_TOLERANCE_COMPACT = publish({
   source: "USER_INPUTS.md §D — MINIMUM_TOLERANCE_INTERNAL: ±0.01 mm",
 });
 
+/**
+ * The most axes the milling offer names. The landing said "5 EKSEN" and
+ * "5 eksen CNC teknolojileri", which reads as every job being five-axis; the
+ * service itself offers 3, 4 and 5 axes. So the landing prints "5 eksene
+ * kadar" and reads the number from here (SANAT-YONU §6.2 #1, #8, #10;
+ * K-049 #8): this record is the axis class's single source.
+ */
+export const MAX_AXES = publish({
+  value: 5,
+  visibility: "PUBLIC_CORE",
+  source:
+    "USER_INPUTS.md §E MUST_KEEP_SERVICES: DERIVE_FROM_REPO — " +
+    "src/components/navigation/ia.ts (CNC Frezeleme), " +
+    "src/data/servicePages.ts cnc-frezeleme (metaTitle; «3, 4 ve 5 eksenli CNC frezeleme»; «Freze Konfigürasyonu: 3, 4 ve 5 eksen»)",
+});
+
+/**
+ * The qualifier under the landing's summary strip, and the answer wherever
+ * the site asks "what tolerance?" (SANAT-YONU §6.2 #24): one string, so an
+ * answer cannot drift back to a "standard working range", which no source
+ * supplies; the figure is set part by part in the technical review.
+ */
+export const TOLERANCE_NOTE = publish({
+  value: "Ulaşılabilir tolerans; geometri, malzeme ve ölçü zincirine göre değişir, her parça için teknik incelemede belirlenir.",
+  visibility: "PUBLIC_CORE",
+  source: "USER_INPUTS.md §D MINIMUM_TOLERANCE_INTERNAL (the floor; no standard range is supplied)",
+});
+
 /** Quote turnaround. The site promised 48 h; the verified SLA is wider. */
 export const QUOTE_RESPONSE_TIME = publish({
   value: "1–3 iş günü",

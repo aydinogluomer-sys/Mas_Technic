@@ -1,5 +1,5 @@
 import { BAND_PALETTE } from "./band-palette";
-import { technicalProof, technicalProofNote } from "@/data/technicalLandingData";
+import { LANDING_AXES, technicalProof, technicalProofNote } from "@/data/technicalLandingData";
 import { TechnicalSectionFrame } from "./TechnicalSectionFrame";
 import { useTranslation } from "react-i18next";
 
@@ -14,7 +14,10 @@ export function ProofStrip() {
         {technicalProof.map(({ value, label }, index) => (
           <article key={label}>
             <small className="tl-proof-no" aria-hidden="true">{pad2(index)}</small>
-            <strong>{t(value)}</strong>
+            {/* A value may break where its key has "|" (the two-line
+                lead-time cell until question 5): a line break, not a span,
+                because `.tl-proof article span` is the label's style. */}
+            <strong>{t(value, LANDING_AXES).split("|").map((part, line) => (line ? [<br key={line} />, part] : part))}</strong>
             <span>{t(label)}</span>
           </article>
         ))}

@@ -120,10 +120,11 @@ function setupHero(root: HTMLElement, local: Array<() => void>) {
       setDock(dockProgress);
       hero.toggleAttribute("data-docked", dockProgress >= 0.98);
       if (dro) {
-        /* Zero-padded, unitless: the label cell names the quantity, and a
-           rendered "0.000 mm" would read as a tolerance (claims gate). */
-        const z = (PART_HEIGHT_MM * (1 - cutValue)).toFixed(3).padStart(7, "0");
-        const text = `Z ${z}`;
+        /* Whole millimetres, unitless: the label cell names the quantity
+           and the axis ("DERİNLİK · Z"), and a third decimal read as a
+           micrometre claim (art direction, U03; SANAT-YONU §6.2 #6). The
+           motion of the reading is U37's. */
+        const text = String(Math.round(PART_HEIGHT_MM * (1 - cutValue)));
         if (text !== lastDro) { writeDro(text); lastDro = text; }
       }
     },

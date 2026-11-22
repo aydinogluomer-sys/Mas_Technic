@@ -143,7 +143,7 @@ export const caseStudies: readonly CaseStudy[] = [
       { feature: "Düzlem / form", method: "Akredite 3. taraf CMM (talebe bağlı)", record: "Ölçüm raporu" },
     ],
     gallery: [{ image: "defense", alt: "Rulman yuvası ve bağlantı delikleri işlenmiş metal gövde, ölçüm masası üzerinde" }],
-    relatedCapability: { label: "5 EKSEN CNC FREZELEME", href: "/hizmetler/cnc-frezeleme" },
+    relatedCapability: { label: "CNC frezeleme", href: "/hizmetler/cnc-frezeleme" },
     rfq: RFQ_CTA,
   },
   {
@@ -163,7 +163,7 @@ export const caseStudies: readonly CaseStudy[] = [
     controlPlan: [
       { feature: "Bağlantı delikleri", method: "Kontrol planına göre ölçüm", record: "Ölçüm kaydı" },
       { feature: "Takım ömrü", method: "Operasyon içi izleme", record: "Proses kaydı" },
-      { feature: "Malzeme kimliği", method: "Parti / döküm takibi", record: "İzlenebilirlik kaydı" },
+      { feature: "Malzeme kimliği", method: "Parti takibi", record: "Parti No" },
     ],
     gallery: [{ image: "medical", alt: "Yüzeyi parlatılmış, eğik kanalı ve delikleri işlenmiş dik duran metal bağlantı parçası" }],
     relatedCapability: { label: "TOLERANS VE HASSASİYET", href: "/kabiliyetler/tolerans-hassasiyet" },

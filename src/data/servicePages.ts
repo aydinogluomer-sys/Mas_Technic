@@ -4,6 +4,7 @@ import {
   LEAD_TIME_SHORT,
   LEAD_TIME_STATEMENT,
   QUOTE_RESPONSE_TIME,
+  TOLERANCE_NOTE,
 } from "@/content/claims";
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -211,7 +212,7 @@ export const servicePages: ServicePageData[] = [
     ],
     faq: [
       { question: "3 eksen mi 5 eksen mi kullanmalıyım?", answer: "Düz yüzeyler ve basit cep işlemleri için 3 eksen yeterlidir ve daha ekonomiktir. Alttan kesim, eğik yüzeyler veya tek bağlamada çok yüzey işleme gerekiyorsa 5 eksen tercih edilir." },
-      { question: "CNC frezeleme tolerans değerleriniz nedir?", answer: "Standart çalışma aralığımız ±0.01 mm’dir. Ulaşılabilir tolerans; geometri, malzeme, parça ölçüsü ve ölçü zincirine göre değişir ve her parça için teknik incelemede belirlenir." },
+      { question: "CNC frezeleme tolerans değerleriniz nedir?", answer: TOLERANCE_NOTE },
       /* 09a-C3 — D1. Eski cevap dokuz format vaat ediyordu (parasolid, sldprt,
          solidworks, catpart, catia, prt, nx, dwg, pdf) ve `validateCadFile()`
          dokuzunu da reddediyor. Reddedilen formatlar cümlede KALIYOR — ama

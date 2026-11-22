@@ -177,7 +177,9 @@ test.describe("motion grammar", () => {
     /* The package's bar: no floor taller than 200 px anywhere in the band. */
     expect(floor.aboveDrawing).toBeLessThan(200);
     expect(floor.belowDrawing).toBeLessThan(200);
-    expect(floor.cells.length).toBe(6);
+    /* Five cells: the scale cell ("ÖLÇEK 1:2") left the title block in the art
+       direction's U03; the drawing is not to scale (SANAT-YONU §6.2 #3). */
+    expect(floor.cells.length).toBe(5);
     for (const gap of floor.cells) expect(gap).toBeLessThan(200);
   });
 
@@ -384,13 +386,16 @@ test.describe("motion grammar", () => {
 
        Neither is visible in a diff and neither changes the resting picture,
        so only a reading of computed opacity under a real pointer can tell
-       the working version from the dead one. That is what this does. */
+       the working version from the dead one. That is what this does.
+
+       The surface-finish measurement (`Ra 0.4 µm`) left the drawing in the
+       art direction's U03: USER_INPUTS supplies no such value (SANAT-YONU
+       §6.2 #4). Its case went with it. */
     const CASES = [
-      { hover: ".tl-measure-top", line: ".tl-dim--bore", passport: ".tl-pp-bore", receded: ".tl-measure-finish" },
+      { hover: ".tl-measure-top", line: ".tl-dim--bore", passport: ".tl-pp-bore", receded: ".tl-measure-left" },
       { hover: ".tl-fcf-top", line: ".tl-dim--tol", passport: ".tl-pp-holes", receded: ".tl-measure-top" },
       { hover: ".tl-measure-left", line: ".tl-dim--height", passport: ".tl-pp-dim", receded: ".tl-measure-top" },
       { hover: ".tl-fcf-bottom", line: ".tl-dim--perp", passport: ".tl-pp-body", receded: ".tl-measure-top" },
-      { hover: ".tl-measure-finish", line: ".tl-dim--finish", passport: ".tl-pp-body", receded: ".tl-measure-top" },
       { hover: ".tl-datum", line: ".tl-dim--datum", passport: ".tl-pp-dim", receded: ".tl-measure-top" },
     ];
 

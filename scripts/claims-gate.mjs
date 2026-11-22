@@ -2846,6 +2846,275 @@ const RULES = [
   },
 ];
 
+/* ══ SANAT-YONU · THE LANDING'S TRUTH CLASSES (art direction, Phase 6, U03) ══
+   `docs/landing-redesign/24-sanat-yonu` (SANAT-YONU §5 «Doğruluk taraması»,
+   §6.2; K-042, K-046, K-049, K-050). The art direction found false and
+   off-ledger strings on `/` that no rule above was written for: a surface
+   finish nobody supplied, "5 EKSEN" read as every job, a "standard working
+   range", an unconditional report, a generated image named as a hydraulic
+   manifold. U03 removed them at string level; these rules keep them gone.
+
+   SCOPE. A class is a failure on the LANDING only: its sources (below) and
+   the dictionary entries of the keys those sources use (the
+   `landing-dictionaries` check). The same words elsewhere on the site are
+   listed for the owner, not failed (SANAT-YONU §6.6, a separate work item),
+   so every rule carries a silent control on an inner-page file to prove the
+   scope holds. Each class is opened in the commit that clears it (uygulama-
+   paketi §0.2 #6); later commits open the rest (scale, panel words, the
+   traceability class, meta).
+
+   DEFERRED SITES are named by content, not line (the 09b register's
+   notation): a site the art direction clears in a later commit, in a file
+   that commit must wait for. The rule skips exactly that fragment and
+   `sanat-yonu-deferred` asserts it is still there, once; the commit that
+   clears it turns that check red, and the remedy is to delete the entry. */
+const SANAT_YONU_LANDING = [
+  /^src\/components\/technical-landing\//,
+  /^src\/data\/technicalLandingData\.ts$/,
+  /^src\/content\/caseStudies\.ts$/,
+  /^src\/components\/JsonLdSchema\.tsx$/,
+  /^index\.html$/,
+];
+/** The three-decimal class is the drawing's and the rail's (SANAT-YONU §5). */
+const SANAT_YONU_DRAWING = [
+  /^src\/components\/technical-landing\/(TechnicalHero|PartDrawing|RailInstrument)\.tsx$/,
+  /^src\/components\/technical-landing\/rich\/landingRich\.ts$/,
+  /^src\/data\/technicalLandingData\.ts$/,
+];
+const SANAT_YONU_DEFERRED = {
+  marker: "SANAT-YONU-DEFERRED",
+  sites: [
+    {
+      rule: "landing-axis-generalisation",
+      file: "index.html",
+      fragment: "hassas işleme, 5 eksen CNC, prototip üretim",
+      until: "U50 (meta keywords; index.html is the owner's uncommitted file, question 8)",
+    },
+  ],
+};
+/** Where a control pretends to be: a landing source, a drawing source, an inner page. */
+const SY_HERO = "src/components/technical-landing/TechnicalHero.tsx";
+const SY_DATA = "src/data/technicalLandingData.ts";
+const SY_INNER = "src/data/servicePages.ts";
+
+function sanatYonuScan(id, regexes, { scope = SANAT_YONU_LANDING, except } = {}) {
+  /* The scanned text is folded twice (the Turkish I, then the homoglyph
+     table), so the patterns are too: `плавк` reaches the scan as `плabk`. */
+  const folded = regexes.map((re) => {
+    const source = [...foldTurkishI(re.source)].map((ch) => HOMOGLYPHS.get(ch) ?? ch).join("");
+    return new RegExp(source, re.flags);
+  });
+  return function* scan(text, file) {
+    if (!scope.some((re) => re.test(file))) return;
+    const deferred = SANAT_YONU_DEFERRED.sites
+      .filter((site) => site.rule === id && site.file === file)
+      .map((site) => normalise(site.fragment).text);
+    const isDeferred = (index) => deferred.some((fragment) => {
+      for (let at = text.indexOf(fragment); at !== -1; at = text.indexOf(fragment, at + 1)) {
+        if (index >= at && index < at + fragment.length) return true;
+      }
+      return false;
+    });
+    for (const re of folded) {
+      re.lastIndex = 0;
+      let m;
+      while ((m = re.exec(text)) !== null) {
+        if (m[0].length === 0) { re.lastIndex += 1; continue; }
+        if (except?.(text, m.index, m[0], file)) continue;
+        if (isDeferred(m.index)) continue;
+        yield { index: m.index, match: m[0] };
+      }
+    }
+  };
+}
+
+const SANAT_YONU_RULES = [
+  {
+    id: "landing-surface-roughness",
+    scan: sanatYonuScan("landing-surface-roughness", [/ra\s*0[.,]4/gi]),
+    controls: {
+      fires: [{ file: SY_HERO, text: '<span className="tl-measure">Ra 0.4 µm</span>' }, { file: SY_DATA, text: '["YÜZEY", "Ra 0.4 µm"],' }],
+      silent: [{ file: SY_INNER, text: '{ label: "Yüzey Kalitesi", value: "Ra 0.4 µm’ye kadar" },' }],
+    },
+    authority: "§D supplies no surface-finish figure (SANAT-YONU §6.2 #4, K-021)",
+    remedy: "The landing prints no surface roughness. Inner pages are listed in SANAT-YONU §6.6, not failed here.",
+  },
+  {
+    id: "landing-axis-generalisation",
+    scan: sanatYonuScan("landing-axis-generalisation", [/5\s*eksen/gi, /5[-\s]axis/gi], {
+      except: (text, index, match) => {
+        const after = text.slice(index + match.length, index + match.length + 16);
+        const before = text.slice(Math.max(0, index - 12), index);
+        return /^e\s+kadar/i.test(after) || /^\s+frezeleme/i.test(after) || /3,\s*4\s+ve\s+$/i.test(before);
+      },
+    }),
+    controls: {
+      fires: [
+        { file: SY_DATA, text: '"5 EKSEN CNC İŞLEME",' },
+        { file: SY_HERO, text: 'MAS TECHNIC, 5 eksen CNC teknolojileri' },
+        { file: SY_DATA, text: '"5-axis CNC machining"' },
+      ],
+      silent: [
+        { file: SY_DATA, text: '"CNC işleme, 5 eksene kadar"' },
+        { file: SY_DATA, text: '"5 EKSENE KADAR"' },
+        { file: SY_DATA, text: '"3, 4 ve 5 eksen"' },
+        { file: "src/content/caseStudies.ts", text: 'process: ["DFM ve bağlama analizi", "5 eksen frezeleme"],' },
+        { file: SY_INNER, text: '"5 Eksen CNC İşleme",' },
+      ],
+    },
+    authority: "§E: the milling offer is 3, 4 and 5 axes; MAX_AXES in src/content/claims.ts (SANAT-YONU §6.2 #1, #8, #9, #10; K-049 #8)",
+    remedy: "Say \"5 eksene kadar\" (read the number from MAX_AXES) or name the service (\"CNC frezeleme\").",
+  },
+  {
+    id: "landing-three-decimal-drawing",
+    /* In a `.ts` module a printed value is a string; a number in code (a
+       threshold, a rate) is not on the drawing, so only quoted text counts
+       there. A `.tsx` file is read whole: its JSX text is what the drawing
+       prints. */
+    scan: sanatYonuScan("landing-three-decimal-drawing", [/\d+[.,]\d{3}\b/g], {
+      scope: SANAT_YONU_DRAWING,
+      except: (text, index, _match, file) => {
+        if (file.endsWith(".tsx")) return false;
+        const before = text.slice(text.lastIndexOf("\n", index - 1) + 1, index);
+        return (before.match(/["'`]/g) ?? []).length % 2 === 0;
+      },
+    }),
+    controls: {
+      fires: [
+        { file: SY_HERO, text: '<span className="tl-measure-left"><b>72.000</b><b>±0.010</b></span>' },
+        { file: "src/components/technical-landing/rich/landingRich.ts", text: "const text = `Z 072.000`;" },
+        { file: SY_DATA, text: '["TOLERANS", "±0.010 mm"],' },
+      ],
+      silent: [
+        { file: SY_HERO, text: '<span className="tl-measure-left"><b>72</b><b>±0.01</b></span>' },
+        { file: "src/components/technical-landing/FinalSections.tsx", text: "(664 x 1.787 = 1187px)" },
+        { file: "src/components/technical-landing/rich/landingRich.ts", text: "if (Math.abs(proxy.rate - written) < 0.005) return;" },
+      ],
+    },
+    authority: "§D MINIMUM_TOLERANCE_INTERNAL ±0.01 mm: a third decimal on a drawing reads as a micrometre claim (SANAT-YONU §5, §6.2 #6, #12)",
+    remedy: "Write the value without trailing zeros (Ø 28, ±0.01, 72); the drawing's own formatter comes with its band.",
+  },
+  {
+    id: "landing-standard-range",
+    scan: sanatYonuScan("landing-standard-range", [/standart\s+çalışma/gi, /standard\s+working/gi]),
+    controls: {
+      fires: [{ file: SY_DATA, text: "Standart çalışma aralığımız ±0.01 mm olup" }],
+      silent: [{ file: SY_INNER, text: "Standart çalışma aralığımız ±0.01 mm’dir." }, { file: SY_DATA, text: "TOLERANCE_NOTE," }],
+    },
+    authority: "§D supplies the floor (±0.01 mm), not a standard range (SANAT-YONU §6.2 #24)",
+    remedy: "Use TOLERANCE_NOTE from src/content/claims.ts: the tolerance is set part by part.",
+  },
+  {
+    id: "landing-unconditional-report",
+    scan: sanatYonuScan("landing-unconditional-report", [
+      /raporlar\s+ve\s+teslim/gi,
+      /report\s+and\s+deliver/gi,
+      /teslimat\s+dosyasına\s+eklenir/gi,
+      /* Narrower than SANAT-YONU §5 writes it (`delivery\s+file…`): 05's
+         byline names the records a job leaves ("Teslim dosyası." / "Delivery
+         file.") and stays until Ek-1 is answered. The claim is the ADDING
+         (K-068). */
+      /added\s+to\s+the\s+delivery\s+file(?!\s+on\s+request)/gi,
+    ], {
+      except: (text, index, match) => /^teslimat/i.test(match) && /talep\s+edilirse\s+$/i.test(text.slice(Math.max(0, index - 20), index)),
+    }),
+    controls: {
+      fires: [
+        { file: "src/components/technical-landing/FinalSections.tsx", text: '<p>{t("Ölçer, kaydeder, raporlar ve teslim ederiz.")}</p>' },
+        { file: SY_DATA, text: "ve ölçüm kaydı teslimat dosyasına eklenir." },
+        { file: SY_DATA, text: "the measurement record is added to the delivery file." },
+      ],
+      silent: [
+        { file: SY_DATA, text: "Kontrol planı. Kurulum onayı. İlk parça kaydı. Teslim dosyası." },
+        { file: SY_DATA, text: "Control plan. Setup approval. First-part record. Delivery file." },
+        { file: SY_DATA, text: "ve ölçüm kaydı talep edilirse teslimat dosyasına eklenir." },
+        { file: SY_DATA, text: "the measurement record is added to the delivery file on request." },
+      ],
+    },
+    authority: "No source says every delivery carries a report (SANAT-YONU §6.2 #21, #25; question 11)",
+    remedy: "\"Ölçer, kaydeder ve teslim ederiz.\" and \"… talep edilirse teslimat dosyasına eklenir.\" until question 11 is answered.",
+  },
+  {
+    id: "landing-cmm-measurement",
+    scan: sanatYonuScan("landing-cmm-measurement", [/akredite\s+cmm\s+ölçüm/gi, /accredited\s+cmm\s+measurement/gi]),
+    controls: {
+      fires: [{ file: SY_DATA, text: 'label: "AKREDİTE CMM ÖLÇÜMÜ"' }],
+      silent: [{ file: SY_DATA, text: 'label: "AKREDİTE 3. TARAF CMM"' }, { file: SY_DATA, text: "Akredite üçüncü taraf CMM ölçümü talebe bağlı" }],
+    },
+    authority: "§D CMM_COVERAGE_INTERNAL: THIRD_PARTY_ACCREDITED_ON_DEMAND (SANAT-YONU §6.2 #8)",
+    remedy: "\"AKREDİTE 3. TARAF CMM\" over CMM_COVERAGE_SHORT: the measurement is a third party's, on demand.",
+  },
+  {
+    id: "landing-heat-tracking",
+    scan: sanatYonuScan("landing-heat-tracking", [
+      /parti\s*(?:\/|ve)\s*döküm/gi,
+      /döküm\s+(?:takib|kayd)/gi,
+      /batch\s*(?:\/|and)\s*heat/gi,
+      /heat\s+(?:tracking|record)/gi,
+      /schmelz/gi,
+      /плавк/gi,
+      /炉号/g,
+    ]),
+    controls: {
+      fires: [
+        { file: "src/content/caseStudies.ts", text: 'method: "Parti / döküm takibi"' },
+        { file: "src/components/technical-landing/FinalSections.tsx", text: 'sub: "Parti ve döküm kaydı"' },
+        { file: SY_DATA, text: '"Chargen- / Schmelzverfolgung"' },
+        { file: SY_DATA, text: '"Отслеживание партии / плавки"' },
+        { file: SY_DATA, text: '"批次 / 炉号追溯"' },
+      ],
+      silent: [
+        { file: SY_DATA, text: '"Basınçlı Döküm"' },
+        { file: "src/content/caseStudies.ts", text: 'method: "Parti takibi", record: "Parti No"' },
+        { file: SY_INNER, text: '{ label: "İzlenebilirlik", value: "Parti ve döküm kaydı" },' },
+      ],
+    },
+    authority: "The ledger records batch and material (MT-PKG §4); heat tracking is question 5's (SANAT-YONU §6.2 #18, #23; K-032, K-050)",
+    remedy: "\"Parti takibi\" / \"Parti No\" until question 5 is answered; then the whole class changes in one commit.",
+  },
+  {
+    id: "landing-account-claim",
+    scan: sanatYonuScan("landing-account-claim", [/hesap\s+ilk\s+teklif/gi]),
+    controls: {
+      fires: [{ file: "src/components/technical-landing/ProcessNexusProjects.tsx", text: '<p>{t("Hesap ilk teklif talebinizle açılır.")}</p>' }],
+      silent: [{ file: "src/components/technical-landing/ProcessNexusProjects.tsx", text: '{t("NEXUS’A GİRİŞ YAP")}' }],
+    },
+    authority: "No source says how accounts are opened (SANAT-YONU §6.2 #15; question 12)",
+    remedy: "Leave the line out until question 12 is answered.",
+  },
+  {
+    id: "landing-on-time-delivery",
+    scan: sanatYonuScan("landing-on-time-delivery", [/zamanında\s+teslimat/gi, /on-time\s+delivery/gi]),
+    controls: {
+      fires: [{ file: "src/components/JsonLdSchema.tsx", text: '"proses kontrollü üretim ve zamanında teslimat."' }],
+      silent: [{ file: "src/components/JsonLdSchema.tsx", text: "description: heroSublineText," }],
+    },
+    authority: "No on-time figure is published (SANAT-YONU §6.2 #40)",
+    remedy: "The Organization description is 02's subline (heroSublineText).",
+  },
+  {
+    id: "landing-generated-image-name",
+    scan: sanatYonuScan("landing-generated-image-name", [/hidrolik\s+manifold/gi, /hydraulic\s+manifold/gi]),
+    controls: {
+      fires: [{ file: SY_HERO, text: 'alt={t("Koyu bir ölçüm masası üzerindeki hassas işlenmiş metal hidrolik manifold")}' }],
+      silent: [{ file: SY_HERO, text: 'import heroPart from "@/assets/technical-landing/hero-manifold-v1.webp";' }],
+    },
+    authority: "The hero picture is a generated example, not a product (SANAT-YONU §6.2 #5)",
+    remedy: "Name it as what it is: \"MT-ÖRNEK-01 örnek parçasının ön ve yan görünüşü\".",
+  },
+  {
+    id: "landing-en-dash-alloy",
+    scan: sanatYonuScan("landing-en-dash-alloy", [/17\s*[–—]\s*4/g]),
+    controls: {
+      fires: [{ file: SY_DATA, text: '["MALZEME", "17–4 PH Paslanmaz Çelik"],' }],
+      silent: [{ file: SY_DATA, text: '["MALZEME", "17-4 PH Paslanmaz Çelik"],' }, { file: "src/data/materialsData.ts", text: '"17–4 PH"' }],
+    },
+    authority: "The alloy is 17-4 PH (UNS S17400); an en dash reads as a range (SANAT-YONU §6.2 #4)",
+    remedy: "Write 17-4 PH with a hyphen.",
+  },
+];
+RULES.push(...SANAT_YONU_RULES);
+
 // Every `pattern` is rebuilt against the folded alphabet, so a rule may be
 // WRITTEN in ordinary Turkish (`kanıtlanmış`) and still match the uppercase
 // form (`KANITLANMIŞ`) that JavaScript's `/i` flag cannot reach. `scan` rules
@@ -3169,10 +3438,112 @@ function checkDeferredClassRegister(register = DEFERRED_09B_SOFTWARE_INVENTORY) 
  * check that is not here does not count — which is exactly why the list itself
  * is controlled.
  */
+/* ── SANAT-YONU: the landing's keys in the four dictionaries ──────────────
+   K-049 #1. The landing classes above read source; a key is Turkish, and its
+   English, German, Russian and Chinese values are where "5-axis",
+   "Schmelzverfolgung" or "report and deliver" would live on. The dictionaries
+   are not a scan root (every rule above would then run over every page's
+   copy), so this check takes the keys the landing's own sources can hand to
+   `t()` — every string literal in them, which also covers data values passed
+   by variable — and runs the landing rules over those entries alone. A key the
+   landing does not use is another page's, listed in SANAT-YONU §6.6. */
+const SANAT_YONU_LOCALES = ["en", "de", "ru", "zh"].map((locale) => `src/i18n/locales/${locale}.ts`);
+/** A landing path outside the drawing scope: the dictionaries hold no drawing. */
+const SY_DICTIONARY_AS = "src/components/technical-landing/(dictionary)";
+
+function landingSourceFiles() {
+  const files = [];
+  const visit = (rel) => {
+    for (const entry of readdirSync(resolve(REPO_ROOT, rel))) {
+      const child = `${rel}/${entry}`;
+      if (statSync(resolve(REPO_ROOT, child)).isDirectory()) visit(child);
+      else if (/\.(tsx?|mjs)$/.test(entry)) files.push(child);
+    }
+  };
+  visit("src/components/technical-landing");
+  files.push("src/data/technicalLandingData.ts", "src/content/caseStudies.ts", "src/components/JsonLdSchema.tsx");
+  return files;
+}
+
+/** Every string literal a landing source can hand to `t()`, comments blanked. */
+function landingKeys(files = landingSourceFiles()) {
+  const keys = new Set();
+  const literal = /"((?:[^"\\\n]|\\.)*)"|'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\$]|\\.|\$(?!\{))*)`/g;
+  for (const rel of files) {
+    const code = blankComments(readFileSync(resolve(REPO_ROOT, rel), "utf8").normalize("NFC"), false);
+    for (const m of code.matchAll(literal)) {
+      const value = (m[1] ?? m[2] ?? m[3] ?? "").replace(/\\(["'`\\])/g, "$1");
+      if (value.trim().length > 1) keys.add(value);
+    }
+  }
+  return keys;
+}
+
+/** The judgement, pure: the landing rules over the entries whose key the landing uses. */
+function judgeDictionary(source, keys, file) {
+  /** @type {{ file: string, message: string }[]} */
+  const problems = [];
+  source.split(/\r?\n/).forEach((line, i) => {
+    const m = line.match(/^\s*("(?:[^"\\]|\\.)*")\s*:\s*("(?:[^"\\]|\\.)*")/);
+    if (!m) return;
+    const key = JSON.parse(m[1]);
+    if (!keys.has(key)) return;
+    const value = JSON.parse(m[2]);
+    const { text } = normalise(`${key}\n${value}`);
+    for (const rule of SANAT_YONU_RULES) {
+      for (const hit of rule.scan(text, SY_DICTIONARY_AS)) {
+        problems.push({ file, message: `${rule.id} at line ${i + 1}: ${JSON.stringify(key.slice(0, 70))} → ${JSON.stringify(value.slice(0, 70))} [${hit.match}]` });
+        break;
+      }
+    }
+  });
+  return problems;
+}
+
+function checkLandingDictionaries(locales = SANAT_YONU_LOCALES) {
+  const keys = landingKeys();
+  /** @type {{ file: string, message: string }[]} */
+  const problems = [];
+  for (const rel of locales) {
+    const abs = resolve(REPO_ROOT, rel);
+    if (!existsSync(abs)) {
+      problems.push({ file: rel, message: "landing-dictionaries: the dictionary is gone" });
+      continue;
+    }
+    problems.push(...judgeDictionary(readFileSync(abs, "utf8").normalize("NFC"), keys, rel));
+  }
+  return problems;
+}
+
+/** SANAT-YONU-DEFERRED: every deferred site is still where it is filed, once. */
+function checkSanatYonuDeferred(register = SANAT_YONU_DEFERRED, root = REPO_ROOT) {
+  /** @type {{ file: string, message: string }[]} */
+  const problems = [];
+  for (const site of register.sites) {
+    const abs = resolve(root, site.file);
+    if (!existsSync(abs)) {
+      problems.push({ file: site.file, message: `${register.marker}: the file this site is filed under is gone` });
+      continue;
+    }
+    const found = readFileSync(abs, "utf8").normalize("NFC").split(site.fragment).length - 1;
+    if (found === 1) continue;
+    problems.push({
+      file: site.file,
+      message:
+        `${register.marker}: ${JSON.stringify(site.fragment)} occurs ${found} times, expected exactly 1. ` +
+        `If ${site.until} has cleared it, delete the entry from SANAT_YONU_DEFERRED in scripts/claims-gate.mjs; ` +
+        "if the copy only moved, update the fragment.",
+    });
+  }
+  return problems;
+}
+
 const NON_RULE_CHECKS = [
   { id: "derived-cad-copy", run: () => checkDerivedCadCopy() },
   { id: "quality-resources", run: () => checkQualityResources() },
   { id: "deferred-class-register", run: () => checkDeferredClassRegister() },
+  { id: "landing-dictionaries", run: () => checkLandingDictionaries() },
+  { id: "sanat-yonu-deferred", run: () => checkSanatYonuDeferred() },
 ];
 
 /**
@@ -3407,12 +3778,53 @@ const CHECK_CONTROLS = [
     },
   },
   {
+    id: "landing-dictionaries: a landing key with a forbidden value is reported",
+    run() {
+      const source = '  "CNC İŞLEME": "5-axis CNC machining",\n  "Parti takibi": "Batch / heat tracking",\n';
+      const problems = judgeDictionary(source, new Set(["CNC İŞLEME", "Parti takibi"]), "control");
+      return problems.length === 2 ? null : `judgeDictionary() reported ${problems.length} of the 2 forbidden landing values`;
+    },
+  },
+  {
+    id: "landing-dictionaries: and is silent on another page's key and on a clean value",
+    run() {
+      const source = '  "CNC İŞLEME": "5-axis CNC machining",\n  "CNC işleme, {{axes}} eksene kadar": "CNC machining, up to {{axes}} axes",\n';
+      const problems = judgeDictionary(source, new Set(["CNC işleme, {{axes}} eksene kadar"]), "control");
+      return problems.length === 0 ? null : `it complained about an entry it should not judge: ${problems[0].message}`;
+    },
+  },
+  {
+    id: "sanat-yonu-deferred: a cleared site is reported",
+    run() {
+      const dir = makeTempDir("mas-claims-gate-control-");
+      writeFileSync(join(dir, "page.html"), "<meta content=\"kept\">\n", "utf8");
+      const problems = checkSanatYonuDeferred(
+        { marker: "CONTROL", sites: [{ rule: "x", file: "page.html", fragment: "kept" }, { rule: "x", file: "page.html", fragment: "gone", until: "a later commit" }] },
+        dir,
+      );
+      if (problems.length !== 1) return `checkSanatYonuDeferred() reported ${problems.length} problems over a register with exactly one cleared site`;
+      return problems[0].message.includes("gone") ? null : "it reported a problem but not the site that was cleared";
+    },
+  },
+  {
+    id: "sanat-yonu-deferred: and is silent while every site is there",
+    run() {
+      const dir = makeTempDir("mas-claims-gate-control-");
+      writeFileSync(join(dir, "page.html"), "<meta content=\"kept also\">\n", "utf8");
+      const problems = checkSanatYonuDeferred(
+        { marker: "CONTROL", sites: [{ rule: "x", file: "page.html", fragment: "kept" }, { rule: "x", file: "page.html", fragment: "also" }] },
+        dir,
+      );
+      return problems.length === 0 ? null : `it complained about a register whose sites are all there: ${problems[0].message}`;
+    },
+  },
+  {
     id: "registry: every non-rule check is registered and controlled",
     run() {
       /* Written out, not derived, so DELETING a check fails here and ADDING one
          also fails here — which is the point: a new instrument does not get to
          join the verdict until somebody has written controls for it. */
-      const expected = ["derived-cad-copy", "quality-resources", "deferred-class-register"];
+      const expected = ["derived-cad-copy", "quality-resources", "deferred-class-register", "landing-dictionaries", "sanat-yonu-deferred"];
       const actual = NON_RULE_CHECKS.map((c) => c.id);
       if (actual.length !== expected.length || expected.some((id, i) => actual[i] !== id)) {
         return `NON_RULE_CHECKS is [${actual.join(", ")}] but the controls below cover [${expected.join(", ")}]`;

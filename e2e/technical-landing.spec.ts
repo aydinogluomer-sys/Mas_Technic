@@ -14,7 +14,7 @@ test.describe("technical editorial landing phase 1", () => {
   test("renders the frame, hero, annotations and proof strip", async ({ page }) => {
     await expect(page.getByTestId("technical-landing-root")).toBeVisible();
     await expect(page.getByTestId("technical-hero-title")).toBeVisible();
-    await expect(page.getByLabel("Ölçülendirilmiş CNC manifold parçası çizimi")).toBeVisible();
+    await expect(page.getByLabel("MT-ÖRNEK-01 örnek parça çizimi")).toBeVisible();
     await expect(page.getByRole("region", { name: "Üretim kabiliyeti özeti" })).toBeVisible();
     await expect(page.getByTestId("technical-hero-cta")).toHaveAttribute("href", "/teklif-al");
   });
