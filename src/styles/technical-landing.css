@@ -3,6 +3,36 @@
 @import "./design-tokens.css";
 @import "./master-grid.css";
 
+/* ── 0 · Dayanak (kök, bir kez) ───────────────────────────────────────────
+   The art direction's datum (docs/landing-redesign/24-sanat-yonu,
+   SANAT-YONU §2.1–2.2, K-015, K-043), entered word for word. The sheet is the
+   size container, so M = (100cqi − rail) / cols resolves against the paper
+   itself, not the viewport (100vw counts the scrollbar and drifts each M by
+   ≈ 0.5 px). Only existing tokens are read (`--gnav-h`, `--tl-rail`,
+   `--tl-cols`, `--tl-s1…s8`); the new names are their aliases. Nothing reads
+   these variables yet: the band rule and the bands come in later commits. */
+@property --tl-m { syntax: "<length>"; inherits: true; initial-value: 0px; }
+.tl-root .tl-sheet { container-type: inline-size; }
+.tl-root {
+  --tl-g: var(--gnav-h);
+  --tl-h: 12.5svh;                                   /* yalnız ekrana bağlı boylar */
+  --tl-aa: 75svh;                                    /* 6h, ortak datum */
+  --tl-face: calc(100svh - var(--tl-g));             /* 8h − G */
+  --tl-band-top: var(--tl-s5);
+  --tl-band-bot: var(--tl-s7);
+  --tl-inset: var(--tl-s6);
+  --tl-lh-v: 18px;                                   /* V sesinin satırı */
+  --tl-balloon: var(--tl-s5);                        /* 02 ve 09'un balon çapı */
+}
+/* cqi yalnız kabın torunlarında çözülür; M'ye bağlı takma adlar burada tanımlanır. */
+.tl-root .tl-sheet > * {
+  --tl-m: calc((100cqi - var(--tl-rail)) / var(--tl-cols));
+  --tl-scene: var(--tl-m);
+}
+@media (max-width: 767px)  { .tl-root { --tl-band-top: var(--tl-s4); --tl-band-bot: var(--tl-s6); --tl-inset: var(--tl-s4); } }
+@media (max-height: 720px) and (min-width: 1024px) { .tl-root .tl-sheet > * { --tl-scene: var(--tl-s8); } }
+@media (max-height: 520px) { .tl-root { --tl-g: 0px; } }
+
 .tl-root {
   min-height:100vh; overflow-x:clip; color:var(--tl-white); background:var(--tl-void);
   font-family:var(--tl-font-sans);
