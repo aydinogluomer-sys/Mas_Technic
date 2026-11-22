@@ -494,7 +494,10 @@ test.describe("technical editorial landing phase 1", () => {
     await page.reload();
     await expect(page.getByTestId("technical-landing-root")).toHaveAttribute("data-motion", "reduced");
     await expect(page.getByTestId("technical-hero-title")).toBeVisible();
-    const animated = await page.locator(".tl-root *").evaluateAll((elements) => elements.filter((element) => getComputedStyle(element).animationName !== "none").length);
+    /* The fixed ground's three ramps are the one exception: a ground colour tied
+       to the scroll is not motion (SANAT-YONU §2.4, U04). */
+    const animated = await page.locator(".tl-root *").evaluateAll((elements) => elements.filter((element) =>
+      getComputedStyle(element).animationName !== "none" && !element.matches(".tl-ground > [data-l^='r']")).length);
     expect(animated).toBe(0);
   });
 });

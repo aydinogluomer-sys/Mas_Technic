@@ -7,6 +7,7 @@ import { FaqSection, MeasurementManifesto, QualityFile, ReferenceBand, RfqSectio
 import { MarqueeBand } from "./MarqueeBand";
 import { RailInstrument } from "./RailInstrument";
 import { LandingGround } from "./LandingGround";
+import { startGroundState } from "./ground-state";
 import { useAaRichProfile } from "./aa-profile";
 import "@/styles/technical-landing.css";
 import "@/styles/landing-aa.css";
@@ -91,6 +92,15 @@ export function TechnicalLanding() {
     const root = rootRef.current;
     if (!root) return;
     return whenIntroDone(() => { root.dataset.intro = "done"; });
+  }, []);
+
+  /* The ground's steps and the bands' ink (`ground-state.ts`, SANAT-YONU §2.4):
+     observers and one style read, no layout read; nothing runs where scroll
+     timelines are missing. */
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    return startGroundState(root);
   }, []);
 
   return (

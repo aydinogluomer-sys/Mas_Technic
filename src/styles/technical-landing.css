@@ -1080,4 +1080,6 @@
   .tl-hero .tl-fcf:hover :is(i,b){border-color:var(--ink)}
 }
 
-@media (prefers-reduced-motion:reduce){.tl-root *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+/* The kill switch reaches the sheet, not the fixed ground beside it: a ground
+   colour tied to the scroll is not motion (SANAT-YONU §2.4, U04). */
+@media (prefers-reduced-motion:reduce){.tl-root .tl-sheet *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}

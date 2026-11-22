@@ -21,10 +21,11 @@ export const LANDING_SCENE_IDS = [
  * Serious and critical axe violations on the landing. Axe judges contrast against
  * what it finds under the text, and the live ground is a fixed layer that stands
  * only under what is on screen, so a band below the fold would be judged against
- * the wrong tone. Contrast is therefore measured under reduced motion, where each
- * band paints its own ground; every other rule on the page as it runs. The posters
- * stand on a drawn ramp at rest, which axe does not judge:
- * `landing-tones.spec.ts` measures them seated.
+ * the wrong tone. Contrast is therefore measured in the gate's fallback, where
+ * each band paints its own reading tone and reads its scheme (the ground's
+ * `@supports` block is removed for that pass, SANAT-YONU §2.4), under reduced
+ * motion; every other rule on the page as it runs. The ink states on the live
+ * ground are `ground-state.spec.ts`'s to measure.
  */
 export async function landingAxeViolations(page: Page, scope?: string) {
   const blocking = (violations: { id: string; impact?: string | null; nodes: { target: unknown[] }[] }[]) => violations
@@ -51,6 +52,18 @@ export async function landingAxeViolations(page: Page, scope?: string) {
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await walk();
+  await page.evaluate(() => {
+    const strip = (owner: CSSStyleSheet | CSSGroupingRule) => {
+      for (let i = owner.cssRules.length - 1; i >= 0; i -= 1) {
+        const rule = owner.cssRules[i];
+        if (rule instanceof CSSSupportsRule && rule.conditionText.includes("timeline-scope")) owner.deleteRule(i);
+        else if (rule instanceof CSSGroupingRule) strip(rule);
+      }
+    };
+    for (const sheet of document.styleSheets) {
+      try { strip(sheet); } catch { /* a sheet from another origin has no rules to read */ }
+    }
+  });
   found.push(...blocking((await axe().withRules(["color-contrast"]).analyze()).violations));
   await page.emulateMedia({ reducedMotion: "no-preference" });
   return found;

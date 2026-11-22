@@ -1,25 +1,28 @@
 import { expect, test, type Page } from "@playwright/test";
 import { gotoAndSettle, landingReady } from "../helpers";
+import { HEX, contrast, gated, groundNow, simulateNoGate, stripTimelineRules, type Rgb } from "./ground-helpers";
 
 /* The landing's six tones (`src/styles/landing-tones.css`): one rise and one
-   descent, a band takes a scheme and nothing else, and no other tone exists. */
+   descent, a band takes a scheme and nothing else, and no other tone exists.
+   Each band's reading tone (SANAT-YONU §2.4): 02 0B · 03–04 1A · 05–07 33 ·
+   08 6B · 09 D9 · 10–11 FF · 12–13 D9 · 14 0B. While scroll timelines run the
+   tone stands behind the bands in the fixed ground (seven opaque layers; the
+   state machine is `ground-state.spec.ts`'s); without them each band paints
+   its own tone (the gate's fallback, simulated here). */
 
-type Rgb = [number, number, number];
-
-const HEX = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as Rgb;
 const BANDS: { band: string; ground: string; ink: string; tone: "dark" | "light" }[] = [
   { band: ".tl-hero", ground: "#0b0b0b", ink: "#ffffff", tone: "dark" },
-  { band: ".tl-proof", ground: "#0b0b0b", ink: "#ffffff", tone: "dark" },
-  { band: ".tl-marquee", ground: "#0b0b0b", ink: "#ffffff", tone: "dark" },
-  { band: ".tl-process", ground: "#1a1a1a", ink: "#ffffff", tone: "dark" },
-  { band: ".tl-nexus", ground: "#1a1a1a", ink: "#ffffff", tone: "dark" },
+  { band: ".tl-proof", ground: "#1a1a1a", ink: "#ffffff", tone: "dark" },
+  { band: ".tl-marquee", ground: "#1a1a1a", ink: "#ffffff", tone: "dark" },
+  { band: ".tl-process", ground: "#333333", ink: "#ffffff", tone: "dark" },
+  { band: ".tl-nexus", ground: "#333333", ink: "#ffffff", tone: "dark" },
   { band: ".tl-projects", ground: "#333333", ink: "#ffffff", tone: "dark" },
-  { band: ".tl-sectors", ground: "#d9d9d9", ink: "#0b0b0b", tone: "light" },
+  { band: ".tl-sectors", ground: "#6b6b6b", ink: "#ffffff", tone: "dark" },
   { band: ".tl-manifesto", ground: "#d9d9d9", ink: "#0b0b0b", tone: "light" },
   { band: ".tl-quality", ground: "#ffffff", ink: "#0b0b0b", tone: "light" },
   { band: ".tl-references", ground: "#ffffff", ink: "#0b0b0b", tone: "light" },
-  { band: ".tl-faq-band", ground: "#6b6b6b", ink: "#ffffff", tone: "dark" },
-  { band: ".tl-rfq", ground: "#333333", ink: "#ffffff", tone: "dark" },
+  { band: ".tl-faq-band", ground: "#d9d9d9", ink: "#0b0b0b", tone: "light" },
+  { band: ".tl-rfq", ground: "#d9d9d9", ink: "#0b0b0b", tone: "light" },
   { band: ".tl-footer", ground: "#0b0b0b", ink: "#ffffff", tone: "dark" },
 ];
 
@@ -69,33 +72,32 @@ const jumpTo = async (page: Page, y: number) => {
   }, y);
 };
 
-/** The scroll offset at which a band covers the screen and its change is over. */
+/** The scroll offset at which a band covers the screen and its change is over.
+ *  10 stands with its top at 30%: today 10 and 11 together are shorter than the
+ *  reading zone (1280: 33 + 10% of the screen), so with 10's top at 5% 12's top
+ *  has already passed the reading line and Z5 has closed (U29 rebuilds 10). */
 const settledIn = (page: Page, band: string) => page.evaluate((selector) => {
   const node = document.querySelector<HTMLElement>(selector)!;
   const lead = node.querySelector<HTMLElement>(":scope > .tl-lead");
   const top = node.getBoundingClientRect().top + window.scrollY;
+  if (selector === ".tl-quality") return top - window.innerHeight * 0.3;
   /* Past a lead's run, or just past the slide. The last band may not reach the top. */
   return lead ? top + lead.offsetHeight - window.innerHeight * 0.8 : top - window.innerHeight * 0.05;
 }, band);
 
-const groundNow = (page: Page) => page.evaluate((): Rgb => {
-  let colour = [11, 11, 11];
-  for (const layer of document.querySelectorAll(".tl-ground [data-t]")) {
-    const style = getComputedStyle(layer);
-    const alpha = parseFloat(style.opacity);
-    const rgb = (style.backgroundColor.match(/[\d.]+/g) ?? []).map(Number);
-    colour = colour.map((value, i) => value + (rgb[i] - value) * alpha);
-  }
-  return colour.map(Math.round) as Rgb;
-});
+/** The ground reaches `target` (the state may be held by its lock up to a second). */
+const expectGround = (page: Page, target: Rgb, label: string, tolerance = 2) =>
+  expect.poll(async () => {
+    const now = await groundNow(page);
+    return Math.max(...now.map((channel, i) => Math.abs(channel - target[i])));
+  }, { message: label, timeout: 3_000, intervals: [50, 100, 200, 400] }).toBeLessThanOrEqual(tolerance);
 
-const scrollTimelines = (page: Page) => page.evaluate(() => CSS.supports("animation-timeline: view()") && CSS.supports("timeline-scope: --a"));
-
-test.describe("the six tones at rest", () => {
+test.describe("the six tones in the gate's fallback", () => {
   test.beforeEach(async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
+    await simulateNoGate(page);
     await gotoAndSettle(page, "/");
     await landingReady(page);
+    expect(await stripTimelineRules(page)).toBeGreaterThan(0);
     await page.addStyleTag({ content: ".tl-band,.tl-footer{content-visibility:visible!important}" });
   });
 
@@ -103,10 +105,12 @@ test.describe("the six tones at rest", () => {
     for (const { band, ground, ink, tone } of BANDS) {
       const found = await page.locator(`.tl-root ${band}`).first().evaluate((node) => {
         const style = getComputedStyle(node);
-        return { background: style.backgroundColor, color: style.color, tone: node.getAttribute("data-tone"), own: node.getAttribute("style") };
+        return { background: style.backgroundColor, color: style.color, tone: node.getAttribute("data-tone"), own: node.getAttribute("style"), ink: node.getAttribute("data-ink") };
       });
       expect(found.tone, band).toBe(tone);
-      expect(found.own, `${band}: no variable set on the band itself`).toBeNull();
+      /* A band's motion may write its own variables (02's dock); no palette role. */
+      expect(found.own ?? "", `${band}: no palette variable set on the band itself`).not.toMatch(/--(ground|plate|ink|body|meta|rule|accent|control|chip|tint|opposite|status|tl-|sf-)/);
+      expect(found.ink, `${band}: no ink state without the gate`).toBeNull();
       const parse = (value: string) => (value.match(/[\d.]+/g) ?? []).map(Number).slice(0, 3);
       expect(parse(found.background), `${band} ground`).toEqual(HEX(ground));
       expect(parse(found.color), `${band} ink`).toEqual(HEX(ink));
@@ -125,24 +129,16 @@ test.describe("the six tones at rest", () => {
     expect(await strayColours(page, "[data-fullscreen-header], [data-fullscreen-header] *, [data-fullscreen-menu], [data-fullscreen-menu] *")).toEqual([]);
   });
 
-  test("steel carries no text under 18 px", async ({ page }) => {
-    const small = await page.locator(".tl-faq-band > .tl-lead").evaluate((lead) => {
-      const out: string[] = [];
-      const walker = document.createTreeWalker(lead, NodeFilter.SHOW_TEXT);
-      while (walker.nextNode()) {
-        const text = walker.currentNode.textContent?.trim();
-        const parent = walker.currentNode.parentElement;
-        if (!text || !parent || parent.closest('[aria-hidden="true"]')) continue;
-        const size = parseFloat(getComputedStyle(parent).fontSize);
-        if (size < 18) out.push(`${text.slice(0, 24)}: ${size}px`);
-      }
-      return out;
-    });
-    expect(small).toEqual([]);
+  /* Nothing inside a band names a scheme of its own: 10's cards, 12's body and
+     06's panel inherit the band's roles (they used to print FF over the band's
+     ink, QA1-01). */
+  test("no element inside a band carries a scheme of its own", async ({ page }) => {
+    await expect(page.locator(".tl-root .tl-band :is([data-tone='dark'], [data-tone='light'], [data-ground], [data-plate])")).toHaveCount(0);
   });
 
-  test("the fixed ground is not drawn: every band stands on its own", async ({ page }) => {
+  test("the fixed ground is not drawn and the state does not run: every band stands on its own", async ({ page }) => {
     await expect(page.locator(".tl-ground")).toBeHidden();
+    await expect(page.locator(".tl-ground [data-on], .tl-root [data-ink], .tl-root [data-ground-marker]")).toHaveCount(0);
   });
 });
 
@@ -150,7 +146,7 @@ test.describe("the fixed ground", () => {
   test("it covers the screen behind every band at any scroll, and leaves no box in the page", async ({ page }) => {
     await gotoAndSettle(page, "/");
     await landingReady(page);
-    test.skip(!(await scrollTimelines(page)), "no scroll-driven animations in this engine");
+    test.skip(!(await gated(page)), "no scroll-driven animations in this engine");
     const total = await page.evaluate(() => document.documentElement.scrollHeight);
     for (const y of [0, total / 3, (total * 2) / 3, total]) {
       await jumpTo(page, y);
@@ -169,23 +165,17 @@ test.describe("the fixed ground", () => {
     }
   });
 
-  test("standing in a band, the ground is that band's own tone, in every order of arrival", async ({ page }) => {
+  test("standing in a band, the ground is that band's reading tone, in every order of arrival", async ({ page }) => {
     await gotoAndSettle(page, "/");
     await landingReady(page);
-    test.skip(!(await scrollTimelines(page)), "no scroll-driven animations in this engine");
-    const stops = BANDS.filter(({ band }) => [".tl-hero", ".tl-process", ".tl-projects", ".tl-sectors", ".tl-quality", ".tl-faq-band", ".tl-rfq", ".tl-footer"].includes(band));
-    /* 13 is short: 14's step has begun by the time 12's has ended, and the ground
-       passes through its tone on the way down. */
-    const tolerance = (band: string) => (band === ".tl-rfq" ? 12 : 2);
+    test.skip(!(await gated(page)), "no scroll-driven animations in this engine");
+    const stops = BANDS.filter(({ band }) => [".tl-hero", ".tl-process", ".tl-projects", ".tl-sectors", ".tl-manifesto", ".tl-quality", ".tl-faq-band", ".tl-rfq", ".tl-footer"].includes(band));
     const check = async ({ band, ground }: (typeof BANDS)[number]) => {
       /* Lay out what stands above, then read where the band really is. */
       await jumpTo(page, await settledIn(page, band));
       await jumpTo(page, await settledIn(page, band));
       await jumpTo(page, await settledIn(page, band));
-      const now = await groundNow(page);
-      const target = HEX(ground);
-      const worst = Math.max(...now.map((channel, i) => Math.abs(channel - target[i])));
-      expect(worst, `${band}: rgb(${now}) on ${ground}`).toBeLessThanOrEqual(tolerance(band));
+      await expectGround(page, HEX(ground), `${band} on ${ground}`);
     };
     for (const stop of stops) await check(stop);
     for (const stop of [...stops].reverse()) await check(stop);
@@ -195,19 +185,17 @@ test.describe("the fixed ground", () => {
     await check(stops[0]);
   });
 
-  test("bronze stands at 08 and 12 only: the other changes are plain steps", async ({ page }) => {
+  test("seven opaque layers of the six tones, no bronze: the leads paint nothing of their own over them", async ({ page }) => {
     await gotoAndSettle(page, "/");
     await landingReady(page);
-    test.skip(!(await scrollTimelines(page)), "no scroll-driven animations in this engine");
-    const layers = await page.locator(".tl-ground [data-t]").evaluateAll((nodes) => nodes.map((node) => ({
-      id: node.getAttribute("data-t")!,
-      rgb: (getComputedStyle(node).backgroundColor.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number),
+    test.skip(!(await gated(page)), "no scroll-driven animations in this engine");
+    const layers = await page.locator(".tl-ground, .tl-ground > [data-l]").evaluateAll((nodes) => nodes.map((node) => ({
+      id: node.getAttribute("data-l") ?? "base",
+      colour: getComputedStyle(node).backgroundColor,
     })));
-    for (const { id, rgb } of layers) {
-      const neutral = Math.max(...rgb) - Math.min(...rgb) <= 2;
-      if (/^(08|12)[abc]$/.test(id)) expect(neutral, `${id} is a step of a ramp`).toBe(false);
-      else expect(neutral, `${id} is one of the six tones`).toBe(true);
-    }
+    expect(layers.map((layer) => layer.id)).toEqual(["base", "r1", "r2", "r3", "z4", "z5", "z7"]);
+    const sixTones = ["#0b0b0b", "#1a1a1a", "#333333", "#6b6b6b", "#d9d9d9", "#ffffff"].map((hex) => `rgb(${HEX(hex).join(", ")})`);
+    for (const { id, colour } of layers) expect(sixTones, `${id} is one of the six tones, opaque`).toContain(colour);
     /* And the leads paint nothing of their own over it. */
     for (const lead of await page.locator(".tl-root .tl-band > .tl-lead").all()) {
       expect(await lead.evaluate((node) => getComputedStyle(node).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
@@ -218,13 +206,14 @@ test.describe("the fixed ground", () => {
     test.setTimeout(120_000);
     await gotoAndSettle(page, "/");
     await landingReady(page);
-    test.skip(!(await scrollTimelines(page)), "no scroll-driven animations in this engine");
+    test.skip(!(await gated(page)), "no scroll-driven animations in this engine");
     /* The ground alone: the sheet's content, its rules, the header, and the
        other sibling layer (the rail instrument) are hidden. */
     await page.addStyleTag({ content: ".tl-root main > *, .tl-root footer, .tl-root .tl-sheet > *:not(main), .tl-root > .shell-layers > :not(.tl-ground), [data-fullscreen-header] { visibility: hidden !important; } body::after { display: none !important; } .tl-root .tl-sheet { border-color: transparent !important; }" });
-    for (const { band, ground } of BANDS.filter(({ band: name }) => [".tl-hero", ".tl-process", ".tl-projects", ".tl-sectors", ".tl-quality", ".tl-faq-band", ".tl-rfq", ".tl-footer"].includes(name))) {
+    for (const { band, ground } of BANDS.filter(({ band: name }) => [".tl-hero", ".tl-process", ".tl-projects", ".tl-sectors", ".tl-manifesto", ".tl-quality", ".tl-faq-band", ".tl-rfq", ".tl-footer"].includes(name))) {
       await jumpTo(page, await settledIn(page, band));
       await jumpTo(page, await settledIn(page, band));
+      await expectGround(page, HEX(ground), `${band} on ${ground}`);
       await page.waitForTimeout(200);
       const shot = await page.screenshot({ type: "png" });
       const spread = await page.evaluate(async ([data, target]) => {
@@ -256,19 +245,10 @@ test.describe("the fixed ground", () => {
 });
 
 test.describe("a poster, seated", () => {
-  const contrast = (a: Rgb, b: Rgb) => {
-    const lum = (rgb: Rgb) => {
-      const f = (v: number) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; };
-      return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]);
-    };
-    const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
-    return (x + 0.05) / (y + 0.05);
-  };
-
   test("every line of it reads against the ground under it, from its seat to the end of the hold", async ({ page }) => {
     await gotoAndSettle(page, "/");
     await landingReady(page);
-    test.skip(!(await scrollTimelines(page)), "no scroll-driven animations in this engine; at rest the ramp is drawn");
+    test.skip(!(await gated(page)), "no scroll-driven animations in this engine; each band paints its own tone");
     for (const band of [".tl-process", ".tl-sectors", ".tl-faq-band"]) {
       for (const progress of [0.7, 0.85, 1]) {
         for (let pass = 0; pass < 3; pass += 1) {
@@ -278,6 +258,8 @@ test.describe("a poster, seated", () => {
           }, [band, progress] as const);
           await jumpTo(page, y);
         }
+        /* The state and its ink settle (the lock holds at most a second). */
+        await page.waitForTimeout(1100);
         const ground = await groundNow(page);
         const parts = await page.locator(`${band} > .tl-lead`).evaluate((lead) => {
           const out: { text: string; rgb: number[]; size: number }[] = [];

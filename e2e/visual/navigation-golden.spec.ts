@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { freezeVisualState, gotoAndSettle, landingReady } from "../helpers";
 import { awaitRealFaces, installFontRetry } from "./fonts";
 import { hideForeignOverlays } from "./overlays";
+import { closeGate, stripGateRules } from "../landing/ground-helpers";
 
 /**
  * GLOBAL NAVIGATION — golden screenshots, closed and open.
@@ -26,8 +27,13 @@ test.describe("global navigation golden screenshots", () => {
        fixed, as the contact studio's golden fixes its own. */
     await page.clock.setFixedTime(new Date("2026-10-19T09:00:00+03:00"));
     await page.emulateMedia({ reducedMotion: "reduce" });
+    /* The header stands over the fixed ground, whose first ramp may already
+       have begun at the top of a phone's page; '/' is captured with the
+       ground's gate closed, as the landing baseline is (SANAT-YONU §2.4). */
+    await closeGate(page);
     await gotoAndSettle(page, "/");
     await landingReady(page);
+    expect(await stripGateRules(page), "the ground's gate block").toBe(1);
     await freezeVisualState(page);
     await awaitRealFaces(page);
     /* A2: see landing-golden — `/` mounts no launcher today. */

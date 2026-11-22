@@ -693,15 +693,17 @@
   75% { background-color: var(--lead-3); }
   100% { background-color: var(--lead-4); color: var(--lead-to-ink); }
 }
+/* The rows and the note glide in whole, in their band's ink: a row at 22% was
+   a grey that neither scheme names, under text being read (SANAT-YONU §2.4,
+   U04). The gutter cuts them; the note's links are live and opaque all the way
+   in, so they are never an invisible target. */
 @keyframes tl-poster-row {
-  from { transform: translateX(var(--from)); opacity: .22; }
-  to { transform: none; opacity: 1; }
+  from { transform: translateX(var(--from)); }
+  to { transform: none; }
 }
-/* The note starts faint, as the rows do, never clear: its links are live all
-   the way in, so they are never an invisible target. */
 @keyframes tl-poster-note {
-  from { transform: translateX(var(--tl-s7)); opacity: .22; }
-  to { transform: none; opacity: 1; }
+  from { transform: translateX(var(--tl-s7)); }
+  to { transform: none; }
 }
 
 /* ── THE DATUM — the line the body is drawn from ─────────────────────────

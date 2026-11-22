@@ -251,7 +251,7 @@ export function QualityFile() {
             ...qualityCertificates.map(({ code, name }) => ({ title: code, sub: name, foot: "YÖNETİM SİSTEMİ BELGESİ" })),
             { title: "KALİTE DOSYASI", sub: "Kalite politikası · Ölçüm ekipmanları · Paketleme · Tedarikçi kuralları", foot: "KAYNAKLAR BÖLÜMÜNDEN İNDİRİLEBİLİR" },
           ].map((card, index) => (
-            <article className="tl-cert" data-tone="light" data-ground="ff" key={card.title}>
+            <article className="tl-cert" key={card.title}>
               <p className="tl-cert-code" aria-hidden="true">Q-{String(index + 1).padStart(2, "0")}</p>
               <h3>{caps(card.title)}</h3>
               <p>{caps(card.sub)}</p>
@@ -300,7 +300,7 @@ export function FaqSection() {
         index={faqIndex}
         note={{ label: "Diğer sorular", links: technicalFaqMore }}
       />
-      <div className="tl-faq-body" data-tone="dark" data-ground="33" data-plate="">
+      <div className="tl-faq-body">
         {/* The datum's resting edge and, running, the resource column's rule
             grown down from it (column 8). */}
         <LeadExtLines at={[8]} />

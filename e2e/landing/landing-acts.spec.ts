@@ -1,15 +1,16 @@
 import { expect, test, type Page } from "@playwright/test";
 import { gotoAndSettle, landingReady } from "../helpers";
+import { gated, groundNow, stepsNow } from "./ground-helpers";
 
 /**
  * THE LEADS (`band-lead.css`). No band is added at a change of ground: the band
  * that opens one grows a LEAD (`BandLead`), its own heading as a one-screen poster.
- * The tones themselves are `landing-tones.css` (`landing-tones.spec.ts`):
- *
- *   0B → 1A (05, a plain step) → 33 → D9 (08, through bronze) → FF → 6B (12, through
- *   bronze) → 33 → 0B (14, a plain step)
- *
- * The ink changes side at bronze, at 08 and 12 only.
+ * The tones themselves are `landing-tones.css` (`landing-tones.spec.ts`) and
+ * the state that steps them `ground-state.ts` (`ground-state.spec.ts`),
+ * SANAT-YONU §2.4: the leads have no ground of their own and no ramp. 05's
+ * ground ramps 1A → 33 (R2) and 08's 33 → 6B (R3) on their bands' view
+ * timelines; 12's is a step, FF → D9, where its top meets the reading line.
+ * The lead writes its band's ink, whatever state the ground is in.
  *
  * The posters of 05, 08 and 12 stand on a STAGE that is held while the lead
  * runs (`band-lead.css` RUNNING): their rows APPROACH and seat over the first
@@ -30,17 +31,12 @@ const LEADS = [
 ] as const;
 const STAGED = LEADS.filter((lead) => lead.title);
 
+const T1A: [number, number, number] = [26, 26, 26];
 const T33: [number, number, number] = [51, 51, 51];
 const TD9: [number, number, number] = [217, 217, 217];
 const TFF: [number, number, number] = [255, 255, 255];
 const T6B: [number, number, number] = [107, 107, 107];
 const T0B: [number, number, number] = [11, 11, 11];
-const BRONZE: [number, number, number] = [138, 115, 89];
-/** The two thresholds, where the ink changes side. */
-const THRESHOLDS = [
-  { band: ".tl-sectors", from: T33, to: TD9, fromInk: TFF, toInk: T0B },
-  { band: ".tl-faq-band", from: TFF, to: T6B, fromInk: T0B, toInk: TFF },
-] as const;
 
 type Rgb = [number, number, number];
 
@@ -113,26 +109,19 @@ async function coverWithLead(page: Page, band: string, p: number) {
 
 const scrollTimelines = (page: Page) => page.evaluate(() => CSS.supports("animation-timeline: view()"));
 
-/** The fixed ground as the screen shows it: the stack of tones, composited. */
-const groundNow = (page: Page) => page.evaluate((): Rgb => {
-  let colour = [11, 11, 11];
-  for (const layer of document.querySelectorAll(".tl-ground [data-t]")) {
-    const style = getComputedStyle(layer);
-    const alpha = parseFloat(style.opacity);
-    const rgb = (style.backgroundColor.match(/[\d.]+/g) ?? []).map(Number);
-    colour = colour.map((value, i) => value + (rgb[i] - value) * alpha);
+/** Scrolls so the band's top stands at `fraction` of the screen's height. */
+async function topAt(page: Page, band: string, fraction: number) {
+  for (let pass = 0; pass < 3; pass += 1) {
+    const y = await page.evaluate(([sel, f]) => {
+      const node = document.querySelector<HTMLElement>(sel as string)!;
+      return node.getBoundingClientRect().top + window.scrollY - (f as number) * window.innerHeight;
+    }, [band, fraction] as const);
+    await jumpTo(page, y);
   }
-  return colour.map(Math.round) as Rgb;
-});
+}
 
-/** A ramp runs from 35svh before the lead's contact with the screen's top to 85%
- *  of its run. As contain progress, `k` of the way along. */
-const rampAt = (page: Page, band: string, k: number) => page.evaluate(([sel, at]) => {
-  const lead = document.querySelector<HTMLElement>(`${sel as string} > .tl-lead`)!;
-  const run = lead.offsetHeight - window.innerHeight;
-  const before = (0.35 * window.innerHeight) / run;
-  return -before + (at as number) * (0.85 + before);
-}, [band, k] as const);
+/** The state settles: the lock holds a step at most a second. */
+const settleState = (page: Page) => page.waitForTimeout(1100);
 
 test.describe("landing acts — structure", () => {
   test("no band is added: the act-opening bands carry the leads, and the register still counts fourteen", async ({ page }) => {
@@ -227,28 +216,48 @@ test.describe("landing acts — structure", () => {
 
 });
 
-test.describe("the leads — the ramp at the two thresholds", () => {
-  test("ground: the tone behind it, bronze halfway through the ramp, the band's own at its end and after; the ink changes side at bronze", async ({ page }) => {
+test.describe("the leads — on the ground's seams", () => {
+  test("05 and 08 ramp under their tops from 75 to 25svh, 12 steps where its top meets the reading line; the lead writes its band's ink", async ({ page }) => {
     await gotoAndSettle(page, "/");
     await landingReady(page);
-    test.skip(!(await scrollTimelines(page)), "no scroll-driven animations in this engine; the at-rest test covers it");
+    test.skip(!(await gated(page)), "no scroll-driven animations in this engine; each band paints its own tone");
 
-    for (const lead of THRESHOLDS) {
-      const selector = `${lead.band} > .tl-lead`;
-      await coverWithLead(page, lead.band, await rampAt(page, lead.band, 0));
-      expectClose(await groundNow(page), lead.from, `${lead.band} at the start`);
-      await coverWithLead(page, lead.band, await rampAt(page, lead.band, 0.5));
-      expectClose(await groundNow(page), BRONZE, `${lead.band} halfway through the ramp`, 6);
-      await coverWithLead(page, lead.band, await rampAt(page, lead.band, 1));
-      expectClose(await groundNow(page), lead.to, `${lead.band} at the ramp's end`);
-      await coverWithLead(page, lead.band, 1);
-      expectClose(await groundNow(page), lead.to, `${lead.band} through the hold`);
-
-      await coverWithLead(page, lead.band, await rampAt(page, lead.band, 0.46));
-      expectClose(await rgbOf(page, { selector, prop: "color" }), lead.fromInk, `${lead.band} ink before bronze`);
-      await coverWithLead(page, lead.band, await rampAt(page, lead.band, 0.54));
-      expectClose(await rgbOf(page, { selector, prop: "color" }), lead.toInk, `${lead.band} ink after bronze`);
+    /* Seams 1 and 2 overlap (03 and 04 together are shorter than the reading
+       zone, K-017): before 05's ramp the ground is still on its way 0B → 1A. */
+    await topAt(page, ".tl-process", 0.8);
+    const before = await groundNow(page);
+    expect(before[0], "05 before its ramp: between 0B and 1A").toBeGreaterThanOrEqual(T0B[0]);
+    expect(before[0], "05 before its ramp: between 0B and 1A").toBeLessThanOrEqual(T1A[0] + 1);
+    /* Seam 2 (R2) ends at 33; seam 3 (R3, 33 → 6B) is linear between 75 and 25svh. */
+    for (const seam of [{ band: ".tl-process", from: null, to: T33 }, { band: ".tl-sectors", from: T33, to: T6B }]) {
+      if (seam.from) {
+        const from = seam.from;
+        await topAt(page, seam.band, 0.8);
+        expectClose(await groundNow(page), from, `${seam.band} before the ramp`);
+        await topAt(page, seam.band, 0.5);
+        const half = from.map((value, i) => Math.round((value + seam.to[i]) / 2)) as Rgb;
+        expectClose(await groundNow(page), half, `${seam.band} halfway`, 3);
+      }
+      await topAt(page, seam.band, 0.2);
+      expectClose(await groundNow(page), seam.to, `${seam.band} at the ramp's end`);
+      await coverWithLead(page, seam.band, 1);
+      await settleState(page);
+      expectClose(await groundNow(page), seam.to, `${seam.band} through the hold`);
+      expectClose(await rgbOf(page, { selector: `${seam.band} > .tl-lead`, prop: "color" }), TFF, `${seam.band}: the lead's ink`);
     }
+
+    /* Seam 6 (Z5 closes): FF until 12's top meets OÇ, D9 from there, in one step. */
+    await topAt(page, ".tl-faq-band", 0.6);
+    await settleState(page);
+    expect(await stepsNow(page), "12 below the line: still FF").toEqual({ z4: true, z5: true, z7: false });
+    expectClose(await groundNow(page), TFF, "12 below the line");
+    await topAt(page, ".tl-faq-band", 0.45);
+    await settleState(page);
+    expectClose(await groundNow(page), TD9, "12 past the line");
+    await coverWithLead(page, ".tl-faq-band", 1);
+    await settleState(page);
+    expectClose(await groundNow(page), TD9, "12 through the hold");
+    expectClose(await rgbOf(page, { selector: ".tl-faq-band > .tl-lead", prop: "color" }), T0B, "12: the lead's ink");
   });
 
   /* APPROACH → SEAT → HOLD → RELEASE. The stage is held at the screen's top
@@ -541,7 +550,7 @@ test.describe("the leads — at rest", () => {
   /* The footer's lead is not here: at rest its statement is placed in its
      seat in the conversion row and the lead is the ramp alone
      (`e2e/footer-lead-travel.spec.ts`). */
-  test("reduced motion: the ramp is drawn, the poster stands on its plateau, nothing is held and nothing moves", async ({ page }) => {
+  test("reduced motion: the lead paints no ground of its own, the poster stands on its plateau, nothing is held and nothing moves", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await gotoAndSettle(page, "/");
     await landingReady(page);
@@ -562,7 +571,9 @@ test.describe("the leads — at rest", () => {
         animated: [lead, ...lines, ...small, ...lead.querySelectorAll(".tl-poster-datum, .tl-poster-leader")].filter((el) => getComputedStyle(el).animationName !== "none").length,
         moved: [...lines, ...small].filter((el) => getComputedStyle(el).transform !== "none").length,
         datum: [...lead.querySelectorAll(".tl-poster-datum, .tl-poster-leader")].filter((el) => getComputedStyle(el).display !== "none").length,
-        drawn: style.backgroundImage.includes("linear-gradient"),
+        ground: style.backgroundColor,
+        /* Its one image is the rail's rule: no ramp. */
+        images: style.backgroundImage.split("linear-gradient(").length - 1,
         /* The plateau lies between the two legs (`--lead-pad`, the lead's padding). */
         pad: parseFloat(style.paddingTop) / box.height,
         top: (Math.min(...parts.map((r) => r.top)) - box.top) / box.height,
@@ -575,7 +586,8 @@ test.describe("the leads — at rest", () => {
       expect(state.animated, `${state.ramp}: nothing animates`).toBe(0);
       expect(state.moved, `${state.ramp}: no row is displaced`).toBe(0);
       expect(state.datum, `${state.ramp}: at rest the datum is the body's top edge, not drawn on the stage`).toBe(0);
-      expect(state.drawn, `${state.ramp}: the ramp is drawn`).toBe(true);
+      expect(state.ground, `${state.ramp}: no ground of its own`).toBe("rgba(0, 0, 0, 0)");
+      expect(state.images, `${state.ramp}: the rail's rule and nothing else`).toBe(1);
       expect(state.overflow, `${state.ramp}: no row's ink passes its box`).toBe(0);
       expect(state.top, `${state.ramp}: the poster starts on the plateau`).toBeGreaterThanOrEqual(state.pad - 0.005);
       expect(state.bottom, `${state.ramp}: the poster ends on the plateau`).toBeLessThanOrEqual(1 - state.pad + 0.005);
@@ -584,7 +596,7 @@ test.describe("the leads — at rest", () => {
 });
 
 test.describe("the rail instrument stands on the ground", () => {
-  test("it has no plate of its own, and its ink turns where the tone crosses the middle", async ({ page }) => {
+  test("it has no plate of its own, and draws in the line of the band under A-A", async ({ page }) => {
     const viewport = page.viewportSize();
     test.skip(!viewport || viewport.width < 1181 || viewport.height < 720, "the instrument is part of the rich profile only");
     await gotoAndSettle(page, "/");
@@ -603,28 +615,25 @@ test.describe("the rail instrument stands on the ground", () => {
       }, selector);
       await jumpTo(page, y);
     };
+    /* The band's meaningful line in its ink state (`datumTone`): D9 over 33 and
+       6B, 6B over the others, FF where the band reads dark-single, 0B where it
+       reads light-single. */
     await under(".tl-root .tl-process-body");
-    expectClose(await ink(), TFF, "over 05");
-    await under(".tl-root .tl-manifesto");
-    expectClose(await ink(), T0B, "over 09");
+    await settleState(page);
+    expectClose(await ink(), TD9, "over 05 (33, its scheme)");
+    await topAt(page, ".tl-root .tl-manifesto", 0.4);
+    await settleState(page);
+    expectClose(await ink(), T6B, "over 09 (D9, its scheme)");
     await under(".tl-root .tl-faq-body");
-    expectClose(await ink(), TFF, "over 12's body");
-
-    // Either side of each turn, and across a jump that crosses no edge.
-    await coverWithLead(page, ".tl-sectors", await rampAt(page, ".tl-sectors", 0.5));
-    expectClose(await ink(), TFF, "08, on bronze");
-    await coverWithLead(page, ".tl-sectors", await rampAt(page, ".tl-sectors", 0.6));
-    expectClose(await ink(), T0B, "08, past the middle");
-    await coverWithLead(page, ".tl-sectors", 0);
+    await settleState(page);
+    expectClose(await ink(), T6B, "over 12's body (D9, its scheme)");
     await coverWithLead(page, ".tl-sectors", 1);
-    expectClose(await ink(), T0B, "08, a jump to its end");
-    await coverWithLead(page, ".tl-faq-band", await rampAt(page, ".tl-faq-band", 0.4));
-    expectClose(await ink(), T0B, "12, before the middle");
-    await coverWithLead(page, ".tl-faq-band", await rampAt(page, ".tl-faq-band", 0.5));
-    expectClose(await ink(), TFF, "12, on bronze");
+    await settleState(page);
+    expectClose(await ink(), TFF, "over 08, dark-single");
 
     // And back over all of it.
     await jumpTo(page, 0);
-    expectClose(await ink(), TFF, "home again");
+    await settleState(page);
+    expectClose(await ink(), T6B, "home again (0B, its scheme)");
   });
 });

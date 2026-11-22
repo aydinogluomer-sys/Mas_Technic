@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { freezeVisualState, gotoAndSettle } from "../helpers";
 import { awaitRealFaces, installFontRetry } from "./fonts";
 import { hideForeignOverlays } from "./overlays";
+import { closeGate, stripGateRules } from "../landing/ground-helpers";
 
 /* ══════════════════════════════════════════════════════════════════════════
    SHELL GOLDEN SCREENSHOTS — one shell, proved by pictures
@@ -45,8 +46,16 @@ test.describe("shell golden screenshots", () => {
     test(`${surface.slug} carries the same shell chrome`, async ({ page }) => {
       await installFontRetry(page);
       await page.emulateMedia({ reducedMotion: "reduce" });
+      /* On '/' the fixed ground follows the scroll, and a capture taller than
+         the screen enlarges the screen while it is taken, so the state turns
+         under it. '/' is captured with the ground's gate closed, as the
+         landing baseline is: each band its own reading tone and scheme
+         (SANAT-YONU §2.4). The live ground is `ground-state.spec.ts`'s. */
+      const home = surface.path === "/";
+      if (home) await closeGate(page);
       await gotoAndSettle(page, surface.path);
       await expect(page.locator(".shell-root")).toBeVisible({ timeout: 20_000 });
+      if (home) expect(await stripGateRules(page), "the ground's gate block").toBe(1);
       await freezeVisualState(page);
       await awaitRealFaces(page);
       /* A2: the launcher is a foreign fixed overlay and does not belong in a

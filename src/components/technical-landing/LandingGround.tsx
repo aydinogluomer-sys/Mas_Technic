@@ -1,22 +1,22 @@
 import { Z } from "@/styles/z-index";
 
-/* The stack of tones over the page's first, in the order the page reaches them,
-   each with its texture. 08 and 12 run four steps through bronze, the others one
-   (`landing-tones.css`). */
-const TONES = ["05", "07", "08a", "08b", "08c", "08d", "10", "12a", "12b", "12c", "12d", "13", "14"];
+/* The six layers over the base (0B): three ramps that run on the view timeline
+   of the band they lead into, and three steps the state machine switches
+   (`ground-state.ts`). SANAT-YONU §2.4: R1 1A, R2 33, R3 6B · Z4 D9, Z5 FF, Z7 0B. */
+const LAYERS = ["r1", "r2", "r3", "z4", "z5", "z7"] as const;
 
 /**
- * THE GROUND — the tone and the texture behind every band while motion is allowed.
+ * THE GROUND — seven opaque layers behind every band (`landing-tones.css`).
  *
- * Paint only: no script, no measuring. Each layer's opacity runs on the view
- * timeline of the band that owns the change, so the compositor carries it and the
- * band's own ink cannot part from it. Where this is not shown (reduced motion, an
- * engine without scroll timelines) the bands paint their own grounds.
+ * Paint only, no measuring. The ramps' opacity runs on the compositor; a step
+ * is an opacity of 0 or 1 written with the state, never a transition. Where
+ * scroll timelines are missing the layer is not shown and each band paints its
+ * own tone.
  */
 export function LandingGround() {
   return (
     <div className="tl-ground" aria-hidden="true" style={{ zIndex: Z.ground }}>
-      {TONES.map((tone) => <i key={tone} data-t={tone} />)}
+      {LAYERS.map((layer) => <i key={layer} data-l={layer} />)}
     </div>
   );
 }

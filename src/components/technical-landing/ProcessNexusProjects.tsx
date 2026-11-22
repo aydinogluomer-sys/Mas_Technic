@@ -143,7 +143,7 @@ export function NexusEvidence() {
             ))}
           </div>
         </header>
-        <div className="tl-nexus-app" data-tone="dark">
+        <div className="tl-nexus-app">
           <div className="tl-nexus-main">
             <div className="tl-nexus-sheet-head">
               <p>{t("İŞ EMRİ LİSTESİ")}</p>

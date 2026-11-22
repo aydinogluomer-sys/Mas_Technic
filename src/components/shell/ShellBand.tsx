@@ -42,7 +42,8 @@ export type BandPalette = {
   tone: "dark" | "light";
   /** One step of the scheme's ground, when it is not the scheme's first. */
   ground?: "1a" | "33" | "6b" | "ff";
-  texture: "grid" | "brushed" | "machined" | "dots" | "knurl";
+  /** Absent on 6B, which carries no texture (SANAT-YONU §2.4). */
+  texture?: "grid" | "brushed" | "machined" | "dots" | "knurl";
 };
 
 export type ShellBandProps = {

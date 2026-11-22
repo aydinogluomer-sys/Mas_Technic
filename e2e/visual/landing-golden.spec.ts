@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { freezeVisualState, gotoAndSettle, landingReady } from "../helpers";
 import { awaitRealFaces, installFontRetry } from "./fonts";
 import { hideForeignOverlays } from "./overlays";
+import { closeGate, stripGateRules } from "../landing/ground-helpers";
 
 /**
  * Altın (golden) görsel fark.
@@ -25,8 +26,16 @@ test.describe("landing golden screenshots", () => {
     // (`matrix(1,0,0,1,0,-35)` → `-72`), bu da altın farkı oynak yapıyordu.
     await installFontRetry(page);
     await page.emulateMedia({ reducedMotion: "reduce" });
+    /* A full-page capture is one screen as tall as the page, so the fixed
+       ground — one state for one screen, in both motion modes — would stand
+       under every band at once. The page is captured with the ground's gate
+       closed instead: each band paints its own reading tone and reads its
+       scheme (SANAT-YONU §2.4's fallback). The live ground and its ink are
+       `e2e/landing/ground-state.spec.ts`'s. */
+    await closeGate(page);
     await gotoAndSettle(page, "/");
     await landingReady(page);
+    expect(await stripGateRules(page), "the ground's gate block").toBe(1);
     await page.waitForLoadState("networkidle");
     await freezeVisualState(page);
     await awaitRealFaces(page);
