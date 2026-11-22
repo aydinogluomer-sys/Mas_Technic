@@ -219,7 +219,9 @@ test.describe("the fixed ground", () => {
     await gotoAndSettle(page, "/");
     await landingReady(page);
     test.skip(!(await scrollTimelines(page)), "no scroll-driven animations in this engine");
-    await page.addStyleTag({ content: ".tl-root main > *:not(.tl-ground), .tl-root footer, .tl-root .tl-sheet > *:not(main), [data-fullscreen-header] { visibility: hidden !important; } body::after { display: none !important; } .tl-root .tl-sheet { border-color: transparent !important; }" });
+    /* The ground alone: the sheet's content, its rules, the header, and the
+       other sibling layer (the rail instrument) are hidden. */
+    await page.addStyleTag({ content: ".tl-root main > *, .tl-root footer, .tl-root .tl-sheet > *:not(main), .tl-root > .shell-layers > :not(.tl-ground), [data-fullscreen-header] { visibility: hidden !important; } body::after { display: none !important; } .tl-root .tl-sheet { border-color: transparent !important; }" });
     for (const { band, ground } of BANDS.filter(({ band: name }) => [".tl-hero", ".tl-process", ".tl-projects", ".tl-sectors", ".tl-quality", ".tl-faq-band", ".tl-rfq", ".tl-footer"].includes(name))) {
       await jumpTo(page, await settledIn(page, band));
       await jumpTo(page, await settledIn(page, band));

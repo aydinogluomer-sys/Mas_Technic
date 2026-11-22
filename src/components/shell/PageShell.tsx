@@ -79,6 +79,15 @@ export type PageShellProps = {
   /** `data-*` attributes for `<main>`. Used by surfaces whose contracts are
    *  written against the main element itself (the dev-only legacy landing). */
   mainData?: Record<string, string>;
+  /**
+   * Fixed paint layers drawn as the sheet's SIBLING, not inside it (the
+   * landing's ground and rail instrument). A fixed element keeps the viewport
+   * as its containing block only while no ancestor contains layout; the
+   * landing's sheet becomes a size container (`container-type`), which
+   * contains layout, so anything fixed inside it would scroll with the paper.
+   * Empty on every other route.
+   */
+  layers?: ReactNode;
 };
 
 export function PageShell({
@@ -93,6 +102,7 @@ export function PageShell({
   rootRef,
   testId,
   mainData,
+  layers,
 }: PageShellProps) {
   /* The shell spends a rail column, so the field it hands a page body is
      narrower than the body was written against and boxes that used to fit can
@@ -125,6 +135,12 @@ export function PageShell({
         </main>
         {footer && <SiteFooter />}
       </div>
+      {/* After the sheet, so the layers' stacking (z-index tokens) decides
+          what is in front, and inside the root, so the root's timeline scope
+          and isolation still reach them. `shell-layers` repeats the sheet's
+          width and side rule, so a layer left at its static position stands
+          on the sheet's rail as it did inside `<main>`. */}
+      {layers && <div className="shell-layers">{layers}</div>}
     </div>
   );
 }

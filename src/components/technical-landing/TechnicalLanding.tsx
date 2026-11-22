@@ -101,9 +101,13 @@ export function TechnicalLanding() {
       className="tl-root"
       rootRef={rootRef}
       testId="technical-landing-root"
+      layers={(
+        <>
+          <LandingGround />
+          {rich && <RailInstrument />}
+        </>
+      )}
     >
-      <LandingGround />
-      {rich && <RailInstrument />}
       <TechnicalHero />
       <ProofStrip />
       <MarqueeBand />

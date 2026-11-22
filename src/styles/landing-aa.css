@@ -28,6 +28,24 @@
 .tl-cut-rest,
 .tl-hero-titleblock { display: none; }
 
+/* THE SHEET'S SIBLING LAYERS (`PageShell` `layers`): the fixed ground and the
+   rail instrument, drawn after the sheet instead of inside it. The sheet is
+   about to become a size container, and a container is the containing block
+   of every fixed element inside it, which would carry the ground and the
+   instrument along with the paper. The box repeats the sheet's width, centre
+   and side rule (`master-grid.css`), so the instrument, left at its static
+   position, stands on the sheet's rail exactly as it did inside `<main>`; it
+   has no height, so the page is as long as it was. */
+.tl-root > .shell-layers {
+  width: min(100%, var(--tl-sheet-max));
+  height: 0;
+  margin-inline: auto;
+  padding-inline: var(--tl-rule-size);
+}
+@media (max-width: 767px) {
+  .tl-root > .shell-layers { padding-inline: 0; }
+}
+
 /* FIRST RENDER OUTSIDE THE RICH PROFILE — skip what is off screen.
    Measured on the mobile Lighthouse profile (4x CPU): the landing's first
    layout cost 1.0-1.5 s, and a settled full relayout only ~0.1 s; the

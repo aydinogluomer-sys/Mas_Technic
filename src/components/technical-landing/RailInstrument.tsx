@@ -15,9 +15,10 @@ import { Z } from "@/styles/z-index";
  * (`landing-tones.css`).
  *
  * `position: fixed` with `left: auto` keeps the element at its STATIC
- * position — the inline start of `main`, which is the sheet’s rail — so it
- * follows the centred ≤1600px sheet without measuring it, and a Windows
- * scrollbar cannot push it off the rail.
+ * position — the inline start of the sheet's sibling layer box
+ * (`PageShell` `layers`), which repeats the sheet's width, centre and side
+ * rule, so it is the sheet’s rail — so it follows the centred ≤1600px sheet
+ * without measuring it, and a Windows scrollbar cannot push it off the rail.
  */
 export function RailInstrument() {
   return (
