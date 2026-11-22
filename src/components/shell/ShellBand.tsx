@@ -42,8 +42,6 @@ export type BandPalette = {
   tone: "dark" | "light";
   /** One step of the scheme's ground, when it is not the scheme's first. */
   ground?: "1a" | "33" | "6b" | "ff";
-  /** Absent on 6B, which carries no texture (SANAT-YONU §2.4). */
-  texture?: "grid" | "brushed" | "machined" | "dots" | "knurl";
 };
 
 export type ShellBandProps = {
@@ -117,7 +115,6 @@ export function ShellBand({
       data-band-tone={TONE_ATTRIBUTE(tone)}
       data-tone={palette?.tone}
       data-ground={palette?.ground}
-      data-tex={palette?.texture}
       data-sheet-no={no}
       /* The label as written, for the header readout: the rail prints the
          English sheet code, the readout speaks the UI language. */

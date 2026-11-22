@@ -237,7 +237,9 @@ test.describe("technical editorial landing phase 1", () => {
 
     // 13 RFQ: numara kutusuz ve başlığın üstünde; revizyon 4'ten beri adımlar
     // arasında Process bandıyla aynı ayırıcı (dikey çizgi + "→"), son adımda
-    // ikisi de yok. Bandın boyu aşağıdaki kendi testinde (paket 2.3).
+    // ikisi de yok. Çizgi, okun ait olduğu adımın hemen dışında, kolon
+    // çizgisinin pikselinde gölgeyle çizilir (U05, K-070). Bandın boyu
+    // aşağıdaki kendi testinde (paket 2.3).
     await laidOut(".tl-rfq");
     const rfq = await page.evaluate(() => {
       const li = document.querySelector(".tl-rfq-body>ol li")!;
@@ -247,11 +249,11 @@ test.describe("technical editorial landing phase 1", () => {
       return {
         numaraKutulu: getComputedStyle(b).borderTopWidth !== "0px",
         numaraUstte: b.getBoundingClientRect().bottom <= strong.getBoundingClientRect().top + 1,
-        dikeyCizgi: cs.borderRightWidth !== "0px",
+        dikeyCizgi: cs.boxShadow !== "none",
         ayrac: getComputedStyle(li, "::after").content.replace(/"/g, ""),
         sonAdim: (() => {
           const last = document.querySelector(".tl-rfq-body>ol li:last-child")!;
-          return { cizgi: getComputedStyle(last).borderRightWidth, ok: getComputedStyle(last, "::after").display };
+          return { cizgi: getComputedStyle(last).boxShadow, ok: getComputedStyle(last, "::after").display };
         })(),
       };
     });
@@ -259,7 +261,7 @@ test.describe("technical editorial landing phase 1", () => {
     expect(rfq.numaraUstte).toBe(true);
     expect(rfq.dikeyCizgi).toBe(true);
     expect(rfq.ayrac).toBe("→");
-    expect(rfq.sonAdim).toEqual({ cizgi: "0px", ok: "none" });
+    expect(rfq.sonAdim).toEqual({ cizgi: "none", ok: "none" });
 
     // 14 footer referans düzeni: başlık dolu (kontursuz), nav sütunları dikey
     // çizgiyle ayrılıyor, adres iki sütun, bant kompakt.

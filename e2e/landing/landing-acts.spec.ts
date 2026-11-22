@@ -516,7 +516,7 @@ test.describe("the leads — on the ground's seams", () => {
       const grown = await lines(".tl-process");
       expect(grown.length, "05: the three step rules").toBe(3);
       for (const line of grown) expect(line.scale, "05: grown once the body is in").toBeGreaterThan(0.98);
-      expect(await page.locator(".tl-process-body > ol > li").first().evaluate((li) => getComputedStyle(li).borderRightColor), "the rule it stands for is clear").toBe("rgba(0, 0, 0, 0)");
+      expect(await page.locator(".tl-process-body > ol > li").first().evaluate((li) => getComputedStyle(li).getPropertyValue("--sep").trim()), "the rule it stands for is clear").toBe("transparent");
     }
 
     // THE SHEET NUMBER — held under the header while its band passes.

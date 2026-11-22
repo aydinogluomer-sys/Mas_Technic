@@ -20,8 +20,14 @@
   flex: 0 0 25%;
   min-width: 0;
   scroll-snap-align: start;
-  border-right: 1px solid var(--tl-rule);
+  border-right: 0;
+  border-left: 1px solid var(--tl-rule);
 }
+/* The first card stands on line 0, the rail's: its rule is there but clear.
+   Every card keeps the same box, so the track re-snaps to the same card when
+   the screen is laid out again (a first card a pixel wider swapped between
+   cards 1 and 2 on each resize). */
+.shell-root .tl-sector-track > .tl-sector-card:first-child { border-left-color: transparent; }
 .shell-root .tl-sector-card h3 { font-size: 12px; }
 
 /* Sectors without a photograph: a numbered drawing-sheet card, never a
@@ -142,7 +148,7 @@
 .shell-root .tl-rfq-body > ol { column-gap: 0; }
 /* No vertical padding: the hairline spans the step. */
 .shell-root .tl-rfq-body > ol li {
-  border-right: 1px solid var(--tl-paper-rule);
+  box-shadow: 1px 0 0 var(--tl-paper-rule);
   padding: 0 var(--tl-s4);
 }
 .shell-root .tl-rfq-body > ol li:first-child { padding-left: 0; }
@@ -159,12 +165,12 @@
   color: var(--tl-ink);
   font: 500 15px/1 var(--tl-font-mono);
 }
-.shell-root .tl-rfq-body > ol li:last-child { border-right: 0; }
+.shell-root .tl-rfq-body > ol li:last-child { box-shadow: none; }
 .shell-root .tl-rfq-body > ol li:last-child::after { display: none; }
 @media (max-width: 767px) {
   .shell-root .tl-rfq-body > ol { gap: 0; }
   .shell-root .tl-rfq-body > ol li {
-    border-right: 0;
+    box-shadow: none;
     border-bottom: 1px solid var(--tl-paper-rule);
     padding: var(--tl-s4) var(--tl-s3);
   }

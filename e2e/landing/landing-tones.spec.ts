@@ -201,47 +201,6 @@ test.describe("the fixed ground", () => {
       expect(await lead.evaluate((node) => getComputedStyle(node).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
     }
   });
-
-  test("the textures stay within 4% of the ground", async ({ page }) => {
-    test.setTimeout(120_000);
-    await gotoAndSettle(page, "/");
-    await landingReady(page);
-    test.skip(!(await gated(page)), "no scroll-driven animations in this engine");
-    /* The ground alone: the sheet's content, its rules, the header, and the
-       other sibling layer (the rail instrument) are hidden. */
-    await page.addStyleTag({ content: ".tl-root main > *, .tl-root footer, .tl-root .tl-sheet > *:not(main), .tl-root > .shell-layers > :not(.tl-ground), [data-fullscreen-header] { visibility: hidden !important; } body::after { display: none !important; } .tl-root .tl-sheet { border-color: transparent !important; }" });
-    for (const { band, ground } of BANDS.filter(({ band: name }) => [".tl-hero", ".tl-process", ".tl-projects", ".tl-sectors", ".tl-manifesto", ".tl-quality", ".tl-faq-band", ".tl-rfq", ".tl-footer"].includes(name))) {
-      await jumpTo(page, await settledIn(page, band));
-      await jumpTo(page, await settledIn(page, band));
-      await expectGround(page, HEX(ground), `${band} on ${ground}`);
-      await page.waitForTimeout(200);
-      const shot = await page.screenshot({ type: "png" });
-      const spread = await page.evaluate(async ([data, target]) => {
-        const image = new Image();
-        image.src = `data:image/png;base64,${data}`;
-        await image.decode();
-        const canvas = document.createElement("canvas");
-        canvas.width = image.width;
-        canvas.height = image.height;
-        const context = canvas.getContext("2d", { willReadFrequently: true })!;
-        context.drawImage(image, 0, 0);
-        const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
-        /* A pattern's lines stay within 10 levels of 255; only where two of them
-           cross may a pixel go further, and those are few. */
-        let beyond = 0;
-        let worst = 0;
-        for (let i = 0; i < pixels.length; i += 4) {
-          let far = 0;
-          for (let c = 0; c < 3; c += 1) far = Math.max(far, Math.abs(pixels[i + c] - (target as number[])[c]));
-          worst = Math.max(worst, far);
-          if (far > 10) beyond += 1;
-        }
-        return { worst, share: beyond / (pixels.length / 4) };
-      }, [shot.toString("base64"), HEX(ground)] as const);
-      expect(spread.share, `${band}: pixels more than 4% from ${ground}`).toBeLessThanOrEqual(0.002);
-      expect(spread.worst, `${band}: the farthest pixel from ${ground}`).toBeLessThanOrEqual(30);
-    }
-  });
 });
 
 test.describe("a poster, seated", () => {

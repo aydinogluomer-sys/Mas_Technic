@@ -1,5 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { gotoAndSettle, landingReady } from "../helpers";
+import { HEX, gated, simulateNoGate, stripTimelineRules } from "./ground-helpers";
 
 /**
  * MASTER GRID AXIS CONTRACT.
@@ -229,5 +230,253 @@ test.describe("master grid axis contract", () => {
     // it went unnoticed because 320 is not a critical-gate viewport. The rail
     // geometry is correct; the bound was mis-set.
     expect(rail / width, `rail share of a ${width}px viewport`).toBeLessThan(0.14);
+  });
+});
+
+/* ══ THE TEXTURE (SANAT-YONU §2.6 and §2.1; uygulama-paketi U05; K-025, K-070) ══
+   One texture: the master grid's inner column lines 1 … N − 1, drawn by every
+   layer of the fixed ground in its own texture tone, 1 px on whole pixels, on
+   the pixel where a cell's edge falls — the first pixel of column k + 1. Line 0
+   is the rail's rule, line N the sheet's edge. No band pattern, no grain on '/'.
+   Positions come from CSS alone (the ground's own width), so there is no script
+   to wait for after a resize. */
+
+/** Each layer and the tone of its lines (§2.6: 0B, 1A → 33 · 33 → 0B · D9 → FF ·
+    FF → D9 · 6B none). */
+const TEXTURE = [
+  { layer: "base", ground: "#0b0b0b", line: "#333333" },
+  { layer: "r1", ground: "#1a1a1a", line: "#333333" },
+  { layer: "r2", ground: "#333333", line: "#0b0b0b" },
+  { layer: "r3", ground: "#6b6b6b", line: null },
+  { layer: "z4", ground: "#d9d9d9", line: "#ffffff" },
+  { layer: "z5", ground: "#ffffff", line: "#d9d9d9" },
+  { layer: "z7", ground: "#0b0b0b", line: "#333333" },
+] as const;
+
+/** The ground alone: the sheet's content and rules, the header, the datum and the
+    rail instrument hidden. */
+const GROUND_ONLY = ".tl-root main > *, .tl-root footer, .tl-root .tl-sheet > *:not(main), .tl-root > .shell-layers > :not(.tl-ground), [data-fullscreen-header], .tl-aa { visibility: hidden !important; } .tl-root .tl-sheet { border-color: transparent !important; }";
+
+/** One layer of the ground over the base, the others clear ("base": none). */
+const showLayer = (page: Page, layer: string) => page.evaluate((name) => {
+  let tag = document.getElementById("texture-layer") as HTMLStyleElement | null;
+  if (!tag) { tag = document.createElement("style"); tag.id = "texture-layer"; document.head.append(tag); }
+  tag.textContent = ".tl-ground > i { opacity: 0 !important; animation: none !important; }"
+    + (name === "base" ? "" : ' .tl-ground > [data-l="' + name + '"] { opacity: 1 !important; }');
+}, layer);
+
+/** Line k's pixel by §2.1 (C066): round(x0 + k·M) for k = 1 … N − 1, and where
+    x0 + k·M itself stands. */
+const formulaLines = (page: Page) => page.evaluate(() => {
+  const sheet = document.querySelector<HTMLElement>(".tl-root .tl-sheet")!;
+  const box = sheet.getBoundingClientRect();
+  const side = Number.parseFloat(getComputedStyle(sheet).borderLeftWidth);
+  const root = getComputedStyle(document.documentElement);
+  const rail = Number.parseFloat(root.getPropertyValue("--tl-rail"));
+  const columns = Number.parseFloat(root.getPropertyValue("--tl-cols"));
+  const x0 = box.left + side + rail;
+  const m = (box.width - 2 * side - rail) / columns;
+  const ideal = Array.from({ length: columns - 1 }, (_, i) => x0 + (i + 1) * m);
+  return { x0, ideal, pixels: ideal.map((x) => Math.round(x + 1e-6)) };
+});
+
+/** The texture's lines as the ground places them (its base layer's backgrounds). */
+const groundLines = (page: Page) => page.evaluate(() => getComputedStyle(document.querySelector(".tl-ground")!, "::before")
+  .backgroundPositionX.split(",").map(Number.parseFloat));
+
+/** Three rows of the screen: the ground's tone and every run of another colour. */
+const rowsOnScreen = async (page: Page) => {
+  const shot = await page.screenshot({ type: "png" });
+  return page.evaluate(async (data) => {
+    const image = new Image();
+    image.src = "data:image/png;base64," + data;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const context = canvas.getContext("2d", { willReadFrequently: true })!;
+    context.drawImage(image, 0, 0);
+    const scale = image.width / window.innerWidth;
+    return [0.3, 0.5, 0.7].map((fraction) => {
+      const row = context.getImageData(0, Math.floor(image.height * fraction), image.width, 1).data;
+      const key = (x: number) => row[x * 4] + "," + row[x * 4 + 1] + "," + row[x * 4 + 2];
+      const count = new Map<string, number>();
+      for (let x = 0; x < image.width; x += 1) count.set(key(x), (count.get(key(x)) ?? 0) + 1);
+      const ground = [...count.entries()].sort((a, b) => b[1] - a[1])[0][0];
+      const runs: { x: number; width: number; colour: string }[] = [];
+      for (let x = 0; x < image.width;) {
+        if (key(x) === ground) { x += 1; continue; }
+        let end = x;
+        while (end < image.width && key(end) === key(x)) end += 1;
+        runs.push({ x: x / scale, width: (end - x) / scale, colour: key(x) });
+        x = end;
+      }
+      return { ground, runs };
+    });
+  }, shot.toString("base64"));
+};
+
+/* Off the master grid today: laid out by tracks of their own, a flex share, a
+   table or a fixed size, they stand a pixel or two beside a line. Each band's
+   commit seats its own on the master grid and deletes its line here (K-070). */
+const OFF_GRID: { selector: string; owner: string }[] = [
+  { selector: ".tl-hero .tl-hero-copy > a, .tl-hero .tl-part-frame, .tl-hero .tl-part-frame *", owner: "U36" },
+  { selector: ".tl-nexus-login", owner: "U24" },
+  { selector: ".tl-project-grid th, .tl-project-grid td", owner: "U25" },
+  { selector: ".tl-sector-controls button", owner: "U26" },
+  { selector: ".tl-social a", owner: "U35" },
+];
+
+test.describe("the texture: the master grid's column lines on the ground", () => {
+  test("lines 1 … N − 1 on round(x0 + k·M), each layer in its own texture tone, none on 6B", async ({ page }) => {
+    await gotoAndSettle(page, "/");
+    await landingReady(page);
+    test.skip(!(await gated(page)), "no scroll-driven animations in this engine: the fallback has no texture");
+    const formula = await formulaLines(page);
+    const edges = formula.pixels;
+    expect(await groundLines(page), "round(x0 + k·M), § 2.1 (C066)").toEqual(edges);
+    const width = page.viewportSize()!.width;
+    if (width >= 768 && width <= 1600) expect(formula.x0, "x0 = the sheet's edge + its side rule + the rail").toBe(65 - (width < 1181 ? 8 : 0));
+    if (width < 768) expect(formula.x0, "a phone's sheet has no side rule").toBe(42);
+
+    await page.addStyleTag({ content: GROUND_ONLY });
+    for (const { layer, ground, line } of TEXTURE) {
+      await showLayer(page, layer);
+      for (const row of await rowsOnScreen(page)) {
+        expect(row.ground, layer + ": the layer's tone").toBe(HEX(ground).join(","));
+        if (!line) {
+          expect(row.runs, layer + ": 6B carries no texture").toEqual([]);
+          continue;
+        }
+        expect(row.runs.map((run) => run.x), layer + ": one line on each inner column line").toEqual(edges);
+        expect(row.runs.filter((run) => run.width !== 1 || run.colour !== HEX(line).join(",")), layer + ": 1 px, in " + line).toEqual([]);
+      }
+    }
+  });
+
+  test("a resize moves the lines in the frame it lays out: the ground carries no measured position", async ({ page }) => {
+    await gotoAndSettle(page, "/");
+    await landingReady(page);
+    test.skip(!(await gated(page)), "no scroll-driven animations in this engine: the fallback has no texture");
+    expect(await page.locator(".tl-ground, .tl-ground > i").evaluateAll((nodes) => nodes.filter((node) => node.hasAttribute("style") && /background|--tx/.test(node.getAttribute("style") ?? "")).length), "nothing written by a script").toBe(0);
+    await page.addStyleTag({ content: GROUND_ONLY });
+    await showLayer(page, "base");
+    const start = page.viewportSize()!;
+    for (const width of start.width >= 768 ? [1003, 767, start.width] : [801, 503, start.width]) {
+      await page.setViewportSize({ width, height: start.height });
+      const [row] = await rowsOnScreen(page);
+      expect(row.runs.map((run) => run.x), width + " px: the first frame after the resize").toEqual((await formulaLines(page)).pixels);
+    }
+  });
+
+  test("no line beside a line: each drawn rule and plate edge in the bands stands on a texture line, or 3 px or more from it", async ({ page }) => {
+    /* The complete last frame: every cell drawn, none waiting for its entry. */
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await gotoAndSettle(page, "/");
+    await landingReady(page);
+    test.skip(!(await gated(page)), "no scroll-driven animations in this engine: the fallback has no texture");
+    await page.addStyleTag({ content: ".tl-root .tl-band { content-visibility: visible !important; }" });
+    const rows = await page.evaluate((offGrid) => {
+      const lines = getComputedStyle(document.querySelector(".tl-ground")!, "::before").backgroundPositionX.split(",").map(Number.parseFloat);
+      /* The lines whose x0 + k·M ends on exactly half a pixel: there the browser
+         lays a band's cells on x.5 or a 64th under it, by the band's own content
+         (its 1/64 px track distribution), and a cell a pixel left of the line is
+         the same line rounded the other way (K-070). */
+      const sheetBox = document.querySelector<HTMLElement>(".tl-root .tl-sheet")!;
+      const sheetSide = Number.parseFloat(getComputedStyle(sheetBox).borderLeftWidth);
+      const rootStyle = getComputedStyle(document.documentElement);
+      const railSize = Number.parseFloat(rootStyle.getPropertyValue("--tl-rail"));
+      const columns = Number.parseFloat(rootStyle.getPropertyValue("--tl-cols"));
+      const x0 = sheetBox.getBoundingClientRect().left + sheetSide + railSize;
+      const m = (sheetBox.getBoundingClientRect().width - 2 * sheetSide - railSize) / columns;
+      const halves = new Set(lines.filter((_, k) => Math.abs(((x0 + (k + 1) * m) % 1) - 0.5) < 1 / 128));
+      const sheet = document.querySelector(".tl-root .tl-sheet")!.getBoundingClientRect();
+      const seen = (colour: string) => colour !== "transparent" && !/rgba\([^)]*, 0\)$/.test(colour);
+      const gap = (px: number) => Math.min(...lines.map((x) => Math.abs(x - px)));
+      type Edge = { el: Element; px: number; kind: "rule" | "plate" | "image"; side: "L" | "R" };
+      const edges: Edge[] = [];
+      for (const el of document.querySelectorAll(".tl-root main *, .tl-root footer *")) {
+        const style = getComputedStyle(el);
+        if (style.display === "none" || style.visibility === "hidden" || Number.parseFloat(style.opacity) === 0) continue;
+        const box = el.getBoundingClientRect();
+        if (box.right < sheet.left + 2 || box.left > sheet.right - 2) continue;
+        const image = ["IMG", "PICTURE", "VIDEO", "CANVAS"].includes(el.tagName);
+        const plate = seen(style.backgroundColor);
+        const thin = (plate || style.backgroundImage !== "none") && box.width > 0 && box.width <= 2.5 && box.height >= 16;
+        if (thin) { edges.push({ el, px: Math.round(box.left), kind: "rule", side: "L" }); continue; }
+        if (box.width < 16 || box.height < 16) continue;
+        /* A drawn rule is its pixel; a plate's or a picture's edge is its boundary. */
+        if (Number.parseFloat(style.borderLeftWidth) > 0 && style.borderLeftStyle !== "none" && seen(style.borderLeftColor)) edges.push({ el, px: Math.round(box.left), kind: "rule", side: "L" });
+        if (Number.parseFloat(style.borderRightWidth) > 0 && style.borderRightStyle !== "none" && seen(style.borderRightColor)) edges.push({ el, px: Math.round(box.right) - 1, kind: "rule", side: "R" });
+        const shadow = style.boxShadow.match(/^(rgba?\([^)]*\)) 1px 0px 0px 0px$/);
+        if (shadow && seen(shadow[1])) edges.push({ el, px: Math.round(box.right), kind: "rule", side: "R" });
+        if (plate || image) {
+          edges.push({ el, px: Math.round(box.left), kind: image ? "image" : "plate", side: "L" });
+          edges.push({ el, px: Math.round(box.right), kind: image ? "image" : "plate", side: "R" });
+        }
+      }
+      /* A rule standing on a line, and a plate or picture inside its box that
+         abuts it, are one edge: the rule is the box's, the fill is inside. */
+      const onLine = new Set(edges.filter((edge) => edge.kind === "rule" && gap(edge.px) === 0).map((edge) => edge.px));
+      const name = (el: Element) => el.tagName.toLowerCase() + (el.classList.length ? "." + [...el.classList].join(".") : "");
+      return edges.flatMap((edge) => {
+        const d = gap(edge.px);
+        if (d === 0 || d >= 3) return [];
+        if (edge.kind === "image" && d <= 1) return []; /* a picture's edge: ± 1 px (§5) */
+        if (edge.kind !== "rule" && onLine.has(edge.side === "L" ? edge.px - 1 : edge.px)) return [];
+        if (d === 1 && halves.has(edge.px + 1)) return [];
+        const owner = offGrid.find((entry) => edge.el.matches(entry.selector))?.owner ?? null;
+        const band = edge.el.closest(".tl-band")?.classList[1] ?? "?";
+        return [{ text: band + " " + name(edge.el) + " " + edge.kind + " " + edge.side + "@" + edge.px + " Δ" + d, owner }];
+      });
+    }, OFF_GRID);
+    expect(rows.filter((row) => !row.owner).map((row) => row.text), "a drawn line beside a texture line (§5 «Doku ve kutu», K-042)").toEqual([]);
+  });
+
+  test("the bands carry no pattern of their own, and '/' no grain; the other pages keep theirs", async ({ page }) => {
+    await gotoAndSettle(page, "/");
+    await landingReady(page);
+    const look = () => page.evaluate(() => ({
+      grain: getComputedStyle(document.body, "::after").display,
+      sheet: getComputedStyle(document.querySelector(".shell-sheet")!).backgroundImage,
+      patterns: [...document.querySelectorAll(".tl-root .tl-band")].filter((band) => band.hasAttribute("data-tex") || getComputedStyle(band).backgroundImage !== "none").map((band) => band.className),
+    }));
+    expect(await look()).toEqual({ grain: "none", sheet: "none", patterns: [] });
+    /* Leaving by the menu, client-side: the mark on <html> goes with the page. */
+    await page.evaluate(() => {
+      window.history.pushState({}, "", "/iletisim");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    await expect.poll(() => page.evaluate(() => document.documentElement.hasAttribute("data-landing"))).toBe(false);
+    await gotoAndSettle(page, "/iletisim");
+    expect(await page.evaluate(() => getComputedStyle(document.body, "::after").display), "the grain stays off '/' only (§6.3 #7 unanswered)").not.toBe("none");
+  });
+
+  test("in the gate's fallback each band is its plain tone: no texture", async ({ page }) => {
+    await simulateNoGate(page);
+    await gotoAndSettle(page, "/");
+    await landingReady(page);
+    expect(await stripTimelineRules(page)).toBeGreaterThan(0);
+    await expect(page.locator(".tl-ground")).toBeHidden();
+    expect(await page.evaluate(() => [...document.querySelectorAll(".tl-root .tl-band")].filter((band) => getComputedStyle(band).backgroundImage !== "none").map((band) => band.className))).toEqual([]);
+    expect(await page.evaluate(() => getComputedStyle(document.body, "::after").display)).toBe("none");
+  });
+
+  test("line 0 is the rail's rule, and 01's divider stands on the same pixel", async ({ page }) => {
+    await gotoAndSettle(page, "/");
+    await landingReady(page);
+    const pixels = await page.evaluate(() => {
+      const sheet = document.querySelector<HTMLElement>(".tl-root .tl-sheet")!;
+      const x0 = sheet.getBoundingClientRect().left + Number.parseFloat(getComputedStyle(sheet).borderLeftWidth) + Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tl-rail"));
+      const rail = document.querySelector(".tl-root .tl-band > .tl-band-index")!;
+      const header = [...document.querySelectorAll("[data-fullscreen-header] *")].filter((node) => {
+        const style = getComputedStyle(node);
+        const right = node.getBoundingClientRect().right;
+        return Number.parseFloat(style.borderRightWidth) >= 1 && Math.abs(right - x0) < 4;
+      }).map((node) => Math.round(node.getBoundingClientRect().right) - 1);
+      return { line0: Math.round(x0) - 1, rail: Math.round(rail.getBoundingClientRect().right) - 1, header: [...new Set(header)] };
+    });
+    expect(pixels.rail, "the rail's rule is line 0, x0 − 1").toBe(pixels.line0);
+    expect(pixels.header, "01's divider").toEqual([pixels.line0]);
   });
 });

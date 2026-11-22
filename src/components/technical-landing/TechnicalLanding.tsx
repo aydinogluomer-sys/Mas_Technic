@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef } from "react";
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef } from "react";
 import { PageShell } from "@/components/shell/PageShell";
 import { TechnicalHero } from "./TechnicalHero";
 import { ProofStrip } from "./ProofStrip";
@@ -101,6 +101,17 @@ export function TechnicalLanding() {
     const root = rootRef.current;
     if (!root) return;
     return startGroundState(root);
+  }, []);
+
+  /* '/' has no grain (SANAT-YONU §2.6, K-050). The grain is `body::after`
+     (`src/index.css`), outside this root, and a `body:has(.tl-root)` rule would
+     arm :has() on the element that holds the whole page (motion-grammar). The
+     page says it is here once, on <html>, before its first paint, and takes it
+     back when it leaves (`landing-tones.css`). */
+  useLayoutEffect(() => {
+    const html = document.documentElement;
+    html.setAttribute("data-landing", "");
+    return () => html.removeAttribute("data-landing");
   }, []);
 
   return (

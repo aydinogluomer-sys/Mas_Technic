@@ -811,8 +811,8 @@
     }
     /* Doubled classes: the motion layer colours the step rules in as their
        band comes in view (`technical-landing.css`, 0,4,2). */
-    .shell-root .tl-band.tl-band > .tl-lead ~ .tl-process-body.tl-process-body li,
-    .shell-root .tl-band.tl-band > .tl-lead ~ .tl-process-body.tl-process-body .tl-ps-panel { border-right-color: transparent; }
+    .shell-root .tl-band.tl-band > .tl-lead ~ .tl-process-body.tl-process-body li { --sep: transparent; }
+    .shell-root .tl-band.tl-band > .tl-lead ~ .tl-process-body.tl-process-body .tl-ps-panel { border-left-color: transparent; }
     .shell-root .tl-band.tl-band > .tl-lead ~ .tl-faq-body.tl-faq-body .tl-resource { border-left-color: transparent; }
     /* 12: the question list's own top rule would run a line under the
        datum; the list rises to it and the datum is its top. */

@@ -19,7 +19,7 @@
    which stand outside the root, carry `data-palette` while the route is `/`. The
    inner pages keep their own tokens.
 
-   THE GROUND. While motion is allowed the bands are transparent and the tone
+   THE GROUND. While scroll timelines run the bands are transparent and the tone
    stands behind them in one fixed layer (`LandingGround`). Each change is a
    stack of opaque layers fading in on the view timeline of the band that owns
    the change: opacity only, so it runs on the compositor and no frame costs a
@@ -28,10 +28,8 @@
    inside it has no box, and its timeline would go inactive. The band keeps a
    box, and the ranges count from its top, the one edge that is always right.
 
-   Reduced motion and engines without scroll timelines: every band paints its
-   own ground and texture, the leads draw their ramp. A whole-screen tone change
-   that jumped under half-read text would be worse than an edge, so "instant"
-   means the texture and tone simply belong to the band.
+   Engines without scroll timelines: every band paints its own tone, plain, and
+   reads its scheme. Reduced motion is not a condition (THE FIXED GROUND below).
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* ── OUTSIDE THE BANDS — the header, the menu, the sheet's own rules ──────
@@ -252,35 +250,17 @@
   --sf-invert-soft: var(--opposite);
 }
 
-/* ── THE TEXTURES ────────────────────────────────────────────────────────────
-   One scale, the master grid's (120 / 24 px); no more than 4% from the ground
-   (10 levels of 255); a pitch of 8 px or more, so nothing beats against a 1x
-   screen's pixels. Noise where a line would (brushed metal). Never a concentric
-   pattern: on a light ground it interferes with the poster face. */
-:root {
-  --tex-grid:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480'%3E%3Cpath d='M0 7H0M240 232v16M232 240h16' stroke='white' stroke-opacity='.04' fill='none'/%3E%3Ccircle cx='240' cy='240' r='5' stroke='white' stroke-opacity='.04' fill='none'/%3E%3C/svg%3E") 0 0 / 480px 480px,
-    linear-gradient(rgb(255 255 255 / .024) 1px, transparent 1px) 0 0 / 120px 120px,
-    linear-gradient(90deg, rgb(255 255 255 / .024) 1px, transparent 1px) 0 0 / 120px 120px,
-    linear-gradient(rgb(255 255 255 / .016) 1px, transparent 1px) 0 0 / 24px 24px,
-    linear-gradient(90deg, rgb(255 255 255 / .016) 1px, transparent 1px) 0 0 / 24px 24px;
-  --tex-brushed:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='400'%3E%3Cfilter id='b' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.002 .25' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 -.02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E") 0 0 / 1000px 400px;
-  --tex-machined: repeating-linear-gradient(90deg, rgb(11 11 11 / .014) 0 1px, transparent 1px 8px);
-  --tex-dots:
-    radial-gradient(circle at 12px 12px, rgb(11 11 11 / .04) 1.2px, transparent 1.7px) 0 0 / 24px 24px;
-  --tex-knurl:
-    repeating-linear-gradient(45deg, rgb(255 255 255 / .016) 0 1px, transparent 1px 12px),
-    repeating-linear-gradient(-45deg, rgb(255 255 255 / .016) 0 1px, transparent 1px 12px);
-}
-
-/* ── AT REST — each band paints its own ground and texture ───────────────── */
+/* ── AT REST — each band paints its own ground, and nothing over it ────────
+   The page has one texture, the ground's column lines (below, SANAT-YONU §2.6,
+   K-025). The band patterns (grid, brushed, machined, dots, knurl) are gone; in
+   the gate's fallback a band is its plain tone. */
 .tl-root .tl-band[data-tone] { background: var(--ground); border-color: var(--rule); }
-.tl-root .tl-band[data-tex="grid"] { background: var(--tex-grid), var(--ground); }
-.tl-root .tl-band[data-tex="brushed"] { background: var(--tex-brushed), var(--ground); }
-.tl-root .tl-band[data-tex="machined"] { background: var(--tex-machined), var(--ground); }
-.tl-root .tl-band[data-tex="dots"] { background: var(--tex-dots), var(--ground); }
-.tl-root .tl-band[data-tex="knurl"] { background: var(--tex-knurl), var(--ground); }
+
+/* The grain (`src/index.css`, a fixed overlay on z 9998) is a second, unseen
+   texture: '/' has none. The other pages keep theirs (§6.3 #7 unanswered). The
+   landing marks <html> while it is mounted (`TechnicalLanding`): a
+   `body:has(.tl-root)` rule would arm :has() on the whole page. */
+html[data-landing] body::after { display: none; }
 /* Nothing inside a band names a scheme of its own: 10's cards, 12's body and
    06's panel inherit the band's roles, so the state's ink reaches them (they
    used to print FF over the band's ink, 1:1 on FF, QA1-01). */
@@ -410,7 +390,7 @@
 
    The layers stand after the sheet in the DOM (`PageShell` `layers`), behind
    every band on `Z.ground`; the bands and the sheet are transparent over them.
-   Each layer carries the texture of its tone until U05 gives them one. */
+   Each layer carries its own texture (below). */
 .tl-ground { display: none; }
 
 @supports (animation-timeline: view()) and (timeline-scope: --a) {
@@ -424,8 +404,7 @@
 
   .tl-root .shell-sheet,
   .tl-root .shell-main,
-  .tl-root .tl-band[data-tone],
-  .tl-root .tl-band[data-tex] { background: transparent; }
+  .tl-root .tl-band[data-tone] { background: transparent; }
 
   .tl-ground {
     position: fixed;
@@ -434,7 +413,7 @@
     height: 100lvh;
     overflow: hidden;
     pointer-events: none;
-    background: var(--tex-grid), var(--t-0b);
+    background-color: var(--t-0b);
     contain: strict;
   }
   .tl-ground i { position: absolute; inset: 0; display: block; opacity: 0; }
@@ -446,12 +425,12 @@
   .tl-ground,
   .tl-ground i { transition: none !important; }
   .tl-ground :is([data-l="r1"], [data-l="r2"], [data-l="r3"]) { animation-duration: auto !important; }
-  .tl-ground [data-l="r1"] { background: var(--tex-grid), var(--t-1a); }
-  .tl-ground [data-l="r2"] { background: var(--tex-brushed), var(--t-33); }
-  .tl-ground [data-l="r3"] { background: var(--t-6b); }
-  .tl-ground [data-l="z4"] { background: var(--tex-machined), var(--t-d9); }
-  .tl-ground [data-l="z5"] { background: var(--tex-dots), var(--t-ff); }
-  .tl-ground [data-l="z7"] { background: var(--tex-grid), var(--t-0b); }
+  .tl-ground [data-l="r1"] { background-color: var(--t-1a); }
+  .tl-ground [data-l="r2"] { background-color: var(--t-33); }
+  .tl-ground [data-l="r3"] { background-color: var(--t-6b); }
+  .tl-ground [data-l="z4"] { background-color: var(--t-d9); }
+  .tl-ground [data-l="z5"] { background-color: var(--t-ff); }
+  .tl-ground [data-l="z7"] { background-color: var(--t-0b); }
 
   /* The ramps: seam 1 (02 → 03), seam 2 (04 → 05), seam 3 (07 → 08). */
   .tl-ground :is([data-l="r1"], [data-l="r2"], [data-l="r3"]) {
@@ -467,6 +446,89 @@
 
   /* The datum's plate stands on the ground itself. */
   .tl-root .tl-aa::before { background: transparent; }
+
+  /* ── THE TEXTURE (SANAT-YONU §2.6 and §2.1; K-025, B086, B091, C066, K-070) ─
+     One texture: the master grid's inner column lines 1 … N − 1, 1 px on whole
+     pixels, each layer in its own texture tone — 0B and 1A → 33 · 33 → 0B ·
+     D9 → FF · FF → D9 · none on 6B. Every layer carries its own lines (the
+     base on its `::before`), so a step or a ramp brings its lines with it and
+     nothing repaints while the page scrolls.
+
+     Line k stands on pixel round(x0 + k·M): x0 = the sheet's left edge + its
+     side rule + the rail (a phone's sheet has no side rule), M = (the sheet −
+     its two side rules − the rail) / the columns. That is the first pixel of
+     column k + 1, where a cell's edge falls. Line 0 is the rail's own rule
+     (x0 − 1) and line N the sheet's edge: neither is drawn here. The widths
+     are the ground's own (`100cqi`; `100vw` would count the scrollbar), so a
+     resize moves the lines in the frame it lays out, and no script measures.
+     The .001 px absorbs the float error of `100cqi` (1440 / 100 · 100 is
+     1439.99…, which rounded 866.5 down); a real position is never that close
+     under a half pixel. Where x0 + k·M ends on exactly half a pixel the
+     browser lays a band's cells on x.5 or a 64th under it, by the band's own
+     content, so cells of two bands can sit a pixel apart there; the line
+     takes the half up, where most of them stand (K-070). An engine without
+     `round()` shows the plain tones. */
+  .tl-ground { container-type: inline-size; }
+  .tl-ground::before { content: ""; position: absolute; inset: 0; }
+  .tl-ground { --tex: var(--t-33); }
+  .tl-ground [data-l="r2"] { --tex: var(--t-0b); }
+  .tl-ground [data-l="z4"] { --tex: var(--t-ff); }
+  .tl-ground [data-l="z5"] { --tex: var(--t-d9); }
+
+  @supports (width: round(1.5px, 1px)) {
+    .tl-ground::before,
+    .tl-ground i:not([data-l="r3"]) {
+      --tx-side: var(--tl-rule-size);
+      --tx-sheet: min(100cqi, var(--tl-sheet-max));
+      --tx-x0: calc((100cqi - var(--tx-sheet)) / 2 + var(--tx-side) + var(--tl-rail));
+      --tx-m: calc((var(--tx-sheet) - 2 * var(--tx-side) - var(--tl-rail)) / var(--tl-cols));
+      --tx-line: linear-gradient(var(--tex), var(--tex));
+      background-repeat: no-repeat;
+      background-size: 1px 100%;
+      /* Twelve columns: lines 1 … 11. */
+      background-image:
+        var(--tx-line), var(--tx-line), var(--tx-line), var(--tx-line),
+        var(--tx-line), var(--tx-line), var(--tx-line), var(--tx-line),
+        var(--tx-line), var(--tx-line), var(--tx-line);
+      background-position-x:
+        round(var(--tx-x0) + 1 * var(--tx-m) + .001px, 1px),
+        round(var(--tx-x0) + 2 * var(--tx-m) + .001px, 1px),
+        round(var(--tx-x0) + 3 * var(--tx-m) + .001px, 1px),
+        round(var(--tx-x0) + 4 * var(--tx-m) + .001px, 1px),
+        round(var(--tx-x0) + 5 * var(--tx-m) + .001px, 1px),
+        round(var(--tx-x0) + 6 * var(--tx-m) + .001px, 1px),
+        round(var(--tx-x0) + 7 * var(--tx-m) + .001px, 1px),
+        round(var(--tx-x0) + 8 * var(--tx-m) + .001px, 1px),
+        round(var(--tx-x0) + 9 * var(--tx-m) + .001px, 1px),
+        round(var(--tx-x0) + 10 * var(--tx-m) + .001px, 1px),
+        round(var(--tx-x0) + 11 * var(--tx-m) + .001px, 1px);
+    }
+    /* A tablet's six columns (`design-tokens.css`, the same breakpoints). */
+    @media (max-width: 1180px) {
+      .tl-ground::before,
+      .tl-ground i:not([data-l="r3"]) {
+        background-image: var(--tx-line), var(--tx-line), var(--tx-line), var(--tx-line), var(--tx-line);
+        background-position-x:
+          round(var(--tx-x0) + 1 * var(--tx-m) + .001px, 1px),
+          round(var(--tx-x0) + 2 * var(--tx-m) + .001px, 1px),
+          round(var(--tx-x0) + 3 * var(--tx-m) + .001px, 1px),
+          round(var(--tx-x0) + 4 * var(--tx-m) + .001px, 1px),
+          round(var(--tx-x0) + 5 * var(--tx-m) + .001px, 1px);
+      }
+    }
+    /* A phone's four, on a sheet without side rules (`master-grid.css`). */
+    @media (max-width: 767px) {
+      .tl-ground::before,
+      .tl-ground i:not([data-l="r3"]) {
+        --tx-side: 0px;
+        background-image: var(--tx-line), var(--tx-line), var(--tx-line);
+        background-position-x:
+          round(var(--tx-x0) + 1 * var(--tx-m) + .001px, 1px),
+          round(var(--tx-x0) + 2 * var(--tx-m) + .001px, 1px),
+          round(var(--tx-x0) + 3 * var(--tx-m) + .001px, 1px);
+      }
+    }
+  }
 }
 
 @keyframes tg-in { from { opacity: 0; } to { opacity: 1; } }
