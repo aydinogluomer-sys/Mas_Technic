@@ -258,9 +258,10 @@
 
 /* The grain (`src/index.css`, a fixed overlay on z 9998) is a second, unseen
    texture: '/' has none. The other pages keep theirs (§6.3 #7 unanswered). The
-   landing marks <html> while it is mounted (`TechnicalLanding`): a
-   `body:has(.tl-root)` rule would arm :has() on the whole page. */
-html[data-landing] body::after { display: none; }
+   landing marks <body> while it is mounted (`TechnicalLanding`): a
+   `body:has(.tl-root)` rule would arm :has() on the whole page, and <html>
+   takes no new attribute (K-050). The mark restyles <body> and its grain only. */
+body[data-landing]::after { display: none; }
 /* Nothing inside a band names a scheme of its own: 10's cards, 12's body and
    06's panel inherit the band's roles, so the state's ink reaches them (they
    used to print FF over the band's ink, 1:1 on FF, QA1-01). */

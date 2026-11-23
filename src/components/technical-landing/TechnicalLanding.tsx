@@ -106,12 +106,12 @@ export function TechnicalLanding() {
   /* '/' has no grain (SANAT-YONU §2.6, K-050). The grain is `body::after`
      (`src/index.css`), outside this root, and a `body:has(.tl-root)` rule would
      arm :has() on the element that holds the whole page (motion-grammar). The
-     page says it is here once, on <html>, before its first paint, and takes it
-     back when it leaves (`landing-tones.css`). */
+     page says it is here once, on <body>, before its first paint, and takes it
+     back when it leaves (`landing-tones.css`). Not on <html>: K-050, b6aa157. */
   useLayoutEffect(() => {
-    const html = document.documentElement;
-    html.setAttribute("data-landing", "");
-    return () => html.removeAttribute("data-landing");
+    const body = document.body;
+    body.setAttribute("data-landing", "");
+    return () => body.removeAttribute("data-landing");
   }, []);
 
   return (

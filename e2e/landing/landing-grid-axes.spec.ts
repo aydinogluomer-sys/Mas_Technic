@@ -442,12 +442,14 @@ test.describe("the texture: the master grid's column lines on the ground", () =>
       patterns: [...document.querySelectorAll(".tl-root .tl-band")].filter((band) => band.hasAttribute("data-tex") || getComputedStyle(band).backgroundImage !== "none").map((band) => band.className),
     }));
     expect(await look()).toEqual({ grain: "none", sheet: "none", patterns: [] });
-    /* Leaving by the menu, client-side: the mark on <html> goes with the page. */
+    /* The mark stands on <body>; <html> takes no new attribute (K-050, b6aa157). */
+    expect(await page.evaluate(() => ({ body: document.body.hasAttribute("data-landing"), html: document.documentElement.hasAttribute("data-landing") }))).toEqual({ body: true, html: false });
+    /* Leaving by the menu, client-side: the mark goes with the page. */
     await page.evaluate(() => {
       window.history.pushState({}, "", "/iletisim");
       window.dispatchEvent(new PopStateEvent("popstate"));
     });
-    await expect.poll(() => page.evaluate(() => document.documentElement.hasAttribute("data-landing"))).toBe(false);
+    await expect.poll(() => page.evaluate(() => document.body.hasAttribute("data-landing"))).toBe(false);
     await gotoAndSettle(page, "/iletisim");
     expect(await page.evaluate(() => getComputedStyle(document.body, "::after").display), "the grain stays off '/' only (§6.3 #7 unanswered)").not.toBe("none");
   });
