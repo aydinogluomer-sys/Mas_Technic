@@ -40,7 +40,11 @@
   --tl-panel: var(--t-1a);
   --tl-panel-soft: var(--t-1a);
   --tl-header-surface: color-mix(in srgb, var(--t-0b) 98%, transparent);
-  --tl-label-surface: color-mix(in srgb, var(--t-0b) 92%, transparent);
+  --tl-label-surface: var(--t-33); /* the plate of the header's 0B (U06); nothing here paints it */
+  /* The menu button's and the language picker's hover, the active language:
+     one tone step over the header's 0B (U06, §2.10). */
+  --tl-tint-hover: var(--t-1a);
+  --tl-tint-raise: var(--t-1a);
   --tl-paper: var(--t-ff);
   --tl-paper-raised: var(--t-ff);
   --tl-paper-sunken: var(--t-ff);
@@ -78,8 +82,11 @@
    Ground · plate · ink / body / meta · the meaningful line (≥ 3:1). Six tones,
    no alpha and no bronze in a role: the accent is the ink. A band's tone is
    its scheme; `data-ground` names the step when it is not the scheme's first
-   (dark 0B, light D9). The chip and the tint are surfaces and turn to tone
-   steps in U06. */
+   (dark 0B, light D9). The surfaces are tones too (U06, K-050 KR4): the chip
+   and the label stand on the plate; the tint is the control's hover fill, one
+   tone step from the ground it stands on — 1A on the dark grounds (0B, 33, 6B),
+   33 on 1A, FF on D9, D9 on FF; in the states 1A under FF ink, FF under 0B
+   (SANAT-YONU §2.10, D037). */
 .shell-root.tl-root[data-tone="dark"],
 .tl-root [data-tone="dark"] {
   --ground: var(--t-0b);
@@ -92,8 +99,8 @@
   --accent: var(--ink);
   --control: var(--body);
   --opposite: var(--t-0b);
-  --chip: color-mix(in srgb, var(--t-0b) 92%, transparent);
-  --tint: color-mix(in srgb, var(--t-ff) 5%, transparent);
+  --chip: var(--plate);
+  --tint: var(--t-1a);
   --status: var(--meta);
   --danger: var(--tl-stamp-light);
 }
@@ -109,18 +116,18 @@
   --accent: var(--ink);
   --control: var(--body);
   --opposite: var(--t-ff);
-  --chip: color-mix(in srgb, var(--t-ff) 92%, transparent);
-  --tint: color-mix(in srgb, var(--t-0b) 4%, transparent);
+  --chip: var(--plate);
+  --tint: var(--t-ff);
   --status: var(--meta);
   --danger: var(--tl-stamp);
 }
 
 /* One step of the scheme's ground, and what follows from it (§2.4's table). */
-.tl-root [data-tone="dark"][data-ground="1a"] { --ground: var(--t-1a); }
+.tl-root [data-tone="dark"][data-ground="1a"] { --ground: var(--t-1a); --tint: var(--t-33); }
 .tl-root [data-tone="dark"][data-ground="33"] { --ground: var(--t-33); --plate: var(--t-0b); --rule: var(--t-d9); --rule-soft: var(--t-d9); }
 /* Steel: ink, body and meta FF (5.33:1), the meaningful line D9. */
 .tl-root [data-tone="dark"][data-ground="6b"] { --ground: var(--t-6b); --rule: var(--t-d9); --rule-soft: var(--t-d9); --meta: var(--t-ff); --body: var(--t-ff); }
-.tl-root [data-tone="light"][data-ground="ff"] { --ground: var(--t-ff); --plate: var(--t-d9); }
+.tl-root [data-tone="light"][data-ground="ff"] { --ground: var(--t-ff); --plate: var(--t-d9); --tint: var(--t-d9); }
 
 /* ── THE INK OF THE STATE (SANAT-YONU §2.4 «Mürekkep durumları») ─────────
    `ground-state.ts` writes `data-ink` on a band while the fixed ground runs:
@@ -134,11 +141,12 @@
 .tl-root .tl-band[data-ink="k1"] {
   --ink: var(--t-ff); --body: var(--t-ff); --meta: var(--t-ff); --rule: var(--t-ff); --rule-soft: var(--t-ff);
   --accent: var(--t-ff); --control: var(--t-ff); --status: var(--t-ff); --opposite: var(--t-0b); --chip: var(--t-0b);
+  --tint: var(--t-1a);
 }
 .tl-root .tl-band[data-ink="a1"] {
   --ink: var(--t-0b); --body: var(--t-0b); --meta: var(--t-0b); --rule: var(--t-0b); --rule-soft: var(--t-0b);
   --accent: var(--t-0b); --control: var(--t-0b); --status: var(--t-0b); --opposite: var(--t-ff); --chip: var(--t-ff);
-  --ground: var(--t-ff); --plate: var(--t-ff);
+  --ground: var(--t-ff); --plate: var(--t-ff); --tint: var(--t-ff);
 }
 
 /* No colour is eased: a state turn writes every band's ink in one frame, and a
@@ -184,7 +192,7 @@
   --tl-panel-soft: var(--plate);
   --tl-paper-raised: var(--plate);
   --tl-paper-sunken: var(--plate);
-  --tl-label-surface: var(--chip);
+  --tl-label-surface: var(--plate);
 
   --tl-white: var(--ink);
   --tl-ink: var(--ink);
@@ -307,11 +315,12 @@ body[data-landing]::after { display: none; }
   --sf-ink: currentColor; --sf-accent: currentColor; --sf-meta: currentColor; --sf-body: currentColor;
 }
 
-/* A ring on a poster stands on whatever step of the ramp is passing: white over
-   black holds on all of them, whichever way the ink has turned. */
+/* A ring on a poster is the band's own: the lead writes its band's ink on the
+   ground the state has applied (U04), so ink over the opposite holds there as
+   it does everywhere else (§2.10; it was a fixed FF over 0B). */
 .shell-root.tl-root .tl-lead :is(a, button, summary, [tabindex]):focus-visible {
-  outline-color: var(--t-ff);
-  box-shadow: 0 0 0 4px var(--t-0b);
+  outline-color: var(--ink);
+  box-shadow: 0 0 0 4px var(--opposite);
 }
 
 /* ── IMAGES ──────────────────────────────────────────────────────────────── */
@@ -323,6 +332,9 @@ body[data-landing]::after { display: none; }
    image blending with the fixed layer through it would blend with nothing. */
 .tl-root .tl-project-media { background: var(--ground); isolation: isolate; }
 .tl-root .tl-project-grid img { mix-blend-mode: lighten; }
+/* A tile's hover and focus keep the picture grey: `grayscale(.6)` let 40% of
+   its colour back in (U06, «renkli piksel 0»). The zoom stays. */
+.tl-root .tl-project-media:is(:hover, :focus-visible) img { filter: grayscale(1) contrast(1.04); }
 /* The hero's part melts into the ground on all four edges. */
 .tl-root :is(.tl-part-blend, .tl-cut-drawing) {
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent), linear-gradient(transparent, #000 15%, #000 92%, transparent);
@@ -346,8 +358,8 @@ body[data-landing]::after { display: none; }
 }
 
 /* ── BRONZE'S OTHER ROLES ───────────────────────────────────────────────────
-   The datum line, in the one bronze that stands on every ground; the selected
-   row. Serif italic emphasis reads `--accent`. Never on a button. */
+   What is left of it: 09's two picture rules (09's commit). The datum and 08's
+   selected row now take an ink. Serif italic emphasis reads `--accent`. */
 /* The datum line and tick are the ink of the band under A-A (`--datum-ink`,
    written by `ground-state.ts`), never a difference blend (SANAT-YONU §2.4). */
 .tl-root .tl-aa { color: var(--datum-ink, var(--t-6b)); }
@@ -358,7 +370,10 @@ body[data-landing]::after { display: none; }
 .shell-root.tl-root :is(.tl-poster-datum, .tl-poster-leader) { background: currentColor; }
 .tl-root .tl-manifesto-media::before { box-shadow: inset 0 -1px 0 var(--t-bronze); }
 .tl-root .tl-manifesto-media::after { box-shadow: inset 0 1px 0 var(--t-bronze); }
-.tl-root .tl-sx-row[aria-current] { box-shadow: inset 3px 0 0 var(--t-bronze-lit); }
+/* 08's selected row: its mark is the row's own ink, not bronze — hover and focus
+   select a row, and a coloured pixel in their frames is out (U06; the row's
+   final form, D9 with a 0B bar, is U10's). */
+.tl-root .tl-sx-row[aria-current] { box-shadow: inset 3px 0 0 currentColor; }
 
 /* Everything else that used to be bronze stands in ink: a cue, a call to action,
    a hover, a focus ring, a label. The accent's rarity is what makes it read. */
@@ -372,7 +387,71 @@ body[data-landing]::after { display: none; }
 .shell-root.tl-root .tl-resource-list a:is(:hover, :focus-visible) > span { text-decoration-color: var(--ink); }
 .shell-root.tl-root .tl-pp-eyebrow { color: var(--meta); }
 .tl-root .tl-ps-draw .tl-ps-accent { stroke: var(--ink); }
-.tl-root :is(.tl-image-link, .tl-project-media):focus-visible { outline-color: var(--ink); }
+
+/* ── INTERACTION (SANAT-YONU §2.10; U06, K-050 KR4) ─────────────────────────
+   Hover adds and never takes away; nothing fades. No colour is eased: hover
+   and focus are 0 ms (the transition lists above). Three idioms, opaque:
+     a link     a 2 px underline, 4 px below the text;
+     a control  one tone step of fill, `--tint` (the roles above);
+     focus      2 px of ink 2 px out, over a 4 px band of the opposite
+                (`shell.css`); where an ancestor clips — an image's frame, a
+                scroller — the same two tones drawn inside: the band in the
+                first 2 px, the ink in the next 2 (D065). */
+.shell-root.tl-root :is(.tl-footer nav a, .shell-footer-disclosure a, .tl-footer-brand address a, .tl-legal a, .tl-report-no a):hover,
+.shell-root.tl-root .tl-resource-list a:hover > span {
+  text-decoration-line: underline;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.shell-root.tl-root .tl-sx-cta:hover { background-size: 100% 2px; }
+
+/* The framed, unfilled controls (06's panel login once it is one, U24; 14's
+   secondary; 08's arrows): the tint on hover — 1A on the dark grounds and on
+   08's plate, FF under the light state's 0B (D037) — and the ink stays. 14's
+   secondary went to an FF fill under FF text; 08's arrows inverted. Focus
+   draws the ring and no fill. */
+.shell-root.tl-root :is(.shell-footer-secondary, .tl-sector-controls button:not(:disabled), .tl-sx-controls button:not([aria-disabled="true"])):hover {
+  color: var(--ink);
+  background: var(--tint);
+}
+.shell-root.tl-root :is(.tl-sector-controls button, .tl-sx-controls button):focus-visible:not(:hover) {
+  color: var(--ink);
+  background: none;
+}
+/* 14's primary stands FF on D9 in the light state: a D9 fill would erase the
+   plate, so its hover there is the link's underline (C056, C057). In its
+   scheme it keeps its one step to the plate. */
+.shell-root.tl-root .tl-band[data-ink="a1"] .shell-footer-primary:hover {
+  background: var(--tl-paper);
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+/* 12's questions had no hover of their own: one step of fill. */
+.tl-root .tl-faq summary:hover { background: var(--tint); }
+
+/* Focus inside a clipping box. */
+.shell-root.tl-root :is(.tl-image-link, .tl-project-media, .tl-sector-track, .tl-sector-track > *, .tl-nexus-table-wrap, .tl-sx-row):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -4px;
+  box-shadow: inset 0 0 0 4px var(--opposite);
+}
+/* A picture fills these boxes and covers their inset band, and a light picture
+   swallows the ink: a layer over the picture draws both tones, the band in the
+   first 2 px, the ink in the next 2 (D065). 08's card already has that layer,
+   its scrim (`::after`); 07's tile gets one while it has focus. */
+.shell-root.tl-root .tl-sector-track > .tl-sector-card:focus-visible::after,
+.shell-root.tl-root .tl-project-media:focus-visible::after {
+  box-shadow: inset 0 0 0 2px var(--opposite), inset 0 0 0 4px var(--ink);
+}
+.tl-root .tl-project-media { position: relative; }
+.shell-root.tl-root .tl-project-media:focus-visible::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+/* The selected row is filled with the ink: the ring turns, the bar stays. */
+.shell-root.tl-root .tl-sx-row[aria-current]:focus-visible {
+  outline-color: var(--opposite);
+  box-shadow: inset 3px 0 0 currentColor;
+}
 
 /* ── THE FIXED GROUND — seven opaque layers (SANAT-YONU §2.4, K-017, K-047) ──
    Base 0B, then R1 1A, R2 33, R3 6B — each on the view timeline of the band it
