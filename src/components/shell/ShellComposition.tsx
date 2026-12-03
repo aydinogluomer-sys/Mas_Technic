@@ -1,6 +1,6 @@
-import type { CSSProperties, ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Link } from "@/i18n/LocaleLink";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { ShellBand } from "./ShellBand";
 import { ShellMetaRow } from "./ShellPrimitives";
@@ -36,7 +36,7 @@ import { ShellMetaRow } from "./ShellPrimitives";
    -----------------
    No radius, no shadow, no gradient, no glow, no icon tile, no colour-coded
    pill. Structure is hairlines, master columns, mono metadata and measured
-   space — the landing's own devices. `docs/lean/17-inner-page-composition.md`
+   space — the landing’s own devices. `docs/lean/17-inner-page-composition.md`
    records the decisions, including why the six rebuilt pages need no radius
    exception at all.
    ══════════════════════════════════════════════════════════════════════════ */
@@ -71,9 +71,11 @@ export function ShellBreadcrumb({ trail }: { trail: ShellCrumb[] }) {
    block on the opposite ground; `ghost` is a hairline box; `quiet` is a bare
    underlined run for tertiary links. All three are square, all three keep a
    44px minimum touch height, and none of them changes size on hover — a CTA
-   that grows is a CTA that moves the text under the reader's finger. */
+   that grows is a CTA that moves the text under the reader’s finger. */
 export type ShellActionProps = {
   to?: string;
+  /** Router navigation state for `to` (the RFQ context, `rfq-context.ts`). */
+  state?: unknown;
   href?: string;
   type?: "button" | "submit";
   variant?: "primary" | "ghost" | "quiet";
@@ -86,6 +88,7 @@ export type ShellActionProps = {
 
 export function ShellAction({
   to,
+  state,
   href,
   type = "button",
   variant = "ghost",
@@ -103,7 +106,7 @@ export function ShellAction({
     </>
   );
 
-  if (to) return <Link className={cls} to={to}>{body}</Link>;
+  if (to) return <Link className={cls} to={to} state={state}>{body}</Link>;
   if (href) return <a className={cls} href={href}>{body}</a>;
   return (
     <button className={cls} type={type} onClick={onClick} disabled={disabled}>
@@ -115,13 +118,14 @@ export function ShellAction({
 /* ── Index list ───────────────────────────────────────────────────────────
    THE REPLACEMENT FOR THE LINK-CARD GRID.
 
-   A category page's job is to tell the reader what DISTINGUISHES its entries,
+   A category page’s job is to tell the reader what DISTINGUISHES its entries,
    which a grid of equal cards is structurally unable to do: every card is the
    same size, so every entry looks equally important and the only information
    carried is "there are four of them". The index row is a register line —
-   sheet number, title, one line of scope, and the entry's own measured facts
+   sheet number, title, one line of scope, and the entry’s own measured facts
    pulled from its detail page — so the reader can choose without opening four
-   pages first. */
+   pages first. Each row carries its place (`--i`) for the arrival grammar:
+   rows are printed in order, left to right (`shell-moments.css`). */
 export type ShellIndexItem = {
   /** A route. Rendered as a router `<Link>`. */
   to?: string;
@@ -131,7 +135,7 @@ export type ShellIndexItem = {
    * intercepted by the router and resolve to the 404 catch-all.
    *
    * Exactly one of `to` and `href` is meaningful; `to` wins if both are given.
-   * PHASE 08: added so the quality dossier's document register is the SAME
+   * PHASE 08: added so the quality dossier’s document register is the SAME
    * register row as every other index on the site, instead of a page-local
    * skin that happens to look like one.
    */
@@ -142,7 +146,7 @@ export type ShellIndexItem = {
   index?: string;
   title: string;
   description?: string;
-  /** The entry's own measured facts, e.g. `["±0.01mm", "Ra 0.4µm"]`. */
+  /** The entry’s own measured facts, e.g. `["±0.01 mm", "Ra 0.4 µm"]`. */
   meta?: string[];
   /** Small mono qualifier above the title, e.g. the family the entry is in. */
   eyebrow?: string;
@@ -182,7 +186,7 @@ export function ShellIndexList({
         );
 
         return (
-          <li key={(item.to ?? item.href ?? "") + item.title}>
+          <li key={(item.to ?? item.href ?? "") + item.title} style={{ "--i": i } as CSSProperties}>
             {item.to ? (
               <Link className="shell-index-row" to={item.to}>{body}</Link>
             ) : (
@@ -198,18 +202,29 @@ export function ShellIndexList({
 }
 
 /* ── Spec table ───────────────────────────────────────────────────────────
-   The site's one technical table.
+   The site’s one technical table.
 
    The caption sits in the `<figcaption>` OUTSIDE the scroll container rather
    than in `<caption>` inside it, so a narrow viewport scrolls the data and
-   leaves the table's name in place. `aria-label` on the `<table>` carries the
+   leaves the table’s name in place. `aria-label` on the `<table>` carries the
    same string, which is also the second thing `useScrollableRegionAccess`
    reaches for when it has to name the scrollable region it just made
    focusable — so the accessible name is identical either way.
 
    `numericFrom` marks the columns that carry measurements; those are set in
    the mono face with tabular figures and aligned right so the digits line up
-   down the column, which is the entire reason a specification is a table. */
+   down the column, which is the entire reason a specification is a table.
+   Rows carry their place (`--i`) for the arrival grammar: they resolve top to
+   bottom and the measured columns are written last (`shell-moments.css`).
+
+   `compare` makes a comparison table a decision tool (iç pafta seti, M02):
+   every column after the first (an option, or a property when the rows are
+   the options) has a button for a header, and pressing it brings that
+   column forward while the others recede to the meta ink — a colour that
+   still passes contrast, because a receding value is still read. The
+   table stays a table at every width: the route census and the scroll-region
+   guard (qa-p08) count it, and the header buttons are the focus stops that
+   carry a keyboard reader across a horizontally scrolled region. */
 export type ShellSpecTableProps = {
   caption: string;
   note?: string;
@@ -221,6 +236,11 @@ export type ShellSpecTableProps = {
   highlight?: number;
   /** Per-row key, when rows are re-ordered or filtered. */
   rowKey?: (row: ReactNode[], index: number) => string;
+  /** Option columns (every column after the first) can be brought forward. */
+  compare?: boolean;
+  /** One cell, `[row, column]`, marked as the reading an instrument above is
+   *  showing (the tolerance band, M05). */
+  marked?: [number, number];
 };
 
 export function ShellSpecTable({
@@ -231,20 +251,37 @@ export function ShellSpecTable({
   numericFrom = 1,
   highlight,
   rowKey,
+  compare = false,
+  marked,
 }: ShellSpecTableProps) {
+  const [picked, setPicked] = useState<number | null>(null);
+  const columnState = (index: number) => {
+    if (!compare || picked === null || index === 0) return {};
+    return index === picked ? { "data-picked": "" } : { "data-recede": "" };
+  };
   return (
-    <figure className="shell-table">
+    <figure className="shell-table" data-compare={compare || undefined}>
       <figcaption>
         <span className="shell-table-caption">{caption}</span>
         {note && <span className="shell-table-note">{note}</span>}
+        {compare && <span className="shell-table-hint">Bir sütunu öne çıkarmak için başlığına basın.</span>}
       </figcaption>
       <div className="shell-table-scroll">
         <table aria-label={caption}>
           <thead>
             <tr>
               {headers.map((header, i) => (
-                <th key={header + i} scope="col" data-numeric={i >= numericFrom || undefined}>
-                  {header}
+                <th key={header + i} scope="col" data-numeric={i >= numericFrom || undefined} {...columnState(i)}>
+                  {compare && i > 0 ? (
+                    <button
+                      type="button"
+                      className="shell-table-pick"
+                      aria-pressed={picked === i}
+                      onClick={() => setPicked((current) => (current === i ? null : i))}
+                    >
+                      {header}
+                    </button>
+                  ) : header}
                 </th>
               ))}
             </tr>
@@ -254,12 +291,20 @@ export function ShellSpecTable({
               <tr
                 key={rowKey ? rowKey(row, rowIndex) : rowIndex}
                 data-reference={highlight === rowIndex || undefined}
+                style={{ "--i": rowIndex } as CSSProperties}
               >
                 {row.map((cell, cellIndex) =>
                   cellIndex === 0 ? (
                     <th key={cellIndex} scope="row">{cell}</th>
                   ) : (
-                    <td key={cellIndex} data-numeric={cellIndex >= numericFrom || undefined}>{cell}</td>
+                    <td
+                      key={cellIndex}
+                      data-numeric={cellIndex >= numericFrom || undefined}
+                      data-marked={(marked && marked[0] === rowIndex && marked[1] === cellIndex) || undefined}
+                      {...columnState(cellIndex)}
+                    >
+                      {cell}
+                    </td>
                   ),
                 )}
               </tr>
@@ -284,11 +329,20 @@ export type ShellRunItem = {
   action?: ReactNode;
 };
 
-export function ShellRun({ items, ariaLabel }: { items: ShellRunItem[]; ariaLabel?: string }) {
+export function ShellRun({
+  items,
+  ariaLabel,
+  flow = false,
+}: {
+  items: ShellRunItem[];
+  ariaLabel?: string;
+  /** A sequence of operations: drawn step by step in reading order (`shell-moments.css`). */
+  flow?: boolean;
+}) {
   return (
-    <ol className="shell-run" aria-label={ariaLabel}>
+    <ol className="shell-run" aria-label={ariaLabel} data-flow={flow ? "" : undefined}>
       {items.map((item, i) => (
-        <li key={item.title + i}>
+        <li key={item.title + i} style={flow ? ({ "--i": i } as CSSProperties) : undefined}>
           <span className="shell-run-no" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
           <span className="shell-run-title">{item.title}</span>
           {item.detail && <span className="shell-run-detail">{item.detail}</span>}
@@ -325,10 +379,78 @@ export function ShellTagRow({ items, ariaLabel }: { items: string[]; ariaLabel?:
    were cut off by `overflow:hidden`, and being clipped it never intersected,
    so its reveal never fired either. A plate whose only child is the image can
    never do that, at any viewport, to any caption length. */
+/* ── Plate signatures ─────────────────────────────────────────────────────
+   Each menu family reads its plate the way its own work reads a part, in the
+   landing’s drawing language (`shell-moments.css`): a service is cut along a
+   TOOLPATH, a capability is measured by a SCAN, a sector is opened by the A-A
+   SECTION, a company page is set in a drawn SHEET frame. The line crosses the
+   plate on the plate’s own view timeline; at rest (reduced motion, engines
+   without scroll timelines) it is drawn halfway or whole. Paint only:
+   `aria-hidden`, no pointer events, no claims — the labels are drawing words. */
+export type PlateSignature = "toolpath" | "scan" | "section" | "frame";
+
+const SIGNATURE_LABEL: Record<PlateSignature, string> = {
+  toolpath: "TAKIM YOLU",
+  scan: "TARAMA",
+  section: "KESİT A-A",
+  frame: "PAFTA",
+};
+
+/** Ten raster passes, each drawn on its own tenth of the plate’s passage. */
+const TOOLPATH_PASSES = Array.from({ length: 10 }, (_, index) => index);
+
+function PlateSignatureLayer({ kind }: { kind: PlateSignature }) {
+  const { t } = useTranslation();
+  const label = <span className="shell-sig-label">{t(SIGNATURE_LABEL[kind])}</span>;
+  return (
+    <div className="shell-sig" data-sig={kind} aria-hidden="true">
+      {(kind === "scan" || kind === "section") && (
+        <div className="shell-sig-sweep">
+          <div className="shell-sig-pass" />
+          {label}
+        </div>
+      )}
+      {kind === "toolpath" && (
+        <>
+          {/* Even passes run right, odd passes come back (`data-back`); each
+              pass but the last ends in its step-over to the next. */}
+          {TOOLPATH_PASSES.map((pass) => (
+            <i
+              key={pass}
+              className="shell-sig-pass-row"
+              data-back={pass % 2 === 1 ? "" : undefined}
+              style={{ "--i": pass } as CSSProperties}
+            />
+          ))}
+          {TOOLPATH_PASSES.slice(0, -1).map((pass) => (
+            <i
+              key={`step-${pass}`}
+              className="shell-sig-step"
+              data-back={pass % 2 === 1 ? "" : undefined}
+              style={{ "--i": pass } as CSSProperties}
+            />
+          ))}
+          {label}
+        </>
+      )}
+      {kind === "frame" && (
+        <>
+          <i className="shell-sig-edge" data-edge="top" />
+          <i className="shell-sig-edge" data-edge="right" />
+          <i className="shell-sig-edge" data-edge="bottom" />
+          <i className="shell-sig-edge" data-edge="left" />
+          {label}
+        </>
+      )}
+    </div>
+  );
+}
+
 export function ShellPlate({
   media,
   plate,
   caption,
+  signature,
   style,
   size,
 }: {
@@ -341,15 +463,19 @@ export function ShellPlate({
   plate?: string;
   /** One line of description under the frame. Never inside it. */
   caption?: string;
+  /** The menu family’s reading of the plate. */
+  signature?: PlateSignature;
   style?: CSSProperties;
 }) {
   return (
-    <figure className="shell-plate" data-size={size} style={style}>
-      <div className="shell-plate-frame">
+    <figure className="shell-plate" style={style}>
+      <div className="shell-plate-frame" data-sig={signature}>
         {media}
-        {(["tl", "tr", "bl", "br"] as const).map((corner) => (
-          <span key={corner} className="shell-plate-tick" data-corner={corner} aria-hidden="true" />
-        ))}
+        {signature && <PlateSignatureLayer kind={signature} />}
+        <span className="shell-plate-tick" data-corner="tl" aria-hidden="true" />
+        <span className="shell-plate-tick" data-corner="tr" aria-hidden="true" />
+        <span className="shell-plate-tick" data-corner="bl" aria-hidden="true" />
+        <span className="shell-plate-tick" data-corner="br" aria-hidden="true" />
       </div>
       {(plate || caption) && (
         <figcaption>
@@ -364,7 +490,7 @@ export function ShellPlate({
 /* ── Next step ────────────────────────────────────────────────────────────
    THE RFQ CONTINUATION, ONCE.
 
-   Phase 07's acceptance criteria require every service and sector page to
+   Phase 07’s acceptance criteria require every service and sector page to
    offer a meaningful next step, and the pages previously offered six different
    ones: a centred "Projeleriniz için detaylı bilgi almak ister misiniz?" pill,
    a `border-2 border-primary` sidebar card with a `rounded-full` blob behind
@@ -476,9 +602,9 @@ export function ShellDocSection({
    A PLAIN `<a href="#id">`, NOT A ROUTER `<Link>`. React Router resolves a
    relative `to="#id"` against the current location and rewrites the URL; a
    bare fragment anchor is handled by the browser, so it also works before
-   hydration and it keeps the platform's own fragment focus handling.
+   hydration and it keeps the platform’s own fragment focus handling.
 
-   `<ol>` because a document's clauses are ordered, and the visible numbers are
+   `<ol>` because a document’s clauses are ordered, and the visible numbers are
    the SECTION numbers rather than list markers — so the same `03` appears in
    the index and in the margin of the section it points at. */
 export function ShellContents({
@@ -509,7 +635,7 @@ export function ShellContents({
 }
 
 /* ── Notice ───────────────────────────────────────────────────────────────
-   THE SITE'S ONE INLINE MESSAGE BLOCK: a submission that failed, a CAD file
+   THE SITE’S ONE INLINE MESSAGE BLOCK: a submission that failed, a CAD file
    that could not be read, a caution beside a technical table.
 
    `tone="error"` sets `role="alert"` so the message is announced when it

@@ -1,0 +1,573 @@
+{
+  "url": "http://localhost:4194/ · http://localhost:4194/",
+  "label": "poster2-after",
+  "runs": 6,
+  "date": "2026-11-01T00:36:40.912Z · 2026-11-01T00:38:17.011Z",
+  "interleaved": "base a → after a → base b → after b",
+  "profiles": {
+    "mobile": {
+      "median": {
+        "fcp": 1046,
+        "lcp": 1456,
+        "cls": 0,
+        "tbt": 2675.5,
+        "transferKiB": 612.9,
+        "scriptKiBBeforeLoad": 143.7
+      },
+      "runs": [
+        {
+          "fcp": 960,
+          "lcp": 1492,
+          "lcpElement": "img",
+          "cls": 0,
+          "tbt": 2661,
+          "longtaskCount": 10,
+          "requests": 49,
+          "transferKiB": 612.9,
+          "scriptKiBBeforeLoad": 121,
+          "byTypeKiB": {
+            "Document": 5.1,
+            "Stylesheet": 61.7,
+            "Script": 207,
+            "Image": 186.7,
+            "Font": 152.4
+          },
+          "flags": {
+            "three": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "chat": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "toasts": {
+              "requested": true,
+              "beforeLoad": false,
+              "bytes": 6165
+            },
+            "landingRich": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "gsap": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            }
+          }
+        },
+        {
+          "fcp": 984,
+          "lcp": 1404,
+          "lcpElement": "img",
+          "cls": 0,
+          "tbt": 2690,
+          "longtaskCount": 12,
+          "requests": 49,
+          "transferKiB": 612.9,
+          "scriptKiBBeforeLoad": 165,
+          "byTypeKiB": {
+            "Document": 5.1,
+            "Stylesheet": 61.7,
+            "Script": 207,
+            "Image": 186.7,
+            "Font": 152.4
+          },
+          "flags": {
+            "three": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "chat": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "toasts": {
+              "requested": true,
+              "beforeLoad": false,
+              "bytes": 6165
+            },
+            "landingRich": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "gsap": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            }
+          }
+        },
+        {
+          "fcp": 1168,
+          "lcp": 1640,
+          "lcpElement": "img",
+          "cls": 0,
+          "tbt": 2860,
+          "longtaskCount": 8,
+          "requests": 49,
+          "transferKiB": 612.9,
+          "scriptKiBBeforeLoad": 122.3,
+          "byTypeKiB": {
+            "Document": 5.1,
+            "Stylesheet": 61.7,
+            "Script": 207,
+            "Image": 186.7,
+            "Font": 152.4
+          },
+          "flags": {
+            "three": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "chat": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "toasts": {
+              "requested": true,
+              "beforeLoad": false,
+              "bytes": 6165
+            },
+            "landingRich": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "gsap": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            }
+          }
+        },
+        {
+          "fcp": 936,
+          "lcp": 1504,
+          "lcpElement": "img",
+          "cls": 0,
+          "tbt": 2254,
+          "longtaskCount": 11,
+          "requests": 49,
+          "transferKiB": 612.9,
+          "scriptKiBBeforeLoad": 121,
+          "byTypeKiB": {
+            "Document": 5.1,
+            "Stylesheet": 61.7,
+            "Script": 207,
+            "Image": 186.7,
+            "Font": 152.4
+          },
+          "flags": {
+            "three": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "chat": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "toasts": {
+              "requested": true,
+              "beforeLoad": false,
+              "bytes": 6165
+            },
+            "landingRich": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "gsap": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            }
+          }
+        },
+        {
+          "fcp": 1196,
+          "lcp": 1404,
+          "lcpElement": "img",
+          "cls": 0,
+          "tbt": 2327,
+          "longtaskCount": 9,
+          "requests": 49,
+          "transferKiB": 612.9,
+          "scriptKiBBeforeLoad": 165,
+          "byTypeKiB": {
+            "Document": 5.1,
+            "Stylesheet": 61.7,
+            "Script": 207,
+            "Image": 186.7,
+            "Font": 152.4
+          },
+          "flags": {
+            "three": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "chat": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "toasts": {
+              "requested": true,
+              "beforeLoad": false,
+              "bytes": 6165
+            },
+            "landingRich": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "gsap": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            }
+          }
+        },
+        {
+          "fcp": 1108,
+          "lcp": 1420,
+          "lcpElement": "img",
+          "cls": 0,
+          "tbt": 2756,
+          "longtaskCount": 12,
+          "requests": 49,
+          "transferKiB": 612.9,
+          "scriptKiBBeforeLoad": 165,
+          "byTypeKiB": {
+            "Document": 5.1,
+            "Stylesheet": 61.7,
+            "Script": 207,
+            "Image": 186.7,
+            "Font": 152.4
+          },
+          "flags": {
+            "three": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "chat": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "toasts": {
+              "requested": true,
+              "beforeLoad": false,
+              "bytes": 6165
+            },
+            "landingRich": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "gsap": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            }
+          }
+        }
+      ]
+    },
+    "desktop": {
+      "median": {
+        "fcp": 302,
+        "lcp": 434,
+        "cls": 0,
+        "tbt": 659.5,
+        "transferKiB": 768,
+        "scriptKiBBeforeLoad": 119.1
+      },
+      "runs": [
+        {
+          "fcp": 312,
+          "lcp": 428,
+          "lcpElement": "img",
+          "cls": 0,
+          "tbt": 771,
+          "longtaskCount": 8,
+          "requests": 63,
+          "transferKiB": 768,
+          "scriptKiBBeforeLoad": 121,
+          "byTypeKiB": {
+            "Document": 5.1,
+            "Stylesheet": 61.7,
+            "Script": 264.8,
+            "Image": 145,
+            "Font": 291.4
+          },
+          "flags": {
+            "three": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "chat": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "toasts": {
+              "requested": true,
+              "beforeLoad": false,
+              "bytes": 6165
+            },
+            "landingRich": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "gsap": {
+              "requested": true,
+              "beforeLoad": false,
+              "bytes": 45868
+            }
+          }
+        },
+        {
+          "fcp": 268,
+          "lcp": 384,
+          "lcpElement": "img",
+          "cls": 0,
+          "tbt": 681,
+          "longtaskCount": 7,
+          "requests": 63,
+          "transferKiB": 768,
+          "scriptKiBBeforeLoad": 119.1,
+          "byTypeKiB": {
+            "Document": 5.1,
+            "Stylesheet": 61.7,
+            "Script": 264.8,
+            "Image": 145,
+            "Font": 291.4
+          },
+          "flags": {
+            "three": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "chat": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "toasts": {
+              "requested": true,
+              "beforeLoad": false,
+              "bytes": 6165
+            },
+            "landingRich": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "gsap": {
+              "requested": true,
+              "beforeLoad": false,
+              "bytes": 45868
+            }
+          }
+        },
+        {
+          "fcp": 324,
+          "lcp": 460,
+          "lcpElement": "img",
+          "cls": 0,
+          "tbt": 679,
+          "longtaskCount": 8,
+          "requests": 63,
+          "transferKiB": 768,
+          "scriptKiBBeforeLoad": 121,
+          "byTypeKiB": {
+            "Document": 5.1,
+            "Stylesheet": 61.7,
+            "Script": 264.8,
+            "Image": 145,
+            "Font": 291.4
+          },
+          "flags": {
+            "three": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "chat": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "toasts": {
+              "requested": true,
+              "beforeLoad": false,
+              "bytes": 6165
+            },
+            "landingRich": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "gsap": {
+              "requested": true,
+              "beforeLoad": false,
+              "bytes": 45868
+            }
+          }
+        },
+        {
+          "fcp": 328,
+          "lcp": 440,
+          "lcpElement": "img",
+          "cls": 0,
+          "tbt": 614,
+          "longtaskCount": 8,
+          "requests": 63,
+          "transferKiB": 768,
+          "scriptKiBBeforeLoad": 118.1,
+          "byTypeKiB": {
+            "Document": 5.1,
+            "Stylesheet": 61.7,
+            "Script": 264.8,
+            "Image": 145,
+            "Font": 291.4
+          },
+          "flags": {
+            "three": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "chat": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "toasts": {
+              "requested": true,
+              "beforeLoad": false,
+              "bytes": 6165
+            },
+            "landingRich": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "gsap": {
+              "requested": true,
+              "beforeLoad": false,
+              "bytes": 45868
+            }
+          }
+        },
+        {
+          "fcp": 284,
+          "lcp": 440,
+          "lcpElement": "img",
+          "cls": 0,
+          "tbt": 602,
+          "longtaskCount": 8,
+          "requests": 63,
+          "transferKiB": 768,
+          "scriptKiBBeforeLoad": 119.1,
+          "byTypeKiB": {
+            "Document": 5.1,
+            "Stylesheet": 61.7,
+            "Script": 264.8,
+            "Image": 145,
+            "Font": 291.4
+          },
+          "flags": {
+            "three": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "chat": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "toasts": {
+              "requested": true,
+              "beforeLoad": false,
+              "bytes": 6165
+            },
+            "landingRich": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "gsap": {
+              "requested": true,
+              "beforeLoad": false,
+              "bytes": 45868
+            }
+          }
+        },
+        {
+          "fcp": 292,
+          "lcp": 396,
+          "lcpElement": "img",
+          "cls": 0,
+          "tbt": 640,
+          "longtaskCount": 8,
+          "requests": 63,
+          "transferKiB": 768,
+          "scriptKiBBeforeLoad": 119.1,
+          "byTypeKiB": {
+            "Document": 5.1,
+            "Stylesheet": 61.7,
+            "Script": 264.8,
+            "Image": 145,
+            "Font": 291.4
+          },
+          "flags": {
+            "three": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "chat": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "toasts": {
+              "requested": true,
+              "beforeLoad": false,
+              "bytes": 6165
+            },
+            "landingRich": {
+              "requested": false,
+              "beforeLoad": false,
+              "bytes": 0
+            },
+            "gsap": {
+              "requested": true,
+              "beforeLoad": false,
+              "bytes": 45868
+            }
+          }
+        }
+      ]
+    }
+  }
+}

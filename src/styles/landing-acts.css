@@ -1,0 +1,31 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   THE LEADS' DEBTS — what the bands gave up for their leads
+
+   The sheet's colour moved to `landing-tones.css`: one curve of six tones, not
+   four acts. No band is added at a change of ground; the band that opens one
+   grows a LEAD (`BandLead`), its own heading set as a poster.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* 06: the portal preview is a dark screen object on its band. */
+.tl-root .tl-nexus-body h2 em { color: var(--accent); }
+.tl-root .tl-nexus-cta p { color: var(--meta); }
+.tl-root .tl-nexus-kpis :is(span, small) { color: var(--meta); }
+.tl-root .tl-nexus-kpis div[data-tone="green"] :is(strong, span) { color: var(--status); }
+.tl-root .tl-nexus-kpis div + div::before { background: var(--rule); }
+.tl-root .tl-nexus-kpis { border-color: var(--rule); }
+.tl-root .tl-nexus-app { color: var(--ink); background: var(--ground); }
+
+/* ── WHAT THE BANDS GIVE TO THEIR LEADS ────────────────────────────────── */
+/* 05: the schematics take the row the heading shared. */
+.tl-root .tl-process figure { grid-column: 1 / -1; }
+/* 08 (desktop index): the head keeps its derived height — row 01 still meets
+   the A-A line with the plate — and the legend sits at its foot. */
+.tl-root .tl-sx-head { justify-content: flex-end; }
+/* 12: the questions and the resource index start on the same line. */
+@media (min-width: 1181px) {
+  .tl-root .tl-faq-body > :is(.tl-faq, .tl-resource) { grid-row: 1; }
+  /* The resource rows used to spread into the heading row's height, which
+     gave them the reference's sparser pitch (taller than a question row).
+     Without that row they keep it by measure. */
+  .tl-root .tl-faq-band .tl-resource-list li { min-height: calc(var(--tl-list-row) + var(--tl-s5)); }
+}

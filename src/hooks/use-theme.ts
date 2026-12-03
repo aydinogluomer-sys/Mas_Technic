@@ -11,7 +11,7 @@ function getInitialTheme(): Theme {
   let stored: Theme | null = null;
   try { stored = localStorage.getItem(STORAGE_KEY) as Theme | null; } catch { /* blocked */ }
   if (stored === "light" || stored === "dark") return stored;
-  return "light";
+  return "dark";
 }
 
 function applyTheme(theme: Theme) {

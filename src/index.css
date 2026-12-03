@@ -12,26 +12,26 @@
 
 @layer base {
   :root {
-    /* ── shadcn base tokens (HSL — keep existing) ── */
-    --background: 0 0% 100%;
-    --foreground: 240 28% 14%;
-    --card: 38 25% 97%;
-    --card-foreground: 240 28% 14%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 28% 14%;
-    --primary: 186 87% 29%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 210 14% 92%;
-    --secondary-foreground: 240 28% 14%;
-    --muted: 36 22% 94%;
-    --muted-foreground: 212 22% 40%;
-    --accent: 212 22% 29%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 58% 45%;
+    /* ── shadcn base tokens (HSL — dark default) ── */
+    --background: 240 30% 8%;
+    --foreground: 36 22% 96%;
+    --card: 240 28% 11%;
+    --card-foreground: 36 22% 96%;
+    --popover: 240 28% 11%;
+    --popover-foreground: 36 22% 96%;
+    --primary: 186 80% 35%;
+    --primary-foreground: 240 28% 8%;
+    --secondary: 212 14% 18%;
+    --secondary-foreground: 36 22% 96%;
+    --muted: 240 20% 18%;
+    --muted-foreground: 36 15% 60%;
+    --accent: 212 18% 35%;
+    --accent-foreground: 240 28% 8%;
+    --destructive: 0 55% 48%;
     --destructive-foreground: 0 0% 100%;
-    --border: 210 14% 87%;
-    --input: 210 14% 87%;
-    --ring: 186 87% 29%;
+    --border: 240 18% 20%;
+    --input: 240 18% 20%;
+    --ring: 186 80% 35%;
     --radius: 0rem;
     --shell-safe-top: env(safe-area-inset-top, 0px);
     --shell-safe-right: env(safe-area-inset-right, 0px);
@@ -277,56 +277,12 @@
    yeni işaretlemeyle çakışma riski taşıyordu. Faz 03'ün yazma izni bu dosyayı
    kapsamadığı için kaldırılamamıştı; kabuk artık Faz 04'ün.
 
-   `.floating-scroll-top` ve `.shared-skip-link` KALDI: ikisi de yaşayan
-   kabuğun parçası (`src/components/shell/SiteFooter.tsx` ve `src/App.tsx`).
+   `.shared-skip-link` KALDI: yaşayan kabuğun parçası (`src/App.tsx`).
+   `.floating-scroll-top` 2026-10-29'da kontrolle birlikte gitti: B23'ün
+   mobil gerekçesi (sabit header'daki marka bağlantısı zaten her an üstte)
+   masaüstünde de geçerliydi ve kayan kare, sağ alttaki sohbet balonuyla
+   birlikte sayfaya iki "widget" bindiriyordu.
    ------------------------------------------------------------------------ */
-
-/* Başa dön kontrolü: yuvarlak beyaz FAB, brutalist/endüstriyel dile aykırıydı
-   ve tema token'ları landing'in sabit paletiyle uyuşmuyordu. Keskin köşeli
-   grafit cam, her iki yüzeyde de "kontrol" olarak okunur. */
-.floating-scroll-top {
-  display: grid;
-  width: 2.75rem;
-  height: 2.75rem;
-  place-items: center;
-  border: 1px solid rgba(242, 238, 230, .22);
-  background: rgba(10, 16, 22, .74);
-  color: #f2eee6;
-  backdrop-filter: blur(10px);
-  transition: border-color .18s ease, background-color .18s ease, transform .18s ease;
-}
-.floating-scroll-top:is(:hover, :focus-visible) {
-  border-color: #c97345;
-  background: rgba(10, 16, 22, .92);
-  transform: translateY(-2px);
-}
-@media (prefers-reduced-motion: reduce) {
-  .floating-scroll-top { transition-duration: .01ms; }
-  .floating-scroll-top:is(:hover, :focus-visible) { transform: none; }
-}
-/* ── B23 — ÜRÜN KARARI, ARTIK TESTLE AYNI ŞEYİ SÖYLÜYOR ────────────────────
-   Kayan "başa dön" kontrolü 768px altında GÖSTERİLMEZ.
-
-   Gerekçe (Faz 03'te yeniden değerlendirildi ve korundu):
-     1. Mobilde kart metnini örtüyordu — özgün, ölçülmüş gerekçe.
-     2. Global navigasyon (`src/styles/navigation.css`) her genişlikte üstte
-        SABİT duruyor ve marka bağlantısı ("MAS Technic ana sayfa" → `/`)
-        kaydırmadan her an erişilebilir. Kayan kontrol, zaten ekranda olan bir
-        kontrolü tekrar ediyor.
-     3. Landing'de böyle bir kontrol hiç yok; gizlemek iki kabuğu aynı hizada
-        tutuyor.
-
-   `e2e/shared-shell-accessibility.spec.ts` bu kuralın TAM TERSİNİ iddia
-   ediyordu (320'de "görünür olmalı"). Çelişki bu koşudan ÖNCE de vardı ve
-   temel commit `9133415`'te birebir yeniden üretildi
-   (`reports/qa/phase-02.md` §21.8). Karar (a) yönünde verildi: kontrol mobilde
-   olmamalı, dolayısıyla yanlış olan testti. Test silinmedi — hem rol
-   ağacından yokluğunu hem de sebebin BU kural olduğunu iki genişlikte
-   (320 ve 375) doğrulayacak biçimde düzeltildi.
-   ------------------------------------------------------------------------ */
-@media (max-width: 767px) {
-  .floating-scroll-top { display: none; }
-}
 .shared-skip-link {
   top:calc(1rem + var(--shell-safe-top));
   left:calc(1rem + var(--shell-safe-left));
@@ -583,16 +539,16 @@ a:focus-visible,
    pointer away on its own; taking it away is only safe as the second half of a
    swap, so the rule is now gated on the first half having happened.
 
-   `[data-custom-cursor]` is the marker `CustomCursor` puts on the dot and the
-   ring. `:has()` makes their presence the condition, which means the guarantee
-   holds for every future reason the replacement might not mount, not just the
-   two known ones. `!important` stays: element rules such as
+   `[data-cursor-replaced]` is the marker `CustomCursor` keeps on `<html>` for as
+   long as the dot and the ring are mounted, which means the guarantee holds for
+   every future reason the replacement might not mount, not just the two known
+   ones. `!important` stays: element rules such as
    `.tl-cad-drop { cursor: pointer }` out-specify a bare selector, and a
    half-hidden cursor is worse than either state. */
 @media (min-width: 901px) and (pointer: fine) {
-  html:has([data-custom-cursor]),
-  html:has([data-custom-cursor]) body,
-  html:has([data-custom-cursor]) :is(a, button, [role="button"]) {
+  html[data-cursor-replaced],
+  html[data-cursor-replaced] body,
+  html[data-cursor-replaced] :is(a, button, [role="button"]) {
     cursor: none !important;
   }
 }
@@ -614,17 +570,20 @@ body::after {
 
 /* ── Selection color ── */
 ::selection {
-  background: var(--heat-molten);
-  color: var(--text-primary);
+  background: var(--tl-paper);
+  color: var(--tl-black);
 }
 
-/* ── Scrollbar hidden globally (Lenis handles scroll) ── */
+/* ── Scrollbar: thin and in the sheet's own rule colour. It used to be hidden
+   outright, which left no sense of the page's length; the header's sheet
+   readout says where you are, this says how far there is to go. ── */
 html {
-  scrollbar-width: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--tl-steel) transparent;
 }
-html::-webkit-scrollbar {
-  display: none;
-}
+html::-webkit-scrollbar { width: 6px; }
+html::-webkit-scrollbar-track { background: transparent; }
+html::-webkit-scrollbar-thumb { background: var(--tl-steel); }
 
 /* ── Rota perdesi ──
    Bilerek CSS animasyonu: framer-motion ile sürüldüğünde perde ANA THREAD'de

@@ -216,7 +216,7 @@ const MARKDOWN_COMPONENTS = {
       : <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>,
 };
 
-export function ChatBot({ defaultOpen = false }: { defaultOpen?: boolean } = {}) {
+export function ChatBot({ defaultOpen = false, onClose }: { defaultOpen?: boolean; onClose?: () => void } = {}) {
   const { pathname } = useLocation();
   const reducedMotion = usePrefersReducedMotion();
   const { t } = useTranslation();
@@ -418,7 +418,7 @@ export function ChatBot({ defaultOpen = false }: { defaultOpen?: boolean } = {})
               </div>
               <button
                 type="button"
-                onClick={() => setOpen(false)}
+                onClick={() => { setOpen(false); onClose?.(); }}
                 className="flex min-h-11 min-w-11 items-center justify-center rounded-lg hover:bg-[rgb(var(--text-primary-rgb)/0.2)] transition-colors"
                 aria-label={t("Sohbeti kapat")}
               >

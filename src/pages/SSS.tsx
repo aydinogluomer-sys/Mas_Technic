@@ -12,6 +12,7 @@ import {
   ShellSurfaceBand,
   ShellTitleBlock,
 } from "@/components/shell";
+import { ChatEntry } from "@/components/shell/ChatLauncher";
 import { JsonLdSchema } from "@/components/JsonLdSchema";
 import { usePageMeta } from "@/hooks/use-page-meta";
 import { servicePages as turkishServicePages, type ServicePageData } from "@/data/servicePages";
@@ -34,7 +35,7 @@ import {
    behavioural analytics pipeline that nothing in `USER_INPUTS.md` acknowledges
    and that both legal pages denied.
 
-     · Every search, after a 1.5s debounce, wrote the reader's raw query into
+     · Every search, after a 1.5s debounce, wrote the reader’s raw query into
        a Supabase table (`faq_analytics`, `event_type: "search"`).
      · Every question opened wrote that question into the same table.
      · On mount the page read the 200 most recent of each back and rendered
@@ -50,7 +51,7 @@ import {
         Measured or typed, §K says the site publishes no reach metric.
      B. `Popüler Aramalar` REPUBLISHED OTHER VISITORS' RAW SEARCH STRINGS to
         every subsequent visitor, unfiltered. A buyer who types a part number,
-        a project code or their own company name into a CNC supplier's FAQ box
+        a project code or their own company name into a CNC supplier’s FAQ box
         had it shown to the next person on the page. That is a privacy defect
         with a plausible commercial consequence, not a UI preference.
      C. Neither the privacy policy nor the cookie policy disclosed any of it.
@@ -58,7 +59,7 @@ import {
         sentence has to be true of the code, not just of the copy.
 
    The table itself is untouched: `supabase/` is out of scope. What is gone is
-   this page's reading from it and writing to it.
+   this page’s reading from it and writing to it.
 
    ── 2. SEARCH AND FILTER: IMPLEMENTED, AND HERE IS THE JUSTIFICATION ──────
 
@@ -114,7 +115,7 @@ interface FaqEntry {
  *
  * Every factual value is sourced from `@/content/claims`, so the FAQ cannot
  * state a tolerance, an SLA or a measurement coverage that the rest of the
- * site contradicts — which is precisely how "48 saat" and "±0.005 mm" used to
+ * site contradicts — which is precisely how "48 saat" and "±0.005 mm" used to
  * survive in one corner after being corrected everywhere else.
  *
  * "Ücretsiz DFM analizi yapıyor musunuz?" was rewritten rather than deleted:

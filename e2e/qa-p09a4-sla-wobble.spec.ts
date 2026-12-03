@@ -29,7 +29,7 @@ import { assertNoSupabaseContact, assertSealed, sealNetwork } from "./fixtures/q
      (a) a measurement flake — the copy is always in the page, and the sweep
          occasionally reads the page before it exists; or
      (b) a real intermittency — the route sometimes genuinely renders without
-         the authorised `1-3 iş günü`.
+         the authorised `1–3 iş günü`.
 
    They are told apart by reading the SAME route three ways:
 
@@ -48,7 +48,7 @@ import { assertNoSupabaseContact, assertSealed, sealNetwork } from "./fixtures/q
 
 const ROUTE = "/teklif-al";
 /** The sweep's own two accepted forms, transcribed. */
-const SLA_FORMS = [/1-3\s*iş\s*günü/iu, /1-3\s*İŞ\s*GÜNÜ/u];
+const SLA_FORMS = [/1[-–]3\s*iş\s*günü/iu, /1[-–]3\s*İŞ\s*GÜNÜ/u];
 const rendersSla = (t: string) => SLA_FORMS.some((r) => r.test(t));
 
 /** The sweep's exact wait, and a settled one. */

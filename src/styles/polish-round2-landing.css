@@ -15,13 +15,19 @@
   scrollbar-width: none;
 }
 .shell-root .tl-sector-track::-webkit-scrollbar { display: none; }
-.shell-root .tl-sector-track:focus-visible { outline: 2px solid var(--tl-paper); outline-offset: -2px; }
+.shell-root .tl-sector-track:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 .shell-root .tl-sector-track > .tl-sector-card {
   flex: 0 0 25%;
   min-width: 0;
   scroll-snap-align: start;
-  border-right: 1px solid var(--tl-rule);
+  border-right: 0;
+  border-left: 1px solid var(--tl-rule);
 }
+/* The first card stands on line 0, the rail's: its rule is there but clear.
+   Every card keeps the same box, so the track re-snaps to the same card when
+   the screen is laid out again (a first card a pixel wider swapped between
+   cards 1 and 2 on each resize). */
+.shell-root .tl-sector-track > .tl-sector-card:first-child { border-left-color: transparent; }
 .shell-root .tl-sector-card h3 { font-size: 12px; }
 
 /* Sectors without a photograph: a numbered drawing-sheet card, never a
@@ -69,7 +75,7 @@
   transition: background .25s ease, color .25s ease, border-color .25s ease;
 }
 .tl-sector-controls button svg { width: 18px; height: 18px; }
-.tl-sector-controls button:not(:disabled):is(:hover, :focus-visible) { color: var(--tl-ink); background: var(--tl-paper); border-color: var(--tl-paper); }
+.tl-sector-controls button:not(:disabled):is(:hover, :focus-visible) { color: var(--opposite); background: var(--ink); border-color: var(--ink); }
 .tl-sector-controls button:disabled { opacity: .35; cursor: default; }
 
 @media (max-width: 1180px) {
@@ -91,16 +97,17 @@
      rhythm: code, title (2 lines), subtitle (2 lines), the frame, footer
      (2 lines). Sizes follow the 12px type floor. */
   display: grid;
-  grid-template-rows:
-    auto
-    calc(2 * 1.25 * 14px)
-    calc(2 * 1.5 * 12px + 8px)
-    var(--tl-cert-doc-h)
-    auto;
-  --tl-cert-doc-h: 150px;
+  /* The five rows (code, title, subtitle, document frame, footer) are the
+     STRIP's rows: each is as tall as the longest copy in its row of cards, so
+     the frames still line up and no copy runs into the frame. Fixed heights
+     here overlapped the footer by the frame's own margin at every width and
+     hid the end of Q-06's list behind its frame on a phone. */
+  grid-row: span 5;
+  grid-template-rows: subgrid;
+  --tl-cert-doc-h: 104px;
   align-items: start;
   justify-items: stretch;
-  min-height: 300px;
+  min-height: 0;
   gap: 0;
   padding: var(--tl-s4);
   text-align: left;
@@ -142,10 +149,9 @@
    (`technical-landing.css` .tl-process li / ::after). Last step: neither.
    Mobile: the run stacks, the hairline turns horizontal and the arrow ↓. */
 .shell-root .tl-rfq-body > ol { column-gap: 0; }
-/* No vertical padding: the band keeps its compact reference ratio
-   (technical-landing.spec, height/width < 0.115); the hairline spans the step. */
+/* No vertical padding: the hairline spans the step. */
 .shell-root .tl-rfq-body > ol li {
-  border-right: 1px solid var(--tl-paper-rule);
+  box-shadow: 1px 0 0 var(--tl-paper-rule);
   padding: 0 var(--tl-s4);
 }
 .shell-root .tl-rfq-body > ol li:first-child { padding-left: 0; }
@@ -162,14 +168,14 @@
   color: var(--tl-ink);
   font: 500 15px/1 var(--tl-font-mono);
 }
-.shell-root .tl-rfq-body > ol li:last-child { border-right: 0; }
+.shell-root .tl-rfq-body > ol li:last-child { box-shadow: none; }
 .shell-root .tl-rfq-body > ol li:last-child::after { display: none; }
 @media (max-width: 767px) {
   /* UX01: the four RFQ steps in a 2 × 2 grid, read 01 → 02 / 03 → 04, the
      same connector rule as the process band on this width. */
   .shell-root .tl-rfq-body > ol { gap: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .shell-root .tl-rfq-body > ol li {
-    border-right: 0;
+    box-shadow: none;
     border-bottom: 1px solid var(--tl-paper-rule);
     padding: var(--tl-s3);
   }
@@ -203,6 +209,21 @@
 .tl-image-link:focus-visible { outline: 2px solid var(--tl-bronze-light); outline-offset: -4px; }
 .shell-plate-frame:has(> .tl-image-link) { position: relative; }
 .tl-project-media { display: block; min-width: 0; height: 100%; overflow: hidden; }
+/* On phones the tile is a plain block stacking picture over text, and as a
+   stretched grid item its height is definite — so `100%` resolved to the
+   whole tile and pushed the report table out of it. The link wraps the
+   picture there. The featured tile is borderless, so its text sits on the
+   picture's edge with the same gap the framed tiles keep. The report
+   table's third column was ~90px on a phone and "İzlenebilirlik" ran past
+   its rule: the record column takes the width the wrapping label columns
+   can spare, the cells keep a tighter inset, and only the narrowest
+   phones break the word. */
+@media (max-width: 767px) {
+  .tl-project-grid .tl-project-media { height: auto; }
+  .tl-root .tl-project-grid > .tl-project-featured > div { padding-top: var(--tl-s3); padding-left: 0; }
+  .shell-root .tl-project-grid tr > :is(th, td) { padding-inline: var(--tl-s1); overflow-wrap: anywhere; }
+  .shell-root .tl-project-grid tr > :is(th, td):is(:first-child, :nth-child(2)) { width: 32%; }
+}
 .tl-project-media img { transition: transform .6s var(--tl-ease-out, ease), filter .4s ease; }
 .tl-project-media:is(:hover, :focus-visible) img { transform: scale(1.03); filter: grayscale(.6) contrast(1.05); }
 .tl-project-media:focus-visible { outline: 2px solid var(--tl-bronze-light); outline-offset: -4px; }
@@ -214,7 +235,53 @@
    lines and the manifesto scrim pass the pointer through to the link. */
 .tl-part-frame .tl-dimension-lines,
 .tl-manifesto-body::after { pointer-events: none; }
-@media (max-width: 767px) {
-  /* R1: two cards a row on a phone, as the reference; the frame shortens. */
-  .shell-root .tl-quality-strip > .tl-cert { --tl-cert-doc-h: 120px; min-height: 0; padding: var(--tl-s3); }
+
+/* ── Hover feedback on the landing's picture links and tile links (2026-10-29) ──
+   The invisible `.tl-image-link` over a picture and the `→` links in the
+   project tiles changed nothing under the pointer. The picture brightens
+   (never a transform: the hero image carries its own), the arrow shifts. */
+@media (hover: hover) {
+  .tl-part-frame:has(> .tl-image-link:hover) > img,
+  .shell-plate-frame:has(> .tl-image-link:hover) img { filter: brightness(1.1); }
+  .tl-report-no a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .tl-hero-copy > a:hover { background: var(--tl-white); }
+  .tl-hero-copy > a:hover svg { transform: translateX(6px); }
 }
+.tl-part-frame > img, .shell-plate-frame img { transition: filter .3s ease; }
+.tl-hero-copy > a svg { transition: transform var(--tl-dur-short, .35s) var(--tl-ease-out, ease); }
+/* Touch: a tile's `→` link is a 44px target. */
+@media (max-width: 767px) {
+  .tl-report-no a { display: inline-flex; min-height: 44px; align-items: center; }
+}
+
+/* On a coarse pointer the hero's dimension lines have no hover to light them
+   (the measure callouts stay): hidden as on a phone, whatever the width. */
+@media (hover: none) and (pointer: coarse) {
+  .tl-part-frame .tl-dimension-lines { display: none; }
+}
+
+/* ── THE TYPE FLOOR ─────────────────────────────────────────────────────────
+   Scattered 8, 9 and 10 px labels, each once somebody's fit, rise here to the
+   two sizes the tokens name. Above the 1181 px rail the sheet code is at the
+   floor as well (`shell.css`); under it the narrower rail keeps 9 px, which is
+   aria-hidden ornament there. */
+.tl-root :is(
+  .tl-part-passport dt, .tl-part-passport > p, .tl-pp-eyebrow,
+  .tl-hero-titleblock span, .tl-proof article > span, .tl-proof-no,
+  .tl-marquee-track li, .tl-nexus-kpis span, .tl-nexus-sheet-head p,
+  .tl-nexus th, .tl-nexus td, .tl-nexus td span, .tl-report-no, .tl-report-no a, .tl-project-grid th,
+  .tl-sx-legend, .tl-sx-meta, .tl-rfq-probe, .tl-resource-list em
+) { font-size: var(--tl-fs-meta); }
+.tl-root .tl-nexus td::before { font-size: var(--tl-fs-meta); }
+/* One line in the passport at the floor. */
+.tl-root .tl-pp-eyebrow { letter-spacing: .04em; }
+.tl-root :is(
+  .tl-proof-note, .tl-nexus-sheet-head .tl-nexus-sheet-note, .tl-project-note,
+  .tl-cad-drop small, .tl-rfq-body > ol span, .tl-cert > p, .tl-cert-foot,
+  .tl-resource-list a > span
+) { font-size: var(--tl-fs-read); }
+/* Targets of at least 24 px (WCAG 2.5.8). The phones' 44 px rule above wins there. */
+.tl-report-no a { display: inline-flex; min-height: 24px; align-items: center; }
+/* The taller link takes the margin around it, so the tile keeps its height. */
+.tl-root .tl-report-no { margin-block: 0 var(--tl-s2); }
+.tl-root .tl-sx-cta { display: inline-flex; min-height: 24px; align-items: center; }

@@ -1,0 +1,77 @@
+{
+  "url": "http://127.0.0.1:4173/",
+  "width": 1440,
+  "height": 900,
+  "cpu": 1,
+  "summary": {
+    "fpsP50": 59.9,
+    "fpsP50Worst": 59.9,
+    "longTaskMsMedian": 61,
+    "longTaskMsWorst": 144,
+    "worstFrameMs": 167,
+    "moved": 2846
+  },
+  "legs": [
+    {
+      "run": 0,
+      "start": 0,
+      "fpsP50": 59.9,
+      "fpsMean": 53,
+      "worstMs": 167,
+      "longTaskCount": 0,
+      "longTaskMs": 0,
+      "moved": 2964
+    },
+    {
+      "run": 0,
+      "start": 5274,
+      "fpsP50": 59.9,
+      "fpsMean": 53.3,
+      "worstMs": 117,
+      "longTaskCount": 2,
+      "longTaskMs": 107,
+      "moved": 2846
+    },
+    {
+      "run": 0,
+      "start": 10548,
+      "fpsP50": 59.9,
+      "fpsMean": 57,
+      "worstMs": 83,
+      "longTaskCount": 2,
+      "longTaskMs": 144,
+      "moved": 3046
+    },
+    {
+      "run": 1,
+      "start": 0,
+      "fpsP50": 59.9,
+      "fpsMean": 59.8,
+      "worstMs": 33,
+      "longTaskCount": 0,
+      "longTaskMs": 0,
+      "moved": 3204
+    },
+    {
+      "run": 1,
+      "start": 5274,
+      "fpsP50": 59.9,
+      "fpsMean": 54.8,
+      "worstMs": 67,
+      "longTaskCount": 1,
+      "longTaskMs": 61,
+      "moved": 2921
+    },
+    {
+      "run": 1,
+      "start": 10548,
+      "fpsP50": 59.9,
+      "fpsMean": 59.5,
+      "worstMs": 50,
+      "longTaskCount": 1,
+      "longTaskMs": 53,
+      "moved": 3257
+    }
+  ],
+  "profile": null
+}

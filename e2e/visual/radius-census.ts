@@ -127,7 +127,10 @@ export const RADIUS_SOURCES: {
 }[] = [
   /* The cursor dot and ring (`CustomCursor.tsx:212-225`, `228-241`) left
      the register in round 2: parked at opacity 0 until the first
-     pointermove, they paint nothing for the census's unmoved pointer. */
+     pointermove, they paint nothing for the census's unmoved pointer.
+     The three `MaterialMorphScroll` meters left it on 2026-10-26, when the
+     material map (iç pafta M09) replaced the scene and the component was
+     deleted. */
 ];
 
 export type RegisterRow = {

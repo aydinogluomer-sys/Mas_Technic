@@ -138,6 +138,121 @@ test.describe("motion grammar", () => {
     expect(endless, "no endless animation may run on the landing").toEqual([]);
   });
 
+  test("when the hero's stage lets go, the section stands where the part stood", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "critical-1280", "the hold is the rich profile's");
+    await gotoAndSettle(page, "/");
+    await landingReady(page);
+    await page.waitForFunction(() => (window as unknown as { __lenis?: unknown }).__lenis
+      && getComputedStyle(document.querySelector(".tl-cut-rest")!).display !== "none");
+    await page.evaluate(() => {
+      const hero = document.querySelector(".tl-hero")!.getBoundingClientRect();
+      const lenis = (window as unknown as { __lenis: { resize?: () => void; scrollTo: (y: number, o: object) => void } }).__lenis;
+      lenis.resize?.();
+      lenis.scrollTo(hero.bottom + window.scrollY - window.innerHeight + 150, { immediate: true, force: true });
+    });
+    const rest = page.locator(".tl-cut-rest");
+    await expect.poll(() => rest.evaluate((node) => Number(getComputedStyle(node).opacity)), { timeout: 10_000 }).toBe(1);
+
+    const floor = await page.evaluate(() => {
+      const box = document.querySelector(".tl-part-holder")!.getBoundingClientRect();
+      const drawing = document.querySelector(".tl-cut-rest svg")!.getBoundingClientRect();
+      const cells = [...document.querySelectorAll<HTMLElement>(".tl-hero-titleblock p")].map((cell) => {
+        const own = cell.getBoundingClientRect();
+        return Math.max(
+          cell.firstElementChild!.getBoundingClientRect().top - own.top,
+          own.bottom - cell.lastElementChild!.getBoundingClientRect().bottom,
+        );
+      });
+      return { aboveDrawing: drawing.top - box.top, belowDrawing: box.bottom - drawing.bottom, cells };
+    });
+    /* The package's bar: no floor taller than 200 px anywhere in the band. */
+    expect(floor.aboveDrawing).toBeLessThan(200);
+    expect(floor.belowDrawing).toBeLessThan(200);
+    /* Five cells: the scale cell ("ÖLÇEK 1:2") left the title block in the art
+       direction's U03; the drawing is not to scale (SANAT-YONU §6.2 #3). */
+    expect(floor.cells.length).toBe(5);
+    for (const gap of floor.cells) expect(gap).toBeLessThan(200);
+  });
+
+  test("08's index starts level with its plate, and the plate has no floor", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "critical-1280", "the index under the probe is the rich profile's");
+    await gotoAndSettle(page, "/");
+    await landingReady(page);
+    await page.waitForFunction(() => (window as unknown as { __lenis?: unknown }).__lenis
+      && !!document.querySelector(".tl-sx-plate"));
+    await page.evaluate(() => {
+      const top = document.querySelector(".tl-sx")!.getBoundingClientRect().top + window.scrollY;
+      const lenis = (window as unknown as { __lenis: { resize?: () => void; scrollTo: (y: number, o: object) => void } }).__lenis;
+      lenis.resize?.();
+      lenis.scrollTo(top - 300, { immediate: true, force: true });
+    });
+    await expect(page.locator(".tl-sx-plate")).toBeVisible();
+    const measured = await page.evaluate(() => {
+      const rect = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+      const column = [".tl-sx-dro", ".tl-sx-name", ".tl-sx-meta", ".tl-sx-cta", ".tl-sx-controls"].map(rect);
+      const gaps = column.slice(1).map((box, i) => box.top - column[i].bottom);
+      return { gaps, indexTop: rect(".tl-sx-legend").top, plateTop: rect(".tl-sx-plate").top };
+    });
+    expect(Math.abs(measured.indexTop - measured.plateTop), "the index and the plate start on one line").toBeLessThan(12);
+    for (const gap of measured.gaps) expect(gap).toBeLessThan(120);
+  });
+
+  test("the rail's readouts change digits, never nodes", async ({ page }, testInfo) => {
+    /* A replaced text node is a childList mutation: Chrome re-evaluates the
+       page's `:has()` rules and two of them restyle the whole sheet, 2295
+       elements per scroll frame. This one test is what stands in front of 15 fps. */
+    test.skip(testInfo.project.name !== "critical-1280", "the rail readout is the rich profile's");
+    await gotoAndSettle(page, "/");
+    await landingReady(page);
+    await page.waitForFunction(() => document.querySelector(".tl-aa-value") && (window as unknown as { __lenis?: unknown }).__lenis);
+    await page.evaluate(() => {
+      const value = document.querySelector(".tl-aa-value")!;
+      const dro = document.querySelector(".tl-hero-dro")!;
+      const w = window as unknown as Record<string, unknown>;
+      w.__valueNode = value.firstChild;
+      w.__droNode = dro.firstChild;
+      w.__valueBefore = value.textContent;
+    });
+    await page.evaluate(() => {
+      const lenis = (window as unknown as { __lenis: { resize?: () => void; scrollTo: (y: number, o: object) => void } }).__lenis;
+      lenis.resize?.();
+      lenis.scrollTo(900, { immediate: true, force: true });
+    });
+    await expect.poll(() => page.evaluate(() => {
+      const w = window as unknown as Record<string, unknown>;
+      return document.querySelector(".tl-aa-value")!.textContent !== w.__valueBefore;
+    })).toBe(true);
+    const kept = await page.evaluate(() => {
+      const w = window as unknown as Record<string, unknown>;
+      return {
+        value: document.querySelector(".tl-aa-value")!.firstChild === w.__valueNode,
+        dro: document.querySelector(".tl-hero-dro")!.firstChild === w.__droNode,
+      };
+    });
+    expect(kept).toEqual({ value: true, dro: true });
+  });
+
+  test("no :has() is armed on an element that holds the whole page", async ({ page }) => {
+    /* Armed on `html` or the sheet with a descendant after it, any node inserted
+       anywhere restyles every element below: a 90 ms frame for one row's change. */
+    await gotoAndSettle(page, "/");
+    await landingReady(page);
+    const offenders = await page.evaluate(() => {
+      const found: string[] = [];
+      const walk = (rules: CSSRuleList) => {
+        for (const rule of Array.from(rules)) {
+          if (rule instanceof CSSStyleRule && /(^|,\s*)(html|body|\.shell-root|\.tl-sheet|\.shell-sheet)(:not\()?:has\(/.test(rule.selectorText)) found.push(rule.selectorText);
+          if ("cssRules" in rule) walk((rule as CSSGroupingRule).cssRules);
+        }
+      };
+      for (const sheet of Array.from(document.styleSheets)) {
+        try { walk(sheet.cssRules); } catch { /* a cross-origin sheet has no rules to read */ }
+      }
+      return found;
+    });
+    expect(offenders).toEqual([]);
+  });
+
   test("mobile arms fewer elements than desktop", async ({ page }) => {
     /* Deliberately measured inside ONE test at two widths rather than as two
        per-project assertions with hardcoded thresholds. The claim is a
@@ -185,11 +300,14 @@ test.describe("motion grammar", () => {
 
     // Every element read below must exist before anything is concluded from
     // it, so a missing node fails loudly instead of reading as "no transition".
-    for (const selector of [".tl-proof-grid article", ".tl-cert", ".tl-nexus-app", ".tl-sector-card"]) {
+    /* 08 imagery: the card track below the rich profile, the index plate's
+       photograph inside it (A-A redesign). Either one carries the reveal. */
+    const SECTOR_IMAGERY = ".tl-sector-card, .tl-sx-photo";
+    for (const selector of [".tl-proof-grid article", ".tl-cert", ".tl-nexus-app", SECTOR_IMAGERY]) {
       await expect(page.locator(selector).first(), `${selector} should be in the DOM`).toBeAttached();
     }
 
-    const { width, grammars } = await page.evaluate(() => {
+    const { width, grammars } = await page.evaluate((sectorImagery) => {
       /* What each band's entrance actually MOVES, read off the resting
          declarations rather than off the stylesheet source. A curtain shows up
          as a transform on a pseudo-element. */
@@ -210,12 +328,13 @@ test.describe("motion grammar", () => {
           proof: read(".tl-proof-grid article"),
           paperCurtain: read(".tl-cert", "::after"),
           panelCurtain: read(".tl-nexus-app", "::after"),
-          imagery: read(".tl-sector-card"),
+          tableVerify: read(".tl-nexus td span[data-status]"),
+          imagery: read(sectorImagery),
           paperContainer: read(".tl-quality-strip"),
           panelContainer: read(".tl-nexus-app"),
         },
       };
-    });
+    }, SECTOR_IMAGERY);
 
     test.skip(grammars.proof === "-", "motion layer is off (reduced motion) — nothing to compare");
     const seen = JSON.stringify(grammars);
@@ -258,13 +377,16 @@ test.describe("motion grammar", () => {
 
        Neither is visible in a diff and neither changes the resting picture,
        so only a reading of computed opacity under a real pointer can tell
-       the working version from the dead one. That is what this does. */
+       the working version from the dead one. That is what this does.
+
+       The surface-finish measurement (`Ra 0.4 µm`) left the drawing in the
+       art direction's U03: USER_INPUTS supplies no such value (SANAT-YONU
+       §6.2 #4). Its case went with it. */
     const CASES = [
-      { hover: ".tl-measure-top", line: ".tl-dim--bore", passport: ".tl-pp-bore", receded: ".tl-measure-finish" },
-      // PROOF01 / §3: the Ø 0.010 position frame (`.tl-fcf-top` → `.tl-dim--tol`) was removed.
+      { hover: ".tl-measure-top", line: ".tl-dim--bore", passport: ".tl-pp-bore", receded: ".tl-measure-left" },
+      { hover: ".tl-fcf-top", line: ".tl-dim--tol", passport: ".tl-pp-holes", receded: ".tl-measure-top" },
       { hover: ".tl-measure-left", line: ".tl-dim--height", passport: ".tl-pp-dim", receded: ".tl-measure-top" },
       { hover: ".tl-fcf-bottom", line: ".tl-dim--perp", passport: ".tl-pp-body", receded: ".tl-measure-top" },
-      { hover: ".tl-measure-finish", line: ".tl-dim--finish", passport: ".tl-pp-body", receded: ".tl-measure-top" },
       { hover: ".tl-datum", line: ".tl-dim--datum", passport: ".tl-pp-dim", receded: ".tl-measure-top" },
     ];
 

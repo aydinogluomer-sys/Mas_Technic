@@ -1,0 +1,59 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   THE ROUTE LOADER'S GEOMETRY — in the first stylesheet
+
+   `PageLoader` (`src/App.tsx`) renders while a route module resolves, so
+   before any shell stylesheet has arrived. Its geometry lived only in
+   `shell.css`, which loads WITH the route: the loader painted unstyled at the
+   top, jumped to the centre when `shell.css` landed, and the page then
+   pushed everything below the header down by the bar's height. Measured
+   under mobile throttling: 0.055 + 0.078 = 0.132 CLS on every cold inner-page
+   load, above the 0.1 budget.
+
+   Here the loader is placed once, fixed over the viewport, and while it shows
+   the header host holds the bar's place, so the page lands where the loader
+   left it. Spacing reads the shell tokens with their own values as fallbacks
+   (the tokens are not loaded yet); colours stay in `shell.css`.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* Height of the fixed bar. Defined here, in the first stylesheet, because the
+   host must reserve it before the header (and `navigation.css`) has loaded;
+   `.tl-header-spacer` reserves exactly the same once the bar mounts. */
+:root { --gnav-h: 72px; }
+@media (max-width: 767px) {
+  :root { --gnav-h: 64px; }
+}
+
+/* An empty host with a loader after it: the header is on its way. A route
+   that mounts no shared header marks its loader `data-bare`. */
+#shared-header-host:empty:has(~ * .shell-boot:not([data-bare])) {
+  height: calc(var(--gnav-h) + var(--shell-safe-top, 0px));
+}
+.shell-boot {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: var(--tl-s3, 12px);
+  padding-inline: clamp(24px, 6vw, 96px);
+}
+.shell-boot .shell-state {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: var(--tl-s3, 12px);
+  padding: var(--tl-s7, 48px) 0;
+}
+.shell-boot .shell-state-label {
+  margin: 0;
+  font: 600 10px/1 var(--tl-font-mono, "IBM Plex Mono", ui-monospace, monospace);
+  letter-spacing: .2em;
+}
+.shell-boot .shell-state-detail { max-width: 46ch; margin: 0; font-size: 14px; line-height: 1.6; }
+.shell-boot .shell-state-scan {
+  position: relative;
+  display: block;
+  width: min(320px, 100%);
+  height: var(--tl-rule-size, 1px);
+  overflow: hidden;
+}

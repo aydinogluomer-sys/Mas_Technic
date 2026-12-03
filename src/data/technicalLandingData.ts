@@ -1,8 +1,9 @@
-import { Clock3, Gauge, Layers3, ScanBarcode, ScanLine, ShieldCheck } from "lucide-react";
 import {
   CERTIFICATIONS,
   CMM_COVERAGE_SHORT,
+  MAX_AXES,
   MINIMUM_TOLERANCE,
+  TOLERANCE_NOTE,
   QUOTE_RESPONSE_TIME,
   QUOTE_RESPONSE_TIME_DISPLAY,
   QUALITY_RESOURCES,
@@ -10,7 +11,7 @@ import {
 } from "@/content/claims";
 
 /* ══════════════════════════════════════════════════════════════════════════
-   THE LANDING'S FACTS NOW COME FROM ONE PLACE
+   THE LANDING’S FACTS NOW COME FROM ONE PLACE
 
    Every figure below that a buyer could act on is imported from
    `src/content/claims.ts`, which carries the `USER_INPUTS.md` field that
@@ -28,15 +29,26 @@ import {
    The two freed slots carry things a buyer can check instead of trust: the
    machining configuration, and the one certification that is both verified
    and publishable.
+
+   No icons (2026-10-29): the six tiles read as a numbered register, the way
+   every other index on the site does; a stock pictogram beside "±0.01 mm"
+   said nothing the figure did not.
    ══════════════════════════════════════════════════════════════════════════ */
 
+/** The axis count every "{{axes}}" key on the landing reads (claims.ts MAX_AXES). */
+export const LANDING_AXES = { axes: MAX_AXES } as const;
+
 export const technicalProof = [
-  { value: MINIMUM_TOLERANCE, label: "TOLERANS", icon: ScanLine },
-  { value: QUOTE_RESPONSE_TIME_DISPLAY, label: "TEKLİF DÖNÜŞÜ", icon: Clock3 },
-  { value: CMM_COVERAGE_SHORT, label: "AKREDİTE CMM ÖLÇÜMÜ", icon: Gauge },
-  { value: "İZLENEBİLİR", label: "ÜRETİM", icon: ScanBarcode },
-  { value: "5 EKSEN", label: "CNC İŞLEME", icon: Layers3 },
-  { value: CERTIFICATIONS[0].code, label: CERTIFICATIONS[0].name, icon: ShieldCheck },
+  { value: MINIMUM_TOLERANCE, label: "TOLERANS" },
+  { value: QUOTE_RESPONSE_TIME_DISPLAY, label: "TEKLİF DÖNÜŞÜ" },
+  { value: CMM_COVERAGE_SHORT, label: "AKREDİTE 3. TARAF CMM" },
+  /* Until the owner answers question 5 (traceability; K-032, one gate) the
+     cell carries the ledger's neutral entry, on two lines on purpose. */
+  { value: "TEKLİFLE|BİRLİKTE", label: "TERMİN" },
+  /* "5 EKSEN" read as every job being five-axis; the offer is 3, 4 and 5
+     (MAX_AXES). */
+  { value: "{{axes}} EKSENE KADAR", label: "CNC İŞLEME" },
+  { value: CERTIFICATIONS[0].code, label: CERTIFICATIONS[0].name },
 ] as const;
 
 /**
@@ -47,17 +59,26 @@ export const technicalProof = [
  * note states the one thing that genuinely varies per job: which tolerance a
  * given geometry can actually hold.
  */
+export const technicalProofNote = TOLERANCE_NOTE;
+
+/**
+ * 02's subline. One string for the visible line and the Organization JSON-LD
+ * (SANAT-YONU §6.2 #1, C024): "5 eksene kadar" from `MAX_AXES`, and no
+ * "sıkı" — a quality the ledger has no entry for. The meta copy follows in
+ * U50 (`index.html`, the owner's file).
+ */
+export const heroSubline =
+  "MAS TECHNIC, {{axes}} eksene kadar CNC teknolojileri ve kalite kontrol süreçleriyle ham geometriden doğrulanmış hassasiyete ulaştırır.";
+export const heroSublineText = heroSubline.replace("{{axes}}", String(MAX_AXES));
+
 export const marqueeItems = [
-  "5 EKSEN CNC İŞLEME",
+  "CNC FREZELEME",
   "CNC TORNALAMA",
   "MİKRO İŞLEME",
   "YÜZEY İŞLEMLERİ",
   "KALİTE KONTROL",
   "MONTAJ & BİRLEŞTİRME",
 ] as const;
-
-export const technicalProofNote =
-  "Ulaşılabilir tolerans; geometri, malzeme ve ölçü zincirine göre değişir, her parça için teknik incelemede belirlenir.";
 
 /**
  * The hero passport is a DRAWING LEGEND, not a part record.
@@ -66,28 +87,43 @@ export const technicalProofNote =
  * specific part, with a tolerance the company cannot hold and an inspection
  * report number for a report that does not exist — under a caption admitting
  * the part was only illustrative. Nothing about the pictured part is verified,
- * so the panel now explains the drawing's own vocabulary, which is what the
+ * so the panel now explains the drawing’s own vocabulary, which is what the
  * hero is really about (`PRIMARY_CREATIVE_THESIS:
  * MEASUREMENT_IS_THE_INTERACTION_MODEL`). Every value here is printed on the
  * drawing beside it, so the panel cannot be wrong about anything.
  */
-/* The hero's part card reads an EXAMPLE drawing (it is captioned so). Every
-   value is drawing vocabulary for that example: the tolerance is the site's
-   verified floor (`src/content/claims.ts` §D ±0.01 mm), and the drawing number
+/* The hero’s part card reads an EXAMPLE drawing (it is captioned so). Every
+   value is drawing vocabulary for that example: the tolerance is the site’s
+   verified floor (`src/content/claims.ts` §D ±0.01 mm), and the drawing number
    is explicitly an example code, never a report number (`claims-gate` blocks
    `MT-20xx-nnnn`, the fabricated-record shape). */
 export const heroPartFacts = [
-  ["ÖLÇÜLER", "120.00 × 72.00 × 68.00 mm"],
-  ["TOLERANS", "±0.010 mm"],
-  ["YÜZEY", "Ra 0.4 µm"],
+  ["ÖLÇÜLER", "120.00 × 72.00 × 68.00 mm"],
+  ["TOLERANS", MINIMUM_TOLERANCE],
   ["MALZEME", "17-4 PH Paslanmaz Çelik"],
   ["ÇİZİM NO", "MT-ÖRNEK-01"],
 ] as const;
 
+/** The process lead's note (`BandLead`, 05): the record each step leaves,
+ *  named as the live pages name them — "Kontrol planı" and "Teslim dosyası"
+ *  in Hakkımızda's process, "Kurulum onayı" and "İlk parça kaydı" in the
+ *  quality page's control table (`servicePages.ts`). Not the steps, which the
+ *  band's body reads out. */
+export const technicalProcessRecord = "Kontrol planı. Kurulum onayı. İlk parça kaydı. Teslim dosyası.";
+
+/** The process lead (`BandLead` STAIR, 05): the heading in rows, one key with
+ *  `|` where each language breaks its own lines — the four steps below, named
+ *  as the body names them. Its kicker is the old heading's second half; its
+ *  byline is `technicalProcessRecord`. */
+export const technicalProcessLead = "Karardan|parçaya: analiz,|tasarım, üretim,|kalite ve|teslimat.";
+export const technicalProcessKicker = "Kanıtla ilerleyen üretim";
+/** 12's heading, one key, `|` between its rows (each language breaks its own). */
+export const technicalFaqLead = "Üretime|geçmeden önce,|kritik dört yanıt.";
+
 export const technicalProcess = [
   { no: "01", title: "ANALİZ", lines: ["DFM Analizi", "Tolerans Çalışması", "Üretilebilirlik"] },
   { no: "02", title: "TASARIM", lines: ["CAD Optimizasyon", "Proses Planlama", "Takım & Fikstür Tasarımı"] },
-  { no: "03", title: "ÜRETİM", lines: ["5 Eksen CNC İşleme", "Proses Kontrol", "Ara Kontroller"] },
+  { no: "03", title: "ÜRETİM", lines: ["CNC işleme, {{axes}} eksene kadar", "Proses Kontrol", "Ara Kontroller"] },
   { no: "04", title: "KALİTE & TESLİMAT", lines: ["Kontrol Planına Göre Ölçüm", "Ölçüm Kaydı", "Güvenli Paketleme"] },
 ] as const;
 
@@ -148,6 +184,29 @@ export const qualityCertificates = CERTIFICATIONS;
 /** brand: markanın kendi yazım biçimi (italik/serif). Bilinmiyorsa boş bırakılır. */
 export const referenceLogos = REFERENCE_LOGOS;
 
+/** The FAQ lead's note (`BandLead`, 12): three of the register's other
+ *  questions (`/sss`) and the register itself — doors, not answers, and
+ *  none of the four this band answers. */
+export const technicalFaqMore = [
+  { label: "Hangi malzemelerle çalışıyorsunuz?", to: "/sss" },
+  { label: "Üretilebilirlik (DFM) incelemesi yapıyor musunuz?", to: "/sss" },
+  { label: "Yüzey işleme hizmetiniz var mı?", to: "/sss" },
+  { label: "Tüm sorular", to: "/sss", more: true },
+] as const;
+
+/** The FAQ lead's index (`BandLead` INDEX, 12), on the 3 / 4 / 5 columns:
+ *  where the answers are, the four answered below by topic (each opens its
+ *  question), and the doors (`technicalFaqMore`). Topics name the questions;
+ *  they state nothing. */
+export const technicalFaqIndex = {
+  protocol: "Dört yanıt bu paftada. Diğer sorular SSS sayfasında.",
+  label: "Bu paftadaki yanıtlar",
+  topics: ["Dosya formatları", "Tolerans", "Ölçüm ve kalite", "Teslim süresi"],
+} as const;
+
+/** The id of the FAQ band's n-th question (1-based): the index's topics open it. */
+export const technicalFaqId = (n: number) => `tl-faq-soru-${n}`;
+
 export const technicalFaqs = [
   [
     "Hangi dosya formatlarını destekliyorsunuz?",
@@ -155,11 +214,11 @@ export const technicalFaqs = [
   ],
   [
     "Minimum tolerans değerleri nedir?",
-    `Ulaşılabilir tolerans; geometri, malzeme, parça ölçüsü ve proses planına göre değişir. Standart çalışma aralığımız ${MINIMUM_TOLERANCE} olup her parça teknik incelemeden sonra teyit edilir.`,
+    technicalProofNote,
   ],
   [
     "Ölçüm ve kalite kontrol süreçleriniz nelerdir?",
-    "Her iş için bir kontrol planı oluşturulur; ara kontroller proses sırasında, son kontrol bu plana göre yapılır. Akredite üçüncü taraf CMM ölçümü talebe bağlı olarak sağlanır ve ölçüm kaydı teslimat dosyasına eklenir.",
+    "Her iş için bir kontrol planı oluşturulur; ara kontroller proses sırasında, son kontrol bu plana göre yapılır. Akredite üçüncü taraf CMM ölçümü talebe bağlı olarak sağlanır ve ölçüm kaydı talep edilirse teslimat dosyasına eklenir.",
   ],
   [
     "Teslim süreniz ne kadardır?",
@@ -184,7 +243,7 @@ export const rfqSteps = [
 ] as const;
 
 /**
- * The drawing footer's four columns.
+ * The drawing footer’s four columns.
  *
  * TWO MIS-TARGETED ENTRIES WERE CORRECTED HERE (Phase 03, task 9 / B14).
  * `["Vizyon & Misyon", "/hakkimizda"]` and `["Kariyer", "/iletisim"]` both
@@ -208,7 +267,7 @@ export const footerColumns = [
   {
     title: "YETENEKLER",
     links: [
-      ["5 Eksen CNC", "/hizmetler/cnc-frezeleme"],
+      ["CNC Frezeleme", "/hizmetler/cnc-frezeleme"],
       ["Malzemeler", "/malzemeler"],
       ["Toleranslar", "/kabiliyetler/tolerans-hassasiyet"],
       ["Yüzey İşlemleri", "/kabiliyetler/yuzey-islemleri-muhendislik"],

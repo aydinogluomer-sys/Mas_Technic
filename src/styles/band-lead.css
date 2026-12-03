@@ -1,0 +1,933 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   BAND LEADS — shared by the landing and every page with the site footer
+
+   A lead is a band's own heading set as a one-screen typographic poster in
+   the poster face (Round 8, `fonts.css`), uppercase, on the master columns,
+   with a small register of its own (the NOTE), on a five-stop warm ramp
+   between two grounds. Scoped to `.shell-root`, which the landing root
+   carries too, so `/` and the inner pages run the same rules. The
+   landing-only rail chip rules (they depend on its motion layer's
+   `.tl-inview`) stay in `landing-acts.css`.
+
+   Second round (2026-11-01), from the owner's review and the reference
+   posters measured: the type keeps a gutter inside its columns, the mass
+   sits to one side and leaves one deliberate void, the small register is
+   the poster face glued to the big type, and the posters of 05, 08 and 12
+   are read by scrolling — their rows glide in along their own row, seat,
+   hold, and leave with the page (RUNNING).
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── PLACEMENT ────────────────────────────────────────────────────────────
+   The first row of the band, across the rail too, so the ramp is one surface
+   from edge to edge. `order: -1` paints it before the rail index, so the
+   index stays on top without a z-index — which is also why the lead itself
+   is never positioned (a positioned lead would paint over it; its stage is,
+   and stays off the rail column). The rail instrument flips with the lead's
+   text (`landingRich.ts`). The band gets two explicit rows so the index
+   (`grid-row: 1 / -1`, which counts explicit lines only) runs beside the
+   lead AND the body. */
+.shell-root .tl-band:has(> .tl-lead) { grid-template-rows: auto auto; }
+.shell-root .tl-band > .tl-lead {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  order: -1;
+  display: grid;
+  grid-template-columns: subgrid;
+}
+
+/* The ramp, per act change: --lead-0 … --lead-4, bronze always in the middle. */
+.tl-lead[data-ramp="1-2"] { --lead-0: var(--tl-ground-graphite); --lead-1: var(--tl-ground-bronze); --lead-3: var(--tl-bronze-light); --lead-4: var(--tl-ground-paper); --lead-from-ink: var(--tl-white); --lead-to-ink: var(--tl-ink); }
+.tl-lead[data-ramp="2-3"] { --lead-0: var(--tl-ground-paper); --lead-1: var(--tl-bronze-light); --lead-3: var(--tl-ramp-deep-bronze); --lead-4: var(--tl-ground-bronze); --lead-from-ink: var(--tl-ink); --lead-to-ink: var(--tl-white); }
+.tl-lead[data-ramp="3-4"] { --lead-0: var(--tl-ground-bronze); --lead-1: var(--tl-ramp-deep-bronze); --lead-3: var(--tl-bronze-light); --lead-4: var(--tl-ground-paper); --lead-from-ink: var(--tl-white); --lead-to-ink: var(--tl-ink); }
+.tl-lead[data-ramp="4-1"] { --lead-0: var(--tl-ground-paper); --lead-1: var(--tl-bronze-light); --lead-3: var(--tl-ground-bronze); --lead-4: var(--tl-ground-graphite); --lead-from-ink: var(--tl-ink); --lead-to-ink: var(--tl-white); }
+
+/* The lead's stretch of the rail rule, in the lead's own ink, so it reads on
+   every step of the ramp (the index's rule is the band's, made for its body). */
+.shell-root .tl-lead {
+  --lead-rule: linear-gradient(color-mix(in oklab, currentColor 30%, transparent), color-mix(in oklab, currentColor 30%, transparent)) calc(var(--tl-rail) - var(--tl-rule-size)) 0 / var(--tl-rule-size) 100% no-repeat;
+}
+
+/* ── THE POSTER ───────────────────────────────────────────────────────────
+   One screen on the content columns: the STAGE (05, 08, 12). Its rows are
+   the fixed header's clearance, a top row, the void (the rest of the
+   screen), two foot rows and a foot margin; each composition (below) puts
+   the head and the note in them. A screen at least: where the screen is too
+   short for its poster (a landscape phone, a zoomed window) the stage grows
+   with it, so the type never lands on the ramp's legs or on the body. The stage is a subgrid of the content
+   columns and carries no padding (the subgrid contract): the gutter is its
+   children's. It is the lead's one grid item, in a one-row grid — so its
+   sticky containing block (RUNNING) is the whole lead (docs/lean/17).
+   The footer's lead has no stage — its lines leave the poster
+   (`lead-travel.ts`) — and is the same grid itself, a screen tall between
+   its legs.
+
+   The gutter (`--poster-gutter`) is the band body's own inset under each
+   poster, so the poster's first letter and the body's stand on one line:
+   05 24px (its steps), 08, 12 and 14 16px, a phone 12px.
+
+   `--poster-room` is what a screen leaves the head and the note between the
+   header's clearance and the foot. Each composition caps its rows by it
+   (`--poster-fit-cap`: the room less its note, over its rows at ~1.1em
+   each), so a poster stays on one screen however short the screen: where
+   its columns are wide and the screen is low (a phone on its side, a zoomed
+   window) the rows fall short of their width instead of running off the
+   screen. At the sizes the posters were drawn for the cap does not bind. */
+.shell-root .tl-poster {
+  --lead-pad: 38svh;
+  --poster-rows: calc(var(--gnav-h) + var(--shell-safe-top, 0px) + var(--tl-poster-clear)) auto minmax(0, 1fr) auto auto var(--tl-s5);
+  --poster-room: calc(100svh - var(--gnav-h) - var(--shell-safe-top, 0px) - var(--tl-poster-clear) - var(--tl-s5));
+  --poster-gutter: var(--tl-s4);
+  --poster-small-line: 1.136;
+  box-sizing: border-box;
+  padding-block: var(--lead-pad);
+  grid-template-rows: minmax(0, 1fr);
+}
+.shell-root .tl-poster[data-poster="process"] { --poster-gutter: var(--tl-s5); }
+.shell-root .tl-poster-stage {
+  grid-column: 2 / -1;
+  align-self: start;
+  box-sizing: border-box;
+  /* One screen, a definite height, so the void row takes the free space;
+     never shorter than its poster (`max-content`: its rows without the
+     void). With only `min-height` the engine spreads the free space over the
+     auto rows instead and the rows come apart. */
+  height: 100svh;
+  min-height: max-content;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-template-rows: var(--poster-rows);
+}
+.shell-root .tl-poster[data-poster="footer"] {
+  min-height: calc(100svh + 2 * var(--lead-pad));
+  grid-template-rows: var(--poster-rows);
+  align-content: start;
+}
+
+/* THE HEAD — the band's `h2` (the footer's `p`): one block on its columns
+   and the container its rows are sized against. Its padding is the gutter,
+   so `100cqi` is the measure inside it and no row touches the column line.
+   `--colw` is one master column (`--span`: the columns the head spans), read
+   in the rows — a custom property's `cqi` resolves where it is used, against
+   the head. The head itself is set small: its rows carry the size, so the
+   heading computes one typography everywhere (the typography gate). */
+.shell-root .tl-poster-head {
+  --colw: calc((100cqi + 2 * var(--poster-gutter)) / var(--span, var(--tl-cols)));
+  min-width: 0;
+  margin: 0;
+  padding: 0 var(--poster-gutter);
+  container-type: inline-size;
+  font: 500 var(--tl-type-body) / 1 var(--tl-font-poster);
+  letter-spacing: 0;
+}
+
+/* THE ROWS — each clause one row at .88 leading, its size the row's
+   precomputed fit over the width it has (`--indent` narrows it), between a
+   floor and a share of the screen's height (`poster-fit.ts`). The rows
+   stand on each other: the only air between them is the face's own
+   overhang. Its Ç/Ş hang under the baseline and its Ö/Ü/İ rise over the cap
+   line; `--above-em` / `--below-em` (precomputed with the fit, in em) are
+   those overhangs past the line box, drawn as spacers, so a row with no
+   accent (English, German) touches the next. A row at its fit is 99.5% of
+   its width and never breaks; one held up at the floor (a long German
+   clause on a narrow phone) breaks at a space instead of running past its
+   box. */
+.shell-root .tl-poster-head .tl-poster-line {
+  --poster-cap: min(var(--tl-type-poster-max), var(--poster-fit-cap, 100vh));
+  display: block;
+  margin-inline-start: var(--indent, 0px);
+  font-size: clamp(var(--tl-type-poster-min), calc(var(--fit, 0) * (100cqi - var(--indent, 0px)) / 100), var(--poster-cap));
+  line-height: .88;
+  letter-spacing: 0;
+  word-spacing: var(--tl-poster-word-space);
+  text-transform: uppercase;
+}
+.shell-root .tl-poster-head .tl-poster-line::before,
+.shell-root .tl-poster-head .tl-poster-line::after { content: ""; display: block; height: calc(var(--above-em, 0) * 1em); }
+.shell-root .tl-poster-head .tl-poster-line::after { height: calc(var(--below-em, 0) * 1em); }
+
+/* THE NOTE — the poster's small register (`PosterNote`): the poster face at
+   one size, a tight block glued to the big type, in its columns' gutter. At
+   24px and up it is large text: bronze clears it at 3:1 in either ink, and
+   a link's line box is a 24px target. */
+.shell-root .tl-poster-note {
+  min-width: 0;
+  margin: 0;
+  padding: 0 var(--poster-gutter);
+  list-style: none;
+  font: 500 var(--tl-type-poster-note) / var(--poster-small-line) var(--tl-font-poster);
+  letter-spacing: 0;
+  word-spacing: var(--tl-poster-word-space);
+  text-transform: uppercase;
+}
+.shell-root .tl-poster-note li { display: block; }
+.shell-root .tl-poster-note a { color: inherit; text-decoration: none; }
+@media (hover: hover) {
+  .shell-root .tl-poster-note a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em; }
+}
+/* 05's note is a third tier: one line at its own fit across the columns,
+   never under the note size; below 1181px, where that fit would be, it is
+   the note block. */
+.shell-root .tl-poster-note[data-note="line"] { container-type: inline-size; }
+.shell-root .tl-poster-fitline {
+  display: block;
+  padding-top: .06em;
+  font-size: max(var(--tl-type-poster-note), calc(var(--fit, 0) * 1cqi));
+  line-height: .9;
+  /* At its own size, as its fit was measured: inherited from the note it
+     would be the note's .12em in px and the line would stop short. */
+  word-spacing: var(--tl-poster-word-space);
+}
+
+/* ── THE COMPOSITIONS (twelve columns; tablet and phone below) ──────────── */
+
+/* The small register of the third round — 05's kicker and byline, 08's role
+   labels, 12's index columns — is the note's: the poster face at the note
+   size, uppercase, glued to the big type, its lines on one pitch. */
+.shell-root :is(.tl-poster-kicker, .tl-poster-byline, .tl-credits-label, .tl-poster-index-col) {
+  margin: 0;
+  font: 500 var(--tl-type-poster-note) / var(--poster-small-line) var(--tl-font-poster);
+  letter-spacing: 0;
+  word-spacing: var(--tl-poster-word-space);
+  text-transform: uppercase;
+}
+
+/* THE ONE-SIZE ROWS (05, 08): every row at the composition's one size `--S`,
+   the smallest fit of its rows over the width the composition gives them
+   (`--minf`, `BandLead`), capped by the screen's room as the clause rows are.
+   A row is as wide as its ink, so it can be placed; its accent spacers are
+   the clause rows'. */
+.shell-root :is(.tl-poster-stair, .tl-poster-credits) {
+  min-width: 0;
+  padding: 0 var(--poster-gutter);
+  container-type: inline-size;
+}
+.shell-root :is(.tl-poster-stair, .tl-poster-credits) .tl-poster-line {
+  display: block;
+  width: max-content;
+  font-size: var(--S);
+  line-height: .88;
+  letter-spacing: 0;
+  word-spacing: var(--tl-poster-word-space);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.shell-root :is(.tl-poster-stair, .tl-poster-credits) .tl-poster-line::before,
+.shell-root :is(.tl-poster-stair, .tl-poster-credits) .tl-poster-line::after { content: ""; display: block; height: calc(var(--above-em, 0) * 1em); }
+.shell-root :is(.tl-poster-stair, .tl-poster-credits) .tl-poster-line::after { height: calc(var(--below-em, 0) * 1em); }
+.shell-root .tl-poster-rows { margin: 0; font: 500 var(--tl-type-body) / 1 var(--tl-font-poster); letter-spacing: 0; }
+
+/* 05 — STAIR ("Master the urban jungle"), and 12's head: the heading in rows
+   of one size, each centred where the composition centres it (`--c`,
+   `BandLead`: from the middle of the columns, in the rows' own size), so the
+   block swings left and right down the screen; `--reach` is the share of the
+   width the longest row takes, `--sway` how far the centres swing. A row's
+   start is its centre less half its ink, kept inside the columns:
+   clamp(0, W/2 + c·S − S·50/fit, W − S·100/fit) — S·100/fit is the row's ink
+   width. The kicker ends where the first row starts, on its ink top; the
+   byline starts where the last row ends, on the row's middle. */
+.shell-root .tl-poster-stair {
+  --reach: .66;
+  --sway: 1;
+  /* A row is .88em plus its accent spacers (Ö, Ü, İ rise up to .2em): a
+     little over 1.05em a row, plus the composition's foot. */
+  --poster-fit-cap: calc((var(--poster-room) - var(--tl-s4)) / (var(--rows) * 1.06 + .1));
+  /* (The floor: a cap that counts a phone's small lines goes under zero on a
+     low screen; there the stage grows.) */
+  --S: min(calc(var(--reach) * var(--minf) * 1cqi), var(--tl-type-poster-max), max(var(--poster-fit-cap), var(--tl-s6)));
+  grid-column: 1 / -1;
+  grid-row: 2 / 6;
+  align-self: center;
+}
+.shell-root .tl-poster-stair-in { position: relative; }
+/* The datum is drawn at the stage's foot (RUNNING): every composition keeps
+   a little air above it, so the line never meets a cedilla. */
+.shell-root :is(.tl-poster-stair, .tl-poster-credits, .tl-poster-index) { padding-bottom: var(--tl-s4); }
+.shell-root .tl-poster-stair .tl-poster-line {
+  margin-left: clamp(0px, 50cqi + var(--c) * var(--sway) * var(--S) - var(--S) * 50 / var(--fit), 100cqi - var(--S) * 100 / var(--fit));
+}
+.shell-root .tl-poster-kicker {
+  position: absolute;
+  top: calc(var(--S) * (var(--a-first) + .014));
+  right: calc(100cqi - clamp(0px, 50cqi + var(--c-first) * var(--sway) * var(--S) - var(--S) * 50 / var(--f-first), 100cqi - var(--S) * 100 / var(--f-first)) + .25em);
+  max-width: 9em;
+  text-align: right;
+  text-wrap: balance;
+}
+.shell-root .tl-poster-byline {
+  --end: calc(clamp(0px, 50cqi + var(--c-last) * var(--sway) * var(--S) - var(--S) * 50 / var(--f-last), 100cqi - var(--S) * 100 / var(--f-last)) + var(--S) * 100 / var(--f-last));
+  position: absolute;
+  /* The last row's ink runs from its box top (+.03em) over its accent and
+     cap height (a-last + .66em); the byline's middle is there. */
+  top: calc(100% - var(--S) * (.88 + var(--a-last, 0) + var(--b-last)) + var(--S) * .03 + (var(--a-last, 0) + .66) * var(--S) / 2);
+  left: calc(var(--end) + .375em);
+  width: min(17em, 100cqi - var(--end) - .375em);
+  translate: 0 -50%;
+  text-wrap: balance;
+}
+
+/* 08 — CREDITS ("The rumble jungle"): one-size rows, the heading, then the
+   four families, each a door, its number raised on its left shoulder and its
+   sectors set small on a shoulder (the owner's ask, 2026-11-03). The rows keep
+   their own lengths on one axis, so both edges run ragged. The size is the
+   rows' smallest fit over the width the shoulders leave (`--label-room`).
+   Hovering or focusing one family dims the others. */
+.shell-root .tl-poster-credits {
+  --label-room: calc(100cqi / 7);
+  --poster-fit-cap: calc((var(--poster-room) - var(--tl-s4)) / (var(--rows) * 1.06 + .1));
+  --S: min(calc(var(--minf) * (100cqi - 2 * var(--label-room)) / 100), var(--tl-type-poster-max), max(var(--poster-fit-cap), var(--tl-s6)));
+  grid-column: 1 / -1;
+  grid-row: 2 / 6;
+  align-self: stretch;
+  display: grid;
+  grid-template-rows: repeat(5, auto);
+  align-content: space-between;
+}
+.shell-root .tl-credits-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  margin: 0;
+  color: inherit;
+  font: 500 var(--tl-type-poster-note) / var(--poster-small-line) var(--tl-font-poster);
+  text-decoration: none;
+}
+/* Every item in its own cell: an item with a set cell is placed first, and
+   the sectors' would push an auto-placed number and row one cell right.
+   The number stands off the row's cap line, 6px from its ink at 1440. */
+.shell-root .tl-credits-label[data-side="start"] { grid-column: 1; grid-row: 1; justify-self: end; text-align: right; margin: calc(var(--S) * -.01 - .655em) .19em 0 0; }
+/* On the shoulders, on the row's baseline; a block taller than its row never
+   grows the row (the negative margin), so the pitch stays even. */
+.shell-root .tl-credits-line > .tl-poster-line { grid-column: 2; grid-row: 1; align-self: last baseline; }
+.shell-root :is(.tl-credits-label[data-side="end"], .tl-credits-sectors) {
+  align-self: last baseline;
+  margin-top: -6em;
+}
+.shell-root .tl-credits-label[data-side="end"] { grid-column: 3; grid-row: 1; justify-self: start; margin-left: .25em; }
+/* The sectors filed under a family, small, as the second clause is: right of
+   the first two rows, left of the last two (the owner's ask, 2026-11-03). Each
+   name is a block on its line, so a name wraps only when it is wider than the
+   shoulder. */
+.shell-root .tl-credits-sectors {
+  grid-row: 1;
+  max-width: calc(100% - .44em);
+  font: 500 var(--tl-type-poster-note) / var(--poster-small-line) var(--tl-font-poster);
+  letter-spacing: 0;
+  word-spacing: var(--tl-poster-word-space);
+  text-transform: uppercase;
+}
+.shell-root .tl-credits-sector { display: inline-block; }
+.shell-root .tl-credits-sectors[data-side="end"] { grid-column: 3; justify-self: start; text-align: left; margin-left: .25em; }
+.shell-root .tl-credits-sectors[data-side="start"] { grid-column: 1; justify-self: end; text-align: right; margin-right: .44em; }
+.shell-root .tl-credits-list { grid-row: 2 / -1; display: grid; grid-template-rows: subgrid; margin: 0; padding: 0; list-style: none; }
+.shell-root .tl-credits-list li { display: block; }
+@media (hover: hover) {
+  .shell-root .tl-credits-list:hover .tl-credits-line:not(:hover) { opacity: .3; }
+}
+.shell-root .tl-credits-list:focus-within .tl-credits-line:not(:focus-visible) { opacity: .3; }
+@media (prefers-reduced-motion: no-preference) {
+  .shell-root .tl-credits-line { transition: opacity var(--tl-dur-short) var(--tl-ease-out); }
+}
+
+/* 12 — INDEX: the heading in rows that swing as 05's do, and at its foot the
+   doors, A the protocol, B the topics answered below. Its foot's lines count
+   in the cap. */
+.shell-root .tl-poster[data-poster="faq"] .tl-poster-stair {
+  --reach: .92;
+  --sway: .8;
+  --poster-fit-cap: calc((var(--poster-room) - var(--tl-s4) - 9 * var(--poster-small-line) * var(--tl-type-poster-note)) / (var(--rows) * 1.06 + .1));
+  grid-row: 2;
+  align-self: start;
+}
+.shell-root .tl-poster-index {
+  grid-column: 1 / -1;
+  grid-row: 4;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: start;
+}
+.shell-root .tl-poster-index-col { min-width: 0; padding: 0 var(--poster-gutter); list-style: none; }
+/* A stands on the heading's left ink (the big face's side-bearing is
+   wider than the small one's). */
+.shell-root .tl-poster-index-col[data-col="a"] { grid-column: 1 / 4; padding-left: calc(var(--poster-gutter) + .2em); text-wrap: balance; }
+.shell-root .tl-poster-index-col[data-col="b"] { grid-column: 4 / 8; }
+.shell-root .tl-poster-index .tl-poster-note { grid-column: 8 / -1; }
+.shell-root .tl-poster-index-col li { display: block; }
+.shell-root .tl-poster-index-col a { color: inherit; text-decoration: none; }
+@media (hover: hover) {
+  .shell-root .tl-poster-index-col a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em; }
+}
+
+/* 14 — SYNTHIX: the second row edge to edge, the first a small tier on
+   seven columns just above it, both at the foot. The first row's box is its
+   seven columns, so the travel reads the width it fills. */
+.shell-root .tl-poster[data-poster="footer"] .tl-poster-head { grid-column: 2 / -1; grid-row: 4; }
+.shell-root .tl-poster[data-poster="footer"] .tl-poster-line[data-part="first"] {
+  --tier: calc(7 * var(--colw) - 2 * var(--poster-gutter));
+  width: var(--tier);
+  font-size: clamp(var(--tl-type-poster-min), calc(var(--fit, 0) * var(--tier) / 100), var(--tl-type-poster-max));
+}
+
+
+/* ── THE MEASURED COMPOSITIONS (2026-11-04) — twelve columns ───────────────
+   The owner's placement in Figma at the sizes measured from the face (Figma
+   page "Öneri · ölçülü"): every poster at one size and the face's own
+   proportion, its rows on one even pitch. The pitches are tighter than the
+   accent spacers would allow on their own: the rows are placed so that their
+   accents fall clear of each other (05, 12), or they are far enough apart (08),
+   so the spacers go. Each block runs from just under the header to just over
+   the datum; a width that holds the size down centres it in that height. Every
+   term is in S or the small register's em, so a shorter or narrower screen gets
+   the same composition smaller. At 1440x900: 05 182px on a pitch of 160, 08
+   153px on 165, 12 215px on 194. */
+@media (min-width: 1181px) {
+  .shell-root .tl-poster { --poster-top: calc(var(--gnav-h) + var(--shell-safe-top, 0px)); }
+  .shell-root :is(.tl-poster-stair, .tl-poster-credits) .tl-poster-line::before,
+  .shell-root :is(.tl-poster-stair, .tl-poster-credits) .tl-poster-line::after { content: none; }
+  .shell-root :is(.tl-poster-stair, .tl-poster-credits) { padding-bottom: 0; }
+
+  /* 05 — pitch .88em: the line boxes stand on each other. */
+  .shell-root .tl-poster[data-poster="process"] .tl-poster-stair {
+    --poster-fit-cap: calc((100svh - var(--poster-top) - var(--tl-s5) - var(--tl-s1)) / (var(--rows) * .88));
+    grid-row: 1 / -1;
+    margin-block: calc(var(--poster-top) + var(--tl-s5)) var(--tl-s1);
+  }
+  /* A row's line box starts on its cap line (.88 leading: −.01em); the small
+     register's cap line is .118em into its line. */
+  .shell-root .tl-poster-stair:not([data-fit="none"]) .tl-poster-kicker { top: calc(var(--S) * -.01 - .09em); }
+  /* The last row's cap line to its baseline, halved: .54em above the block's
+     foot. The block's two lines are centred on their ink (.1em under the box's
+     own middle). */
+  .shell-root .tl-poster-stair:not([data-fit="none"]) .tl-poster-byline { top: calc(100% - var(--S) * .54); translate: 0 calc(-50% + .13em); }
+
+  /* 08 — pitch 1.078em, on an axis just left of the middle of the columns. */
+  .shell-root .tl-poster-credits {
+    --poster-fit-cap: calc((100svh - var(--poster-top) - var(--tl-s6) - var(--tl-s1)) / (var(--rows) * .88 + (var(--rows) - 1) * .198 - .03));
+    grid-row: 1 / -1;
+    align-self: center;
+    align-content: start;
+    row-gap: calc(var(--S) * .198);
+    margin-top: calc(var(--poster-top) + var(--tl-s6) + var(--tl-s1));
+  }
+  /* The shoulders scale with the rows, so a block never outgrows its row. (Not
+     the fallback's, whose size counts the small register.) */
+  .shell-root .tl-poster-credits:not([data-fit="none"]) { --tl-type-poster-note: clamp(24px, calc(var(--S) * .207), 36px); }
+  /* The last row's box ends on the stage's foot: under its baseline it holds
+     only a cedilla's depth, and the stage's foot is below that. */
+  .shell-root .tl-credits-list li:last-child .tl-credits-line { margin-bottom: calc(var(--S) * -.03); }
+  .shell-root .tl-credits-line { translate: calc(var(--S) * -.0355) 0; }
+  /* A row is as wide as its ink, which leans past its advance: the shoulders
+     are measured from the ink. A shoulder holds a name or two a line, and the
+     right one has the axis's offset to spare. */
+  .shell-root .tl-credits-line > .tl-poster-line:not([data-fit="none"]) { width: calc(var(--S) * 100 / var(--fit)); }
+  .shell-root .tl-credits-sectors { max-width: min(10.5em, 100% - .25em + var(--S) * .0355); }
+  /* The shoulders were measured for the Turkish names. Another language's run
+     longer and its rows wider: a smaller small register, and the left shoulder
+     clear of the raised number, however many lines it takes. */
+  .shell-root:not(:lang(tr)) .tl-poster-credits:not([data-fit="none"]) { --tl-type-poster-note: clamp(24px, calc(var(--S) * .165), 36px); }
+  .shell-root:not(:lang(tr)) .tl-credits-sectors[data-side="start"] { margin-right: 1.3em; }
+
+  /* 12 — pitch .902em, under the header with its accents in the air above it;
+     the foot's four lines in the cap. */
+  .shell-root .tl-poster[data-poster="faq"] .tl-poster-stair {
+    --reach: .78;
+    --sway: 1;
+    --poster-fit-cap: calc((var(--poster-room) - 4 * var(--poster-small-line) * var(--tl-type-poster-note) - var(--tl-s5)) / (var(--rows) * .902 + .03));
+    margin-top: calc(var(--S) * .03);
+  }
+  .shell-root .tl-poster[data-poster="faq"] .tl-poster-stair .tl-poster-line { line-height: .902; }
+
+  /* The foot: one row, one first baseline. The doors under the last row's
+     start, the last of them ("all questions") hung out; the protocol at
+     column 8, the topics at the right (A and B share column 10: their ink does
+     not meet). */
+  .shell-root .tl-poster-index > * { grid-row: 1; }
+  .shell-root .tl-poster-index .tl-poster-note { grid-column: 1 / 8; padding-left: calc(var(--poster-gutter) + 9.2%); }
+  .shell-root .tl-poster-index .tl-poster-note li:last-child { margin-left: -1.25em; }
+  .shell-root .tl-poster-index-col[data-col="a"] { grid-column: 8 / 11; }
+  .shell-root .tl-poster-index-col[data-col="b"] { grid-column: 10 / -1; padding-left: calc(var(--poster-gutter) + 25.5%); }
+  .shell-root .tl-poster-index { padding-bottom: var(--tl-s1); }
+}
+
+/* 08 with no fit for the reader's language (Russian, Chinese): its rows are set
+   smaller and closer in another face, and a shoulder would run into the row
+   above. Number and sectors run under each row, as they do below twelve columns. */
+@media (min-width: 1181px) {
+  .shell-root .tl-poster-credits[data-fit="none"] .tl-credits-line {
+    translate: none;
+    column-gap: .35em;
+    grid-template-columns: auto auto;
+    grid-template-areas: "row row" "start end";
+    justify-content: center;
+    margin-bottom: .45em;
+  }
+  .shell-root .tl-poster-credits[data-fit="none"] .tl-credits-line > .tl-poster-line { grid-area: row; justify-self: center; }
+  .shell-root .tl-poster-credits[data-fit="none"] .tl-credits-label[data-side="start"] { grid-area: start; margin: 0; }
+  .shell-root .tl-poster-credits[data-fit="none"] .tl-credits-label[data-side="end"] { grid-area: end; margin: 0; }
+  .shell-root .tl-poster-credits[data-fit="none"] .tl-credits-sectors[data-side] { grid-area: end; justify-self: start; text-align: left; max-width: none; margin: 0; }
+  .shell-root .tl-poster-credits[data-fit="none"] .tl-credits-sector { display: inline; }
+  .shell-root .tl-poster-credits[data-fit="none"] .tl-credits-label:empty { display: none; }
+}
+
+/* A low screen holds the small register at its floor while the rows go on
+   shrinking: the left shoulder then stands clear of the raised number. */
+@media (min-width: 1181px) and (max-height: 700px) {
+  .shell-root .tl-credits-sectors[data-side="start"] { margin-right: 1.3em; }
+}
+
+/* Tablet — six columns: the stair reaches further and swings less; 12's
+   protocol stands beside the topics, the doors under the topics. */
+@media (max-width: 1180px) {
+  .shell-root .tl-poster-stair { --reach: .8; --sway: .8; }
+  /* 08 below twelve columns: a shoulder would leave its rows a third of the
+     width and its sectors a sliver — each row's number and sectors run under
+     it as a caption, and the rows take the width. */
+  .shell-root .tl-poster-credits { --label-room: 0px; --poster-fit-cap: calc((var(--poster-room) - var(--tl-s4) - 12 * var(--poster-small-line) * var(--tl-type-poster-note)) / (var(--rows) * 1.06 + .1)); }
+  .shell-root .tl-credits-line {
+    column-gap: .35em;
+    grid-template-columns: auto auto;
+    grid-template-areas: "row row" "start end";
+    justify-content: center;
+    align-items: start;
+    margin-bottom: .45em;
+  }
+  .shell-root .tl-credits-line > .tl-poster-line { grid-area: row; justify-self: center; }
+  .shell-root .tl-credits-label[data-side="start"] { grid-area: start; margin: 0; }
+  .shell-root .tl-credits-label[data-side="end"] { grid-area: end; margin-top: 0; }
+  .shell-root .tl-credits-sectors[data-side] { grid-area: end; justify-self: start; text-align: left; max-width: none; margin: 0; text-wrap: balance; }
+  .shell-root .tl-credits-sector { display: inline; }
+  .shell-root .tl-credits-label[data-side="end"] { margin-left: 0; }
+  .shell-root .tl-credits-label:empty { display: none; }
+  .shell-root .tl-poster-index-col[data-col="a"] { grid-column: 1 / 3; grid-row: 1 / 3; }
+  .shell-root .tl-poster-index-col[data-col="b"] { grid-column: 3 / -1; grid-row: 1; }
+  .shell-root .tl-poster-index .tl-poster-note { grid-column: 3 / -1; grid-row: 2; padding-top: .6em; }
+  .shell-root .tl-poster[data-poster="footer"] .tl-poster-line[data-part="first"] { --tier: calc(4 * var(--colw) - 2 * var(--poster-gutter)); }
+}
+/* Phone — four columns: the stair takes nearly the width and its kicker and
+   byline stand above and under it; 12's columns stack, the topics and the doors
+   run as lines; 14's rows each fill. */
+@media (max-width: 767px) {
+  .shell-root .tl-poster[data-poster] { --poster-gutter: var(--tl-s3); }
+  .shell-root .tl-poster-stair { --reach: .92; --sway: .55; --poster-fit-cap: calc((var(--poster-room) - var(--tl-s4) - 5 * var(--tl-type-poster-note)) / (var(--rows) * 1.06 + .1)); }
+  .shell-root :is(.tl-poster-kicker, .tl-poster-byline) { position: static; width: auto; max-width: none; text-align: left; translate: none; }
+  .shell-root .tl-poster-kicker { margin-bottom: .35em; }
+  .shell-root .tl-poster-byline { margin-top: .35em; }
+  .shell-root .tl-poster[data-poster="faq"] .tl-poster-stair { --reach: .98; --sway: .55; --poster-fit-cap: calc((var(--poster-room) - var(--tl-s4) - 11 * var(--poster-small-line) * var(--tl-type-poster-note)) / (var(--rows) * 1.06 + .1)); }
+  .shell-root .tl-poster-index { row-gap: .5em; }
+  .shell-root .tl-poster-index > * { grid-column: 1 / -1; grid-row: auto; }
+  .shell-root .tl-poster-index-col[data-col] { grid-column: 1 / -1; grid-row: auto; }
+  /* The doors last: the datum's leader drops from their arrow, clear of the rest. */
+  .shell-root .tl-poster-index .tl-poster-note { grid-column: 1 / -1; grid-row: auto; padding-top: 0; order: 1; }
+  .shell-root :is(.tl-poster-index-col[data-col="b"], .tl-poster-index .tl-poster-note) li { display: inline; }
+  .shell-root :is(.tl-poster-index-col[data-col="b"], .tl-poster-index .tl-poster-note) li + li::before { content: " · "; }
+  .shell-root .tl-poster[data-poster="footer"] .tl-poster-line[data-part="first"] { --tier: 100cqi; width: auto; }
+}
+/* A short screen beside a phone (a tablet or a phone on its side, a zoomed
+   window): 12's topics and doors run as lines, so its index takes three
+   lines, not eight, and the poster stays one screen. */
+@media (min-width: 768px) and (max-width: 1180px) and (max-height: 560px) {
+  .shell-root .tl-poster[data-poster="faq"] .tl-poster-stair { --poster-fit-cap: calc((var(--poster-room) - var(--tl-s4) - 5 * var(--poster-small-line) * var(--tl-type-poster-note)) / (var(--rows) * 1.06 + .1)); }
+  .shell-root .tl-poster-index .tl-poster-note { padding-top: .35em; }
+  .shell-root :is(.tl-poster-index-col[data-col="b"], .tl-poster-index .tl-poster-note) li { display: inline; }
+  .shell-root :is(.tl-poster-index-col[data-col="b"], .tl-poster-index .tl-poster-note) li + li::before { content: " · "; }
+}
+/* 08 on a low screen below twelve columns (a small phone, a phone on its side, a
+   zoomed window): a sectors caption under every row would leave the rows no
+   height. The sectors wait for the band's own sheets just below, which name every
+   one of them; where the width allows, the number and the second clause go back
+   on the shoulders. */
+@media (max-width: 1180px) and (max-height: 600px) {
+  .shell-root .tl-poster-credits { --poster-fit-cap: calc((var(--poster-room) - var(--tl-s4) - 6 * var(--poster-small-line) * var(--tl-type-poster-note)) / (var(--rows) * 1.06 + .1)); }
+  .shell-root .tl-credits-sectors[data-side] { display: none; }
+}
+@media (min-width: 568px) and (max-width: 1180px) and (max-height: 600px) {
+  .shell-root .tl-poster-credits { --poster-fit-cap: calc((var(--poster-room) - var(--tl-s4)) / (var(--rows) * 1.06 + .1)); }
+  .shell-root .tl-credits-line {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas: "start row end";
+    justify-content: stretch;
+    margin-bottom: 0;
+  }
+  .shell-root .tl-credits-label[data-side="start"] { justify-self: end; }
+}
+
+/* The one-size compositions with no fit for the reader's language (Russian,
+   Chinese): the rows run as one maxi block that wraps, the stair flush left
+   with its kicker and byline in the flow, the credits centred. */
+.shell-root .tl-poster-stair[data-fit="none"] { --S: min(7cqi, calc(var(--poster-room) * .09)); }
+/* 12's head has no kicker or byline beside it: it takes the void's share. */
+.shell-root .tl-poster[data-poster="faq"] .tl-poster-stair[data-fit="none"] { --S: min(var(--tl-type-lead-static), calc(var(--poster-room) * .14)); }
+/* The rows run inline here: the spaces between them are set at their size. */
+.shell-root .tl-poster-stair[data-fit="none"] .tl-poster-rows { font-size: var(--S); line-height: .98; word-spacing: var(--tl-poster-word-space); }
+.shell-root .tl-poster-credits[data-fit="none"] { --S: min(var(--tl-type-lead-static), calc((var(--poster-room) - 7 * var(--poster-small-line) * var(--tl-type-poster-note)) / (var(--rows) * 1.1 + 1))); }
+.shell-root :is(.tl-poster-stair, .tl-poster-credits)[data-fit="none"] .tl-poster-line { width: auto; white-space: normal; line-height: .98; }
+.shell-root :is(.tl-poster-stair, .tl-poster-credits)[data-fit="none"] .tl-poster-line::before,
+.shell-root :is(.tl-poster-stair, .tl-poster-credits)[data-fit="none"] .tl-poster-line::after { content: none; }
+.shell-root .tl-poster-stair[data-fit="none"] .tl-poster-line { display: inline; margin: 0; }
+.shell-root .tl-poster-stair[data-fit="none"] :is(.tl-poster-kicker, .tl-poster-byline) { position: static; width: auto; max-width: none; margin-block: .35em; text-align: left; translate: none; }
+.shell-root .tl-poster-credits[data-fit="none"] .tl-poster-line { text-align: center; }
+
+/* No fit for the reader's language (Russian, Chinese: the face has no
+   glyphs for them): a clause is one maxi line that wraps in its columns,
+   the note's line is the note block. Last, so no composition outweighs it.
+   It keeps to the screen's room as the rows do — at a little over half the
+   rows' cap, as a wrapping clause takes about two lines. */
+.shell-root .tl-poster .tl-poster-head .tl-poster-line[data-fit="none"] {
+  font-size: min(var(--tl-type-lead-static), calc(var(--poster-fit-cap, 100vh) * .55));
+  line-height: .98;
+}
+.shell-root .tl-poster .tl-poster-note .tl-poster-fitline[data-fit="none"] { font-size: var(--tl-type-poster-note); line-height: 1; }
+
+/* Outside the rich profile the bands are skipped until they are near
+   (`landing-aa.css`): a band that opens an act is its poster and its run
+   tall, about three screens with its body, not 900px, until it renders. The
+   selector repeats landing-aa's and adds the lead: with less weight it lost
+   to the 900px rule, and every lead band grew the page by a screen or more
+   as it rendered. */
+@media not all and (min-width: 1181px) and (min-height: 720px) and (prefers-reduced-motion: no-preference) {
+  .tl-root .tl-band:not(.tl-hero):not(.tl-header-band):has(> .tl-lead) { contain-intrinsic-size: auto 300vh; }
+}
+
+/* ── AT REST ──────────────────────────────────────────────────────────────
+   Reduced motion, engines without scroll timelines, and every full-page
+   capture: the ramp is drawn, not run, and nothing is held or moves. A
+   bronze plateau holds the poster — exactly the lead minus its two legs —
+   the heading and its note stand on it in paper-white (3.95:1, large
+   type). */
+.shell-root .tl-lead {
+  color: var(--tl-white);
+  background:
+    var(--lead-rule),
+    linear-gradient(to bottom, var(--lead-0), var(--lead-1) calc(var(--lead-pad) * .4), var(--lead-2, var(--tl-bronze)) var(--lead-pad), var(--lead-2, var(--tl-bronze)) calc(100% - var(--lead-pad)), var(--lead-3) calc(100% - var(--lead-pad) * .4), var(--lead-4));
+}
+
+/* ── RUNNING — APPROACH, SEAT, HOLD, RELEASE ──────────────────────────────
+   Motion allowed and an engine with scroll timelines. A staged lead is one
+   screen plus its run, `--lead-approach` + `--lead-hold` (70 + 30svh, a
+   phone 49 + 21: the seat is always at 70% of the run). While the lead
+   covers the screen its stage is held — CSS sticky, as the hero and the
+   manifesto are held (no pin, no script on scroll, no snap) — and the
+   lead's own view timeline (`--lead`) drives the rows:
+
+     ENTRY     the stage rises with the page; the first row starts in;
+     APPROACH  (contain 0–70%) the rows glide in along their own row only —
+               the first from the right, the second from the left, the
+               note last — cut at their gutter (the head's, the note's), so
+               moving type never crosses the column line, the rail or the
+               sheet's edge, and lands on a long soft curve
+               (`--tl-ease-seat`). The ground runs the ramp over the same
+               stretch: bronze, where the ink changes side, halfway;
+     HOLD      (contain 70–100%) nothing moves: the poster sits seated on
+               its act's ground while the reader scrolls on;
+     RELEASE   the stage leaves with the page, the composition whole, and
+               the band's body follows on the same ground.
+
+   Only transform and opacity run: each row's place in the grid never
+   changes, so no two rows can meet. A note link that takes focus stands
+   seated at once, wherever the scroll is, and uncut: its focus ring reaches
+   into the gutter. The footer's lead keeps the ramp over its two legs; its
+   lines travel (`lead-travel.ts`). */
+@property --lead-approach { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .shell-root .tl-lead {
+      --lead-pad: 50svh;
+      color: var(--lead-from-ink);
+      background: var(--lead-rule), var(--lead-0);
+      animation: tl-lead-ramp linear both;
+      animation-timeline: view();
+      animation-range: contain 0% contain 100%;
+    }
+    .shell-root .tl-poster:not([data-poster="footer"]) {
+      view-timeline: --lead block;
+      height: calc(100svh + var(--lead-approach) + var(--lead-hold));
+      min-height: max-content;
+      padding-block: 0;
+      animation-timeline: --lead;
+      animation-range: contain 0% contain 70%;
+    }
+    .shell-root .tl-poster-stage { position: sticky; top: 0; }
+    .shell-root .tl-poster-stage .tl-poster-head { clip-path: inset(-60% var(--poster-gutter)); }
+    .shell-root .tl-poster-stage .tl-poster-line {
+      --from: 70cqi;
+      animation: tl-poster-row linear both;
+      animation-timeline: --lead;
+      animation-timing-function: var(--tl-ease-seat);
+    }
+    .shell-root .tl-poster-stage .tl-poster-line:nth-child(1) { animation-range: entry 60% contain 50%; }
+    .shell-root .tl-poster-stage .tl-poster-line:nth-child(2) { --from: -70cqi; animation-range: contain 0% contain 60%; }
+    .shell-root .tl-poster-stage .tl-poster-note {
+      clip-path: inset(-60% var(--poster-gutter));
+      animation: tl-poster-note linear both;
+      animation-timeline: --lead;
+      animation-timing-function: var(--tl-ease-seat);
+      animation-range: contain 45% contain 70%;
+    }
+    .shell-root .tl-poster-stage .tl-poster-note:focus-within { animation: none; clip-path: none; }
+    /* The one-size rows (05, 08) come in one after another, odd rows from
+       the right and even from the left (`--i`, `--dir`), cut at their
+       gutter; the small register and 12's index columns follow as the note
+       does. A link that takes focus stands seated at once. */
+    .shell-root .tl-poster-stage :is(.tl-poster-stair, .tl-poster-credits) { clip-path: inset(-60% var(--poster-gutter)); }
+    .shell-root .tl-poster-stage :is(.tl-poster-stair, .tl-poster-credits) .tl-poster-line {
+      --from: calc(var(--dir, 1) * 45cqi);
+      animation-range: contain calc(var(--i, 0) * 6%) contain calc(42% + var(--i, 0) * 4%);
+    }
+    .shell-root .tl-poster-stage :is(.tl-poster-kicker, .tl-poster-byline, .tl-credits-label, .tl-credits-sectors, .tl-poster-index-col) {
+      animation: tl-poster-note linear both;
+      animation-timeline: --lead;
+      animation-timing-function: var(--tl-ease-seat);
+      animation-range: contain 45% contain 70%;
+    }
+    .shell-root .tl-poster-stage .tl-poster-index-col[data-col="b"] { animation-range: contain 48% contain 70%; }
+    .shell-root .tl-poster-stage .tl-poster-index .tl-poster-note { animation-range: contain 51% contain 70%; }
+    .shell-root .tl-poster-stage .tl-poster-index { clip-path: inset(-60% 0); }
+    .shell-root .tl-poster-stage :is(.tl-credits-line:focus-visible, .tl-poster-index-col:focus-within) :is(.tl-poster-line, .tl-credits-label),
+    .shell-root .tl-poster-stage .tl-poster-index-col:focus-within { animation: none; }
+  }
+}
+@keyframes tl-lead-ramp {
+  0% { background-color: var(--lead-0); color: var(--lead-from-ink); }
+  25% { background-color: var(--lead-1); }
+  49.9% { color: var(--lead-from-ink); }
+  50% { background-color: var(--tl-bronze); color: var(--lead-to-ink); }
+  75% { background-color: var(--lead-3); }
+  100% { background-color: var(--lead-4); color: var(--lead-to-ink); }
+}
+/* The rows and the note glide in whole, in their band's ink: a row at 22% was
+   a grey that neither scheme names, under text being read (SANAT-YONU §2.4,
+   U04). The gutter cuts them; the note's links are live and opaque all the way
+   in, so they are never an invisible target. */
+@keyframes tl-poster-row {
+  from { transform: translateX(var(--from)); }
+  to { transform: none; }
+}
+@keyframes tl-poster-note {
+  from { transform: translateX(var(--tl-s7)); }
+  to { transform: none; }
+}
+
+/* ── THE DATUM — the line the body is drawn from ─────────────────────────
+   (`BandLead`; the approved prototype "Datum Çizgisi", plan 16.) Late in
+   the hold (contain 78–96%) a hairline is drawn under the composition, at
+   the stage's foot, in the lead's ink: 05 from the rail,
+   so rail and datum meet in a corner; 08 from the centre out, as its block
+   is centred; 12 out of the "all questions" arrow, down a leader and then
+   both ways (CSS anchor positioning; an engine without it draws 12's from
+   the rail too). It never crosses the type: the composition ends above the
+   foot row it stands on. It is drawn at the stage's very foot (the owner's
+   Figma edit, 2026-11-03), so when the stage leaves with the page the datum
+   is the body's top edge — and the body's vertical rules grow down from it
+   (EXTENSION LINES). RUNNING only: at rest the body's top edge is the
+   datum's resting form. Transform only. */
+.shell-root .tl-poster-datum,
+.shell-root .tl-poster-leader { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .shell-root .tl-poster-datum {
+      display: block;
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: var(--tl-rule-size);
+      pointer-events: none;
+      background: color-mix(in oklab, currentColor 34%, transparent);
+      transform-origin: left center;
+      animation: tl-poster-datum linear both;
+      animation-timeline: --lead;
+      animation-timing-function: var(--tl-ease-seat);
+      animation-range: contain 78% contain 96%;
+    }
+    .shell-root .tl-poster[data-poster="sectors"] .tl-poster-datum { transform-origin: center; }
+    .shell-root .tl-poster-datum[data-half="end"] { display: none; }
+    @supports (anchor-name: --tl-anchor) {
+      .shell-root .tl-poster[data-poster="faq"] .tl-poster-arrow { anchor-name: --tl-faq-arrow; }
+      .shell-root .tl-poster-leader {
+        display: block;
+        position: absolute;
+        left: anchor(--tl-faq-arrow center);
+        top: anchor(--tl-faq-arrow bottom);
+        bottom: 0;
+        width: var(--tl-rule-size);
+        pointer-events: none;
+        background: color-mix(in oklab, currentColor 34%, transparent);
+        transform-origin: center top;
+        animation: tl-poster-leader linear both;
+        animation-timeline: --lead;
+        animation-timing-function: var(--tl-ease-seat);
+        animation-range: contain 76% contain 83%;
+      }
+      .shell-root .tl-poster-datum[data-half="start"] { right: anchor(--tl-faq-arrow center); transform-origin: right center; animation-range: contain 83% contain 96%; }
+      .shell-root .tl-poster-datum[data-half="end"] { display: block; left: anchor(--tl-faq-arrow center); transform-origin: left center; animation-range: contain 83% contain 96%; }
+    }
+  }
+}
+@keyframes tl-poster-datum { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes tl-poster-leader { from { transform: scaleY(0); } to { transform: none; } }
+
+/* ── EXTENSION LINES — the body drawn from the datum ─────────────────────
+   `LeadExtLines` lies over a lead band's body. At rest it is the body's top
+   edge: the datum, drawn. RUNNING, the datum is the edge (where the stage left
+   it), and on the twelve columns the body's own
+   vertical rules — 05's three step rules, 12's resource rule — grow down
+   from it in order (`--k`), each on its own entry into the screen; the
+   rules they stand for are clear meanwhile. Below 1181px those rules turn
+   horizontal or go, and the originals stay. */
+.shell-root .tl-band > .tl-lead ~ :is(.tl-process-body, .tl-faq-body, .tl-sectors-body) { position: relative; }
+.shell-root .tl-lead-ext {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--tl-cols), minmax(0, 1fr));
+  border-top: var(--tl-rule-size) solid color-mix(in oklab, currentColor 30%, transparent);
+  pointer-events: none;
+}
+.shell-root .tl-lead-ext > i {
+  display: none;
+  grid-column: var(--at);
+  grid-row: 1;
+  justify-self: start;
+  width: var(--tl-rule-size);
+  background: color-mix(in oklab, currentColor 30%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* The datum is the edge now: no resting edge, and no border's width
+       between the datum and the rules that grow from it. */
+    .shell-root .tl-lead-ext { border-top-width: 0; }
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 1181px) {
+  @supports (animation-timeline: view()) {
+    .shell-root .tl-lead-ext { top: 0; }
+    .shell-root .tl-lead-ext > i {
+      display: block;
+      transform-origin: center top;
+      animation: tl-lead-ext linear both;
+      animation-timeline: view();
+      animation-timing-function: var(--tl-ease-seat);
+      animation-range: entry calc(var(--k, 0) * 70px) entry calc(320px + var(--k, 0) * 70px);
+    }
+    /* Doubled classes: the motion layer colours the step rules in as their
+       band comes in view (`technical-landing.css`, 0,4,2). */
+    .shell-root .tl-band.tl-band > .tl-lead ~ .tl-process-body.tl-process-body li { --sep: transparent; }
+    .shell-root .tl-band.tl-band > .tl-lead ~ .tl-process-body.tl-process-body .tl-ps-panel { border-left-color: transparent; }
+    .shell-root .tl-band.tl-band > .tl-lead ~ .tl-faq-body.tl-faq-body .tl-resource { border-left-color: transparent; }
+    /* 12: the question list's own top rule would run a line under the
+       datum; the list rises to it and the datum is its top. */
+    .shell-root .tl-band.tl-band > .tl-lead ~ .tl-faq-body.tl-faq-body { padding-top: 0; }
+    .shell-root .tl-band.tl-band > .tl-lead ~ .tl-faq-body.tl-faq-body .tl-faq details:first-of-type { border-top-color: transparent; }
+    .shell-root .tl-band.tl-band > .tl-lead ~ .tl-faq-body.tl-faq-body .tl-resource { padding-top: var(--tl-s3); }
+  }
+}
+@keyframes tl-lead-ext { from { transform: scaleY(0); } to { transform: none; } }
+
+/* THE RAIL INDEX over a lead sits at the band's top, i.e. always on the
+   ground the lead starts from: it takes that act's ink and its chip inverts
+   against it. */
+.shell-root .tl-band:has(> .tl-lead:is([data-ramp="1-2"], [data-ramp="3-4"])) > .tl-band-index { color: var(--tl-white); }
+.shell-root .tl-band:has(> .tl-lead:is([data-ramp="2-3"], [data-ramp="4-1"])) > .tl-band-index { color: var(--tl-ink); }
+/* The sheet number travels with its band (`shell.css`). Over a lead it
+   would cross every step of the ramp in the ink of the first, so a lead
+   band's number stays at the band's top at rest; RUNNING, the band lifts
+   the lead's timeline (`timeline-scope`) and the number travels, its ink
+   turning with the lead's at bronze. */
+.shell-root .tl-band.tl-band:has(> .tl-lead) > .tl-band-index > :is(span, small) { position: static; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .shell-root .tl-band:has(> .tl-poster:not([data-poster="footer"])) { timeline-scope: --lead; }
+    .shell-root .tl-band.tl-band:has(> .tl-poster:not([data-poster="footer"])) > .tl-band-index > :is(span, small) { position: sticky; }
+    .shell-root .tl-band:has(> .tl-poster:not([data-poster="footer"])) > .tl-band-index {
+      animation: tl-lead-index-dark linear both;
+      animation-timeline: --lead;
+      animation-range: contain 0% contain 100%;
+    }
+    .shell-root .tl-band:has(> .tl-poster[data-ramp="2-3"]) > .tl-band-index { animation-name: tl-lead-index-light; }
+  }
+}
+/* From white on the dark act to ink on paper (1-2, 3-4), or back (2-3). */
+@keyframes tl-lead-index-dark { 0%, 49.9% { color: var(--tl-white); } 50%, 100% { color: var(--tl-ink); } }
+@keyframes tl-lead-index-light { 0%, 49.9% { color: var(--tl-ink); } 50%, 100% { color: var(--tl-white); } }
+
+/* ── TRAVEL ───────────────────────────────────────────────────────────────
+   The footer's closing statement (`lead-travel.ts`). Where its script runs
+   (motion allowed, a `ViewTimeline` engine), the lead's own timeline carries
+   each line through touch, carry, fit and seat. Origin top left: the line's
+   top is the edge that meets the datum. The first line carries the hairline
+   drawn where it touched, in its ink, its thickness kept at one rule through
+   the line's scale — it takes the line's `::before`, its accent spacer
+   while it stands. The seat size is registered so the script reads it
+   resolved: it caps the statement in its seat, the conversion row's first
+   cell (`.shell-footer-seat`), where the cells stack; beside the actions
+   the two buttons' span sets the size. */
+@property --lead-seat-size { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.shell-root .tl-lead:is([data-travel], [data-seated]) { --lead-seat-size: var(--tl-type-lead-seat); }
+.shell-root .tl-lead[data-travel] .tl-lead-line {
+  animation: none;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+}
+.shell-root .tl-lead[data-travel] .tl-lead-line:first-child { position: relative; }
+.shell-root .tl-lead[data-travel] .tl-lead-line:first-child::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--tl-rule-size) / var(--lead-fit, 1));
+  background: currentColor;
+  opacity: 0;
+  transform: scaleX(0);
+}
+
+/* ── SEATED ───────────────────────────────────────────────────────────────
+   Where the statement does not travel (reduced motion, no `ViewTimeline`),
+   the script places it in the same seat with no motion. The lead keeps only
+   the ramp between the acts: its poster rows and legs collapse (the title
+   collapses, the lines stand on one line each) and the ramp runs once, with
+   no plateau left to hold them — 40svh in all, under the travel test's half
+   a screen. */
+.shell-root .tl-lead[data-seated] {
+  --lead-pad: 20svh;
+  min-height: 0;
+  grid-template-rows: repeat(6, 0);
+  background:
+    var(--lead-rule),
+    linear-gradient(to bottom, var(--lead-0), var(--lead-1) 25%, var(--lead-2, var(--tl-bronze)) 50%, var(--lead-3) 75%, var(--lead-4));
+}
+.shell-root .tl-lead[data-seated] .tl-lead-title { height: 0; }
+.shell-root .tl-lead[data-seated] .tl-lead-line { white-space: nowrap; transform-origin: 0 0; }
+/* Placed, not moved: under reduced motion every style change is otherwise a
+   .01ms transition (`index.css`), which leaves the lead a frame behind the
+   seat it is measured against and shows "running" transitions in a footer
+   where nothing moves. */
+.shell-root .tl-lead[data-seated],
+.shell-root .tl-lead[data-seated] :is(.tl-lead-title, .tl-lead-line) { transition-property: none; }
+
+/* Beside the actions (above 1180px) the seated statement takes the actions'
+   height: its two lines span the two buttons. Where the cells stack, the
+   seat holds room for two lines at seat size above the buttons; with no
+   script the seat is just the cell's padding. The script marks the seat
+   itself (`data-held`): a `.tl-footer:has(> .tl-lead[…])` rule made setting
+   the lead's attribute a near-whole-page style pass (measured 126 ms at 4x
+   CPU, against 0 for an attribute no rule reads). */
+@media (max-width: 1180px) {
+  .shell-root .shell-footer-seat[data-held]::before {
+    content: "";
+    display: block;
+    height: calc(2 * .98 * var(--tl-type-lead-seat));
+  }
+}
+
+/* NO PAPER ACT — the footer's lead is `4-1` on every page, but a sheet whose
+   body never leaves graphite (404) has no act to change: a ramp from paper
+   there would be the page's only hard edge. The lead keeps its lines and
+   stands on graphite, in paper-white. The landing's paper bands carry no
+   `data-band-tone`, so its `bands` layout is excluded by name, and BEFORE the
+   `:has()`: a compound that fails first never arms it. Armed on the sheet, any
+   node inserted in the page restyles the sheet's whole subtree (2295 elements). */
+.shell-sheet:not([data-sheet-layout="bands"]):not(:has(.tl-band[data-band-tone="paper"])) .tl-lead[data-ramp="4-1"] {
+  color: var(--tl-white);
+  background: var(--lead-rule), var(--tl-ground-graphite);
+  animation: none;
+}
+.shell-sheet:not([data-sheet-layout="bands"]):not(:has(.tl-band[data-band-tone="paper"])) .tl-band:has(> .tl-lead[data-ramp="4-1"]) > .tl-band-index { color: var(--tl-white); }

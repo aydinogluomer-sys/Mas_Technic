@@ -65,12 +65,13 @@ const EXTERNAL_BASE = process.env.MOTION_AUDIT_BASE_URL;
  *
  * `/malzemeler` was added by the Phase 07 correction (advisory A7). It was the
  * one route missing from this matrix and the one most worth having in it: it
- * mounts `MaterialMorphScroll`, an 80-frame scroll-driven canvas whose title
- * and property card take their opacity straight from `scrollYProgress`. A
+ * mounted `MaterialMorphScroll`, an 80-frame scroll-driven canvas whose title
+ * and property card took their opacity straight from `scrollYProgress`. A
  * route whose content visibility is a FUNCTION OF SCROLL POSITION is precisely
  * what a no-scroll census is for, and leaving it out is why the audit could
  * report `hiddenText=0` across ten pairs while eleven text-bearing elements
- * sat at an ancestor `opacity: 0`.
+ * sat at an ancestor `opacity: 0`. (2026-10-26: the scene is gone — the
+ * material map, iç pafta M09, replaced it — and the route stays in the matrix.)
  *
  * PHASE 08 CORRECTION #1 — C2. THE INSTRUMENT MUST COVER WHAT SHIPS.
  * Phase 08 rewrote four page families and shipped two brand-new ones, and not

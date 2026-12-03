@@ -24,7 +24,7 @@ import { loginSchema, signupSchema, validateAuthForm, type AuthFieldErrors } fro
 
    PHASE 04 mounted `PageShell` here and left the body alone. PHASE 08 measured
    this route as one of the last three public surfaces still in the
-   pre-overhaul language; re-measured with this phase's own instrument
+   pre-overhaul language; re-measured with this phase’s own instrument
    (`reports/09b1/design-membership-before.json`) it carried 93 legacy-teal
    `rgb(10,125,138)` nodes inside `<main>` and not one shell primitive. This is
    that phase.
@@ -67,12 +67,12 @@ import { loginSchema, signupSchema, validateAuthForm, type AuthFieldErrors } fro
    The sign-in failure message stays GENERIC. "E-posta veya şifre doğrulanamadı"
    does not say which, on purpose: a message that distinguishes them tells an
    attacker which addresses have accounts. The sign-up path still surfaces the
-   server's own message, exactly as before — that is a pre-existing
+   server’s own message, exactly as before — that is a pre-existing
    account-enumeration disclosure and changing it is a security decision, not
    a design one, so it is reported rather than quietly altered here.
    ══════════════════════════════════════════════════════════════════════════ */
 
-const HCAPTCHA_SITE_KEY = "95ae4f14-f512-4a34-ad44-8e04ce323240";
+const HCAPTCHA_SITE_KEY = "95ae4f14-f512–4a34-ad44–8e04ce323240";
 
 type Mode = "login" | "signup";
 type FormNotice = { label: string; title: string; detail?: string };
@@ -160,7 +160,7 @@ export const Login = () => {
   const set = (field: keyof typeof EMPTY) => (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value;
     setValues((current) => ({ ...current, [field]: value }));
-    /* Clear the field's own message as soon as it is edited: a stale error
+    /* Clear the field’s own message as soon as it is edited: a stale error
        under a control the reader has just fixed makes a valid form look
        broken. */
     setErrors((current) => {
@@ -326,8 +326,8 @@ export const Login = () => {
       {/* Above the buttons, not floating over the page and not at the bottom
           of the form: a message about a control belongs next to that control,
           and this is the first thing after the heading a returning reader
-          meets. The server's own prose is never shown — `oauth-return.ts`
-          carries the reason — so what is here is this site's copy plus a
+          meets. The server’s own prose is never shown — `oauth-return.ts`
+          carries the reason — so what is here is this site’s copy plus a
           sanitised reference code. */}
       {socialNotice && (
         <ShellNotice tone="error" label={socialNotice.label} title={socialNotice.title}>

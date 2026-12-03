@@ -1,11 +1,7 @@
-import { useEffect, useId, useState } from "react";
-import { createPortal } from "react-dom";
-import { ArrowLeft, ArrowRight, ChevronDown, Facebook, Instagram, Linkedin, Mail, MapPin, Phone } from "lucide-react";
-import { useLocation } from "react-router-dom";
-import { stripLocale } from "@/i18n/locale";
-import { Link } from "@/i18n/LocaleLink";
+import { useId, useState, useSyncExternalStore } from "react";
+import { ArrowRight, ChevronDown, Facebook, Instagram, Linkedin, Mail, MapPin, Phone } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
 import { legalLinks, rfqLink } from "@/components/navigation/ia";
 import {
   PUBLIC_ADDRESS_LINES,
@@ -16,13 +12,14 @@ import {
 } from "@/content/claims";
 import { footerGroups, type FooterLinkGroup } from "./footer-groups";
 import { ShellBand } from "./ShellBand";
+import { BandLead } from "./BandLead";
 
 /* ══════════════════════════════════════════════════════════════════════════
-   THE SITE'S ONE FOOTER — a drawing title block, on every public route
+   THE SITE’S ONE FOOTER — a drawing title block, on every public route
 
    WHICH OF THE THREE FOOTERS SURVIVED, AND WHY
    --------------------------------------------
-   The landing's `DrawingFooter` did. `mas-design-language` says the public
+   The landing’s `DrawingFooter` did. `mas-design-language` says the public
    system derives from TechnicalLanding, and the two footers were not two
    skins of one idea — they were opposites:
 
@@ -55,10 +52,10 @@ import { ShellBand } from "./ShellBand";
 
    MEASURED COST OF CONSOLIDATION
    ------------------------------
-   The landing footer grows because it now does the whole site's footer job.
+   The landing footer grows because it now does the whole site’s footer job.
    The inner pages shrink by roughly 1.1 kilopixels of vertical scroll. Both
    numbers are recorded in `e2e/technical-landing.spec.ts`, which pins the
-   band's proportion rather than trusting this comment.
+   band’s proportion rather than trusting this comment.
    ══════════════════════════════════════════════════════════════════════════ */
 
 /* Phase 07: these four strings moved into `src/content/claims.ts`, where §A
@@ -87,6 +84,16 @@ const SOCIAL = [
    `<h2><button aria-expanded aria-controls>` over a `role="region"` panel that
    carries a real `hidden` attribute — so a closed column is out of the tab
    order and out of the accessibility tree, not merely invisible. */
+/* Below 768 px the disclosures, above it the four columns. They were both in the
+   DOM with one hidden by CSS, so every group's heading existed twice. */
+const PHONE_FOOTER = "(max-width: 767px)";
+const subscribePhoneFooter = (notify: () => void) => {
+  const query = window.matchMedia(PHONE_FOOTER);
+  query.addEventListener("change", notify);
+  return () => query.removeEventListener("change", notify);
+};
+const isPhoneFooter = () => window.matchMedia(PHONE_FOOTER).matches;
+
 function FooterDisclosure({ group }: { group: FooterLinkGroup }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -121,56 +128,20 @@ function FooterDisclosure({ group }: { group: FooterLinkGroup }) {
   );
 }
 
-/* ── Back to top ──────────────────────────────────────────────────────────
-   Unchanged behaviour, moved here with the footer. Hidden below 768px by
-   `src/index.css` (blocker B23 — the fixed global header's brand link already
-   returns the reader to `/` at every width, and at 320 a 44px floating control
-   covered footer text). Never shown on `/`, where it used to cover the pinned
-   proof rail. */
-function BackToTop() {
-  const { t } = useTranslation();
-  const reducedMotion = usePrefersReducedMotion();
-  const isLanding = stripLocale(useLocation().pathname) === "/";
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    /* No listener at all on `/`: the control never shows there. */
-    if (isLanding) { setVisible(false); return; }
-    const onScroll = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const footer = document.querySelector("footer.tl-footer");
-      const footerBelowViewport = (footer?.getBoundingClientRect().top ?? Infinity) > window.innerHeight;
-      setVisible(max > 0 && window.scrollY > max * 0.3 && footerBelowViewport);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [isLanding]);
-
-  if (!visible) return null;
-  return createPortal(
-    <div
-      className="fixed z-50 pointer-events-auto"
-      style={{
-        bottom: "calc(1.5rem + var(--shell-safe-bottom))",
-        left: "calc(1.5rem + var(--shell-safe-left))",
-      }}
-    >
-      <button
-        type="button"
-        onClick={() => window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" })}
-        className="floating-scroll-top"
-        aria-label={t("Yukarı çık")}
-      >
-        <ArrowLeft className="h-4 w-4 rotate-90" aria-hidden="true" />
-      </button>
-    </div>,
-    document.body,
-  );
-}
+/* The floating "back to top" square left with the chat launcher (2026-10-29).
+   B23’s reason for hiding it below 768 held at every width: the fixed
+   header’s brand link is always on screen and returns the reader to `/`, so
+   the square only repeated a control that was already there, and with the
+   chat launcher it put two widgets on every screen. */
 
 export function SiteFooter({ no = "14", label = "FOOTER", conversion = true }: { no?: string; label?: string; conversion?: boolean }) {
   const { t } = useTranslation();
+  const phoneFooter = useSyncExternalStore(subscribePhoneFooter, isPhoneFooter);
+  /* The title block names the sheet it closes. On `/` that is sheet 14 of a
+     fourteen-sheet set (the header readout says 14/14 at the same moment), so
+     the run says so. Inner pages are not numbered sets of fourteen and keep
+     the register line they always printed. */
+  const isLanding = useLocation().pathname === "/";
   return (
     <>
       <ShellBand
@@ -178,30 +149,33 @@ export function SiteFooter({ no = "14", label = "FOOTER", conversion = true }: {
         no={no}
         label={label}
         className="tl-footer shell-footer"
+        palette={isLanding ? { tone: "dark" } : undefined}
+        data-sheet-no="14"
         ariaLabel="Site altbilgisi"
       >
+        {/* The closing statement is the footer’s lead on every page: the last
+            change of ground (paper → graphite) runs through it instead of
+            meeting the footer at a hard edge (`band-lead.css`). Its lines
+            travel: the first touches the datum under the header, is dragged
+            down, takes the second and seats in the conversion row, beside
+            the actions (`lead-travel.ts`). */}
+        <BandLead as="p" poster="footer" ramp="4-1" first="Toleransı siz yazın," second="gerisini ölçelim." travel />
         {/* The subgrid is attached by class in `shell.css`, never in markup —
             a band body does not get to half-adopt the master grid. */}
         <div className="tl-footer-body">
           {/* THE CLOSING SCENE (polish run). The conversion rule used to be a
               thin strip squeezed between the link columns and the legal line;
-              it is now the footer's first row and the last statement a reader
-              meets on every page. `data-footer-newsletter` / `data-footer-cta`
-              are unchanged contract markers — neither element animates. */}
-          {/* UX01: the landing ends in its own RFQ band, so it renders the
-              footer without this second quote call (`conversion={false}`). */}
+              it is now the footer’s first row and the last statement a reader
+              meets on every page. Its first cell is the closing statement’s
+              seat: the lead’s two lines travel into it and stay, beside the
+              actions (`lead-travel.ts`). It is empty in the markup — the
+              statement is the lead’s own text, read once — and it took the
+              place of the "SONRAKİ ADIM / Yazıları incele" link, whose page
+              the KURUMSAL column already lists. `data-footer-cta` is an
+              unchanged contract marker; neither cell animates. */}
           {conversion && (
           <div className="shell-footer-conversion">
-            <div className="shell-footer-journal" data-footer-newsletter>
-              <span className="shell-eyebrow">{t("SONRAKİ ADIM")}</span>
-              <p className="pl-close-statement">
-                {t("Toleransı siz yazın,")} <em>{t("gerisini ölçelim.")}</em>
-              </p>
-              <Link to="/blog">
-                {t("Yazıları incele")}
-                <ArrowRight aria-hidden="true" />
-              </Link>
-            </div>
+            <div className="shell-footer-seat" data-footer-seat aria-hidden="true" />
             <div className="shell-footer-actions" data-footer-cta>
               <Link className="shell-footer-primary" to={rfqLink.path}>
                 {t("Hemen Teklif Al")}
@@ -215,8 +189,8 @@ export function SiteFooter({ no = "14", label = "FOOTER", conversion = true }: {
           <div className="tl-footer-brand">
             {/* `KANITLANMIŞ TESLİM.` iddiası kaldırıldı: §G CASE_STUDIES:
                 NONE_PROVIDED_YET — "kanıtlanmış" var olmayan bir kanıta atıf
-                yapıyordu. `İZLENEBİLİR` §0 PUBLIC_POSITIONING_PRIORITY'deki
-                TRACEABILITY'yi karşılar, sitenin başka yerinde anlatılan lot
+                yapıyordu. `İZLENEBİLİR` §0 PUBLIC_POSITIONING_PRIORITY’deki
+                TRACEABILITY’yi karşılar, sitenin başka yerinde anlatılan lot
                 ve ölçüm kaydı mekanizmasıyla birebir örtüşür ve aynı karakter
                 sayısındadır, dolayısıyla satır kırılımı değişmez. */}
             <h2>{t("HASSAS ÜRETİM.")}<br />{t("İZLENEBİLİR TESLİM.")}</h2>
@@ -232,24 +206,26 @@ export function SiteFooter({ no = "14", label = "FOOTER", conversion = true }: {
             </address>
           </div>
 
-          <nav aria-label={t("Altbilgi navigasyonu")}>
-            {footerGroups.map((group) => (
-              <div key={group.title}>
-                <h3>{t(group.title)}</h3>
-                {group.items.map((item) => (
-                  <Link key={item.href + item.label} to={item.href}>{t(item.label)}</Link>
-                ))}
-              </div>
-            ))}
-          </nav>
-
           {/* The same four groups as disclosures below 768px. Two renderings of
               one derived list — never two lists. */}
-          <div className="shell-footer-disclosures">
-            {footerGroups.map((group) => (
-              <FooterDisclosure key={group.title} group={group} />
-            ))}
-          </div>
+          {phoneFooter ? (
+            <div className="shell-footer-disclosures">
+              {footerGroups.map((group) => (
+                <FooterDisclosure key={group.title} group={group} />
+              ))}
+            </div>
+          ) : (
+            <nav aria-label={t("Altbilgi navigasyonu")}>
+              {footerGroups.map((group) => (
+                <div key={group.title}>
+                  <h3>{t(group.title)}</h3>
+                  {group.items.map((item) => (
+                    <Link key={item.href + item.label} to={item.href}>{t(item.label)}</Link>
+                  ))}
+                </div>
+              ))}
+            </nav>
+          )}
 
           {/* The wordmark, resolved: full measure, never cropped by a rule or
               covered by a control. Each letter fills on hover. */}
@@ -269,7 +245,7 @@ export function SiteFooter({ no = "14", label = "FOOTER", conversion = true }: {
                 </a>
               ))}
             </div>
-            {/* The copyright line comes across from the mega footer's bottom
+            {/* The copyright line comes across from the mega footer’s bottom
                 bar: the title block never had one, and a site footer without
                 it is an omission rather than a style choice. Its live `IST
                 hh:mm:ss` clock did NOT come across — a readout that states
@@ -278,7 +254,7 @@ export function SiteFooter({ no = "14", label = "FOOTER", conversion = true }: {
               <span>© {new Date().getFullYear()} MAS TECHNIC</span>
               <span>{t("ÇİZEN")}: MAS TECHNIC</span>
               <span>{t("ÖLÇEK")}: 1:1</span>
-              <span>{t("PAFTA")}: 01/14</span>
+              <span>{t("PAFTA")}: {isLanding ? "14/14" : "01/14"}</span>
             </p>
             <p className="tl-legal">
               {legalLinks.map((link) => (
@@ -292,7 +268,6 @@ export function SiteFooter({ no = "14", label = "FOOTER", conversion = true }: {
           </div>
         </div>
       </ShellBand>
-      <BackToTop />
     </>
   );
 }

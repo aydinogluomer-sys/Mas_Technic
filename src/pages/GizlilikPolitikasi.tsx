@@ -51,8 +51,8 @@ import { useLocale } from "@/i18n/hooks";
    ── CLAUSE 06, ADDED BY PHASE 08 CORRECTION #2 ───────────────────────────
    THE GAP, AND WHY IT IS A DEFECT RATHER THAN AN OMISSION
    Correction #1 deleted the `faq_analytics` writes from `ChatBot.tsx` and
-   reported upward that ONE request survived, described nowhere: the chat's own
-   `POST {SUPABASE_URL}/functions/v1/chat`. A privacy policy's job is to
+   reported upward that ONE request survived, described nowhere: the chat’s own
+   `POST {SUPABASE_URL}/functions/v1/chat`. A privacy policy’s job is to
    enumerate processing, so an undisclosed transfer of reader-typed content
    makes the document misleading even where no individual sentence in it is
    false. That is the same failure class this phase spent itself removing, one
@@ -60,18 +60,18 @@ import { useLocale } from "@/i18n/hooks";
 
    THE ESCALATED DRAFT WAS WRONG, WHICH IS WHY IT WAS ESCALATED
    The reported sentence said the assistant "transmits the message you type to
-   the site's own backend for answering". Read rather than inferred:
+   the site’s own backend for answering". Read rather than inferred:
    `supabase/functions/chat/index.ts:32` builds
    `https://generativelanguage.googleapis.com/v1beta/models/
    gemini-2.0-flash:streamGenerateContent` and `:34` fetches it, with the
-   conversation remapped into Gemini's `role`/`parts` shape at `:22-30`. The
-   message does not stop at the site's backend. "Our own backend" would have
+   conversation remapped into Gemini’s `role`/`parts` shape at `:22–30`. The
+   message does not stop at the site’s backend. "Our own backend" would have
    been a NEW false statement in the document this phase rewrote to stop being
-   false — which is precisely why narrowing a legal page is not one agent's
+   false — which is precisely why narrowing a legal page is not one agent’s
    call to take alone.
 
    EVERY SENTENCE IN CLAUSE 06 IS A CODE FACT, AND HERE IS EACH ONE
-     · local-first; no network on a match — `ChatBot.tsx:235-239`, over the
+     · local-first; no network on a match — `ChatBot.tsx:235–239`, over the
        bundled `src/data/chatFaqData`
      · the opt-in gate — `ChatBot.tsx:209` (typed `Evet` / `👍`), `:384` (the
        rendered Evet button), and `:216`, which is the ONLY call site of
@@ -80,17 +80,17 @@ import { useLocale } from "@/i18n/hooks";
        `chat/index.ts:32` and `:34`
      · the conversation, not one line — `ChatBot.tsx:216` passes the prior
        `msgs` plus the original question; `:188` sends that array whole
-     · only the text goes onward — `chat/index.ts:37-44`: the outbound body is
+     · only the text goes onward — `chat/index.ts:37–44`: the outbound body is
        `system_instruction`, `contents` and `generationConfig`, and no browser
        header is forwarded with it
-     · nothing reaches this site's database — the whole 103-line function
+     · nothing reaches this site’s database — the whole 103-line function
        contains no Supabase client, no `insert` and no `from(`
-     · the daily counter — `ChatBot.tsx:72-73`, `:168`, `:242`; already a row
+     · the daily counter — `ChatBot.tsx:72–73`, `:168`, `:242`; already a row
        in the `/cerez-politikasi` table
      · the RFQ contrast — `useRfqSubmission.ts:364` invokes `rfq-rate-limit`, which
        makes no external call, and there is no external `fetch()` anywhere in
        `src/`. The chat is the only place on the public site where something
-       you TYPE leaves this site's own infrastructure.
+       you TYPE leaves this site’s own infrastructure.
 
    WHAT THE CLAUSE DELIBERATELY DOES NOT SAY
    Nothing about what Google does with the text, how long it holds it, or
@@ -117,26 +117,26 @@ import { useLocale } from "@/i18n/hooks";
    third-party content, it DOES cause a cookie, and there are TWO exceptions,
    not one — and the second one, unlike the chat, needs no consent and fires on
    load. The full measurement is in `CerezPolitikasi.tsx`'s header, which is
-   where the cookie's own attributes are published.
+   where the cookie’s own attributes are published.
 
-   The disclosure is written where the font CDN's already was, because that is
-   this repository's established shape for a third party the browser contacts
+   The disclosure is written where the font CDN’s already was, because that is
+   this repository’s established shape for a third party the browser contacts
    directly, and it is how the Gemini transfer was handled in correction #2.
-   The old first sentence of madde 05's second paragraph is kept intact and its
-   trailing absolute is moved to its own paragraph, so the RFQ path's
+   The old first sentence of madde 05’s second paragraph is kept intact and its
+   trailing absolute is moved to its own paragraph, so the RFQ path’s
    description did not have to be rewritten to fix a claim about widgets.
 
    MADDE 04 IS UNTOUCHED AND STILL TRUE: hCaptcha is not an analytics tool, a
    tag manager, an ad pixel or a session recorder, and no page-view count,
    click map or visitor profile is kept.
 
-   Clause 06's boundary — "orası bizim göremediğimiz bir yer ve sizin adınıza
+   Clause 06’s boundary — "orası bizim göremediğimiz bir yer ve sizin adınıza
    doğrulayamayacağımız bir şeyi burada yazmıyoruz" — is the model the new
    hCaptcha paragraph follows and cites rather than restates. Nothing here says
    what hCaptcha or Cloudflare do with a request after it arrives.
 
    ── PHASE 09b-2 ─────────────────────────────────────────────────────────
-   MADDE 02's "TEK YER" WAS FALSE, AND IT WAS THE WORSE KIND OF FALSE. It
+   MADDE 02’s "TEK YER" WAS FALSE, AND IT WAS THE WORSE KIND OF FALSE. It
    said the chat is "sitede yazdığınız bir metnin dışarı çıktığı TEK YER" —
    the only place text you write on this site leaves. Read against the actual
    flow rather than argued about:
@@ -151,18 +151,20 @@ import { useLocale } from "@/i18n/hooks";
    of `/cerez-politikasi` and `/kvkk` madde 04 all correctly enumerate as a
    THIRD PARTY. A processor is a third party; this document says so elsewhere
    and contradicted itself here. And a claim that CLOSES an enumeration is
-   worse than one that omits — Phase 08's D3 turned on exactly that — because
+   worse than one that omits — Phase 08’s D3 turned on exactly that — because
    it does not merely fail to mention the form path, it denies it.
 
    The replacement makes no superlative at all. It says what is true and
-   useful: the form path is madde 05's, the chat transfer is separate from it,
+   useful: the form path is madde 05’s, the chat transfer is separate from it,
    it happens only with consent, and that is why it has its own clause.
 
-   GOOGLE FONTS IS NAMED NOW. The "describe, don't name" convention this
+   GOOGLE FONTS IS NAMED NOW. The "describe, don’t name" convention this
    repository follows was set for the HOSTING AND DATABASE PROVIDER, whose
    identity is a commercial relationship nothing in `USER_INPUTS.md` publishes.
+   (2026-10-29: the typefaces are self-hosted since this date — `src/styles/fonts.css` —
+   so madde 04 names Google only for the Chinese face, fetched when Chinese is chosen.)
    It was never a rule about a CDN whose hostnames are hardcoded in
-   `index.html:265-274` and visible to any reader who opens the page source.
+   `index.html:265–274` and visible to any reader who opens the page source.
    09b-1 measured them as the first external request on every route it tested.
    The reason to name them is madde 06: this document already tells the reader
    the chat sends text to GOOGLE, and a reader who is told "Google" once and
@@ -173,7 +175,7 @@ import { useLocale } from "@/i18n/hooks";
    a host the browser no longer contacts.
 
    THE FRAME COUNT IS GONE. "iki çerçeve" was a closed count over a third
-   party's implementation, of the same shape as the "iki hâlde" this phase has
+   party’s implementation, of the same shape as the "iki hâlde" this phase has
    already removed twice. `/cerez-politikasi`'s header carries the measurement
    and the host rule; this page cites it rather than keeping a second copy.
    ══════════════════════════════════════════════════════════════════════════ */

@@ -226,27 +226,237 @@ One weight (`--tl-rule-size: 1px`), four tones.
 
 `--tl-tint-faint` · `--tl-tint-hover` · `--tl-tint-raise` · `--tl-ink-tint`.
 
+### The landing's six tones (`src/styles/landing-tones.css`)
+
+The tables above are the inner pages' values. On `/` the page is one rise and one
+descent, 0B → 1A → 33 → D9 → FF → 6B → 33 → 0B, in three layers:
+
+- **Raw tones:** `--t-0b --t-1a --t-33 --t-6b --t-d9 --t-ff`, plus the bronze
+  family. No other tone exists there (`landing-tones.spec.ts` walks the page for one).
+- **Roles:** `--ground --plate --ink --body --meta --rule --rule-soft --accent`.
+- **Schemes:** `[data-tone="dark"]`, `[data-tone="light"]`, with `data-ground` for
+  a step of the scheme's ground. A band takes these and nothing else; the older
+  `--tl-*` and `--sf-*` names are aliases of the roles inside a scheme.
+
+The band table is `technical-landing/band-palette.ts`. Rules:
+
+- `#6B6B6B` never carries text under 18 px. Band 12 keeps its poster on it and
+  seats its body on a plate of 33 (`data-plate`).
+- Bronze has four roles only: the ramps at the two thresholds (08, 12), the datum
+  line, the selected state, serif italic emphasis. Never a button.
+- Motion allowed: bands are transparent, the tone and its texture stand behind them
+  in `LandingGround`, a fixed stack of opaque layers fading in on the view timeline
+  of the band that owns the change. Opacity only, one animation at a time. An
+  animation in range costs a style pass every frame even where its keyframes stand
+  still, so each runs only for the stretch it changes.
+- Reduced motion, or no scroll timelines: each band paints its own ground and
+  texture, and the leads draw the ramp.
+- Textures: the master grid's scale (120 / 24 px), within 4% of the ground, pitch
+  of 8 px or more, no concentric patterns.
+- The header and the menu stand outside the root and carry `data-palette="mono"`
+  while the route is `/`.
+
 ---
 
-## Typography — three faces, three jobs
+## Typography — four faces, four jobs
 
 | Token | Face | Job |
 |---|---|---|
 | `--tl-font-sans` | Space Grotesk | interface, body copy, display headings |
 | `--tl-font-serif` | Newsreader | controlled editorial contrast on band headlines |
 | `--tl-font-mono` | IBM Plex Mono | technical data only |
+| `--tl-font-poster` | Round 8 Four | the band leads' posters only (2026-10-30) |
 
 "Technical data only" means labels, measurements, codes, tables, units, part
 numbers, indexes, metadata and rail annotation. **Never body copy.**
 
 The serif appears in exactly one shape: a grotesk first line followed by an
 italic serif clause in `--tl-bronze` (`.tl-process-intro h2`,
-`.tl-nexus-body h2`, `.tl-faq-title`, `.tl-rfq h2`). It is not a general
-heading face.
+`.tl-nexus-body h2`, `.tl-rfq h2`). It is not a general heading face. The
+band leads (05, 08, 12, the footer) left it on 2026-10-30: they are posters
+in the poster face (below).
+
+**Self-hosted since 2026-10-29.** The four families are served from
+`public/fonts/` and declared in `src/styles/fonts.css` — the same WOFF2
+subsets Google served, with the same `unicode-range` splits (a page fetches
+only the subsets its text needs), the symbol subset (arrows, comparisons,
+GD&T marks) declared first, Space Grotesk as one variable file per subset.
+No face is preloaded (the two sans preloads competed with the LCP image,
+f514ee4); there is no third-party font request on any page. The one
+exception is the Chinese face, fetched from Google only when Chinese is
+chosen (`src/i18n/index.ts`), and the privacy texts say so. The fallback
+metrics in `design-tokens.css` are computed from the files here by
+`scripts/fonts/metrics.mjs`.
+
+### The poster face and the band leads (2026-10-30)
+
+**Round 8 Four** (atipo, licensed by the owner; the web face sits in
+`public/fonts/round-8-four.woff2`, 10 KB, the desktop kit and the licences
+stay out of the repo under `.references/fonts/`). One style, the only one
+bought: a designed oblique (post italicAngle −11°), weight class 500,
+condensed and tightly fitted, latin and latin-ext only — no Cyrillic, no
+CJK, no dotless ı. So the posters set it in **uppercase only** (CSS
+`text-transform`, which `lang="tr"` maps to İ/I), the one uppercase on the
+sheet outside mono labels, and a lead in Russian or Chinese falls back to a
+wrapping maxi line in the fallback stack. It is the one face declared with
+`font-display: block`: it paints below the fold and the leads warm it on
+idle; with `swap` the metric fallback (`Poster Fallback`, Impact scaled on
+the uppercase Turkish table) would paint the width-fitted lines first and be
+clipped. Its M reads as three strokes ("IVI") at small sizes; the posters
+accept that as the face's character (the Mockingbird poster in atipo's own
+specimen sets its small block in it at the same size) but never set it under
+24px.
+
+A lead (`BandLead`, `band-lead.css`) is a one-screen poster on the master
+columns: the head is the band's `h2` (the footer's `p`), each clause a row
+that fills the width it has — `font-size: clamp(--tl-type-poster-min, --fit
+× width / 100, --tl-type-poster-max)`, where `--fit` is the row's
+precomputed ink fit (`src/components/shell/poster-fit.ts`, written by
+`scripts/fonts/poster-fit.mjs`; nothing is measured in the page). The cap
+is a share of the screen's height (44svh; 36 on phones; 28 on desktops
+under 720px tall), so a poster stays on one screen; on a short screen a long
+row is allowed to fall short of its edge. Ç/Ş and Ö/Ü/İ get precomputed
+overhang spacers (`--above-em`, `--below-em`, in em) so the oblique's
+accents and cedillas never meet across rows.
+
+**Second round (2026-11-01) — the rules measured from the reference
+posters** (atipo's Round 8 specimen: The Fight, Mockingbird, Float, Synthix):
+
+- **Gutter.** The poster's type keeps the gutter of the body under it: the
+  head and the note carry `--poster-gutter` as padding (05 24px, 08, 12 and
+  14 16px, a phone 12px), so the first letter of the poster and of the body
+  stand on one line. The rows never start on the column line itself.
+- **Tight leading.** Rows stand on each other at .88; the only air between
+  them is the face's measured overhang.
+- **Asymmetry.** Only 05 is set edge to edge (The Fight). 08 stacks on the
+  right two-thirds and leaves the left void (Mockingbird); 12 staggers its
+  two rows, the first stepping in two columns (Float); the footer sets its
+  second row edge to edge and its first as a small tier on seven columns
+  (Synthix). One deliberate void per poster.
+- **Three tiers at most.** Each row at its own fit (05, 14), or a GROUP at
+  one size — the smaller of the rows' fits (08, 12) — so a size difference
+  is designed, not a by-product of text length.
+- **The note** (`PosterNote`): the small register is the poster face too,
+  one size (`--tl-type-poster-note`, 24–36px: large text, so bronze clears
+  it at 3:1 and a link is a 24px target), a tight block glued to the big
+  type. It is content of its own, read by assistive technology — never a
+  repetition of the body: 05 the record each step leaves (KONTROL PLANI.
+  KURULUM ONAYI. İLK PARÇA KAYDI. TESLİM DOSYASI., the names the live pages
+  give them; on desktop a third tier set at its fit), 08 the four families the
+  thirteen sheets are filed under (links to their category pages, derived
+  from the menu), 12 three of the register's other questions and "Tüm
+  sorular" (links to `/sss`). The footer has none.
+- **One screen at any height.** Each staged poster caps its rows by the
+  screen's room (`--poster-room`: a screen less the header's clearance and
+  the foot; `--poster-fit-cap`: the room less the note, over the rows at
+  ~1.1em each), so a phone or tablet on its side, a short laptop window or a
+  zoomed page gets the same composition, its rows falling short of their
+  width instead of running off the screen. At the sizes the posters were
+  drawn for the cap does not bind. Below 520px of height the header
+  clearance tightens to `--tl-s4`. A row held UP at the floor (a long German
+  clause on a 360px phone) breaks at a space rather than run past its box;
+  the stage is one screen high and grows only if a poster could not fit
+  (`min-height: max-content`), so type never lands on the ramp's legs.
+
+**Third round (2026-11-02) — the owner's specimens, the datum** (plan
+`docs/landing-redesign/16-poster-mimarisi-datum-plani.md`). The owner gave
+three more of atipo's Round 8 specimens and a brief (Gemini's) mapping them
+to the bands; the architectures were taken, the brief's CSS was not (below).
+The Fight (05's first-round composition) is retired.
+
+| Band | Specimen | Composition |
+|---|---|---|
+| 05 | Master the urban jungle | STAIR (`.tl-poster-stair`): the heading in rows of one size, each centred at its own offset from the middle of the columns, in the rows' size (`PROCESS_CENTRES`), so the block swings down the screen; a kicker glued before the first row, the byline after the last, on its middle. |
+| 08 | The rumble jungle | CREDITS (`.tl-poster-credits`): a centred block of one-size rows on the act's dark ground, small role labels on the shoulders, on the baseline: the heading with its second clause on the right; the four families, each a door, its number left and its sheets right. Hover or focus dims the others to .3. On a phone the labels drop under their row. |
+| 12 | (the brief's Swiss grid) | INDEX: the heading as a stair of three rows (`FAQ_CENTRES`; German four); at the foot, on one first baseline, the doors, A where the answers are, B the four topics answered below (each opens its question). |
+
+- **One size, measured.** A one-size composition's `--S` is the smallest
+  fit of its rows over the width it gives them, capped by the room (rows at
+  ~1.06em with their accent spacers). A stair row's start is
+  `clamp(0, W/2 + c·S − S·50/fit, W − S·100/fit)` — `S·100/fit` is its ink width —
+  so a row is placed by its centre and never leaves its columns. Nothing is
+  measured in the page; `poster-fit.mjs` reads every row a lead sets.
+- **What the brief got wrong for this face.** No `skewX`: Round 8 Four is
+  already a designed −11° oblique (the specimen's slant is the face). Weight
+  500, not 400 (the face's registered weight). No `overflow:hidden` or
+  `text-overflow:clip` on display type (it cuts the cedillas and dots). No
+  letter-spacing (the fits were measured at 0). No fixed `vw` clamps: sizes
+  come from the measured fits, so no language breaks or overflows. The
+  stair is a swing, not a one-way staircase: the specimen's centres go
+  left and right.
+- **The datum** (`docs/lean/07`): RUNNING, a hairline drawn under the
+  composition at the stage's foot, in the lead's ink at 34%;
+  at rest the body's top edge (`LeadExtLines`), at 30% of the body's ink.
+  Every composition keeps `--tl-s4` of air above it.
+- **The owner's Figma passes (2026-11-03), then the measured compositions
+  (2026-11-04).** The posters were rebuilt in Figma from the running site
+  (Round 8 as outlines at the browser's glyph positions) and edited there. The
+  owner then said the edits were for placement only: their sizes and spacing
+  were not meant. Measured against the face, those edits stretched rows up to
+  ×1.76 on one axis, so the placement was kept and the rest solved (Figma page
+  "Öneri · ölçülü"). The owner chose it, 12 option A. **Above 1180px every
+  poster is one size at the face's own proportion, its rows on one even pitch**
+  (no `scale`, no stretch; a test guards this), the accent spacers off:
+
+  | At 1440×900 | Size | Pitch | Rows' ink x |
+  |---|---|---|---|
+  | 05 | 182px | 160 (.88em) | 689–1201 · 308–1130 · 218–1066 · 482–920 · 303–747 |
+  | 08 | 153px | 165 (1.078em) | on the axis x≈746 |
+  | 12 | 215px | 194 (.902em) | 88–560 · 328–1249 · 156–1192 |
+
+  The pitches are tighter than the spacers would allow: the Turkish rows are
+  placed so that their accents fall clear (05 and 12 leave 5–9px at the closest
+  point), which is why the centres are numbers and not a rule. The small
+  register has one pitch (`--poster-small-line`, 36px at 1440). 05: the kicker
+  ends 8px before the first row's ink, on its cap line; the byline starts 16px
+  after the last row, its two lines centred on the row's middle. 08: the rows are
+  as wide as their ink, so the shoulders measure from it; each sector name is a
+  block on its line (`.tl-credits-sector`), wrapping only if wider than the
+  shoulder; the last line stands on the row's baseline; a taller block never
+  grows its row. The numbers stand 17px above the cap line (6px higher than the
+  proposal, so 04 clears the three-line shoulder under it). On 08 the small
+  register scales with the rows (.207 S, floor 24px); in other languages .165 S,
+  with the left shoulder clear of the number. 12: doors under the last row's
+  start ("all questions" hung out), protocol at column 8, topics at the right.
+  Below 1181px the stair stays, with spacers; 08's number and sectors run under
+  the row as a caption; on a screen under 600px tall the sectors leave (the
+  band's own sheets name every one just below). The datum is tangent to the body: the
+  rules grow from its lower edge with no border between, and 12's question list
+  rises so the datum is its top.
+- **The sheet number travels.** Every band's number holds under the header
+  (`top: header + s5`) while its band passes (`shell.css`). Over a lead it
+  travels only RUNNING, its ink turning at bronze with the lead's
+  (`timeline-scope: --lead`); at rest it stays at the band's top.
+
+In Russian and Chinese (no glyphs in the face) a clause or a stair's rows are
+a wrapping maxi block in the fallback stack, 08's numbers and sectors run under
+its rows at every width, and the note line is the note block.
 
 A face is selected through its token. A raw `font-family: "IBM Plex Mono",
 monospace` in a public stylesheet is font-rule drift and is treated as a
 defect.
+
+### Reading sizes and the writing conventions (2026-10-29)
+
+Four reading sizes, no viewport units: `--tl-type-body` 16, `--tl-type-large`
+18, `--tl-type-title` 18, `--tl-type-lede` 20. The body used to resolve to five
+near-identical sizes across routes (fractional `vw` clamps); a reader never
+saw a system in that. Mono labels never go below 10px.
+
+Copy is written one way, and `scratchpad`-free: the conventions are applied by
+a normaliser, not by hand, so a new page cannot drift.
+
+| What | Convention | Example |
+|---|---|---|
+| Apostrophe | typographic `’`, never `'` | Ra 0.4 µm’ye, NEXUS’A |
+| Quoted phrase | `“ ”` | “derin delik” |
+| Number and unit | one non-breaking space, every unit | ±0.01 mm · 1500×800×600 mm · 12.000 RPM |
+| Numeric range | en dash, no spaces | 12.000–40.000 RPM · 1–3 iş günü |
+| Decimal mark | the point, as on the drawing (`0.01`), in every language | ±0.01 mm |
+
+The decimal point is a decision, not an oversight: the site's numbers are
+drawing values (tolerances, Ra, RPM) and read the way the drawing prints
+them; Turkish prose would use the comma, the drawing does not.
 
 ---
 

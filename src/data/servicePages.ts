@@ -4,6 +4,7 @@ import {
   LEAD_TIME_SHORT,
   LEAD_TIME_STATEMENT,
   QUOTE_RESPONSE_TIME,
+  TOLERANCE_NOTE,
 } from "@/content/claims";
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -19,9 +20,9 @@ import {
    -----------------------------------------
    `USER_INPUTS.md` §D tolerans, teklif dönüş süresi, malzeme sayısı, CMM
    kapsamı, zamanında teslim oranı ve dört ölçek rakamı verir. TERMİN,
-   LEAD TIME veya TESLİM SÜRESİ diye bir alan YOKTUR; §J `QUOTE_SLA: 1-3 Days`
-   ise teklifin saati, parçanın değil. Bu dosya on bir sayfada `3-5 iş günü`,
-   `7-15 iş günü`, `24 saat`, `24-72 saat`, `2-3 hafta`, `4-8 hafta` gibi
+   LEAD TIME veya TESLİM SÜRESİ diye bir alan YOKTUR; §J `QUOTE_SLA: 1–3 Days`
+   ise teklifin saati, parçanın değil. Bu dosya on bir sayfada `3–5 iş günü`,
+   `7–15 iş günü`, `24 saat`, `24–72 saat`, `2–3 hafta`, `4–8 hafta` gibi
    teslim taahhütleri yayımlıyordu; hiçbirinin dayanağı yoktu.
 
    Kural: SÜRE GEREKTİREN HER YERDE TEK KAYNAK `@/content/claims`.
@@ -80,7 +81,7 @@ import {
    kendiliğinden düzelir.
 
    NEDEN `claims.ts`, NEDEN DOĞRUDAN `cadUpload.ts` DEĞİL: bu dosyayı iki
-   Playwright spec'i (`e2e/landing/navigation-reachability.spec.ts` ve
+   Playwright spec’i (`e2e/landing/navigation-reachability.spec.ts` ve
    `e2e/shared-shell-accessibility.spec.ts`) doğrudan NODE çalışma zamanına
    import eder. `cadUpload.ts` → `supabase/env.ts` zinciri modül seviyesinde
    `import.meta.env` okur ve orada `undefined`tır; çalışma zamanı bağı
@@ -100,6 +101,7 @@ export interface ComparisonTable {
 }
 
 export interface ServicePageData {
+  heroImage?: string;
   slug: string;
   category: "hizmetler" | "kabiliyetler" | "endustriyel";
   categoryLabel: string;
@@ -134,31 +136,31 @@ export const servicePages: ServicePageData[] = [
       /* 09a-C3 — D3 ile aynı sınıf, ikinci yer. "ücretsiz DFM analizi" bir
          TİCARİ POLİTİKADIR ve `USER_INPUTS.md` hiçbir alanında yer almıyor.
          Yumuşatılamaz — okuyucuya bir sayı değil bir taahhüt söyleniyor — o
-         yüzden yerine mekanizma yazıldı. `/sss` aynı soruyu Phase 07'de aynı
+         yüzden yerine mekanizma yazıldı. `/sss` aynı soruyu Phase 07’de aynı
          gerekçeyle yeniden yazmıştı.
 
-         09a-C4 / R3-4 — DÜZELTME, bu notun ÜÇÜNCÜ kopyası. Burada da
+         09a-C4 / R3–4 — DÜZELTME, bu notun ÜÇÜNCÜ kopyası. Burada da
          "`metaDescription` olduğu için arama sonucuna ve sosyal karta da
          çıkıyordu" yazıyordu. YANLIŞTI: bu alanı hiçbir şey okumuyor.
-         `ServiceDetail.tsx` :195, :284 ve :306'da `page.description`
+         `ServiceDetail.tsx` :195, :284 ve :306’da `page.description`
          geçiriyor ve `src/**` içinde bir servis rotasında `metaDescription`
          okuyan tek bir yer yok — 44 sayfanın hepsinde ölü veri.
          (`LegalDocument.tsx` aynı adlı bir prop taşır; o BAŞKA bir tipin
-         başka bir prop'udur ve o okunur.)
+         başka bir prop’udur ve o okunur.)
 
          KALDIRMA DOĞRUYDU, GEREKÇE YANLIŞTI. Yetkisiz bir iddia ölü bir
          alanda da yetkisizdir; üstelik bu alan canlı olmaya bir `usePageMeta`
          çağrısı uzaklıkta ve `claims-gate.mjs` tam bu yüzden onu da tarıyor.
          Alanın bağlanması gerçek bir SEO bulgusudur ve SEO fazına aittir;
          bir içerik düzeltmesinde karara bağlanmaz. */
-      "3, 4 ve 5 eksenli CNC frezeleme ile ±0.01 mm standart tolerans aralığında üretim. Alüminyum, titanyum ve çelik işleme, teklifle birlikte üretilebilirlik incelemesi.",
+      "3, 4 ve 5 eksenli CNC frezeleme ile ±0.01 mm standart tolerans aralığında üretim. Alüminyum, titanyum ve çelik işleme, teklifle birlikte üretilebilirlik incelemesi.",
     description:
       "5 eksenli CNC frezeleme merkezlerimiz ile karmaşık geometrileri yüksek hassasiyetle işliyoruz. Alüminyumdan titanyuma, plastikten kompozitlere kadar geniş malzeme yelpazesi.",
     content: [
       "5 eksenli CNC freze merkezlerimizde karmaşık geometrileri tek kurulumda tamamlıyoruz. Bağlama sayısını azaltmak yalnızca süreyi kısaltmaz; her yeni bağlama ölçü zincirine yeni bir hata kaynağı eklediği için doğrudan tolerans lehine çalışır.",
       "3 eksen frezeleme ile düz yüzeyler, cep işleme ve standart geometrilerde ekonomik çözümler üretiyoruz. 4 eksen frezeleme ile döner tabla sayesinde silindirik parçalarda kanal açma, delik delme ve profil işleme yapıyoruz. 5 eksen simultane frezeleme ile tek bağlamada en karmaşık parça geometrilerini işleyerek havacılık, medikal ve otomotiv sektörünün taleplerini karşılıyoruz.",
-      "Yüksek hızlı işleme (HSM) stratejileriyle ince cidarlı parçalarda kesme kuvvetini düşürüp yüzey kalitesini iyileştiriyoruz. Havacılık, otomotiv, medikal ve savunma gibi kritik sektörlerde standart çalışma aralığımız ±0.01 mm olup ulaşılabilir tolerans her parça için teknik incelemede belirlenir.",
-      /* 09a-C3 — D1'in ikinci yarısı. Bu cümle SSS'deki yanlış listenin AYNISINI
+      "Yüksek hızlı işleme (HSM) stratejileriyle ince cidarlı parçalarda kesme kuvvetini düşürüp yüzey kalitesini iyileştiriyoruz. Havacılık, otomotiv, medikal ve savunma gibi kritik sektörlerde standart çalışma aralığımız ±0.01 mm olup ulaşılabilir tolerans her parça için teknik incelemede belirlenir.",
+      /* 09a-C3 — D1’in ikinci yarısı. Bu cümle SSS’deki yanlış listenin AYNISINI
          gövde metninde yayımlıyordu ("STEP, IGES, SolidWorks, CATIA ve NX
          formatlarını doğrudan işleyebiliyoruz"); beş formattan üçünü
          `validateCadFile()` reddediyor. Liste artık türetiliyor. */
@@ -181,12 +183,12 @@ export const servicePages: ServicePageData[] = [
       "CAM Programlama",
       "Fikstür Hazırlığı",
       "CNC İşleme",
-      "CMM Ölçüm",
+      "Ölçüm (kontrol planına göre)",
       "Kalite Raporu",
     ],
     advantages: [
       "3, 4 ve 5 eksen konfigürasyonlarıyla her geometri",
-      /* 09a-C3 — F1. "%40 daha hızlı" kaynaksız bir performans KPI'ı; §D
+      /* 09a-C3 — F1. "%40 daha hızlı" kaynaksız bir performans KPI’ı; §D
          `OTHER_PUBLIC_KPIS: NONE`. Kabiliyet kalır, doğrulanmamış sayı gider:
          aynı sayfanın `content[2]` bölümü mekanizmayı zaten doğru anlatıyor
          ("kesme kuvvetini düşürüp yüzey kalitesini iyileştiriyoruz"). */
@@ -205,7 +207,7 @@ export const servicePages: ServicePageData[] = [
     ],
     faq: [
       { question: "3 eksen mi 5 eksen mi kullanmalıyım?", answer: "Düz yüzeyler ve basit cep işlemleri için 3 eksen yeterlidir ve daha ekonomiktir. Alttan kesim, eğik yüzeyler veya tek bağlamada çok yüzey işleme gerekiyorsa 5 eksen tercih edilir." },
-      { question: "CNC frezeleme tolerans değerleriniz nedir?", answer: "Standart çalışma aralığımız ±0.01mm'dir. Ulaşılabilir tolerans; geometri, malzeme, parça ölçüsü ve ölçü zincirine göre değişir ve her parça için teknik incelemede belirlenir." },
+      { question: "CNC frezeleme tolerans değerleriniz nedir?", answer: TOLERANCE_NOTE },
       /* 09a-C3 — D1. Eski cevap dokuz format vaat ediyordu (parasolid, sldprt,
          solidworks, catpart, catia, prt, nx, dwg, pdf) ve `validateCadFile()`
          dokuzunu da reddediyor. Reddedilen formatlar cümlede KALIYOR — ama
@@ -238,11 +240,11 @@ export const servicePages: ServicePageData[] = [
         description: "Genel referans değerleridir; şirket kapasitesini göstermez. Parçanız için geçerli değer teklifte belirtilir.",
         headers: ["Strateji", "İlerleme Hızı", "Yüzey Kalitesi (Ra)", "Takım Ömrü", "Uygulama"],
         rows: [
-          ["Kaba İşleme (HPC)", "5000-8000 mm/dk", "Ra 3.2-6.3µm", "Standart", "Talaş hacmi maksimizasyonu"],
-          ["Yarı Finiş", "2000-4000 mm/dk", "Ra 1.6-3.2µm", "İyi", "Son şekle yaklaşma"],
-          ["Finiş İşleme", "1000-2000 mm/dk", "Ra 0.8-1.6µm", "Uzun", "Son yüzey kalitesi"],
-          ["HSM (Yüksek Hız)", "8000-15000 mm/dk", "Ra 0.4-0.8µm", "Kısa", "İnce cidar, sert malzeme"],
-          ["Süper Finiş", "500-1000 mm/dk", "Ra 0.1-0.4µm", "Çok uzun", "Optik yüzeyler, kalıp"],
+          ["Kaba İşleme (HPC)", "5000–8000 mm/dk", "Ra 3.2–6.3 µm", "Standart", "Talaş hacmi maksimizasyonu"],
+          ["Yarı Finiş", "2000–4000 mm/dk", "Ra 1.6–3.2 µm", "İyi", "Son şekle yaklaşma"],
+          ["Finiş İşleme", "1000–2000 mm/dk", "Ra 0.8–1.6 µm", "Uzun", "Son yüzey kalitesi"],
+          ["HSM (Yüksek Hız)", "8000–15000 mm/dk", "Ra 0.4–0.8 µm", "Kısa", "İnce cidar, sert malzeme"],
+          ["Süper Finiş", "500–1000 mm/dk", "Ra 0.1–0.4 µm", "Çok uzun", "Optik yüzeyler, kalıp"],
         ],
       },
     ],
@@ -680,7 +682,7 @@ export const servicePages: ServicePageData[] = [
         description: "Genel referans değerleridir; şirket kapasitesini göstermez. Parçanız için geçerli değer teklifte belirtilir.",
         headers: ["Yöntem", "Min. Adet", "Parça Maliyeti", "Kalıp Maliyeti", "Yüzey Kalitesi"],
         rows: [
-          ["Vakumlu Döküm", "1", "$$", "$", "İyi (master'a bağlı)"],
+          ["Vakumlu Döküm", "1", "$$", "$", "İyi (master’a bağlı)"],
           ["3D Baskı (SLA)", "1", "$$$", "Yok", "Çok iyi"],
           ["CNC İşleme", "1", "$$$$", "Yok", "Mükemmel"],
           ["Silikon Enjeksiyon", "500+", "$", "$$$", "Mükemmel"],
@@ -712,7 +714,7 @@ export const servicePages: ServicePageData[] = [
      It was put like this: a CAD package name is not exactly a machine model,
      because it tells a buyer something OPERATIONAL about file exchange in a
      way a machine model does not. That is the strongest argument for keeping
-     them and it fails on this repository's own facts, three times over:
+     them and it fails on this repository’s own facts, three times over:
 
      1. THE OPERATIONAL FACT IS ALREADY PUBLISHED, AND MORE HONESTLY. The FAQ
         entry above — `question: "Hangi dosya formatlarını kabul ediyorsunuz?"`
@@ -872,12 +874,12 @@ export const servicePages: ServicePageData[] = [
         description: "Genel referans değerleridir; şirket kapasitesini göstermez. Parçanız için geçerli değer teklifte belirtilir.",
         headers: ["Medya Tipi", "Tane Boyutu", "Sertlik", "Uygun Malzeme", "Etki"],
         rows: [
-          ["Cam Kumu", "0.1-0.5mm", "Orta", "Tüm metaller", "Hassas temizlik, mat yüzey"],
-          ["Alüminyum Oksit", "0.2-1.0mm", "Yüksek", "Çelik, dökme demir", "Agresif temizlik, pürüzlendirme"],
-          ["Çelik Grit", "0.2-2.0mm", "Çok yüksek", "Çelik, döküm", "Ağır pas/kum temizleme"],
-          ["Seramik Medya", "3-15mm", "Yüksek", "Tüm metaller", "Çapak alma, yüzey düzeltme"],
-          ["Plastik Medya", "2-10mm", "Düşük", "Alüminyum, plastik", "Nazik çapak alma"],
-          ["Ceviz Kabuğu", "0.5-2.0mm", "Düşük", "Yumuşak metaller", "Temizlik (boyut değişimi yok)"],
+          ["Cam Kumu", "0.1–0.5 mm", "Orta", "Tüm metaller", "Hassas temizlik, mat yüzey"],
+          ["Alüminyum Oksit", "0.2–1.0 mm", "Yüksek", "Çelik, dökme demir", "Agresif temizlik, pürüzlendirme"],
+          ["Çelik Grit", "0.2–2.0 mm", "Çok yüksek", "Çelik, döküm", "Ağır pas/kum temizleme"],
+          ["Seramik Medya", "3–15 mm", "Yüksek", "Tüm metaller", "Çapak alma, yüzey düzeltme"],
+          ["Plastik Medya", "2–10 mm", "Düşük", "Alüminyum, plastik", "Nazik çapak alma"],
+          ["Ceviz Kabuğu", "0.5–2.0 mm", "Düşük", "Yumuşak metaller", "Temizlik (boyut değişimi yok)"],
         ],
       },
     ],
@@ -1021,7 +1023,7 @@ export const servicePages: ServicePageData[] = [
       /* Was "ASTM standartlarına tam uyum". Claiming full conformity to an
          entire standards body is broader than claiming it against one numbered
          spec — and the numbered version of this same sentence was removed from
-         this page two commits ago. The page's own content line already names
+         this page two commits ago. The page’s own content line already names
          what actually happens: the two test methods. */
       "Tuz spreyi ve pasivasyon test yöntemleriyle doğrulama",
       "Ultrasonik temizlik kapasitesi",
@@ -1138,11 +1140,11 @@ export const servicePages: ServicePageData[] = [
         description: "Lazer türlerinin genel karşılaştırması; şirket ekipman listesi veya kapasitesi değildir.",
         headers: ["Lazer Tipi", "Dalga Boyu", "Güç Aralığı", "Uygun Malzeme", "Hız", "Uygulama"],
         rows: [
-          ["Fiber Lazer", "1064nm", "20-100W", "Metal, plastik", "10.000 mm/s", "Genel amaç, seri üretim"],
-          ["CO₂ Lazer", "10.600nm", "10-60W", "Ahşap, plastik, deri", "5.000 mm/s", "Organik malzeme, ambalaj"],
-          ["UV Lazer", "355nm", "3-15W", "Plastik, cam, silikon", "3.000 mm/s", "Hassas, ısıya duyarlı"],
-          ["Yeşil Lazer", "532nm", "5-20W", "Bakır, altın, PCB", "5.000 mm/s", "Yansıtıcı metaller"],
-          ["MOPA Fiber", "1064nm", "20-60W", "Metal (renkli)", "8.000 mm/s", "Renkli işaretleme, paslanmaz"],
+          ["Fiber Lazer", "1064nm", "20–100W", "Metal, plastik", "10.000 mm/s", "Genel amaç, seri üretim"],
+          ["CO₂ Lazer", "10.600nm", "10–60W", "Ahşap, plastik, deri", "5.000 mm/s", "Organik malzeme, ambalaj"],
+          ["UV Lazer", "355nm", "3–15W", "Plastik, cam, silikon", "3.000 mm/s", "Hassas, ısıya duyarlı"],
+          ["Yeşil Lazer", "532nm", "5–20W", "Bakır, altın, PCB", "5.000 mm/s", "Yansıtıcı metaller"],
+          ["MOPA Fiber", "1064nm", "20–60W", "Metal (renkli)", "8.000 mm/s", "Renkli işaretleme, paslanmaz"],
         ],
         highlight: 0,
       },
@@ -1511,12 +1513,12 @@ export const servicePages: ServicePageData[] = [
         description: "Kaynak yöntemlerinin genel karşılaştırması; şirket ekipman listesi veya kapasitesi değildir.",
         headers: ["Yöntem", "Malzeme Kalınlığı", "Hız", "Isı Girdisi", "Deformasyon", "Uygulama"],
         rows: [
-          ["TIG (GTAW)", "0.5-10mm", "Düşük", "Düşük-Orta", "Düşük", "Hassas, ince iş, Al/Ti"],
-          ["MIG/MAG (GMAW)", "1-20mm", "Yüksek", "Orta-Yüksek", "Orta", "Seri üretim, çelik/Al"],
-          ["Direnç (Nokta)", "0.2-3mm", "Çok yüksek", "Düşük (lokal)", "Çok düşük", "Sac metal, otomotiv"],
-          ["Lazer Kaynak", "0.1-8mm", "Çok yüksek", "Çok düşük", "Minimum", "Hassas, medikal, elektronik"],
-          ["Elektron Işın", "0.5-100mm", "Orta", "Çok düşük", "Minimum", "Havacılık, nükleer"],
-          ["Sürtünme Karıştırma", "1-50mm", "Orta", "Düşük", "Düşük", "Al alaşımlar, uzay"],
+          ["TIG (GTAW)", "0.5–10 mm", "Düşük", "Düşük-Orta", "Düşük", "Hassas, ince iş, Al/Ti"],
+          ["MIG/MAG (GMAW)", "1–20 mm", "Yüksek", "Orta-Yüksek", "Orta", "Seri üretim, çelik/Al"],
+          ["Direnç (Nokta)", "0.2–3 mm", "Çok yüksek", "Düşük (lokal)", "Çok düşük", "Sac metal, otomotiv"],
+          ["Lazer Kaynak", "0.1–8 mm", "Çok yüksek", "Çok düşük", "Minimum", "Hassas, medikal, elektronik"],
+          ["Elektron Işın", "0.5–100 mm", "Orta", "Çok düşük", "Minimum", "Havacılık, nükleer"],
+          ["Sürtünme Karıştırma", "1–50 mm", "Orta", "Düşük", "Düşük", "Al alaşımlar, uzay"],
         ],
       },
       {
@@ -1539,14 +1541,14 @@ export const servicePages: ServicePageData[] = [
      Every sentence on this page was an inventory disclosure, an invented one,
      or both: `15.000 m² üretim alanı`, `50+ tezgah`, per-model work envelopes
      and spindle speeds, a `24/7` production mode, a named calibration
-     instrument, and a 2024-2026 capital-investment plan. `USER_INPUTS.md` §D
+     instrument, and a 2024–2026 capital-investment plan. `USER_INPUTS.md` §D
      marks MACHINE_COUNT, FACILITY_SIZE and REVENUE_OR_ORDER_VOLUME
      PRIVATE_DO_NOT_DISCLOSE, and §0 sets DO_NOT_EMPHASIZE_COMPANY_SCALE: YES.
      Nothing here was verifiable and none of it was publishable.
 
      The page keeps its slug and its title because `src/components/navigation/
      ia.ts` links to both. What it describes now is the PROCESS FAMILY set —
-     which is derived from the repository's own service pages (§E
+     which is derived from the repository’s own service pages (§E
      MUST_KEEP_SERVICES: DERIVE_FROM_REPO) — and how a process is chosen for a
      part. That is what a buyer needs from this page anyway: not how many
      machines exist, but whether the geometry can be made and how.            */
@@ -1578,7 +1580,7 @@ export const servicePages: ServicePageData[] = [
     technicalSpecs: [
       { label: "Freze Konfigürasyonu", value: "3, 4 ve 5 eksen" },
       { label: "Torna Konfigürasyonu", value: "C ve Y eksen, kayar punta" },
-      { label: "Standart Tolerans", value: "±0.01 mm" },
+      { label: "Standart Tolerans", value: "±0.01 mm" },
       { label: "Proses Seçimi", value: "Geometri ve ölçü zincirine göre" },
       { label: "Doğruluk Takibi", value: "Periyodik kontrol + test parçası" },
       { label: "Kontrol", value: "Kontrol planına göre ölçüm" },
@@ -1642,12 +1644,12 @@ export const servicePages: ServicePageData[] = [
     title: "Malzeme Kütüphanesi",
     metaTitle: "Malzeme Kütüphanesi | İzlenebilir Tedarik | Mas Technic",
     metaDescription:
-      "Alüminyumdan titanyuma, PEEK'ten Inconel'e geniş malzeme yelpazesi. Parti ve döküm kaydıyla izlenebilir tedarik; malzeme sertifikası talebe bağlı olarak sağlanır.",
+      "Alüminyumdan titanyuma, PEEK’ten Inconel’e geniş malzeme yelpazesi. Parti ve döküm kaydıyla izlenebilir tedarik; malzeme sertifikası talebe bağlı.",
     description:
       "Alüminyumdan titanyuma, plastikten kompozitlere kadar geniş bir malzeme yelpazesi ile projenize uygun çözümü sunuyoruz. Malzeme sertifikası ve lot bazlı kayıt talebe bağlı olarak sağlanır.",
     content: [
       "Mas Technic malzeme kütüphanesi metal, plastik, kompozit ve özel alaşımları kapsar. Havacılık sınıfı alüminyumdan medikal sınıfı titanyuma, yüksek performans plastiklerden süper alaşımlara kadar geniş bir yelpazede hizmet veriyoruz.",
-      "Metal malzemelerimiz arasında Alüminyum (6061, 7075, 5083 — 95-150 HB), Paslanmaz Çelik (304, 316, 17-4PH — 150-350 HB), Karbon Çelik (1045, 4140, 4340 — 200-350 HB), Titanyum (Gr2, Gr5 Ti6Al4V — 250-350 HB) ve Pirinç/Bronz (C360, C932 — 60-150 HB) bulunmaktadır.",
+      "Metal malzemelerimiz arasında Alüminyum (6061, 7075, 5083 — 95–150 HB), Paslanmaz Çelik (304, 316, 17–4PH — 150–350 HB), Karbon Çelik (1045, 4140, 4340 — 200–350 HB), Titanyum (Gr2, Gr5 Ti6Al4V — 250–350 HB) ve Pirinç/Bronz (C360, C932 — 60–150 HB) bulunmaktadır.",
       "Plastik ve kompozit malzemelerimiz arasında Asetal (POM — düşük sürtünme), Nylon (PA6, PA66 — aşınma direnci), Teflon (PTFE — kimyasal dirençi), PEEK (yüksek sıcaklık — havacılık/medikal), Polikarbonat (PC — şeffaflık) yer almaktadır. Özel alaşımlardan Inconel 718 (yüksek sıcaklık — türbin), Hastelloy (korozyon — kimya endüstrisi), Kovar (termal genleşme — elektronik) ve Tungsten (yüksek yoğunluk — radyasyon koruması) tedarik edebiliyoruz.",
       "Malzeme girişinde sertifika ve malzeme kimliği kontrol edilir, boyut kontrolü yapılır ve malzeme parti ve döküm numarasıyla kayda alınır. Tedarik yaklaşımı ve süresi malzeme sınıfına göre değişir; teklifte belirtilir.",
     ],
@@ -1716,8 +1718,8 @@ export const servicePages: ServicePageData[] = [
       /* The `Sertifika` column used to publish `EN 10204 3.1` x3, `3.2` x2 and
          `CoC` x1, unconditionally per material group — sixty lines below
          `{ label: "Sertifika", value: "Talebe bağlı" }` on the same page. One
-         page answered the buyer's question two ways and the surviving answer
-         was the stronger one. EN 10204 names a certificate CLASS a buyer's own
+         page answered the buyer’s question two ways and the surviving answer
+         was the stronger one. EN 10204 names a certificate CLASS a buyer’s own
          file depends on; §C supplies three certificates and none of them is it.
          The column now says what the spec row, the feature bullet and the FAQ
          on this page already say. */
@@ -1780,7 +1782,7 @@ export const servicePages: ServicePageData[] = [
     ],
     technicalSpecs: [
       { label: "Yönetim Sistemi", value: "ISO 9001:2015" },
-      { label: "Standart Tolerans", value: "±0.01 mm" },
+      { label: "Standart Tolerans", value: "±0.01 mm" },
       { label: "Kontrol Planı", value: "Her iş için" },
       { label: "CMM Ölçüm", value: "Akredite 3. taraf, talebe bağlı" },
       { label: "Ölçüm Kaydı", value: "Teslimat dosyasında" },
@@ -1839,10 +1841,10 @@ export const servicePages: ServicePageData[] = [
   },
   /* TOLERANCE & PRECISION — rewritten in Phase 06.
 
-     This page claimed five tolerance classes down to ±0.001 mm, GD&T
-     capability to ±0.003 mm, a named CMM with a stated measurement uncertainty
-     of ±0.0019 mm, and a 3DCS/CATIA tolerance-simulation service. §D records
-     one verified figure: MINIMUM_TOLERANCE_INTERNAL ±0.01 mm. A measurement
+     This page claimed five tolerance classes down to ±0.001 mm, GD&T
+     capability to ±0.003 mm, a named CMM with a stated measurement uncertainty
+     of ±0.0019 mm, and a 3DCS/CATIA tolerance-simulation service. §D records
+     one verified figure: MINIMUM_TOLERANCE_INTERNAL ±0.01 mm. A measurement
      uncertainty is a calibration result — it cannot be typed into a table.
 
      ISO 2768 and ASME Y14.5 stay: they are published standards the site
@@ -1853,20 +1855,20 @@ export const servicePages: ServicePageData[] = [
     category: "kabiliyetler",
     categoryLabel: "Kalite & Standartlar",
     title: "Tolerans & Hassasiyet",
-    metaTitle: "Tolerans & Hassasiyet | ±0.01 mm | ISO 2768 | GD&T | Mas Technic",
+    metaTitle: "Tolerans & Hassasiyet | ±0.01 mm | ISO 2768 | GD&T | Mas Technic",
     metaDescription:
-      "±0.01 mm standart tolerans aralığı, ISO 2768 ve ASME Y14.5 (GD&T) okuma. Tolerans; geometri, malzeme ve ölçü zincirine göre teknik incelemede belirlenir.",
+      "±0.01 mm standart tolerans aralığı, ISO 2768 ve ASME Y14.5 (GD&T) okuma. Tolerans; geometri, malzeme ve ölçü zincirine göre teknik incelemede belirlenir.",
     description:
       "Tolerans bir reklam değeri değil, bir karardır: parçanın hangi ölçüsünün ne kadar dar tutulacağı, montajda neyin çalışması gerektiğine göre belirlenir. Standart çalışma aralığımız ±0.01 mm'dir.",
     content: [
-      "Standart çalışma aralığımız ±0.01 mm'dir. Bir parçada bu aralığın altına inilip inilemeyeceği tek başına tezgâhın değil, geometrinin, malzemenin, parça ölçüsünün ve ölçü zincirinin sorusudur; bu nedenle her parça için teknik incelemede ayrıca belirlenir.",
+      "Standart çalışma aralığımız ±0.01 mm’dir. Bir parçada bu aralığın altına inilip inilemeyeceği tek başına tezgâhın değil, geometrinin, malzemenin, parça ölçüsünün ve ölçü zincirinin sorusudur; bu nedenle her parça için teknik incelemede ayrıca belirlenir.",
       "Toleransı belirleyen asıl unsur çoğu zaman bağlama sayısıdır. Her yeni bağlama ölçü zincirine yeni bir hata kaynağı ekler; tek bağlamada tamamlanan bir parça, aynı tezgâhta iki bağlamada işlenen parçadan daha dar tolerans tutar.",
       "Geometrik toleranslar (GD&T) ASME Y14.5 dilinde okunur. Konum, diklik, eş eksenlilik, düzlem ve dairesellik toleransları datum yapısıyla birlikte anlam kazanır: hangi yüzeyin referans alındığı, toleransın kendisi kadar belirleyicidir.",
       "Teknik resimde tolerans belirtilmeyen ölçüler için ISO 2768 genel tolerans sınıfları kullanılır. Hangi sınıfın geçerli olduğu teklif aşamasında netleştirilir; belirsiz bırakılan bir genel tolerans, üretim sonrası tartışmanın en yaygın nedenidir.",
       "Gereğinden dar tolerans maliyeti artırır ve teslimatı uzatır. Teknik incelemede, fonksiyonu etkilemeyen koteleri gevşetmeyi öneririz; hangi ölçünün gerçekten kritik olduğunu birlikte belirlemek, parçayı hem daha ucuz hem daha güvenilir yapar.",
     ],
     features: [
-      "±0.01 mm Standart Tolerans — teknik incelemede parça bazında teyit",
+      "±0.01 mm Standart Tolerans — teknik incelemede parça bazında teyit",
       "GD&T Okuma — ASME Y14.5 dilinde konum, form ve yönelim toleransları",
       "Datum Yapısı — hangi yüzeyin referans alındığı birlikte belirlenir",
       "ISO 2768 Genel Toleranslar — belirtilmemiş ölçüler için sınıf mutabakatı",
@@ -1874,7 +1876,7 @@ export const servicePages: ServicePageData[] = [
       "Tolerans Gevşetme Önerisi — fonksiyonu etkilemeyen koteler için",
     ],
     technicalSpecs: [
-      { label: "Standart Tolerans", value: "±0.01 mm" },
+      { label: "Standart Tolerans", value: "±0.01 mm" },
       { label: "Genel Tolerans", value: "ISO 2768 (sınıf mutabakatı)" },
       { label: "Geometrik Tolerans", value: "ASME Y14.5 (GD&T)" },
       { label: "Belirleyici", value: "Geometri, malzeme, ölçü zinciri" },
@@ -1890,7 +1892,7 @@ export const servicePages: ServicePageData[] = [
       "Kritik koteler kontrol planına yazılır ve ölçüm kaydı bırakır",
     ],
     faq: [
-      { question: "Standart tolerans aralığınız nedir?", answer: "±0.01 mm'dir. Bir parçada daha darına inilip inilemeyeceği geometri, malzeme, parça ölçüsü ve ölçü zincirine bağlıdır ve teknik incelemede belirlenir." },
+      { question: "Standart tolerans aralığınız nedir?", answer: "±0.01 mm’dir. Bir parçada daha darına inilip inilemeyeceği geometri, malzeme, parça ölçüsü ve ölçü zincirine bağlıdır ve teknik incelemede belirlenir." },
       { question: "Geometrik tolerans (GD&T) desteğiniz var mı?", answer: "Evet. ASME Y14.5 dilinde konum, diklik, eş eksenlilik, düzlem ve dairesellik toleranslarını datum yapısıyla birlikte okur ve kontrol planına yazarız." },
       { question: "Teknik resmimde tolerans belirtilmemiş, ne olur?", answer: "Belirtilmemiş ölçüler için ISO 2768 genel tolerans sınıfları kullanılır. Hangi sınıfın geçerli olacağını teklif aşamasında netleştiririz." },
       { question: "Daha dar tolerans istersem ne değişir?", answer: "Operasyon sırası, bağlama düzeni ve kontrol yöntemi değişir; süre ve maliyet artar. Fonksiyonu etkilemeyen koteleri gevşetmenizi önerebiliriz." },
@@ -1900,7 +1902,7 @@ export const servicePages: ServicePageData[] = [
       {
         title: "ISO 2768 Tolerans Sınıfları",
         description: "Teknik resimde belirtilmemiş ölçüler için boyut aralığına göre genel toleranslar (mm)",
-        headers: ["Tolerans Sınıfı (ISO 2768)", "0.5 – 3 mm", "3 – 6 mm", "6 – 30 mm", "30 – 120 mm", "120 – 400 mm"],
+        headers: ["Tolerans Sınıfı (ISO 2768)", "0.5 – 3 mm", "3 – 6 mm", "6 – 30 mm", "30 – 120 mm", "120 – 400 mm"],
         rows: [
           ["f (İnce)", "±0.05", "±0.05", "±0.1", "±0.15", "±0.2"],
           ["m (Orta)", "±0.1", "±0.1", "±0.2", "±0.3", "±0.5"],
@@ -1940,16 +1942,16 @@ export const servicePages: ServicePageData[] = [
     categoryLabel: "Mühendislik Desteği",
     title: "Tasarım Rehberi (DFM)",
     metaTitle: "DFM Analizi | Tasarım Rehberi | Maliyet Optimizasyonu | Mas Technic",
-    /* 09a-C3 — F2a. "%70'e kadar maliyet tasarrufu" kaynaksız bir tasarruf
+    /* 09a-C3 — F2a. "%70’e kadar maliyet tasarrufu" kaynaksız bir tasarruf
        oranıydı (§D `OTHER_PUBLIC_KPIS: NONE`, §G `CASE_STUDIES:
-       NONE_PROVIDED_YET`). Aynı sayfanın SSS'i zaten "tasarrufun büyüklüğü
+       NONE_PROVIDED_YET`). Aynı sayfanın SSS’i zaten "tasarrufun büyüklüğü
        parçaya bağlıdır" diyor; meta onunla çelişiyordu. Sayı gitti,
        kaldıraçlar kaldı.
 
-       09a-C4 / R3-4 — DÜZELTME. Bu not, satırın "`metaDescription` içinde
+       09a-C4 / R3–4 — DÜZELTME. Bu not, satırın "`metaDescription` içinde
        olduğu için sayfada değil arama sonucunda ve sosyal kartta da
        yayımlandığını" söylüyordu. YANLIŞTI: bu alanı hiçbir şey okumuyor.
-       `ServiceDetail.tsx` :195, :284 ve :306'da `page.description` geçiriyor
+       `ServiceDetail.tsx` :195, :284 ve :306’da `page.description` geçiriyor
        ve `src/**` içinde bir servis rotasında `metaDescription` okuyan tek bir
        yer yok — 44 sayfanın hepsinde ölü veri.
 
@@ -1959,7 +1961,7 @@ export const servicePages: ServicePageData[] = [
        bağlanması gerçek bir SEO bulgusudur ve SEO fazına aittir; bir içerik
        düzeltmesinde karara bağlanmaz. */
     metaDescription:
-      "Design for Manufacturing (DFM/DFA) analizi ile tasarımlarınızı optimize edin. CNC ve enjeksiyon DFM kuralları, üretilebilirlik incelemesi, parça bazında maliyet kaldıraçları.",
+      "DFM/DFA analizi ile tasarımınızı üretime hazırlayın: CNC ve enjeksiyon DFM kuralları, üretilebilirlik incelemesi, parça bazında maliyet kaldıraçları.",
     description:
       "DFM/DFA analizi ile tasarımlarınızı üretilebilirlik açısından optimize ediyoruz. Üretim maliyetlerini düşüren, kaliteyi artıran ve süreyi kısaltan mühendislik desteği.",
     content: [
@@ -2022,12 +2024,12 @@ export const servicePages: ServicePageData[] = [
     ],
     faq: [
       /* 09a-C3 — D3. "İlk DFM değerlendirmesi ücretsizdir" bir BEDELSİZLİK
-         TAAHHÜDÜ, yani 09a-C2'nin sohbet botundan kaldırdığı ticari politika
+         TAAHHÜDÜ, yani 09a-C2’nin sohbet botundan kaldırdığı ticari politika
          sınıfı; `USER_INPUTS.md` hiçbir alanı böyle bir tarife vermiyor. Bir
-         politika hedge'e yumuşatılamaz — okuyucuya bir sayı değil bir kural
+         politika hedge’e yumuşatılamaz — okuyucuya bir sayı değil bir kural
          söyleniyor — bu yüzden ödeme koşulları ve iade taahhüdünde olduğu
          gibi yerine MEKANİZMA yazıldı. Sorunun kendisi gerçek bir sorudur ve
-         `/sss` de Phase 07'de aynı gerekçeyle silmeyip yeniden yazmıştı. */
+         `/sss` de Phase 07’de aynı gerekçeyle silmeyip yeniden yazmıştı. */
       { question: "DFM analizi ücreti var mı?", answer: "Yayımlanan sabit bir DFM ücret tarifemiz yok. Gelen dosyanın üretilebilirlik incelemesi teklif hazırlığının bir adımıdır; ayrıca talep edilen detaylı DFM raporu ve CAD revizyonları ise kapsamıyla birlikte teklifte fiyatlandırılır." },
       { question: "DFM analizi ne kadar sürer?", answer: `Süreç dört aşamadan oluşur: ilk inceleme, detaylı analiz, müşteri görüşmesi ve final rapor. Takvim parçanın karmaşıklığına ve gönderilen dosyanın eksiksizliğine göre değişir. ${LEAD_TIME_STATEMENT}` },
       /* 09a-C3 — D2. Bu liste BUGÜN DOĞRUYDU ve tam da bu yüzden kaldırıldı:
@@ -2045,8 +2047,8 @@ export const servicePages: ServicePageData[] = [
         description: "Tasarımınızı üretim öncesi bu kriterlere göre değerlendirin",
         headers: ["Kriter", "Önerilen Değer", "Min. / Maks.", "Kural", "Etki"],
         rows: [
-          ["İç Köşe Yarıçapı", "R ≥ 1mm", "R > 0.5mm", "Sivri köşelerden kaçının", "Takım kırılma riski azalır"],
-          ["Duvar Kalınlığı", "≥ 1.5mm (metal)", "≥ 0.8mm", "İnce duvarlardan kaçının", "Titreşim ve deformasyon önlenir"],
+          ["İç Köşe Yarıçapı", "R ≥ 1 mm", "R > 0.5 mm", "Sivri köşelerden kaçının", "Takım kırılma riski azalır"],
+          ["Duvar Kalınlığı", "≥ 1.5 mm (metal)", "≥ 0.8 mm", "İnce duvarlardan kaçının", "Titreşim ve deformasyon önlenir"],
           ["Derinlik/Çap Oranı", "< 3:1", "< 4:1", "Derin deliklerden kaçının", "Takım sapması minimize edilir"],
           ["Diş Derinliği", "≤ 3×çap", "≤ 5×çap", "Çok derin diş açmaktan kaçının", "Kırılma riski azalır"],
           ["Tolerans", "ISO 2768-m", "±0.01mm (kritik koteler)", "Gereksiz dar toleranstan kaçının", "Maliyet ve termin düşer"],
@@ -2066,7 +2068,7 @@ export const servicePages: ServicePageData[] = [
        * "Gerçek vaka çalışmalarıyla kanıtlanmış" ifadesinin dayanağıydı.
        *
        * Yerine yeni içerik üretilmedi: hemen üstteki "CNC İşleme DFM Kontrol
-       * Listesi" §G'nin istediği olgusal-olmayan kabiliyet içeriğidir ve
+       * Listesi" §G’nin istediği olgusal-olmayan kabiliyet içeriğidir ve
        * sayfada zaten duruyor. Gerçek iş geldiğinde şeması
        * src/content/caseStudies.ts içinde hazır bekliyor.
        */
@@ -2339,7 +2341,7 @@ export const servicePages: ServicePageData[] = [
          It was a hand-written literal that happened to agree with the ledger;
          it now reads from the ledger, so it cannot drift away from it. */
       { label: "Değerlendirme", value: QUOTE_RESPONSE_TIME },
-      /* 09a-C1 neutralised the DFM row and left "1-3 hafta" in the Prototip row
+      /* 09a-C1 neutralised the DFM row and left "1–3 hafta" in the Prototip row
          directly beneath it. 09a-C2 finishes the column: the only duration left
          is the one with a source. */
       { label: "DFM Analizi", value: LEAD_TIME_SHORT },
@@ -2518,7 +2520,7 @@ export const servicePages: ServicePageData[] = [
       "SMED yaklaşımı kurulum işlerini iki gruba ayırır: tezgâh dururken yapılması zorunlu olanlar ve tezgâh çalışırken hazırlanabilecek olanlar. İkinci grubu kurulum dışına taşımak, tezgâhın parça üretmediği süreyi doğrudan kısaltır.",
       "5S ve Kanban, aranan şeyin bulunma süresini ve ara stok miktarını düşürür. Standart kurulum prosedürleri, aynı işi ikinci kez yapan operatörün ilk seferki kararları yeniden vermesini engeller — tekrarlanabilirlik burada başlar.",
       "TPM kapsamında bakım, arıza sonrası bir müdahale değil planlı bir iş adımıdır. Tezgâh doğruluğu üretimin girdisi olduğu için bakım gecikmesi doğrudan tolerans kaybı olarak geri döner.",
-      "Kaizen atölyelerinde sorulan soru 'kim hata yaptı' değil, 'bu adım neden hataya açık'tır. Kök nedene inilmeden yapılan düzeltme, aynı hatayı bir sonraki partide tekrar üretir.",
+      "Kaizen atölyelerinde sorulan soru “kim hata yaptı” değil, “bu adım neden hataya açık”tır. Kök nedene inilmeden yapılan düzeltme, aynı hatayı bir sonraki partide tekrar üretir.",
     ],
     features: [
       "SMED — kurulum işlerinin tezgâh dışına taşınması",
@@ -2591,7 +2593,7 @@ export const servicePages: ServicePageData[] = [
       "Havacılık ve uzay sanayi için motor bileşenleri, yapısal parçalar (braket, fitting, rib) ve aviyonik muhafazalar üretiyoruz. Titanyum Ti6Al4V, Inconel 718 ve havacılık alüminyum alaşımları (7075-T6, 2024-T3); ısıyı kesiciye taşıyan, takım ömrünü kısaltan ve bağlama kuvvetine duyarlı malzemelerdir.",
       "Özel proses ihtiyaçları — kimyasal işlemler (anodizasyon, pasivasyon, kromatlama), tahribatsız muayene, ısıl işlem (çökelme sertleştirme, gerilim giderme) ve yüzey kaplama — projenin şartnamesine göre planlanır ve tedarik zinciriyle birlikte yürütülür. Parametreler dondurulur; değişiklik yeniden doğrulama gerektirir.",
       "Kalite yaklaşımımız: ilk parça kontrolü, kontrol planında tanımlanan koteler üzerinden boyutsal ve görsel muayene, GD&T ölçümü, malzeme şartnamesinin (AMS, ASTM) parti kaydıyla doğrulanması ve parti bazlı izlenebilirlik. Belgelendirme formatı müşteri şartnamesine göre belirlenir.",
-      "5 eksenli işleme merkezlerimizde karmaşık havacılık geometrilerini tek bağlamada işliyoruz; standart çalışma aralığımız ±0.01 mm'dir. Takım yolları simülasyonla doğrulanır ve seri, ilk parça kontrolü onaylanmadan başlamaz.",
+      "5 eksenli işleme merkezlerimizde karmaşık havacılık geometrilerini tek bağlamada işliyoruz; standart çalışma aralığımız ±0.01 mm’dir. Takım yolları simülasyonla doğrulanır ve seri, ilk parça kontrolü onaylanmadan başlamaz.",
     ],
     features: [
       "Zor İşlenen Alaşım Deneyimi — Ti6Al4V, Inconel 718",
@@ -2606,7 +2608,7 @@ export const servicePages: ServicePageData[] = [
       { label: "NDT", value: "Şartnameye göre planlanır" },
       { label: "İzlenebilirlik", value: "Parti ve döküm kaydı" },
       { label: "Malzemeler", value: "Ti6Al4V, Inconel 718, Al 7075" },
-      { label: "Standart Tolerans", value: "±0.01mm" },
+      { label: "Standart Tolerans", value: "±0.01 mm" },
       { label: "İlk Parça", value: "Kontrol planına göre" },
     ],
     processSteps: [
@@ -2615,7 +2617,7 @@ export const servicePages: ServicePageData[] = [
       "CAM Programlama & Simülasyon",
       "5 Eksen CNC İşleme",
       "NDT Muayene",
-      "CMM & FAI Raporu",
+      "İlk Parça ve Ölçüm Raporu",
       "Yüzey İşlemi",
       "Son Muayene & Paketleme",
     ],
@@ -2628,8 +2630,8 @@ export const servicePages: ServicePageData[] = [
       "Frozen process ile onaylı parametrelerin sabitleştirilmesi",
     ],
     materials: [
-      { name: "Titanyum", grade: "Ti6Al4V (Grade 5)", properties: "Hafif, biyouyumlu, 950 MPa çekme" },
-      { name: "Inconel", grade: "718", properties: "Yüksek sıcaklık, 1034 MPa, türbin parçaları" },
+      { name: "Titanyum", grade: "Ti6Al4V (Grade 5)", properties: "Hafif, biyouyumlu, 950 MPa çekme" },
+      { name: "Inconel", grade: "718", properties: "Yüksek sıcaklık, 1034 MPa, türbin parçaları" },
       { name: "Alüminyum", grade: "7075-T6", properties: "Yüksek mukavemet, havacılık yapısal" },
       { name: "Alüminyum", grade: "2024-T3", properties: "Havacılık kaplamalı levha, yorulma direnci" },
     ],
@@ -2645,16 +2647,17 @@ export const servicePages: ServicePageData[] = [
         description: "Tipik literatür değerleri; tasarım için malzeme sertifikası esas alınır. Şirket kapasitesi değildir.",
         headers: ["Malzeme", "Çekme Dayanımı", "Yoğunluk", "Maks. Sıcaklık", "Korozyon Direnci", "Maliyet", "Tipik Uygulama"],
         rows: [
-          ["Al 7075-T6", "572 MPa", "2.81 g/cm³", "150°C", "İyi (anodizasyon ile)", "$$", "Yapısal braket, rib, fitting"],
-          ["Ti6Al4V (Gr5)", "950 MPa", "4.43 g/cm³", "400°C", "Mükemmel", "$$$$", "Motor, iniş takımı, bağlantı"],
-          ["Inconel 718", "1034 MPa", "8.19 g/cm³", "700°C", "Mükemmel", "$$$$$", "Türbin, yanma odası, egzoz"],
-          ["SS 15-5PH", "1000 MPa", "7.78 g/cm³", "316°C", "Çok iyi", "$$$", "Aktüatör, valf, yapısal"],
+          ["Al 7075-T6", "572 MPa", "2.81 g/cm³", "150°C", "İyi (anodizasyon ile)", "$$", "Yapısal braket, rib, fitting"],
+          ["Ti6Al4V (Gr5)", "950 MPa", "4.43 g/cm³", "400°C", "Mükemmel", "$$$$", "Motor, iniş takımı, bağlantı"],
+          ["Inconel 718", "1034 MPa", "8.19 g/cm³", "700°C", "Mükemmel", "$$$$$", "Türbin, yanma odası, egzoz"],
+          ["SS 15–5PH", "1000 MPa", "7.78 g/cm³", "316°C", "Çok iyi", "$$$", "Aktüatör, valf, yapısal"],
         ],
       },
     ],
   },
   {
     slug: "savunma-sanayi",
+    heroImage: "industry-defense",
     category: "endustriyel",
     categoryLabel: "Yüksek Teknoloji",
     title: "Savunma Sanayi",
@@ -2708,19 +2711,20 @@ export const servicePages: ServicePageData[] = [
   },
   {
     slug: "robotik",
+    heroImage: "industry-robotics",
     category: "endustriyel",
     categoryLabel: "Yüksek Teknoloji",
     title: "Robotik & Otomasyon",
-    metaTitle: "Robotik & Otomasyon Parça Üretimi | ±0.01 mm | Mas Technic",
-    metaDescription: "Endüstriyel robot, cobot ve otomasyon sistemleri için hassas mekanik bileşenler. Aktüatör gövdesi, eklem parçası, gripper. Al 7075, SS 316L, ±0.01 mm.",
-    description: "Endüstriyel robotlar, cobot'lar ve otomasyon sistemleri için hassas mekanik bileşenler. Aktüatör gövdeleri, eklem parçaları ve gripper komponentleri.",
+    metaTitle: "Robotik & Otomasyon Parça Üretimi | ±0.01 mm | Mas Technic",
+    metaDescription: "Endüstriyel robot, cobot ve otomasyon sistemleri için hassas mekanik bileşenler. Aktüatör gövdesi, eklem parçası, gripper. Al 7075, SS 316L, ±0.01 mm.",
+    description: "Endüstriyel robotlar, cobot’lar ve otomasyon sistemleri için hassas mekanik bileşenler. Aktüatör gövdeleri, eklem parçaları ve gripper komponentleri.",
     content: [
       "Endüstriyel robotlar, kolaboratif robotlar (cobot) ve özel otomasyon sistemleri için hassas mekanik bileşenler üretiyoruz: aktüatör gövdeleri, eklem (joint) parçaları, redüktör muhafazaları, gripper bileşenleri ve sensör montaj aparatları.",
       "Robot bileşenlerinde belirleyici olan tek bir kote değil, eksenlerin birbirine göre konumudur: eş eksenlilik ve diklik, kolun tekrarlanabilirliğini doğrudan etkiler. Bu nedenle referans yüzeyler tek bağlamada işlenir ve ölçüm aynı datum üzerinden yapılır.",
       "Prototipten seri üretime esnek planlama yapıyoruz. Her robot projesi DFM analizi ile başlar, fonksiyonel prototip ile doğrulanır ve numune onayından sonra seri üretime geçilir.",
     ],
     features: [
-      "Aktüatör Gövdesi — Al 7075, SS 316L, ±0.01 mm",
+      "Aktüatör Gövdesi — Al 7075, SS 316L, ±0.01 mm",
       "Eklem (Joint) Parçaları — Yüksek hassasiyet, düşük ağırlık",
       "Gripper Bileşenleri — Özel geometri, fonksiyonel yüzey",
       "Redüktör Muhafazası — Konsantrik hassasiyet, termal kararlılık",
@@ -2728,7 +2732,7 @@ export const servicePages: ServicePageData[] = [
       "Prototipten Seri Üretime — DFM → Prototip → Numune Onayı → Seri",
     ],
     technicalSpecs: [
-      { label: "Standart Tolerans", value: "±0.01mm" },
+      { label: "Standart Tolerans", value: "±0.01 mm" },
       { label: "Malzeme", value: "Al 7075, SS 316L, POM" },
       /* F1: `100-10K adet/yıl` is the same annual-volume class as
          `seri-imalat`'s three. Replaced with the geometric tolerance the page
@@ -2746,7 +2750,7 @@ export const servicePages: ServicePageData[] = [
       "Eş eksenlilik ve diklik kontrol planında tanımlanır",
     ],
     faq: [
-      { question: "Robot bileşenlerinde hangi toleransları tutabiliyorsunuz?", answer: "Standart çalışma aralığımız ±0.01mm'dir. Eş eksenlilik ve diklik gibi geometrik toleranslar datum yapısıyla birlikte değerlendirilir ve kontrol planına yazılır." },
+      { question: "Robot bileşenlerinde hangi toleransları tutabiliyorsunuz?", answer: "Standart çalışma aralığımız ±0.01 mm’dir. Eş eksenlilik ve diklik gibi geometrik toleranslar datum yapısıyla birlikte değerlendirilir ve kontrol planına yazılır." },
       { question: "Hafif malzeme çözümleriniz var mı?", answer: "Evet, Al 7075-T6 ile yüksek mukavemet/ağırlık oranı, topoloji optimizasyonu ile ağırlık azaltma ve PEEK gibi yüksek performans plastikler sunuyoruz." },
       { question: "Seri üretim yapabiliyor musunuz?", answer: "Evet. Otomasyonlu CNC seri üretimde bar besleyici ve palet sistemi ile kesintisiz işleme yapılır; parti büyüklüğü ve teslimat programı teklif aşamasında birlikte belirlenir." },
     ],
@@ -2755,6 +2759,7 @@ export const servicePages: ServicePageData[] = [
   // ── Endüstriyel > Seri Üretim ──
   {
     slug: "otomotiv",
+    heroImage: "industry-automotive",
     category: "endustriyel",
     categoryLabel: "Seri Üretim",
     title: "Otomotiv",
@@ -2811,18 +2816,19 @@ export const servicePages: ServicePageData[] = [
   /* MEDICAL — rewritten in Phase 06.
 
      The page claimed ISO 13485:2016 certification, FDA 21 CFR 820 and MDR
-     2017/745 compliance, an ISO 14644-1 Class 7 cleanroom, ISO 10993
+     2017/745 compliance, an ISO 14644–1 Class 7 cleanroom, ISO 10993
      biocompatibility certificates, DHF/DMR documentation, UDI traceability,
-     %100 dimensional inspection and ±0.002 mm tolerance. `USER_INPUTS.md` §C
+     %100 dimensional inspection and ±0.002 mm tolerance. `USER_INPUTS.md` §C
      lists ISO 9001, ISO 14001 and OHSAS 18001 — nothing else. A regulatory
      compliance claim in this sector is not marketing language; a buyer can act
-     on it, and a supplier who cannot support it puts their customer's
+     on it, and a supplier who cannot support it puts their customer’s
      submission at risk.
 
      What is true and useful stays: which materials are machined, why they are
      difficult, and how conformity is recorded.                              */
   {
     slug: "medikal",
+    heroImage: "industry-medical",
     category: "endustriyel",
     categoryLabel: "Seri Üretim",
     title: "Medikal & Biyomedikal",
@@ -2849,7 +2855,7 @@ export const servicePages: ServicePageData[] = [
     technicalSpecs: [
       { label: "Yönetim Sistemi", value: "ISO 9001:2015" },
       { label: "Malzeme", value: "Ti Gr5, SS 316L, CoCrMo, PEEK" },
-      { label: "Standart Tolerans", value: "±0.01mm" },
+      { label: "Standart Tolerans", value: "±0.01 mm" },
       { label: "Yüzey", value: "Elektropolisaj / pasivasyon" },
       { label: "İzlenebilirlik", value: "Parti ve döküm kaydı" },
       { label: "Dokümantasyon", value: "Şartnameye göre belirlenir" },
@@ -2881,6 +2887,7 @@ export const servicePages: ServicePageData[] = [
   },
   {
     slug: "yelken-yat-sistemleri",
+    heroImage: "industry-marine",
     category: "endustriyel",
     categoryLabel: "Seri Üretim",
     title: "Yelken & Yat Sistemleri",
@@ -2923,6 +2930,7 @@ export const servicePages: ServicePageData[] = [
   // ── Endüstriyel > Endüstriyel Sistemler ──
   {
     slug: "hidrolik-pnomatik",
+    heroImage: "industry-hydraulic",
     category: "endustriyel",
     categoryLabel: "Endüstriyel Sistemler",
     title: "Hidrolik & Pnömatik",
@@ -2954,7 +2962,7 @@ export const servicePages: ServicePageData[] = [
       "CNC İşleme & Derin Delik",
       "Sızdırmazlık Yüzey İşleme",
       "Basınç Testi",
-      "Boyutsal Kontrol & CMM",
+      "Boyutsal Kontrol (kontrol planına göre)",
       "Koruyucu Paketleme",
     ],
     advantages: [
@@ -2973,6 +2981,7 @@ export const servicePages: ServicePageData[] = [
   },
   {
     slug: "boru-baglanti-parcalari",
+    heroImage: "industry-piping",
     category: "endustriyel",
     categoryLabel: "Endüstriyel Sistemler",
     title: "Boru & Bağlantı Parçaları",
@@ -2986,7 +2995,7 @@ export const servicePages: ServicePageData[] = [
     ],
     features: [
       "Çoklu Standart — ANSI B16.5, DIN EN 1092, JIS B2220",
-      "Geniş Çap Aralığı — DN15'ten DN600'e kadar",
+      "Geniş Çap Aralığı — DN15’ten DN600’e kadar",
       "PN6-PN40 Basınç — Farklı basınç sınıflarında üretim",
       "Özel Alaşımlar — Inconel, Monel, Hastelloy",
       "Sızdırmazlık Yüzey — FF/RF ASME B16.5 geometrisi",
@@ -3015,6 +3024,7 @@ export const servicePages: ServicePageData[] = [
   },
   {
     slug: "iklim-teknolojileri",
+    heroImage: "industry-hvac",
     category: "endustriyel",
     categoryLabel: "Endüstriyel Sistemler",
     title: "İklim Teknolojileri",
@@ -3055,10 +3065,11 @@ export const servicePages: ServicePageData[] = [
   // ── Endüstriyel > Üretim Çözümleri ──
   {
     slug: "prototip-uretim",
+    heroImage: "blog-dfm",
     category: "endustriyel",
     categoryLabel: "Üretim Çözümleri",
     title: "Prototip Üretim",
-    /* 09a-C2: all THREE of these carried "3-5 iş günü", and two of them ship
+    /* 09a-C2: all THREE of these carried "3–5 iş günü", and two of them ship
        into search results rather than the page body — a delivery promise in a
        `<title>` is quoted by Google beside the domain, where no reader ever
        sees the page that would qualify it. The route and the "hızlı prototip"
@@ -3070,7 +3081,7 @@ export const servicePages: ServicePageData[] = [
     metaDescription: "CNC, 3D baskı (FDM/SLA/SLS/DMLS) ve silikon kalıplama ile fonksiyonel prototip. Gerçek malzemede seri üretim eşdeğer tolerans, tek adetten üretim.",
     description: "CNC işleme, 3D baskı ve silikon kalıplama ile fonksiyonel prototip üretimi. Gerçek malzeme ile seri üretim eşdeğer kalite, tek adet sipariş.",
     content: [
-      "Tasarım konseptlerinizi fiziksel ürünlere dönüştürüyoruz. CNC işleme ile gerçek malzemede (Al, SS, Ti, PEEK) seri üretim eşdeğer toleransta prototip, 3D baskı ile hızlı konsept doğrulama ve silikon kalıplama ile 10-50 adet çoklu prototip üretimi sunuyoruz.",
+      "Tasarım konseptlerinizi fiziksel ürünlere dönüştürüyoruz. CNC işleme ile gerçek malzemede (Al, SS, Ti, PEEK) seri üretim eşdeğer toleransta prototip, 3D baskı ile hızlı konsept doğrulama ve silikon kalıplama ile 10–50 adet çoklu prototip üretimi sunuyoruz.",
       "Fonksiyonel prototip ile parçanızı gerçek çalışma koşullarında test edebilirsiniz. DFM analizi ile tasarım iyileştirmesi ve seri üretime geçiş için kontrol planı hazırlığı sürecin parçasıdır. Tek adet sipariş kabul ediyoruz.",
       "Eklemeli imalat seçenekleri: FDM (ABS, PLA, naylon) biçim ve montaj denemeleri, SLA (reçine) ince detay ve yüzey, SLS (PA12) destek gerektirmeyen fonksiyonel parçalar ve DMLS ile metal fonksiyonel prototipler.",
     ],
@@ -3128,9 +3139,9 @@ export const servicePages: ServicePageData[] = [
       { label: "Adet Aralığı", value: "Teklifte belirtilir" },
       { label: "Teslim", value: LEAD_TIME_SHORT },
       { label: "Kalite", value: "Kontrol planı + ölçüm kaydı" },
-      /* 09a-C2: "%15-25" and "%25-35 hacim indirimi" are a PRICE POLICY, not a
+      /* 09a-C2: "%15–25" and "%25–35 hacim indirimi" are a PRICE POLICY, not a
          duration — the reader is being told what discount they will get, and
-         `USER_INPUTS.md` authorises no discount schedule. The page's own FAQ
+         `USER_INPUTS.md` authorises no discount schedule. The page’s own FAQ
          two fields below already gives the honest answer ("kademeli
          fiyatlandırmayı teklifle birlikte veriyoruz"), so the spec rows were
          contradicting the FAQ on the same page. The DIRECTION — unit cost falls
@@ -3202,6 +3213,7 @@ export const servicePages: ServicePageData[] = [
      `09b-SOFTWARE-INVENTORY`. */
   {
     slug: "ozel-projeler",
+    heroImage: "hero-proje-yonetimi",
     category: "endustriyel",
     categoryLabel: "Üretim Çözümleri",
     title: "Özel Mühendislik Projeleri",
@@ -3244,6 +3256,7 @@ export const servicePages: ServicePageData[] = [
   // ── Endüstriyel > Enerji & Altyapı ──
   {
     slug: "yenilenebilir-enerji",
+    heroImage: "industry-renewable",
     category: "endustriyel",
     categoryLabel: "Enerji & Altyapı",
     title: "Yenilenebilir Enerji",
@@ -3282,6 +3295,7 @@ export const servicePages: ServicePageData[] = [
   },
   {
     slug: "petrol-gaz",
+    heroImage: "industry-oilgas",
     category: "endustriyel",
     categoryLabel: "Enerji & Altyapı",
     title: "Petrol & Gaz",
@@ -3320,6 +3334,7 @@ export const servicePages: ServicePageData[] = [
   },
   {
     slug: "guc-dagitim-sistemleri",
+    heroImage: "industry-power",
     category: "endustriyel",
     categoryLabel: "Enerji & Altyapı",
     title: "Güç Dağıtım Sistemleri",
@@ -3359,6 +3374,7 @@ export const servicePages: ServicePageData[] = [
   },
   {
     slug: "madencilik-ekipmanlari",
+    heroImage: "industry-mining",
     category: "endustriyel",
     categoryLabel: "Enerji & Altyapı",
     title: "Madencilik Ekipmanları",

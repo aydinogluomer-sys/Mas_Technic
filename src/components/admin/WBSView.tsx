@@ -63,7 +63,7 @@ export const WBSView = () => {
 
   const advanceStep = async (w: WBS) => {
     const next = Math.min((w.current_step || 0) + 1, 5);
-    const update: Record<string, unknown> = { current_step: next };
+    const update: { current_step: number; status?: string } = { current_step: next };
     if (next === 5) update.status = "active";
     await supabase.from("wbs").update(update).eq("id", w.id);
 

@@ -50,11 +50,16 @@ const GOLDEN_DIR = `e2e/__golden__/${process.platform}/visual-1280`;
 /* The crops the Coder's adjudication names as changed-but-passing, plus two it
    names as untouched — a control group, so a bug in THIS spec that reports
    drift everywhere is visible rather than believed. */
-const CASES = [
+/** The optional fields are the contact case's (its fixed clock, its tall capture). */
+type DriftCase = { golden: string; path: string; selector: string; expectChanged: boolean; clock?: string; tall?: boolean };
+const CASES: ReadonlyArray<DriftCase> = [
   { golden: "shell-footer-home", path: "/", selector: "footer.tl-footer", expectChanged: true },
   { golden: "shell-footer-about", path: "/hakkimizda", selector: "footer.tl-footer", expectChanged: true },
   { golden: "shell-footer-notfound", path: "/__phase04-not-a-route__", selector: "footer.tl-footer", expectChanged: true },
-  { golden: "inner-hero-contact", path: "/iletisim", selector: ".shell-hero", expectChanged: true },
+  /* The contact page is a booking studio (`inner-pages-golden.spec.ts:67`):
+     its opening is `.contact-studio`, its clock is fixed by the owning spec
+     and its capture is taller than the viewport, so the header is hidden. */
+  { golden: "inner-hero-contact", path: "/iletisim", selector: ".contact-studio", expectChanged: true, clock: "2026-10-19T09:00:00+03:00", tall: true },
   { golden: "inner-hero-about", path: "/hakkimizda", selector: ".shell-hero", expectChanged: true },
   { golden: "inner-next-service-detail", path: "/hizmetler/cnc-frezeleme", selector: ".shell-next", expectChanged: true },
   /* CONTROL GROUP — zero hits in the Coder's walk. If this spec reported
@@ -125,6 +130,7 @@ test.describe("QA 09b-1 — golden drift under the comparator's threshold", () =
       }
 
       await installFontRetry(page);
+      if (c.clock) await page.clock.setFixedTime(new Date(c.clock));
       await page.emulateMedia({ reducedMotion: "reduce" });
       await gotoAndSettle(page, c.path);
       await expect(page.locator(".shell-root")).toBeVisible({ timeout: 20_000 });
@@ -147,6 +153,16 @@ test.describe("QA 09b-1 — golden drift under the comparator's threshold", () =
         await page.addStyleTag({ content: "[data-fullscreen-header]{display:none !important}" });
         await expect(page.locator("[data-fullscreen-header]")).toBeHidden();
       }
+      /* Likewise `e2e/visual/shell-golden.spec.ts`: since the footer opens
+         with its lead (two screens tall, 3b9f6b2), the footer capture is
+         taller than the viewport and the owning spec hides the fixed header
+         (`visibility: hidden`) so it is not stitched into the middle of it.
+         Measured here without that step: 89 613 px against the bank, every
+         one of them the header's two copies. */
+      if (c.golden.startsWith("shell-footer-") || c.tall) {
+        await page.addStyleTag({ content: "[data-fullscreen-header] { visibility: hidden !important; }" });
+        await page.locator(c.selector).first().scrollIntoViewIfNeeded();
+      }
 
       const target = page.locator(c.selector).first();
       await expect(target).toBeVisible({ timeout: 20_000 });
@@ -160,7 +176,11 @@ test.describe("QA 09b-1 — golden drift under the comparator's threshold", () =
          change in the build. Do what the comparator does. */
       let shot = await target.screenshot({ animations: "disabled", caret: "hide" });
       let stable = false;
-      for (let attempt = 0; attempt < 8 && !stable; attempt++) {
+      /* The comparator retries for its whole `timeout` (30 s); 2.4 s was not
+         enough for the about page's footer, which settles its seated
+         statement and its sticky aside a few seconds after the scroll
+         (measured 2026-10-29: identical frames from the fourth second). */
+      for (let attempt = 0; attempt < 90 && !stable; attempt++) {
         await page.waitForTimeout(300);
         const again = await target.screenshot({ animations: "disabled", caret: "hide" });
         stable = again.equals(shot);

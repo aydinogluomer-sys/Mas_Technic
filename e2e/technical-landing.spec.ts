@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { waitForApp } from "./helpers";
 import AxeBuilder from "@axe-core/playwright";
+import { landingAxeViolations } from "./helpers";
 
 /** Referans pafta 01–14 arası bantlardan oluşur; sıra ve numaralandırma sözleşmedir. */
 const BAND_INDICES = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14"];
@@ -15,7 +16,7 @@ test.describe("technical editorial landing phase 1", () => {
   test("renders the frame, hero, annotations and proof strip", async ({ page }) => {
     await expect(page.getByTestId("technical-landing-root")).toBeVisible();
     await expect(page.getByTestId("technical-hero-title")).toBeVisible();
-    await expect(page.getByLabel("Ölçülendirilmiş CNC manifold parçası çizimi")).toBeVisible();
+    await expect(page.getByLabel("MT-ÖRNEK-01 örnek parça çizimi")).toBeVisible();
     await expect(page.getByRole("region", { name: "Üretim kabiliyeti özeti" })).toBeVisible();
     await expect(page.getByTestId("technical-hero-cta")).toHaveAttribute("href", "/teklif-al");
   });
@@ -75,10 +76,14 @@ test.describe("technical editorial landing phase 1", () => {
     await expect(page.locator(".tl-process figure.tl-signature")).toHaveCount(1);
   });
 
-  test("the two reverse-scroll photographs leave native scroll alone", async ({ page }) => {
-    // R1: the process photo and the manifesto picture move against the scroll
-    // again (reference design); the page itself must still scroll natively.
-    await expect(page.locator("[data-reverse-scroll]")).toHaveCount(2);
+  test("has no reverse-scroll parallax layer and keeps native scroll", async ({ page }) => {
+    // A-A redesign: 05's photograph became four drawn schematics and 09's
+    // photograph sits behind the letterbox curtains, so neither band moves
+    // against the scroll any more. The landing has no parallax layer.
+    await expect(page.locator("[data-reverse-scroll]")).toHaveCount(0);
+    await expect(page.locator("[data-reverse-scroll-content]")).toHaveCount(0);
+
+    // Native scroll korunmalı: aşağı kaydırınca sayfa aşağı gitmeli.
     const before = await page.evaluate(() => window.scrollY);
     await page.mouse.wheel(0, 600);
     await page.waitForTimeout(400);
@@ -166,6 +171,35 @@ test.describe("technical editorial landing phase 1", () => {
     await expect(page.getByRole("contentinfo")).toBeVisible();
   });
 
+  test("13 RFQ is a band of its own: 60svh, a 220 px drop zone on the tab order, steps in one column on phones", async ({ page }) => {
+    const drop = page.getByTestId("technical-cad-drop");
+    await drop.scrollIntoViewIfNeeded();
+    const measured = await page.evaluate(() => {
+      const steps = [...document.querySelectorAll(".tl-rfq-body > ol li")].map((li) => li.getBoundingClientRect());
+      return {
+        band: document.querySelector(".tl-rfq-body")!.getBoundingClientRect().height,
+        screen: window.innerHeight,
+        drop: document.querySelector(".tl-cad-drop")!.getBoundingClientRect().height,
+        oneColumn: steps.every((box) => Math.abs(box.left - steps[0].left) < 2),
+        oneRow: steps.every((box) => Math.abs(box.top - steps[0].top) < 2),
+      };
+    });
+    expect(measured.band).toBeGreaterThanOrEqual(measured.screen * 0.6 - 1);
+    expect(measured.drop).toBeGreaterThanOrEqual(220);
+    if ((page.viewportSize()?.width ?? 0) <= 767) expect(measured.oneColumn).toBe(true);
+    else expect(measured.oneRow).toBe(true);
+
+    /* The real key, from the stop before it. */
+    await page.evaluate(() => {
+      const stops = [...document.querySelectorAll<HTMLElement>("a[href],button:not([disabled]),input:not([disabled]),summary,[tabindex]")]
+        .filter((node) => node.tabIndex >= 0 && node.getClientRects().length > 0);
+      const at = stops.indexOf(document.querySelector<HTMLElement>(".tl-cad-drop")!);
+      stops[at - 1].focus();
+    });
+    await page.keyboard.press("Tab");
+    await expect(drop).toBeFocused();
+  });
+
   test("keeps reference proportions for headline, project cards and NEXUS rows", async ({ page }) => {
     test.skip((page.viewportSize()?.width ?? 0) < 1180, "masaüstü oran sözleşmesi");
 
@@ -196,17 +230,26 @@ test.describe("technical editorial landing phase 1", () => {
     });
     expect(tasma).toBeLessThanOrEqual(1);
 
-    // NEXUS01: the masked order table became five demo step buttons; each is
-    // a real touch target and none stretches into a slab.
-    const nexusSteps = await page.evaluate(() =>
-      [...document.querySelectorAll(".tl-nexus-rail button")].map((button) => button.getBoundingClientRect().height));
-    expect(nexusSteps).toHaveLength(5);
-    for (const height of nexusSteps) expect(height).toBeGreaterThanOrEqual(44);
-    for (const height of nexusSteps) expect(height).toBeLessThanOrEqual(64);
+    // A5: tablo sütunu doldururken satırlar aşırı esnememeli. Zengin profilin
+    // dışında (1440×650) bantlar `content-visibility: auto`: görünüme girmeden
+    // ölçülen kutu yerleşmemiş değeri verir (NEXUS satırı HEAD'de 56.8, yerleşince
+    // 32; 13'ün bandı yer tutucu yüksekliğini). Ölçülen bant önce görünüme
+    // getirilir, yerleşince okunur.
+    const laidOut = async (selector: string) => {
+      await page.locator(selector).first().scrollIntoViewIfNeeded();
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    };
+    await laidOut(".tl-nexus-table-wrap");
+    const nexusRow = await page.evaluate(() =>
+      document.querySelector(".tl-nexus-table-wrap tbody tr")!.getBoundingClientRect().height);
+    expect(nexusRow).toBeLessThanOrEqual(44);
 
     // 13 RFQ: numara kutusuz ve başlığın üstünde; revizyon 4'ten beri adımlar
     // arasında Process bandıyla aynı ayırıcı (dikey çizgi + "→"), son adımda
-    // ikisi de yok; bant kompakt.
+    // ikisi de yok. Çizgi, okun ait olduğu adımın hemen dışında, kolon
+    // çizgisinin pikselinde gölgeyle çizilir (U05, K-070). Bandın boyu
+    // aşağıdaki kendi testinde (paket 2.3).
+    await laidOut(".tl-rfq");
     const rfq = await page.evaluate(() => {
       const li = document.querySelector(".tl-rfq-body>ol li")!;
       const b = li.querySelector("b")!;
@@ -215,25 +258,23 @@ test.describe("technical editorial landing phase 1", () => {
       return {
         numaraKutulu: getComputedStyle(b).borderTopWidth !== "0px",
         numaraUstte: b.getBoundingClientRect().bottom <= strong.getBoundingClientRect().top + 1,
-        dikeyCizgi: cs.borderRightWidth !== "0px",
+        dikeyCizgi: cs.boxShadow !== "none",
         ayrac: getComputedStyle(li, "::after").content.replace(/"/g, ""),
         sonAdim: (() => {
           const last = document.querySelector(".tl-rfq-body>ol li:last-child")!;
-          return { cizgi: getComputedStyle(last).borderRightWidth, ok: getComputedStyle(last, "::after").display };
+          return { cizgi: getComputedStyle(last).boxShadow, ok: getComputedStyle(last, "::after").display };
         })(),
-        bantOrani: document.querySelector(".tl-rfq")!.getBoundingClientRect().height / window.innerWidth,
       };
     });
     expect(rfq.numaraKutulu).toBe(false);
     expect(rfq.numaraUstte).toBe(true);
     expect(rfq.dikeyCizgi).toBe(true);
     expect(rfq.ayrac).toBe("→");
-    expect(rfq.sonAdim).toEqual({ cizgi: "0px", ok: "none" });
-    // UX01: the drop zone label is 14px now (was 12px), one line taller.
-    expect(rfq.bantOrani).toBeLessThan(0.12);
+    expect(rfq.sonAdim).toEqual({ cizgi: "none", ok: "none" });
 
     // 14 footer referans düzeni: başlık dolu (kontursuz), nav sütunları dikey
     // çizgiyle ayrılıyor, adres iki sütun, bant kompakt.
+    await laidOut(".tl-footer-body");
     const footer = await page.evaluate(() => {
       const h2 = getComputedStyle(document.querySelector(".tl-footer h2")!);
       const navDiv = getComputedStyle(document.querySelector(".tl-footer nav div")!);
@@ -244,7 +285,11 @@ test.describe("technical editorial landing phase 1", () => {
         kontur: parseFloat(h2.getPropertyValue("-webkit-text-stroke-width")) || 0,
         navAyirac: navDiv.borderLeftWidth,
         adresSutun: new Set(p.map((el) => Math.round(el.getBoundingClientRect().left))).size,
-        bantOrani: document.querySelector(".tl-footer")!.getBoundingClientRect().height / window.innerWidth,
+        /* PERDE (2026-10-19): on `/` the closing statement is the footer's
+           lead — two screens of maxi type that run the last act change
+           (`landing-acts.css`). The bound below guards the footer's own
+           composition, so it measures the body under the lead. */
+        bantOrani: document.querySelector(".tl-footer > .tl-footer-body")!.getBoundingClientRect().height / window.innerWidth,
       };
     });
     expect(footer.dolgu).not.toBe("rgba(0, 0, 0, 0)");
@@ -397,9 +442,8 @@ test.describe("technical editorial landing phase 1", () => {
   });
 
   test("has no serious or critical accessibility violations", async ({ page }) => {
-    const results = await new AxeBuilder({ page }).include(".tl-root").analyze();
-    const blocking = results.violations.filter((item) => item.impact === "serious" || item.impact === "critical");
-    expect(blocking).toEqual([]);
+    test.setTimeout(150_000);
+    expect(await landingAxeViolations(page, ".tl-root")).toEqual([]);
   });
 
   /**
@@ -461,7 +505,10 @@ test.describe("technical editorial landing phase 1", () => {
     await page.reload();
     await expect(page.getByTestId("technical-landing-root")).toHaveAttribute("data-motion", "reduced");
     await expect(page.getByTestId("technical-hero-title")).toBeVisible();
-    const animated = await page.locator(".tl-root *").evaluateAll((elements) => elements.filter((element) => getComputedStyle(element).animationName !== "none").length);
+    /* The fixed ground's three ramps are the one exception: a ground colour tied
+       to the scroll is not motion (SANAT-YONU §2.4, U04). */
+    const animated = await page.locator(".tl-root *").evaluateAll((elements) => elements.filter((element) =>
+      getComputedStyle(element).animationName !== "none" && !element.matches(".tl-ground > [data-l^='r']")).length);
     expect(animated).toBe(0);
   });
 });

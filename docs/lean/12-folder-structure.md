@@ -59,7 +59,6 @@ precision-dynamics-hub/
 │   │       ├── HeadlineStagger.tsx
 │   │       ├── CNCScrollStory.tsx
 │   │       ├── HowWeWorkSection.tsx
-│   │       ├── MaterialMorphScroll.tsx
 │   │       ├── LavaTypographyScene.tsx
 │   │       ├── CustomCursor.tsx
 │   │       ├── BrutalCrosshairCursor.tsx
@@ -119,7 +118,6 @@ precision-dynamics-hub/
 │
 ├── public/                 ← Statik dosyalar (build'e kopyalanır)
 │   ├── sequence-cnc/       ← 120 frame WebP
-│   ├── sequence-material/  ← 80 frame WebP
 │   ├── machine-loop.mp4
 │   ├── mas-logo.svg
 │   └── robots.txt

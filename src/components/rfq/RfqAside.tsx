@@ -35,8 +35,18 @@ import {
    state until somebody supplies those fields.
    ══════════════════════════════════════════════════════════════════════════ */
 
-export function RfqAside({ draft, fileName }: { draft: RfqDraft; fileName: string | null }) {
+export function RfqAside({
+  draft,
+  fileName,
+  touched,
+}: {
+  draft: RfqDraft;
+  fileName: string | null;
+  /** Fields the reader has set; a default the reader has not touched reads "—". */
+  touched?: ReadonlySet<string>;
+}) {
   const { t } = useTranslation();
+  const set = (field: string, value: string) => (touched && !touched.has(field) ? "—" : value);
   return (
     <>
       <div>

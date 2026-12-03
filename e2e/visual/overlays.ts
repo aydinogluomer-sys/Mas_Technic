@@ -158,8 +158,13 @@ import { expect, type Page } from "@playwright/test";
    NO TOLERANCE WAS TOUCHED. Not one `maxDiffPixels` moved.
    ══════════════════════════════════════════════════════════════════════════ */
 
-/** Foreign fixed overlays: owned by other phases, not by any page's content. */
-const FOREIGN_OVERLAYS = ["[data-chat-launcher]"] as const;
+/* 2026-10-29 — THERE IS NO FOREIGN FIXED OVERLAY ANY MORE. The chat launcher
+   left the fixed corner (it opens from the SSS hero and the contact studio,
+   in flow, under the same `data-chat-launcher` hook). So the guard no longer
+   hides a launcher; it REFUSES one: a `[data-chat-launcher]` that is
+   fixed-positioned on any route is exactly the defect A2 removed, and a
+   capture is not taken over it. The in-flow entry is content and stays. */
+const FOREIGN_OVERLAYS = [] as const;
 
 /**
  * Foreign fixed overlays present on EVERY route, so their absence is always a
@@ -196,28 +201,20 @@ const UBIQUITOUS_OVERLAYS = [".shared-skip-link"] as const;
  */
 export async function hideForeignOverlays(
   page: Page,
-  { require = true }: { require?: boolean } = {},
+  /* Kept for the call sites' shape; nothing is waived by it any more. */
+  { require: _require = true }: { require?: boolean } = {},
 ): Promise<number> {
-  /* Revision 4 mounts ChatBot on `/` as well, so no route is exempt any more:
-     the waiver that used to be legal on `/` alone is now refused everywhere. */
+  void _require;
+  const fixedLaunchers = await page.locator("[data-chat-launcher]").evaluateAll((nodes) =>
+    nodes.filter((node) => getComputedStyle(node).position === "fixed").length);
   expect(
-    require,
-    "hideForeignOverlays({ require: false }) is no longer legal on any route: App.tsx "
-      + "mounts ChatBot everywhere, and waiving the requirement is how the launcher got "
-      + "baked into 25 goldens (see e2e/visual/overlays.ts)",
-  ).toBe(true);
+    fixedLaunchers,
+    "a fixed-positioned [data-chat-launcher] is on the page — the floating launcher "
+      + "was removed on 2026-10-29 because it covered content on every route, and a "
+      + "capture is not taken over one (see e2e/visual/overlays.ts)",
+  ).toBe(0);
 
-  let found = 0;
-  for (const selector of FOREIGN_OVERLAYS) found += await page.locator(selector).count();
-
-  if (require) {
-    expect(
-      found,
-      "no [data-chat-launcher] was found to hide — either the selector has drifted or "
-        + "ChatBot stopped mounting on this route; either way the goldens would start "
-        + "baking a foreign fixed overlay again (see e2e/visual/overlays.ts)",
-    ).toBeGreaterThan(0);
-  }
+  const found = 0;
 
   /* C4. Checked per selector and never waived: these exist on every route, so
      a count of zero has no legal reading — it can only mean the selector no

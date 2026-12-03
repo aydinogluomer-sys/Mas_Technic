@@ -1,6 +1,18 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ShellBand } from "./ShellBand";
+import type { PlateSignature } from "./ShellComposition";
+
+/* The datum line under the title carries the family's drawing word — the mark
+   its plate is read with (`PlateSignature`): a service's rule is a raster of
+   toolpath passes, a capability's is swept by a scan, a sector's is the A-A
+   cut line, a company sheet's rule ends in frame corners (`polish.css`). */
+const DATUM_WORD: Record<PlateSignature, string> = {
+  toolpath: "TAKIM YOLU",
+  scan: "TARAMA",
+  section: "KESİT A-A",
+  frame: "PAFTA",
+};
 
 /* ══════════════════════════════════════════════════════════════════════════
    SHARED PUBLIC PRIMITIVES
@@ -22,7 +34,7 @@ import { ShellBand } from "./ShellBand";
 /* ── Inner-page hero ──────────────────────────────────────────────────────
    RELATED TO THE LANDING HERO, NOT A COPY OF IT.
 
-   The landing hero is the site's climax: 4/6/2, a photographed part on a
+   The landing hero is the site’s climax: 4/6/2, a photographed part on a
    granite plate, dimension lines, a part passport, ~460px minimum height and a
    scroll choreography. Repeating that on `/kvkk` would flatten the whole
    hierarchy — `mas-design-language`: "not every band is a climax".
@@ -43,11 +55,12 @@ export function ShellPageHero({
   meta,
   actions,
   id,
+  signature = "frame",
 }: {
   no?: string;
   label?: string;
   /**
-   * The trail, ABOVE the title and inside the hero's own flow (Phase 07).
+   * The trail, ABOVE the title and inside the hero’s own flow (Phase 07).
    *
    * Every deep page needs it, and the three that had one each put it
    * somewhere different: `CategoryPage` above the hero in a
@@ -64,7 +77,10 @@ export function ShellPageHero({
   meta?: { label: string; value: string }[];
   actions?: ReactNode;
   id?: string;
+  /** The menu family's reading of the page, drawn on the datum line. */
+  signature?: PlateSignature;
 }) {
+  const { t } = useTranslation();
   return (
     <ShellBand no={no} label={label} className="shell-hero" id={id} labelledBy="shell-page-title">
       <div className="tl-grid shell-hero-body">
@@ -73,10 +89,10 @@ export function ShellPageHero({
           {eyebrow && <p className="shell-eyebrow">{eyebrow}</p>}
           <h1 id="shell-page-title">{title}</h1>
         </div>
-        <div className="shell-hero-datum" aria-hidden="true">
+        <div className="shell-hero-datum" data-signature={signature} aria-hidden="true">
           <span>0.000</span>
           <i />
-          <span>DATUM A</span>
+          <span><span className="shell-hero-datum-word">{t(DATUM_WORD[signature])} · </span>DATUM A</span>
         </div>
         <div className="shell-hero-foot">
           {lede && <p className="shell-lede">{lede}</p>}
@@ -89,7 +105,7 @@ export function ShellPageHero({
 }
 
 /* ── Technical metadata row ───────────────────────────────────────────────
-   The site's one way of stating measured facts: mono label above, value below,
+   The site’s one way of stating measured facts: mono label above, value below,
    separated by hairlines, never inside a card. */
 export function ShellMetaRow({
   items,
@@ -161,7 +177,7 @@ export function ShellEvidence({
 }
 
 /* ── Measured divider ─────────────────────────────────────────────────────
-   A rule with a datum tick and an optional reading — the shell's only
+   A rule with a datum tick and an optional reading — the shell’s only
    horizontal separator. */
 export function ShellDivider({ reading }: { reading?: string }) {
   return (

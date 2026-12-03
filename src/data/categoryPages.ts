@@ -14,7 +14,7 @@ export const categoryPages: CategoryPageData[] = [
     title: "Talaşlı İmalat",
     description: "CNC frezeleme, tornalama ve hassas mikro işleme ile yüksek toleranslı üretim çözümleri.",
     links: [
-      { label: "CNC Frezeleme", path: "/hizmetler/cnc-frezeleme", description: "3, 4 ve 5 eksenli CNC frezeleme ile ±0.01 mm standart tolerans aralığında üretim." },
+      { label: "CNC Frezeleme", path: "/hizmetler/cnc-frezeleme", description: "3, 4 ve 5 eksenli CNC frezeleme ile ±0.01 mm standart tolerans aralığında üretim." },
       { label: "CNC Tornalama", path: "/hizmetler/cnc-tornalama", description: "Çok eksenli torna merkezleri ile mil, somun ve karmaşık döner parçalar." },
       { label: "Hassas Mikro İşleme", path: "/hizmetler/hassas-mikro-isleme", description: "Küçük çaplı takımlarla mikro frezeleme ve tornalama." },
       { label: "Derin Delik & Raybalama", path: "/hizmetler/derin-delik-raybalama", description: "Derin delik delme ve raybalama ile hassas delik geometrileri." },
@@ -86,7 +86,7 @@ export const categoryPages: CategoryPageData[] = [
     description: "ISO 9001:2015 kapsamında tanımlı kalite kontrol süreçleri ve ölçüm kayıtları.",
     links: [
       { label: "Kalite Kontrol", path: "/kabiliyetler/kalite-kontrol", description: "CMM, optik ve yüzey ölçüm sistemleri." },
-      { label: "Tolerans & Hassasiyet", path: "/kabiliyetler/tolerans-hassasiyet", description: "±0.01 mm standart tolerans aralığında üretim ve kontrol." },
+      { label: "Tolerans & Hassasiyet", path: "/kabiliyetler/tolerans-hassasiyet", description: "±0.01 mm standart tolerans aralığında üretim ve kontrol." },
     ],
   },
   {
@@ -105,7 +105,7 @@ export const categoryPages: CategoryPageData[] = [
     title: "Prototipten Seri Üretime",
     description: "Tek parçadan binlerce adede kadar esnek üretim kapasitesi.",
     links: [
-      { label: "Düşük Hacimli Üretim", path: "/kabiliyetler/dusuk-hacimli-uretim", description: "1-100 adet prototip ve küçük seri üretim." },
+      { label: "Düşük Hacimli Üretim", path: "/kabiliyetler/dusuk-hacimli-uretim", description: "3D baskı, silikon kalıp, alüminyum kalıp ve CNC ile düşük hacimli üretim." },
       { label: "Seri İmalat", path: "/kabiliyetler/seri-imalat", description: "Tekrarlanabilir kurulum ve kontrol planı ile seri imalat." },
     ],
   },
@@ -161,7 +161,7 @@ export const categoryPages: CategoryPageData[] = [
     description: "Prototipten seri üretime, küçük partilerden büyük siparişlere esnek üretim.",
     links: [
       { label: "Prototip Üretim", path: "/endustriyel/prototip-uretim", description: "Hızlı prototipleme ile ürün doğrulama." },
-      { label: "Küçük Seri", path: "/endustriyel/kucuk-seri", description: "10-100 adet küçük parti üretim." },
+      { label: "Küçük Seri", path: "/endustriyel/kucuk-seri", description: "Prototipten küçük seriye geçiş: CNC, alüminyum kalıp ve silikon kalıp." },
       { label: "Seri Üretim", path: "/endustriyel/seri-uretim", description: "Kontrol planına bağlı, tekrarlanabilir seri üretim." },
       { label: "Özel Projeler", path: "/endustriyel/ozel-projeler", description: "Müşteriye özel mühendislik çözümleri." },
     ],

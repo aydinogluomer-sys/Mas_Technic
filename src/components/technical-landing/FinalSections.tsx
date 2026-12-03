@@ -1,20 +1,8 @@
+import { BAND_PALETTE } from "./band-palette";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/LocaleLink";
 import { useTranslation } from "react-i18next";
 import { ArrowDown, ArrowLeft, ArrowRight, Loader2, UploadCloud } from "lucide-react";
-import aerospace from "@/assets/industry-aerospace.webp";
-import defense from "@/assets/industry-defense.webp";
-import medical from "@/assets/industry-medical.webp";
-import hydraulic from "@/assets/industry-hydraulic.webp";
-import automotive from "@/assets/industry-automotive.webp";
-import robotics from "@/assets/industry-robotics.webp";
-import marine from "@/assets/industry-marine.webp";
-import piping from "@/assets/industry-piping.webp";
-import hvac from "@/assets/industry-hvac.webp";
-import renewable from "@/assets/industry-renewable.webp";
-import oilgas from "@/assets/industry-oilgas.webp";
-import power from "@/assets/industry-power.webp";
-import mining from "@/assets/industry-mining.webp";
 import manifesto from "@/assets/hero-tolerans-hassasiyet.webp";
 import manifesto640 from "@/assets/hero-tolerans-hassasiyet-640.webp";
 import manifesto960 from "@/assets/hero-tolerans-hassasiyet-960.webp";
@@ -25,51 +13,43 @@ import { coverSizes, responsive } from "@/components/BlurImage";
 import { ReverseScrollSection } from "@/components/ReverseScrollSection";
 import {
   qualityCertificates, referenceLogos,
-  rfqSteps, technicalFaqs, technicalResources,
+  rfqSteps, technicalFaqId, technicalFaqIndex, technicalFaqLead, technicalFaqMore, technicalFaqs, technicalResources,
 } from "@/data/technicalLandingData";
 import { CAD_ACCEPT_ATTR, CAD_FORMAT_HINT, useCadHandoff } from "@/hooks/useCadHandoff";
 import { upper } from "@/i18n/upper";
 import { QUALITY_DOCUMENTS } from "@/content/quality-documents";
 import { TechnicalSectionFrame } from "./TechnicalSectionFrame";
+import { BandLead, LeadExtLines, type LeadIndex } from "@/components/shell/BandLead";
+import { pad2, sectorCredits, sectors } from "./sectors";
+import { SectorIndex } from "./SectorIndex";
+import { useAaRichProfile } from "./aa-profile";
 
-/* Intrinsic size per asset, measured from the file headers
-   (`reports/10/asset-inventory.md` §1; `industry-hydraulic` is the 10-2b
-   `crop=750:750:180:450`). One shared `1200×1200` literal was wrong for the
-   hydraulic card after that crop — the aspect (1:1) happened to stay exact,
-   which is why nothing moved, but the attribute is a statement about the
-   file and has to be true per file. */
-/* ROUND 2 — every sector, not four. The list is the Endüstriyel family's own
-   sector routes (`src/components/navigation/ia.ts`), minus the "Üretim
-   Çözümleri" group, which lists production modes rather than industries.
-   Every sector has its own photograph (1200×1200, one aspect for the whole
-   track). hvac, renewable and mining are cropped from their sources so no
-   staff, facility hall or branded machine survives (§I); a sector added
-   without an image still falls back to the typographic card. */
-type Sector = { title: string; href: string; image?: string; width?: number; height?: number };
-const sectors: Sector[] = [
-  { title: "HAVACILIK & UZAY", href: "/endustriyel/havacilik-uzay", image: aerospace, width: 1200, height: 1200 },
-  { title: "SAVUNMA SANAYİ", href: "/endustriyel/savunma-sanayi", image: defense, width: 1200, height: 1200 },
-  { title: "MEDİKAL", href: "/endustriyel/medikal", image: medical, width: 1200, height: 1200 },
-  { title: "HİDROLİK & PNÖMATİK", href: "/endustriyel/hidrolik-pnomatik", image: hydraulic, width: 750, height: 750 },
-  { title: "OTOMOTİV", href: "/endustriyel/otomotiv", image: automotive, width: 1200, height: 1200 },
-  { title: "ROBOTİK", href: "/endustriyel/robotik", image: robotics, width: 1200, height: 1200 },
-  { title: "YELKEN & YAT SİSTEMLERİ", href: "/endustriyel/yelken-yat-sistemleri", image: marine, width: 1200, height: 1200 },
-  { title: "BORU & BAĞLANTI PARÇALARI", href: "/endustriyel/boru-baglanti-parcalari", image: piping, width: 1200, height: 1200 },
-  { title: "İKLİM TEKNOLOJİLERİ", href: "/endustriyel/iklim-teknolojileri", image: hvac, width: 1200, height: 1200 },
-  { title: "YENİLENEBİLİR ENERJİ", href: "/endustriyel/yenilenebilir-enerji", image: renewable, width: 1200, height: 1200 },
-  { title: "PETROL & GAZ", href: "/endustriyel/petrol-gaz", image: oilgas, width: 1200, height: 1200 },
-  { title: "GÜÇ DAĞITIM SİSTEMLERİ", href: "/endustriyel/guc-dagitim-sistemleri", image: power, width: 1200, height: 1200 },
-  { title: "MADENCİLİK EKİPMANLARI", href: "/endustriyel/madencilik-ekipmanlari", image: mining, width: 1200, height: 1200 },
-];
+/* The thirteen sectors and their photographs live in `./sectors.ts`, shared
+   by the track below (mobile/tablet) and the desktop index (`SectorIndex`). */
 
 const DRAFT_RFQ_ID = "RFQ-DRAFT-LANDING";
 
-/* The manifesto picture carries a 640/960/1600 ladder. `.tl-manifesto-body` is
-   a full-band box, min-height 440px (520 on mobile), overscanned 72px top and
-   bottom by `ReverseScrollSection`, and the image is `object-fit: cover`, so
-   below ~1108px the HEIGHT decides the source width. Below 768px a portrait
-   cut of the same photograph (the caliper column) keeps the measuring idea
-   under the headline (PHASE 10-2b). */
+/* The manifesto picture is the one 2400-wide source on the site, so it carries
+   a 640/960/1600 ladder under it (`scripts/assets/make-derivatives.mjs`).
+   `.tl-manifesto-body` is a full-band box, `min-height` 440px (520 on mobile),
+   overscanned 72px top and bottom by `ReverseScrollSection` — 584px / 664px of
+   image box — and the image is `object-fit: cover`, so on anything narrower
+   than ~1108px the HEIGHT decides the source width the browser needs
+   (664 x 1.787 = 1187px at 375, where only the central 333px are visible).
+   That is why the mobile entry is not `100vw - 42px`. Band widths measured:
+   333 at 375, 710 at 768, 1214 at 1280, 1374 at 1440, 1534 at the 1600 sheet.
+
+   PHASE 10–2b — 375 ART DIRECTION. At 375 the landscape source, cover-fitted
+   by height, showed only its central 28% (x 36–64%): one jaw and the block’s
+   corner, no scale — the inventory’s one CUT verdict. Below 768px a `<source>`
+   serves a PORTRAIT cut of the same photograph (800×1342, the caliper column:
+   scale, both jaws, the pin on the granite — `crop=800:1342:1360:0`, never
+   recoloured) so the measuring idea survives under the headline. In the
+   333×664 box that portrait is fitted by height too, but at 0.596:1 it shows
+   x 8–92% of itself. It also drops the 375 fetch from a 1600-wide candidate
+   (~1186px of source needed) to 640. `display: contents` keeps the `<picture>`
+   out of the box tree so `.tl-manifesto img` and `[data-reverse-scroll-content]`
+   size the `<img>` exactly as before; the desktop candidates are untouched. */
 const manifestoImage = responsive(2400, 1343, manifesto, [manifesto640, 640], [manifesto960, 960], [manifesto1600, 1600]);
 const MANIFESTO_SIZES = coverSizes(2400 / 1343, "440px + 144px", [
   ["(max-width: 767px)", "calc(100vw - 42px)", "520px + 144px"],
@@ -103,8 +83,18 @@ const MANIFESTO_PORTRAIT_SIZES = coverSizes(800 / 1342, "520px + 144px", [[null,
    exists.
    ══════════════════════════════════════════════════════════════════════════ */
 
-/** 08 — Hizmet verilen sektörler. */
+/* The track’s cards are 25% / 50% / 75% of the band (desktop / tablet /
+   mobile), i.e. up to ~400 CSS px: the 640 rung on 1× and 1.5×, 960 on 2×. */
+const TRACK_SIZES = "(max-width: 767px) calc((100vw - 42px) * .75), (max-width: 1180px) calc((100vw - 58px) / 2), calc((min(100vw, 1600px) - 66px) / 4)";
+
+/** 08 — Hizmet verilen sektörler. Desktop rich profile: the index under the
+ *  A-A probe (`SectorIndex`); everywhere else: the native snap track. */
 export function TechnicalSectors() {
+  const rich = useAaRichProfile();
+  return rich ? <SectorIndex /> : <SectorTrack />;
+}
+
+function SectorTrack() {
   const { t } = useTranslation();
   const trackRef = useRef<HTMLDivElement>(null);
   const [edge, setEdge] = useState({ start: true, end: false, first: 1, last: 4 });
@@ -145,11 +135,20 @@ export function TechnicalSectors() {
     track.scrollBy({ left: direction * track.clientWidth, behavior: reduce ? "auto" : "smooth" });
   };
 
-  const pad = (value: number) => String(value).padStart(2, "0");
-
   return (
-    <TechnicalSectionFrame no="07" id="sektorler" label="SEKTÖRLER" className="tl-sectors" ariaLabel={t("Çalıştığımız sektörler")}>
+    <TechnicalSectionFrame no="08" id="sektorler" label="SEKTÖRLER" className="tl-sectors" labelledBy="tl-sectors-title" palette={BAND_PALETTE.sectors}>
+      {/* Perde III opens here: the band’s heading, visible on every profile
+          now (it used to exist only in the desktop index). */}
+      <BandLead
+        id="tl-sectors-title"
+        poster="sectors"
+        ramp="2-3"
+        first="Çalıştığımız sektörler,"
+        second="pafta pafta."
+        families={{ label: "Sektör aileleri", links: sectorCredits }}
+      />
       <div className="tl-sectors-body">
+        <LeadExtLines />
         <div
           ref={trackRef}
           id="tl-sector-track"
@@ -162,9 +161,9 @@ export function TechnicalSectors() {
           {sectors.map((sector, index) => (
             <Link to={sector.href} key={sector.href} className="tl-sector-card" data-typographic={sector.image ? undefined : ""}>
               {sector.image ? (
-                <img src={sector.image} alt="" width={sector.width} height={sector.height} loading="lazy" decoding="async" />
+                <img src={sector.image.src} srcSet={sector.image.srcSet} sizes={TRACK_SIZES} alt="" width={sector.image.width} height={sector.image.height} loading="lazy" decoding="async" />
               ) : (
-                <span className="tl-sector-no" aria-hidden="true">{pad(index + 1)}</span>
+                <span className="tl-sector-no" aria-hidden="true">{pad2(index + 1)}</span>
               )}
               <div><h3>{t(sector.title)}</h3></div>
             </Link>
@@ -172,7 +171,7 @@ export function TechnicalSectors() {
         </div>
         <div className="tl-sector-controls">
           <p aria-live="polite">
-            <span>{pad(edge.first)}–{pad(edge.last)}</span> / {pad(sectors.length)} {t("SEKTÖR")}
+            <span>{pad2(edge.first)}–{pad2(edge.last)}</span> / {pad2(sectors.length)} {t("SEKTÖR")}
           </p>
           <div>
             <button type="button" onClick={() => page(-1)} disabled={edge.start} aria-controls="tl-sector-track" aria-label={t("Önceki sektörler")}>
@@ -193,9 +192,13 @@ export function TechnicalSectors() {
 export function MeasurementManifesto() {
   const { t } = useTranslation();
   return (
-    <TechnicalSectionFrame no="08" label="MANİFESTO" className="tl-manifesto" labelledBy="tl-manifesto-title">
+    <TechnicalSectionFrame no="09" label="MANİFESTO" className="tl-manifesto" labelledBy="tl-manifesto-title" palette={BAND_PALETTE.manifesto}>
       <div className="tl-manifesto-body">
-        <ReverseScrollSection>
+        {/* A-A: the reverse-scroll parallax is gone. On desktop the band holds
+            under the header and two graphite curtains open the photograph
+            from the reading line outward (`landing-aa.css`, `--mp`); on a
+            phone the same curtains are a CSS view timeline. */}
+        <div className="tl-manifesto-media">
           <picture style={{ display: "contents" }}>
             <source
               media={MANIFESTO_PORTRAIT_MEDIA}
@@ -204,8 +207,11 @@ export function MeasurementManifesto() {
               width={manifestoPortraitImage.width}
               height={manifestoPortraitImage.height}
             />
-            {/* `alt=""`: the picture is the band's ground under a headline whose
-                subject is measuring; a caliper on a pin is that sentence drawn. */}
+            {/* PHASE 10–3 — `alt=""`. The picture is the band’s ground: it
+                sits behind a 97%-opaque scrim under a headline whose whole
+                subject is measuring ("HASSASİYET İDDİA EDİLMEZ. ÖLÇÜLÜR."),
+                and a caliper on a pin is that sentence drawn, not new
+                information. The old alt said so a second time. */}
             <img
               src={manifestoImage.src}
               srcSet={manifestoImage.srcSet}
@@ -217,11 +223,11 @@ export function MeasurementManifesto() {
               decoding="async"
             />
           </picture>
-        </ReverseScrollSection>
+        </div>
         <Link className="tl-image-link" to="/kabiliyetler/tolerans-hassasiyet" aria-label={t("Tolerans & Hassasiyet")} />
         <div className="tl-manifesto-copy">
           <h2 id="tl-manifesto-title">{t("HASSASİYET")}<br />{t("İDDİA EDİLMEZ.")}<br /><strong>{t("ÖLÇÜLÜR.")}</strong></h2>
-          <p>{t("Ölçer, kaydeder, raporlar ve teslim ederiz.")}</p>
+          <p>{t("Ölçer, kaydeder ve teslim ederiz.")}</p>
         </div>
       </div>
     </TechnicalSectionFrame>
@@ -234,7 +240,7 @@ export function QualityFile() {
   /* Revision 4: the whole strip is set in capitals, language-aware (İ/ı). */
   const caps = (text: string) => upper(t(text), i18n.language);
   return (
-    <TechnicalSectionFrame no="09" id="kalite" label="KALİTE DOSYASI" className="tl-quality" labelledBy="tl-quality-title">
+    <TechnicalSectionFrame no="10" id="kalite" label="KALİTE DOSYASI" className="tl-quality" labelledBy="tl-quality-title" palette={BAND_PALETTE.quality}>
       <div className="tl-quality-body">
         <h2 id="tl-quality-title" className="tl-visually-hidden">{t("Kalite dosyası")}</h2>
         {/* R1 — the reference's one wireframe for all six cards (code line,
@@ -244,27 +250,15 @@ export function QualityFile() {
             standard's name as type, never a page that could pass for a scan
             (O03); a document's frame is its real first page. */}
         <div className="tl-quality-strip">
-          {qualityCertificates.map(({ code, name }, index) => (
-            <article className="tl-cert tl-cert--system" key={code}>
+          {[
+            ...qualityCertificates.map(({ code, name }) => ({ title: code, sub: name, foot: "YÖNETİM SİSTEMİ BELGESİ" })),
+            { title: "KALİTE DOSYASI", sub: "Kalite politikası · Ölçüm ekipmanları · Paketleme · Tedarikçi kuralları", foot: "KAYNAKLAR BÖLÜMÜNDEN İNDİRİLEBİLİR" },
+          ].map((card, index) => (
+            <article className="tl-cert" key={card.title}>
               <p className="tl-cert-code" aria-hidden="true">Q-{String(index + 1).padStart(2, "0")}</p>
-              <h3>{caps(code)}</h3>
-              <p>{caps(name)}</p>
-              <div className="tl-cert-doc tl-cert-doc--name" aria-hidden="true"><span>{code}</span></div>
-              <p className="tl-cert-foot">{caps("YÖNETİM SİSTEMİ BELGESİ")}</p>
-            </article>
-          ))}
-          {QUALITY_DOCUMENTS.map((doc, index) => (
-            <article className="tl-cert tl-cert--doc" key={doc.href}>
-              <p className="tl-cert-code" aria-hidden="true">Q-{String(qualityCertificates.length + index + 1).padStart(2, "0")}</p>
-              <h3>{caps(doc.title)}</h3>
-              <p>{doc.docNo}</p>
-              <a href={doc.href} target="_blank" rel="noopener" className="tl-cert-doc tl-cert-thumb">
-                <img src={doc.thumb} width={doc.thumbWidth} height={doc.thumbHeight} alt="" loading="lazy" decoding="async" />
-                <span className="tl-visually-hidden">{t("{{title}} — PDF'i aç", { title: t(doc.title) })}</span>
-              </a>
-              <p className="tl-cert-foot">
-                {[t("Türkçe"), doc.revision ? `${t("Sürüm")} ${doc.revision}` : null, (/^\d/.test(doc.date) ? doc.date : t(doc.date)), doc.size].filter(Boolean).join(" · ")}
-              </p>
+              <h3>{caps(card.title)}</h3>
+              <p>{caps(card.sub)}</p>
+              <p className="tl-cert-foot">{caps(card.foot)}</p>
             </article>
           ))}
         </div>
@@ -277,7 +271,7 @@ export function QualityFile() {
 export function ReferenceBand() {
   const { t } = useTranslation();
   return (
-    <TechnicalSectionFrame no="10" label="REFERANSLAR" className="tl-references" ariaLabel={t("Referanslar")}>
+    <TechnicalSectionFrame no="11" label="REFERANSLAR" className="tl-references" ariaLabel={t("Referanslar")} palette={BAND_PALETTE.references}>
       <ul className="tl-reference-grid">
         {referenceLogos.map(({ name, brand }) => (
           <li key={name} data-brand={brand}>{name}</li>
@@ -287,18 +281,35 @@ export function ReferenceBand() {
   );
 }
 
+/** 12's index (`BandLead` INDEX): each topic opens the question it names. */
+const faqIndex: LeadIndex = {
+  protocol: technicalFaqIndex.protocol,
+  label: technicalFaqIndex.label,
+  topics: technicalFaqIndex.topics.map((label, i) => ({ label, id: technicalFaqId(i + 1) })),
+};
+
 /** 12 — SSS + kaynak dizini. */
 export function FaqSection() {
   const { t } = useTranslation();
   return (
-    <TechnicalSectionFrame no="12" id="sss" label="SSS" className="tl-faq-band" labelledBy="tl-faq-title">
-      {/* Başlıklar 1. satırda, listeler 2. satırda: iki sütun referanstaki gibi
-          aynı hizadan başlar, başlık uzunluğu değişse bile hiza bozulmaz. */}
+    <TechnicalSectionFrame no="12" id="sss" label="SSS" className="tl-faq-band" labelledBy="tl-faq-title" palette={BAND_PALETTE.faq}>
+      {/* Perde IV opens here: the heading is the band’s lead. The questions
+          and the resource index below start on the same line. */}
+      <BandLead
+        id="tl-faq-title"
+        poster="faq"
+        ramp="3-4"
+        rows={technicalFaqLead}
+        index={faqIndex}
+        note={{ label: "Diğer sorular", links: technicalFaqMore }}
+      />
       <div className="tl-faq-body">
-        <h2 id="tl-faq-title" className="tl-faq-title">{t("Üretime geçmeden önce,")}<br /><em>{t("kritik dört yanıt.")}</em></h2>
+        {/* The datum's resting edge and, running, the resource column's rule
+            grown down from it (column 8). */}
+        <LeadExtLines at={[8]} />
         <div className="tl-faq">
           {technicalFaqs.map(([question, answer], index) => (
-            <details key={question}>
+            <details key={question} id={technicalFaqId(index + 1)}>
               <summary><span>{String(index + 1).padStart(2, "0")}</span>{t(question)}<i aria-hidden="true">+</i></summary>
               <p>{t(answer)}</p>
             </details>
@@ -337,13 +348,22 @@ export function RfqSection() {
   const { handleFile, isUploading, progress, fileName } = useCadHandoff(DRAFT_RFQ_ID);
 
   return (
-    <TechnicalSectionFrame no="13" id="iletisim" label="RFQ" className="tl-rfq" labelledBy="tl-rfq-title">
+    <TechnicalSectionFrame no="13" id="iletisim" label="RFQ" className="tl-rfq" labelledBy="tl-rfq-title" palette={BAND_PALETTE.rfq}>
       <div className="tl-rfq-body">
-        <h2 id="tl-rfq-title">{t("Bir sonraki parçanız")}<br /><em>{t("üretime hazır mı?")}</em></h2>
+        {/* The head column carries the heading AND the probe caption. The
+            caption’s rule runs to the drop zone’s edge: the next measurement
+            point is the reader’s part. */}
+        <div className="tl-rfq-head">
+          <h2 id="tl-rfq-title">{t("Bir sonraki parçanız")}<br /><em>{t("üretime hazır mı?")}</em></h2>
+          <p className="tl-rfq-probe"><span>{t("SIRADAKİ ÖLÇÜM NOKTASI")}: <b>{t("SİZİN PARÇANIZ")}</b></span></p>
+        </div>
         <input
           ref={inputRef}
           type="file"
           className="tl-visually-hidden"
+          /* The button below opens it. A second, invisible tab stop would be a
+             focus nobody can see. */
+          tabIndex={-1}
           aria-label={t("Çizim dosyası seç")}
           accept={CAD_ACCEPT_ATTR}
           onChange={(event) => {
@@ -390,8 +410,8 @@ export function RfqSection() {
 
 /* 14 — the drawing title block MOVED to `src/components/shell/SiteFooter.tsx`.
 
-   It was the landing's footer and only the landing's. Phase 04 made it the
-   site's one footer, so it is mounted by `PageShell` on every public route —
+   It was the landing’s footer and only the landing’s. Phase 04 made it the
+   site’s one footer, so it is mounted by `PageShell` on every public route —
    including `/teklif-al`, which imported the old mega footer and never
    rendered it. Its four link columns are derived from
    `src/components/navigation/ia.ts` now instead of from

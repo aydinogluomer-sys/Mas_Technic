@@ -38,7 +38,7 @@ import { PLATE_IMAGE_HEIGHT, plateSources } from "@/components/blog/plate-source
    It rendered an e-mail input and an "Abone Ol" button with NO submit handler,
    NO backend, NO list and no stated purpose. Pressing it did nothing at all.
    That is the same defect Phase 07 removed from `/iletisim` — a form that
-   asks for a reader's contact details and discards them — except worse,
+   asks for a reader’s contact details and discards them — except worse,
    because the field it collects is exactly the one a privacy policy has to
    account for. §K records no provider for anything of the sort. It is deleted
    rather than wired up: nothing in `USER_INPUTS.md` authorises a mailing list.
@@ -92,6 +92,10 @@ export const Blog = () => {
     title: t("Teknik Günlük"),
     description: t("CNC işleme, malzeme seçimi, üretilebilirlik ve kalite kontrol üzerine teknik yazılar. Ölçüye ve yönteme dayalı, kısa bir yayın dizisi."),
   });
+  /* The hero's record states the journal's own facts (a quote SLA is the
+     quote studio's fact, not a journal's): the reading span of the posts. */
+  const minutes = blogPosts.map((post) => parseInt(post.readTime, 10)).filter(Number.isFinite);
+  const readingSpan = minutes.length ? `${Math.min(...minutes)}–${Math.max(...minutes)} dk` : "—";
 
   return (
     <PageShell surface="graphite" rail={{ no: "R2", label: "GÜNLÜK" }}>
@@ -128,7 +132,7 @@ export const Blog = () => {
             ariaLabel={t("Yazı künyesi")}
             items={[LEAD.category, date(LEAD.date), LEAD.readTime]}
           />
-          {/* The lead's own section headings. A reader decides to open an
+          {/* The lead’s own section headings. A reader decides to open an
               article by what is inside it, and this is the only place the
               inside is visible from the index. */}
           <ol className="shell-lead-sections">
@@ -150,8 +154,9 @@ export const Blog = () => {
           <ShellPlate
             plate={`${t("PLAKA")} 01`}
             caption={LEAD.imageCaption}
+            signature="frame"
             media={
-              /* The route's first picture: eager, no `fetchpriority` (Phase 12 owns LCP). */
+              /* The route’s first picture: eager, no `fetchpriority` (Phase 12 owns LCP). */
               <>
                 {leadPlate ? (
                   <img

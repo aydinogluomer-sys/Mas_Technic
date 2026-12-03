@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page } from "@playwright/test";
 
 /**
@@ -205,6 +206,16 @@ export async function expectLocatorUnobscured(locator: Locator, label: string) {
  * ardından HER görselin gerçekten tamamlanması beklenir.
  */
 export async function freezeVisualState(page: Page) {
+  /* `content-visibility: visible` — the landing skips layout and paint of
+     off-screen bands outside the rich profile (`landing-aa.css`, a first-
+     render performance measure). A full-page capture does not make skipped
+     content render, so without this the far bands come out blank (measured:
+     08 and 09 empty at visual-768). A reader never sees that state — a band
+     renders before it reaches the viewport — so the golden pins the fully
+     rendered sheet, which is the design under test.
+     The band leads (`landing-acts.css`) need nothing here: visual projects
+     run under reduced motion, where a lead draws its ramp at rest; the
+     running ramp is asserted in `e2e/landing/landing-acts.spec.ts`. */
   await page.addStyleTag({
     content: `
       *, *::before, *::after {
@@ -213,6 +224,7 @@ export async function freezeVisualState(page: Page) {
         scroll-behavior: auto !important;
         caret-color: transparent !important;
       }
+      .tl-band { content-visibility: visible !important; }
     `,
   });
 
@@ -252,4 +264,56 @@ export async function freezeVisualState(page: Page) {
 export async function measureHorizontalOverflow(page: Page) {
   return page.evaluate(() =>
     document.documentElement.scrollWidth - document.documentElement.clientWidth);
+}
+
+/**
+ * Serious and critical axe violations on the landing. Axe judges contrast against
+ * what it finds under the text, and the live ground is a fixed layer that stands
+ * only under what is on screen, so a band below the fold would be judged against
+ * the wrong tone. Contrast is therefore measured in the gate's fallback, where
+ * each band paints its own reading tone and reads its scheme (the ground's
+ * `@supports` block is removed for that pass, SANAT-YONU §2.4), under reduced
+ * motion; every other rule on the page as it runs. The ink states on the live
+ * ground are `ground-state.spec.ts`'s to measure.
+ */
+export async function landingAxeViolations(page: Page, scope?: string) {
+  const blocking = (violations: { id: string; impact?: string | null; nodes: { target: unknown[] }[] }[]) => violations
+    .filter((violation) => violation.impact === "serious" || violation.impact === "critical")
+    .map((violation) => ({ id: violation.id, impact: violation.impact, nodes: violation.nodes.map((node) => node.target.join(" ")) }));
+  /* Once down the page, for the one-way reveals and the skipped bands. */
+  const walk = async () => {
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y < height; y += 500) {
+      await page.evaluate(async (top) => {
+        const lenis = (window as unknown as { __lenis?: { resize?: () => void; scrollTo: (y: number, o: object) => void } }).__lenis;
+        if (lenis) { lenis.resize?.(); lenis.scrollTo(top, { immediate: true, force: true }); } else window.scrollTo(0, top);
+        await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      }, y);
+      await page.waitForTimeout(60);
+    }
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(1200);
+  };
+  const axe = () => (scope ? new AxeBuilder({ page }).include(scope) : new AxeBuilder({ page }));
+
+  await walk();
+  const found = blocking((await axe().disableRules(["color-contrast"]).analyze()).violations);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await walk();
+  await page.evaluate(() => {
+    const strip = (owner: CSSStyleSheet | CSSGroupingRule) => {
+      for (let i = owner.cssRules.length - 1; i >= 0; i -= 1) {
+        const rule = owner.cssRules[i];
+        if (rule instanceof CSSSupportsRule && rule.conditionText.includes("timeline-scope")) owner.deleteRule(i);
+        else if (rule instanceof CSSGroupingRule) strip(rule);
+      }
+    };
+    for (const sheet of document.styleSheets) {
+      try { strip(sheet); } catch { /* a sheet from another origin has no rules to read */ }
+    }
+  });
+  found.push(...blocking((await axe().withRules(["color-contrast"]).analyze()).violations));
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  return found;
 }

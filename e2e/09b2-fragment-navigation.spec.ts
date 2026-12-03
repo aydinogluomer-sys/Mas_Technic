@@ -73,7 +73,9 @@ test.describe("09b-2 — the fragment link lands on the clause it names", () => 
   });
 
   test("an SPA click from the chat consent block lands on the clause", async ({ page }) => {
-    await gotoAndSettle(page, "/kvkk");
+    /* The chat opens from the SSS hero's "Soru sor" since the floating launcher left (2026-10-29). */
+
+    await gotoAndSettle(page, "/sss");
 
     await page.locator("[data-chat-launcher]").click();
     const message = page.getByLabel("Sohbet mesajı");

@@ -5,7 +5,7 @@ import { servicePages, type ServicePageData } from "./servicePages";
 /**
  * ".step, .stp, .stl, .obj, .iges, .igs, .3mf"
  *
- * Elle yazılan liste SolidWorks, DXF, DWG ve PDF'i kabul ettiğimizi söylüyordu;
+ * Elle yazılan liste SolidWorks, DXF, DWG ve PDF’i kabul ettiğimizi söylüyordu;
  * `validateCadFile` dördünü de reddediyor. §J
  * `ACCEPTED_CAD_FORMATS: DERIVE_FROM_CURRENT_WORKING_IMPLEMENTATION`.
  */
@@ -30,7 +30,7 @@ export interface FaqEntry {
    girdisini buraya taşır: o dosyadaki bir teslim süresi iddiası, düzeltilmemiş
    bir sohbet yanıtıdır.
 
-   09a-C2'de kaldırılanlar: üretim/teslim süreleri, ödeme ve vade koşulları,
+   09a-C2’de kaldırılanlar: üretim/teslim süreleri, ödeme ve vade koşulları,
    iade/değişim taahhüdü, çalışma saatleri ve `İstanbul merkezli` — sonuncusu
    §A `PUBLIC_CITY: İzmir` ile ve bu dosyanın kendi adres yanıtıyla
    çelişiyordu. Süre gerektiren yerlerde tek kaynak `@/content/claims`:
@@ -84,7 +84,7 @@ export const staticEntries: FaqEntry[] = [
   },
   {
     question: "Tolerans değerleriniz nedir?",
-    answer: "Standart çalışma aralığımız ±0.01mm olup ulaşılabilir tolerans; geometri, malzeme ve ölçü zincirine göre teknik incelemede belirlenir. Detaylar için [Tolerans & Hassasiyet](/kabiliyetler/tolerans-hassasiyet) sayfamızı inceleyin.",
+    answer: "Standart çalışma aralığımız ±0.01 mm olup ulaşılabilir tolerans; geometri, malzeme ve ölçü zincirine göre teknik incelemede belirlenir. Detaylar için [Tolerans & Hassasiyet](/kabiliyetler/tolerans-hassasiyet) sayfamızı inceleyin.",
     keywords: ["tolerans", "hassasiyet", "doğruluk", "precision", "accuracy"],
   },
   // ── Kargo & Teslimat ──
@@ -103,7 +103,7 @@ export const staticEntries: FaqEntry[] = [
   },
   // ── İade ──
   // "Garanti veriyor musunuz?" girdisi kaldırıldı: koşulsuz bir uygunluk
-  // garantisi ve ücretsiz yeniden üretim taahhüdü veriyordu; USER_INPUTS.md'de
+  // garantisi ve ücretsiz yeniden üretim taahhüdü veriyordu; USER_INPUTS.md’de
   // bunu yetkilendiren bir alan yok. Bu kaldırma doğru ve kalıcıdır.
   //
   // Ancak yalnızca yanıtı kaldırmak yetmedi: "garanti veriyor musunuz" sorusu
@@ -116,8 +116,8 @@ export const staticEntries: FaqEntry[] = [
   //
   // 09a-C2: yanıtın kendisi de değişti. "Teknik şartnameye uymayan ürünlerde
   // ÜCRETSİZ İADE/DEĞİŞİM yapılmaktadır. Teslimat sonrası 7 iş günü içinde …"
-  // bir garanti taahhüdüydü — Phase 06'da kaldırılan girdinin aynısı, bu kez
-  // "garanti" kelimesi kullanılmadan yazılmıştı. USER_INPUTS.md'de iade,
+  // bir garanti taahhüdüydü — Phase 06’da kaldırılan girdinin aynısı, bu kez
+  // "garanti" kelimesi kullanılmadan yazılmıştı. USER_INPUTS.md’de iade,
   // değişim veya ayıp bildirimi süresini yetkilendiren bir alan yok; §D
   // kabiliyet değerleri verir, taahhüt değil. Bir ticari POLİTİKA iddiası
   // "teklifle birlikte" diye yumuşatılamaz — okuyucuya bir sayı değil bir
@@ -145,9 +145,9 @@ export const staticEntries: FaqEntry[] = [
   // ── Ödeme ──
   // 09a-C2: iki yanıt da ödeme ve KREDİ koşulu yayımlıyordu — "açık hesap
   // (anlaşmalı müşteriler), vadeli ödeme", "%50 ÖN ÖDEME … kalan %50
-  // teslimatta", "AÇIK HESAP ve 30-60 GÜN VADE imkânı sunuyoruz". Bunlar
-  // teslim süresi değil, sözleşme koşuludur ve USER_INPUTS.md'de hiçbir alan
-  // bunları yetkilendirmiyor; §J yalnızca teklif SLA'sını verir. Soruların
+  // teslimatta", "AÇIK HESAP ve 30–60 GÜN VADE imkânı sunuyoruz". Bunlar
+  // teslim süresi değil, sözleşme koşuludur ve USER_INPUTS.md’de hiçbir alan
+  // bunları yetkilendirmiyor; §J yalnızca teklif SLA’sını verir. Soruların
   // ikisi de gerçek ve duruyor: eşleştirici bir soruyu cevapsız bıraktığında
   // 0.6 eşiğinin altına düşen bir başka yanıta savrulur, ki bu kaldırılan
   // yanıttan da kötüdür.
@@ -164,9 +164,9 @@ export const staticEntries: FaqEntry[] = [
   // ── Dosya Formatları ──
   {
     question: "Hangi CAD dosya formatlarını kabul ediyorsunuz?",
-    /* 09a-C3: "En çok tercih edilen format STEP'tir." kaldırıldı. Listenin
+    /* 09a-C3: "En çok tercih edilen format STEP’tir." kaldırıldı. Listenin
        kendisi türetiliyordu ama bu cümle bir format adını ELLE yazıyordu —
-       §J'ye göre yayımlanan hiçbir format adı elle yazılmaz. Üstelik bir
+       §J’ye göre yayımlanan hiçbir format adı elle yazılmaz. Üstelik bir
        TERCİH SIRASI `CAD_ACCEPTED_EXTENSIONS`ta kodlanmış bir bilgi değil,
        yani türetilebilir de değildi; dizideki sıra tesadüftür. Türetilmiş
        liste okuyucuya ne göndereceğini zaten söylüyor.
@@ -219,7 +219,7 @@ export const staticEntries: FaqEntry[] = [
   // ── Genel Bilgiler ──
   // 09a-C2: "İstanbul merkezli" yanlıştı. §A `PUBLIC_CITY: İzmir`, footer,
   // JSON-LD, `/iletisim` ve bu dosyanın kendi adres yanıtı (Çiğli/İzmir)
-  // hepsi İzmir diyor. Değer artık ledger'dan geliyor.
+  // hepsi İzmir diyor. Değer artık ledger’dan geliyor.
   {
     question: "MAS Technic nedir?",
     answer: `MAS Technic, ${PUBLIC_CITY} merkezli hassas CNC imalat firmasıdır. Prototipten seri üretime, havacılık-savunma-otomotiv-medikal başta olmak üzere birçok sektöre hizmet vermekteyiz. [Hakkımızda](/hakkimizda) sayfamızda detayları bulabilirsiniz.`,

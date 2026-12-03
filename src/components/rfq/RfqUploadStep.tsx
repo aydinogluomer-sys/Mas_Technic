@@ -85,6 +85,8 @@ export function RfqUploadStep({
       <div className="shell-stack" data-gap="sm">
         <p className="shell-eyebrow">{t("KABUL EDİLEN FORMATLAR")}</p>
         <ShellTagRow items={[...CAD_FORMAT_CHIPS]} ariaLabel={t("Kabul edilen CAD formatları")} />
+        {/* The formats are the chips above and the hero’s record; the hint
+            says only what they do not. */}
         <p className="shell-field-hint" id="rfq-cad-hint">
           {t("Tek dosya · en fazla {{size}} MB", { size: CAD_MAX_FILE_SIZE_MB })} · {formatHint}
         </p>
@@ -152,7 +154,7 @@ export function RfqUploadStep({
         />
       )}
 
-      {selection && selection.previewKind && !previewOpen && (
+      {selection && !previewOpen && (
         <div className="shell-state-actions">
           <ShellAction variant="ghost" onClick={onOpenPreview}>
             {t("3B önizlemeyi aç")}

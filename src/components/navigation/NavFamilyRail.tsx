@@ -13,7 +13,7 @@ interface NavFamilyRailProps {
 }
 
 /**
- * The route-family rail — the menu's primary axis.
+ * The route-family rail — the menu’s primary axis.
  *
  * Engineering-sheet language: a mono index, a hairline under every row, and a
  * datum rule that draws itself across the active row. No icons, no chips, no

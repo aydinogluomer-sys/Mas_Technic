@@ -40,7 +40,7 @@ import { SALES_EMAIL, SALES_EMAIL_HREF } from "@/content/claims";
    -------------------------------------------------
    No hero image, no plate, no evidence block, no RFQ band. A legal text
    interrupted by a call to action is a legal text nobody trusts. What it does
-   get is the shell's own grammar — the sheet, the rail, the band index,
+   get is the shell’s own grammar — the sheet, the rail, the band index,
    hairlines, the mono register — and the document ground (`tone="paper"`),
    because paper is where this site puts documents.
 
@@ -55,7 +55,7 @@ import { SALES_EMAIL, SALES_EMAIL_HREF } from "@/content/claims";
    ══════════════════════════════════════════════════════════════════════════ */
 
 export type LegalClause = {
-  /** The citation anchor. Stable — changing one breaks somebody's link. */
+  /** The citation anchor. Stable — changing one breaks somebody’s link. */
   id: string;
   title: string;
   body: ReactNode;
@@ -87,7 +87,7 @@ export function LegalDocument({
   lede: string;
   clauses: LegalClause[];
   metaDescription: string;
-  /** This document's own route, so the sibling list can exclude it. */
+  /** This document’s own route, so the sibling list can exclude it. */
   selfPath: string;
 }) {
   const { t, i18n } = useTranslation();

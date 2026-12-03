@@ -97,7 +97,7 @@ export async function assertSealed(page: Page, seal: Seal): Promise<void> {
   expect(seal.escaped, "nothing may escape the seal").toEqual([]);
   const passedHosts = [...new Set(seal.passed.map((e) => hostOf(e.split(" ")[1])))].sort();
   for (const h of passedHosts) {
-    expect(FONT_HOSTS.has(h), `only the font CDN may be reached off-origin, saw ${h}`).toBe(true);
+    expect(FONT_HOSTS.has(h), `no off-origin host may be reached, saw ${h}`).toBe(true);
   }
 }
 

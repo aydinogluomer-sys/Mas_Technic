@@ -38,7 +38,7 @@ const SOURCE_ROWS: [SourcedProperty, string][] = [
    THE DETAIL IS A DISCLOSURE, NOT A MODAL
    ---------------------------------------
    The per-material detail used to be a shadcn `Dialog`. A dialog is portalled
-   to `document.body`, outside `.shell-root`, so it inherited none of the page's
+   to `document.body`, outside `.shell-root`, so it inherited none of the page’s
    ground and rendered as a light-theme panel over a graphite page; it also took
    the reader out of the list to read one row. An inline disclosure keeps the
    row in place, keeps the ground, and is `aria-expanded` / `aria-controls` all

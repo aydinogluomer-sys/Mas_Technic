@@ -28,10 +28,13 @@ import { expect, type Page } from "@playwright/test";
 
    THE CAUSE
    ---------
-   `index.html` loads all three families from `fonts.googleapis.com`, with the
-   faces themselves on `fonts.gstatic.com`. When either request is slow or
-   fails — and on this host they intermittently do — Chromium paints the
-   fallback stack and the capture is of a different typeface than the baseline.
+   Until 2026-10-29 `index.html` loaded all three families from
+   `fonts.googleapis.com`, with the faces themselves on `fonts.gstatic.com`;
+   they are self-hosted now (`public/fonts/`, declared in
+   `src/styles/fonts.css`), so the guard counts the page's own
+   `/fonts/*.woff2` requests. When a face request is slow or fails, Chromium
+   paints the fallback stack and the capture is of a different typeface than
+   the baseline.
 
    `document.fonts.ready` cannot see it: `ready` resolves when no font load is
    PENDING, and a face that failed, or that was never declared because the
@@ -93,8 +96,9 @@ import { expect, type Page } from "@playwright/test";
    the opposite of what a golden is for.
    ══════════════════════════════════════════════════════════════════════════ */
 
-/** The three families `design-tokens.css` declares. */
-const FAMILIES = ["Space Grotesk", "IBM Plex Mono", "Newsreader"] as const;
+/** The four families `design-tokens.css` declares (Round 8: the band leads'
+ *  poster face, on every page through the footer's lead; 2026-10-30). */
+const FAMILIES = ["Space Grotesk", "IBM Plex Mono", "Newsreader", "Round 8"] as const;
 
 /** The weights the shell paints with — requested so they are not left lazy. */
 const FACES = [
@@ -102,19 +106,20 @@ const FACES = [
   '600 16px "Space Grotesk"',
   '500 16px "Space Grotesk"',
   '400 16px "Space Grotesk"',
+  '700 20px "IBM Plex Mono"',
   '600 10px "IBM Plex Mono"',
   '500 11px "IBM Plex Mono"',
   '400 12px "IBM Plex Mono"',
   'italic 400 30px "Newsreader"',
+  '500 16px "Round 8"',
 ] as const;
 
 /** One pattern per host. `**` is required — `*` does not cross a `/`. */
 const FONT_HOSTS = {
-  googleapis: "https://fonts.googleapis.com/**",
-  gstatic: "https://fonts.gstatic.com/**",
+  faces: "**/fonts/*.woff2",
 } as const;
 
-export type FontInterceptions = { googleapis: number; gstatic: number };
+export type FontInterceptions = { faces: number };
 
 /** Live counters per page, so `awaitRealFaces()` can prove the routes fired. */
 const interceptions = new WeakMap<Page, FontInterceptions>();
@@ -126,7 +131,7 @@ const interceptions = new WeakMap<Page, FontInterceptions>();
  * directly; `awaitRealFaces()` asserts on it for every existing call site.
  */
 export async function installFontRetry(page: Page): Promise<FontInterceptions> {
-  const counts: FontInterceptions = { googleapis: 0, gstatic: 0 };
+  const counts: FontInterceptions = { faces: 0 };
   interceptions.set(page, counts);
 
   for (const [host, pattern] of Object.entries(FONT_HOSTS) as [keyof FontInterceptions, string][]) {
@@ -159,14 +164,9 @@ export async function awaitRealFaces(page: Page) {
   const counts = interceptions.get(page);
   if (counts) {
     expect(
-      counts.googleapis,
-      "installFontRetry() intercepted 0 requests on fonts.googleapis.com — the route "
-        + "pattern is a no-op, which is the exact defect F4 closed (see e2e/visual/fonts.ts)",
-    ).toBeGreaterThan(0);
-    expect(
-      counts.gstatic,
-      "installFontRetry() intercepted 0 requests on fonts.gstatic.com — the face files "
-        + "live on that host, so a pattern that misses it retries nothing that matters",
+      counts.faces,
+      "installFontRetry() intercepted 0 requests on /fonts/ — the route pattern is a "
+        + "no-op, which is the exact defect F4 closed (see e2e/visual/fonts.ts)",
     ).toBeGreaterThan(0);
   }
 

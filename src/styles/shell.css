@@ -64,18 +64,33 @@
   align-items: center;
   gap: 5px;
   border-right: var(--tl-rule-size) solid var(--tl-rule);
-  padding: var(--tl-s5) 0 0;
+  padding: var(--tl-s5) 2px 0;
   font-family: var(--tl-font-mono);
 }
 .tl-band-index span { font-size: 15px; line-height: 1; letter-spacing: .02em; }
-/* R1: a caption breaks between words only. `overflow-wrap: anywhere` cut
-   KABİLİYET PROFİLLERİ into KABİLİYE / T / PROFİLLE / Rİ once the type floor
-   arrived; at 10px mono with .02em tracking a ten-letter word is 61px and the
-   rail is 64px, and `rail-labels.ts` keeps longer words out. */
-.tl-band-index small { font-size: 10px; line-height: 1.35; letter-spacing: .02em; text-align: center; text-wrap: balance; max-width: 100%; overflow-wrap: normal; word-break: keep-all; }
+.tl-band-index small { font-size: var(--tl-fs-meta); line-height: 1.35; letter-spacing: 0; text-align: center; text-wrap: balance; }
+
+/* The sheet number travels with its band (the owner, on the Datum
+   prototype, 2026-11-02): it holds just under the fixed header while its
+   band passes and leaves with the band's foot, so the rail always names the
+   sheet being read. CSS sticky in the rail column (the index spans the
+   band); no script. The hero and the manifesto hold theirs at their own
+   heights (`landing-aa.css`); the header's index is the header's. */
+.shell-root .tl-band:not(.tl-hero, .tl-manifesto, .tl-header-band) > .tl-band-index > span { position: sticky; top: calc(var(--gnav-h) + var(--tl-s5)); }
+.shell-root .tl-band:not(.tl-hero, .tl-manifesto, .tl-header-band) > .tl-band-index > small { position: sticky; top: calc(var(--gnav-h) + var(--tl-s5) + 20px); }
+
+.tl-status-badge {
+  position: absolute;
+  z-index: 8;
+  top: var(--tl-s3);
+  right: var(--tl-s4);
+  border: 1px solid currentColor;
+  padding: 5px 7px;
+  font: 700 9px/1 var(--tl-font-mono);
+  letter-spacing: .08em;
+}
 
 @media (max-width: 1180px) {
-  /* 56px rail: 9px keeps a ten-letter word (55px) inside it. */
   .tl-band-index small { font-size: 9px; letter-spacing: .02em; }
 }
 
@@ -91,8 +106,10 @@
      `.tl-band-index` and `.tl-status-badge` are declared in THIS file, so their
      overrides correctly stay here. */
   .tl-band-index { padding-top: var(--tl-s2); gap: var(--tl-s1); }
-  .tl-band-index span { width: 24px; height: 24px; font-size: 10px; }
+  .shell-root .tl-band:not(.tl-hero, .tl-manifesto, .tl-header-band) > .tl-band-index > span { top: calc(var(--gnav-h) + var(--tl-s2)); }
+  .tl-band-index span { width: 24px; height: 24px; font-size: 8px; }
   .tl-band-index small { display: none; }
+  .tl-status-badge { top: var(--tl-s2); right: var(--tl-s2); font-size: 9px; }
 }
 
 /* ── Root and sheet ───────────────────────────────────────────────────────*/
@@ -124,14 +141,17 @@
 
 .shell-root ::selection { color: var(--tl-black); background: var(--tl-paper); }
 
-/* Focus is visible on both grounds: `currentColor` inverts with the surface,
-   so one rule covers graphite and paper without a second token. */
+/* Focus shows on every ground: a ring of the surface's ink over a band of its
+   opposite. `currentColor` alone followed the text, and a grey label on a grey
+   panel gave a ring of 2.6:1. Between themselves the two tones reach well over
+   9:1, so one of them is at least 3:1 against any colour. */
 .shell-root a:focus-visible,
 .shell-root button:focus-visible,
 .shell-root summary:focus-visible,
 .shell-root [tabindex]:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 4px;
+  outline: 2px solid var(--sf-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--sf-invert-soft);
 }
 
 .shell-sheet {
@@ -175,7 +195,7 @@
 .shell-main[data-shell-layout="band"] > .shell-rail { grid-column: 1; }
 
 .shell-rail span { font-size: 15px; line-height: 1; letter-spacing: .02em; }
-.shell-rail small { font-size: 10px; line-height: 1.35; letter-spacing: .06em; text-align: center; }
+.shell-rail small { font-size: 9px; line-height: 1.35; letter-spacing: .04em; text-align: center; }
 
 .shell-root[data-shell-surface="paper"] .shell-rail {
   border-right-color: var(--tl-paper-rule);
@@ -201,6 +221,22 @@
 .tl-band[data-band-tone="paper"] > .tl-band-index {
   border-right-color: var(--tl-paper-rule);
   color: var(--tl-ink-soft);
+}
+
+/* ── Skipping off-screen bands: only where it is safe ─────────────────────
+   `content-visibility: auto` (the landing's first-render fix, `landing-aa.css`)
+   was first applied to every inner band, and broke three contracts:
+     · a skipped band has no layout, so `useScrollableRegionAccess` cannot know
+       whether a table inside it overflows, and gave it no focus stop (qa-p08);
+     · a pasted `#clause` URL landed ~3000px off on placeholder heights (09b2);
+     · the material page's local CTA moved under focus (material-category-footer).
+   So it is scoped. Only the two heavy templates opt in (`shell-skim`: the 48
+   detail and 15 category pages, which publish no fragment targets), and a
+   band that holds a scroll region is never skipped, so every table is
+   measured on first layout. The hero and the footer stay out as before. */
+.shell-root.shell-skim .tl-band:not(.shell-hero):not(.shell-footer):not(:has(.shell-table-scroll)) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
 }
 
 /* ── Inner-page hero ──────────────────────────────────────────────────────
@@ -239,11 +275,7 @@
 .shell-lede {
   max-width: 46ch;
   margin: var(--tl-s5) 0 0;
-  /* The lede's ramp belongs to the component, not to one container: it used
-     to live on `.shell-hero-foot .shell-lede` only, so the 404's lede stayed
-     at 16px while every page hero's grew to 16.56px at 1440
-     (design-system-typography.spec.ts). */
-  font-size: clamp(16px, 1.15vw, 19px);
+  font-size: var(--tl-type-large);
   line-height: 1.55;
 }
 .shell-root[data-shell-surface="paper"] .shell-lede { color: var(--tl-ink-muted); }
@@ -274,7 +306,7 @@
 .shell-root[data-shell-surface="paper"] .shell-meta-row > div { border-bottom-color: var(--tl-paper-rule-soft); }
 
 .shell-meta-row dt {
-  font: 500 12px/1.2 var(--tl-font-mono);
+  font: 500 10px/1.2 var(--tl-font-mono);
   letter-spacing: .12em;
   text-transform: uppercase;
 }
@@ -285,6 +317,11 @@
   margin: 5px 0 0;
   font: 500 13px/1.3 var(--tl-font-mono);
   font-variant-numeric: tabular-nums;
+}
+/* A value with its unit stays on one line in a phone's half-width cell:
+   "12.000–40.000 RPM" dropped "RPM" onto a line of its own at 375. */
+@media (max-width: 479px) {
+  .shell-meta-row dd { font-size: 12px; }
 }
 
 /* ── Editorial title block ────────────────────────────────────────────────*/
@@ -336,7 +373,7 @@
   left: var(--tl-s4);
   padding-inline: var(--tl-s2);
   color: var(--tl-bronze-light);
-  font: 600 12px/1.4 var(--tl-font-mono);
+  font: 600 10px/1.4 var(--tl-font-mono);
   letter-spacing: .14em;
 }
 .shell-root[data-shell-surface="paper"] .shell-evidence-kind { color: var(--tl-bronze-ink); }
@@ -349,7 +386,7 @@
   margin-top: var(--tl-s4);
   padding-top: var(--tl-s3);
   border-top: var(--tl-rule-size) solid var(--tl-rule-soft);
-  font: 500 12px/1.4 var(--tl-font-mono);
+  font: 500 10px/1.4 var(--tl-font-mono);
   letter-spacing: .1em;
 }
 .shell-root[data-shell-surface="paper"] .shell-evidence-source { border-top-color: var(--tl-paper-rule-soft); color: var(--tl-ink-faint); }
@@ -377,7 +414,7 @@
   position: absolute;
   top: var(--tl-s2);
   left: var(--tl-s3);
-  font: 500 12px/1 var(--tl-font-mono);
+  font: 500 10px/1 var(--tl-font-mono);
   letter-spacing: .12em;
 }
 .shell-root[data-shell-surface="paper"] .shell-divider-reading { color: var(--tl-ink-faint); }
@@ -425,7 +462,7 @@
   .tl-footer-body > nav { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 }
 
-.tl-footer { --wm-size: clamp(62px, 9.12vw, 130px); --wm-shift: 163px; --wm-bottom: calc(26px - .48 * var(--wm-size)); --wm-ton: rgba(238, 233, 222, .22); }
+.tl-footer { --wm-size: clamp(62px, 9.12vw, 130px); --wm-shift: 163px; --wm-bottom: calc(48px - .48 * var(--wm-size)); /* +22px since the legal row became a 44px target (2026-10-29): the rule still cuts the word near mid-line */ --wm-ton: color-mix(in srgb, var(--tl-paper) 22%, transparent); }
 
 /* Rows are implicit: brand+nav, then (mobile only) the disclosures, then the
    conversion rule, then the title block. */
@@ -433,7 +470,7 @@
 .tl-footer-brand { grid-column: 1 / span 4; padding: var(--tl-s4) var(--tl-s6) var(--tl-s5) var(--tl-s4); }
 .tl-footer h2 { font-size: clamp(26px, 2.6vw, 38px); font-weight: 700; line-height: .95; letter-spacing: -.025em; }
 .tl-footer address { display: grid; grid-template-columns: auto auto; justify-content: start; gap: var(--tl-s2) var(--tl-s7); margin-top: var(--tl-s2); font-style: normal; }
-.tl-footer address p { display: flex; align-items: start; gap: var(--tl-s2); color: #c3c8c5; font: 500 12px/1.5 var(--tl-font-mono); }
+.tl-footer address p { display: flex; align-items: start; gap: var(--tl-s2); color: var(--tl-on-dark-body); font: 500 10px/1.5 var(--tl-font-mono); }
 /* Address is two lines; phone and mail align to the SAME two lines on the
    right. Explicit placement, because DOM order (address–address–phone–mail)
    is the correct reading order and the visual order is line by line. */
@@ -443,14 +480,15 @@
    must not move, or the address stops measuring as two columns. */
 .tl-footer address .tl-addr-cont span { margin-left: calc(14px + var(--tl-s2)); }
 .tl-footer address svg { width: 14px; flex: none; margin-top: 2px; stroke-width: 1.4; }
-.tl-footer address a { color: inherit; text-decoration: none; }
+.tl-footer address a { display: inline-flex; min-height: 44px; align-items: center; color: inherit; text-decoration: none; }
 .tl-footer address a:hover { text-decoration: underline; text-underline-offset: 3px; }
 /* Four link columns, two master columns each, over master columns 5–12. */
 .tl-footer nav { grid-column: 5 / -1; align-content: start; padding-block: var(--tl-s4) var(--tl-s5); }
 .tl-footer nav div { grid-column: span 2; min-width: 0; border-left: 1px solid var(--tl-rule); padding-left: var(--tl-s4); }
 .tl-footer nav div:last-child { padding-right: var(--tl-s4); }
-.tl-footer nav h3 { margin-bottom: var(--tl-s3); font: 600 12px/1 var(--tl-font-mono); letter-spacing: .1em; }
-.tl-footer nav a { display: block; margin-top: 6px; color: #c5cac7; font-size: 12px; text-decoration: none; transition: color .25s ease; }
+.tl-footer nav h3 { margin-bottom: var(--tl-s3); font: 600 var(--tl-fs-meta)/1 var(--tl-font-mono); letter-spacing: .1em; }
+/* A 24 px target on the pitch the 18 px link and its 6 px margin already had. */
+.tl-footer nav a { display: flex; min-height: 24px; align-items: center; color: var(--tl-on-dark-body); font-size: var(--tl-fs-read); text-decoration: none; transition: color .25s ease; }
 .tl-footer nav a:hover { color: var(--tl-white); }
 /* The watermark is centred on the gap between "TARİH" in the meta run and the
    legal run on the right. That gap's centre is exactly 163px right of the
@@ -476,7 +514,7 @@
 }
 /* Below the rule the same word is a blurred copy, aligned to the title block. */
 .tl-title-block::before {
-  color: rgba(238, 233, 222, .154);
+  color: color-mix(in srgb, var(--tl-paper) 15.4%, transparent);
   filter: blur(1.6px);
   -webkit-mask-image: linear-gradient(180deg, #000 0, #000 58%, transparent 94%);
   mask-image: linear-gradient(180deg, #000 0, #000 58%, transparent 94%);
@@ -499,15 +537,15 @@
    (`--tl-black`), so the graphite token is the right one and is always
    defined. These are 26px icon-only links — the box IS the target, and it
    measured 2.16:1 in `reports/09b1c1/control-boundary-before.json`. */
-.tl-social a { display: grid; width: 26px; height: 26px; place-items: center; border: 1px solid var(--tl-control-rule); color: #b9bfbc; transition: color .25s ease, border-color .25s ease; }
+.tl-social a { display: grid; width: 40px; height: 40px; place-items: center; border: 1px solid var(--tl-control-rule); color: var(--tl-muted); transition: color .25s ease, border-color .25s ease; }
 .tl-social a:hover { border-color: var(--tl-white); color: var(--tl-white); }
 .tl-social svg { width: 15px; stroke-width: 1.5; }
 .tl-meta-run { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tl-s5); min-height: 32px; padding-inline: var(--tl-s4); }
-.tl-meta-run span { color: var(--tl-on-dark-meta); font: 500 12px/1 var(--tl-font-mono); letter-spacing: .06em; }
+.tl-meta-run span { color: var(--tl-on-dark-meta); font: 500 var(--tl-fs-meta)/1 var(--tl-font-mono); letter-spacing: .06em; }
 .tl-legal { display: flex; height: 100%; align-items: center; gap: var(--tl-s4); border-left: 1px solid var(--tl-rule); padding-inline: var(--tl-s4); }
-.tl-legal a { color: var(--tl-on-dark-meta); font: 500 12px/1 var(--tl-font-mono); letter-spacing: .06em; text-decoration: none; }
+.tl-legal a { display: inline-flex; min-height: 44px; align-items: center; color: var(--tl-on-dark-meta); font: 500 var(--tl-fs-meta)/1 var(--tl-font-mono); letter-spacing: .06em; text-decoration: none; }
 .tl-legal a:hover { color: var(--tl-white); }
-.tl-crosshair { width: 16px; fill: none; stroke: #5f6764; stroke-width: 1; }
+.tl-crosshair { width: 16px; fill: none; stroke: var(--tl-on-dark-dim); stroke-width: 1; }
 
 /* The footer keeps the graphite ground on every route, including the paper
    inner pages: it is the drawing's title block, and a title block is not on
@@ -534,23 +572,6 @@
 
 .tl-footer :is(a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])) {
   scroll-margin-block: calc(5rem + var(--shell-safe-top));
-}
-
-/* A fixed support launcher must not cover the footer control that currently
-   has keyboard focus. Opacity rather than `display`, so the launcher keeps its
-   own sequential focus stop; it returns the moment focus advances to it.
-
-   THIS RULE LIVES HERE, NOT IN `index.css`, ON PURPOSE. It used to read
-   `body:has(.footer-industrial:focus-within)` inside `@layer components`.
-   Tailwind prunes layered rules whose class candidates are not in the scanned
-   content, and `footer-industrial` existed only in the deleted
-   `src/components/Footer.tsx` — so the moment that file went, the rule
-   vanished from `dist/` and the launcher stopped yielding. Verified by
-   grepping the build output. Outside a Tailwind layer it cannot be pruned. */
-body:has(.tl-footer:focus-within) [data-chat-launcher],
-[data-chat-launcher][data-yield] {
-  opacity: 0;
-  pointer-events: none;
 }
 
 @media (max-width: 1180px) {
@@ -637,7 +658,8 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
    ══════════════════════════════════════════════════════════════════════════ */
 
 /* The conversion rule. One row, two cells on master lines, hairlines only:
-   the two `rounded-2xl` glass slabs it replaces are gone. */
+   the two `rounded-2xl` glass slabs it replaces are gone. The first cell is
+   the closing statement's seat (`lead-travel.ts`), empty in the markup. */
 .shell-footer-conversion {
   grid-column: 1 / -1;
   display: grid;
@@ -653,29 +675,11 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
   .shell-footer-conversion { grid-template-columns: repeat(var(--tl-cols), minmax(0, 1fr)); }
 }
 
-.shell-footer-journal {
+.shell-footer-seat {
   grid-column: 1 / span 6;
-  display: flex;
   min-width: 0;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--tl-s2) var(--tl-s5);
   padding: var(--tl-s4);
 }
-
-.shell-footer-journal .shell-eyebrow { margin: 0; }
-
-.shell-footer-journal a {
-  display: inline-flex;
-  min-height: 32px;
-  align-items: center;
-  gap: var(--tl-s2);
-  color: var(--tl-on-dark-body);
-  font-size: 12px;
-  text-decoration: none;
-}
-.shell-footer-journal a svg { width: 14px; height: 14px; stroke-width: 1.5; }
-.shell-footer-journal a:hover { color: var(--tl-white); }
 
 .shell-footer-actions {
   grid-column: 7 / -1;
@@ -716,29 +720,15 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
 }
 .shell-footer-secondary:hover { border-color: var(--tl-white); }
 
-/* Room for the fixed support launcher, and ONLY where one exists.
-
-   MEASURED: the launcher is 56px wide at `right: max(1rem, safe)` and
-   `bottom: calc(5.75rem + safe)` (`src/components/ChatBot.tsx`), so with the
-   footer scrolled to the bottom of a 1280x800 viewport its band lands on the
-   conversion rule's right edge — axe-free but real: `Bize Ulaşın` was
-   measured obscured by it. The mega footer solved the same collision with
-   `md:pr-20` on its bottom bar; this is that reservation, on the one cell it
-   actually affects, so the master tracks are untouched.
-
-   `:has()` keeps it honest: the landing does not mount a launcher (see the
-   per-route chrome note in `src/App.tsx`), so the landing's footer keeps its
-   full measure. Below 768 the launcher sits far above the conversion rule —
-   the footer is 741px tall there — and the buttons stay full-width. */
-@media (min-width: 768px) {
-  body:has([data-chat-launcher]) .shell-footer-actions { padding-right: 88px; }
-}
+/* The conversion row used to reserve 88px on the right for the fixed chat
+   launcher; the launcher is gone (2026-10-29) and the actions take the full
+   cell again. */
 
 /* Tablet has six master columns, so `1/span 6` + `7/-1` cannot both fit and
    the actions cell wrapped to a second row (measured: the conversion rule was
    193px tall at 768). Halves of the six-column field instead. */
 @media (max-width: 1180px) {
-  .shell-footer-journal { grid-column: 1 / span 3; }
+  .shell-footer-seat { grid-column: 1 / span 3; }
   .shell-footer-actions { grid-column: 4 / -1; }
 }
 
@@ -758,9 +748,8 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
      first — the two files are imported from different entry points. */
   .shell-footer .tl-footer-body > nav { display: none; }
   .shell-footer-conversion { order: 3; grid-template-columns: 1fr; }
-  .shell-footer-journal,
+  .shell-footer-seat,
   .shell-footer-actions { grid-column: 1 / -1; padding: var(--tl-s3) var(--tl-s4); }
-  .shell-footer-journal { justify-content: space-between; gap: var(--tl-s3); }
   .shell-footer-actions {
     flex-wrap: nowrap;
     justify-content: stretch;
@@ -785,7 +774,7 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
   gap: var(--tl-s3);
   padding-inline: var(--tl-s4);
   color: var(--tl-white);
-  font: 600 14px/1 var(--tl-font-mono);
+  font: 600 var(--tl-fs-meta)/1 var(--tl-font-mono);
   letter-spacing: .12em;
   text-align: left;
 }
@@ -930,14 +919,9 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
 }
 
 /* The pre-route loader lives outside any shell (it renders while the route
-   module is still resolving), so it carries its own ground. */
+   module is still resolving), so it carries its own ground. Its geometry is
+   in `shell-boot.css`, the first stylesheet: this one arrives with the route. */
 .shell-boot {
-  display: grid;
-  min-height: 100vh;
-  align-content: center;
-  justify-items: start;
-  gap: var(--tl-s3);
-  padding-inline: clamp(24px, 6vw, 96px);
   color: var(--tl-white);
   background: var(--tl-void);
   font-family: var(--tl-font-sans);
@@ -1001,6 +985,7 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
   --sf-ground: var(--tl-void);
   --sf-invert: var(--tl-paper);
   --sf-on-invert: var(--tl-black);
+  --sf-invert-soft: var(--tl-black);
 }
 
 /* Graphite gets the dark UA form controls too: a native date/time picker on a
@@ -1025,6 +1010,7 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
   --sf-ground: var(--tl-paper-sunken);
   --sf-invert: var(--tl-ink);
   --sf-on-invert: var(--tl-paper);
+  --sf-invert-soft: var(--tl-paper);
 }
 .shell-root .tl-band[data-band-tone="paper"] {
   color-scheme: light;
@@ -1123,11 +1109,11 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
    not px, so it stays a reading measure at every type size — including the
    200 % text size the shell accessibility contract exercises. */
 .shell-prose { display: grid; gap: var(--tl-s5); max-width: 68ch; margin: 0; }
-.shell-prose > p { margin: 0; color: var(--sf-body); font-size: clamp(15px, 1.05vw, 17px); line-height: 1.72; }
+.shell-prose > p { margin: 0; color: var(--sf-body); font-size: var(--tl-type-body); line-height: 1.72; }
 .shell-prose > p > strong { color: var(--sf-ink); font-weight: 600; }
 .shell-prose[data-lead] > p:first-child {
   color: var(--sf-ink);
-  font-size: clamp(18px, 1.6vw, 23px);
+  font-size: var(--tl-type-lede);
   line-height: 1.48;
   letter-spacing: -.01em;
 }
@@ -1164,11 +1150,24 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
   align-items: center;
   gap: var(--tl-s2);
   color: var(--sf-meta);
-  font: 500 12px/1.5 var(--tl-font-mono);
+  font: 500 10px/1.5 var(--tl-font-mono);
   letter-spacing: .14em;
   text-transform: uppercase;
 }
 .shell-crumb li + li::before { content: "/"; color: var(--sf-faint); }
+/* On a phone the trail is one line that scrolls sideways, not a ragged
+   two-line block over the title; the fade says there is more. */
+@media (max-width: 767px) {
+  .shell-crumb ol {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  }
+  .shell-crumb ol::-webkit-scrollbar { display: none; }
+  .shell-crumb li { flex: none; white-space: nowrap; }
+}
 .shell-crumb a { display: inline-flex; min-height: 24px; align-items: center; color: inherit; text-decoration: none; }
 .shell-crumb a:hover { color: var(--sf-ink); }
 .shell-crumb [aria-current] { color: var(--sf-ink); }
@@ -1264,13 +1263,13 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
 .shell-index-body { display: grid; gap: var(--tl-s2); min-width: 0; }
 .shell-index-eyebrow {
   color: var(--sf-faint);
-  font: 600 12px/1 var(--tl-font-mono);
+  font: 600 10px/1 var(--tl-font-mono);
   letter-spacing: .16em;
   text-transform: uppercase;
 }
 .shell-index-title {
   color: var(--sf-ink);
-  font-size: clamp(16px, 1.35vw, 20px);
+  font-size: var(--tl-type-title);
   font-weight: 600;
   letter-spacing: -.015em;
 }
@@ -1299,6 +1298,711 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
   .shell-index-row { gap: var(--tl-s3); padding-inline: 0; }
 }
 
+/* ── Sheet set (iç pafta seti M01) ────────────────────────────────────────
+   The family's sheets around the one being read. Three cells on one rule;
+   the current sheet is raised and its line set in the accent. The plates are
+   cut to one height so the three titles share a baseline. */
+.shell-set { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--tl-s3); }
+.shell-set-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--tl-s2);
+  margin: 0;
+  color: var(--sf-meta);
+  font: 500 10px/1.4 var(--tl-font-mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.shell-set-line strong { color: var(--sf-ink); font-weight: 600; }
+.shell-set-ticks {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  align-items: end;
+  gap: 3px;
+  height: 20px;
+}
+.shell-set-ticks i { height: 10px; border-left: var(--tl-rule-size) solid var(--sf-rule); }
+.shell-set-ticks i[data-kind="category"] { height: 20px; border-left-color: var(--sf-ink); }
+.shell-set-ticks i[data-at] { height: 20px; border-left: 3px solid var(--sf-accent); }
+.shell-set-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
+  border: var(--tl-rule-size) solid var(--sf-rule);
+}
+.shell-set-card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+.shell-set-card[data-dir="prev"], .shell-set-end[data-dir="prev"] { order: -1; }
+.shell-set-card[data-dir="now"] {
+  border-inline: var(--tl-rule-size) solid var(--sf-rule);
+  background: var(--sf-raise);
+}
+.shell-set-plate {
+  position: relative;
+  display: block;
+  height: clamp(120px, 11vw, 168px);
+  overflow: hidden;
+  background: var(--sf-field);
+}
+.shell-set-plate img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.shell-set-plate::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: var(--tl-rule-size) solid var(--sf-rule);
+  pointer-events: none;
+}
+.shell-set-text { display: grid; align-content: start; gap: var(--tl-s2); padding: var(--tl-s4); }
+.shell-set-dir { color: var(--sf-meta); font: 600 10px/1.4 var(--tl-font-mono); letter-spacing: .14em; }
+.shell-set-card[data-dir="now"] .shell-set-dir { color: var(--sf-accent); }
+.shell-set-title { color: var(--sf-ink); font-size: var(--tl-type-title); font-weight: 600; letter-spacing: -.015em; }
+.shell-set-values { display: flex; flex-wrap: wrap; gap: var(--tl-s2); }
+.shell-set-values > span {
+  border: var(--tl-rule-size) solid var(--sf-rule);
+  padding: 3px var(--tl-s2);
+  color: var(--sf-meta);
+  font: 500 10px/1.4 var(--tl-font-mono);
+}
+a.shell-set-card { transition: background-color var(--tl-dur-micro) var(--tl-ease-out); }
+a.shell-set-card:hover { background: var(--sf-hover); }
+a.shell-set-card:hover .shell-set-title { text-decoration: underline; text-underline-offset: 4px; }
+a.shell-set-card:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+.shell-set-end {
+  display: grid;
+  place-content: center;
+  padding: var(--tl-s5);
+  color: var(--sf-meta);
+  font: 500 10px/1.4 var(--tl-font-mono);
+  letter-spacing: .14em;
+}
+@media (max-width: 767px) {
+  .shell-set-cards { grid-template-columns: minmax(0, 1fr); }
+  .shell-set-card[data-dir="prev"], .shell-set-end[data-dir="prev"] { order: 0; }
+  .shell-set-card[data-dir="now"] { border-inline: 0; }
+  .shell-set-cards > :not(:first-child) { border-top: var(--tl-rule-size) solid var(--sf-rule); }
+  .shell-set-end { display: none; }
+  /* The neighbours read as rows under the current sheet: a small plate beside
+     the text, so three full plates do not stack a screen and a half tall. */
+  .shell-set-card:not([data-dir="now"]) { grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: none; }
+  .shell-set-card:not([data-dir="now"]) .shell-set-plate { height: auto; min-height: 112px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  a.shell-set-card { transition: none; }
+}
+
+/* ── Work envelope + check (iç pafta seti M03 / M08) ──────────────────────
+   Views on hairline frames; the selected envelope in the ink, the others of
+   the same shape dashed behind it on one scale. A lit axis is the accent in
+   the drawing and a raised row in the list. */
+.shell-envelope {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--tl-s4);
+  margin-top: var(--tl-s6);
+  padding-top: var(--tl-s5);
+  border-top: var(--tl-rule-size) solid var(--sf-rule);
+}
+.shell-env-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--tl-s3); }
+.shell-env-seg { display: flex; flex-wrap: wrap; gap: var(--tl-s2); }
+.shell-env-pick {
+  min-height: 44px;
+  padding: 0 var(--tl-s4);
+  border: var(--tl-rule-size) solid var(--sf-control-rule);
+  background: transparent;
+  color: var(--sf-ink);
+  font: 500 11px/1 var(--tl-font-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+@media (hover: hover) { .shell-env-pick:hover { background: var(--sf-hover); } }
+.shell-env-pick[aria-pressed="true"] { border-color: var(--sf-invert); background: var(--sf-invert); color: var(--sf-on-invert); }
+.shell-env-pick:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.shell-env-body-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(220px, 1fr);
+  align-items: start;
+  gap: var(--tl-s5);
+}
+/* Views stop at 280px: the drawing's type scales with its box, and a turning
+   envelope's two views would otherwise set their figures larger than a
+   box's three. */
+/* Three views on one row where the cell allows (it is ~580px at 1440: fixed
+   280px columns put the side view alone on a second row with nothing beside
+   it); a view never grows past 300px, so two views still read as drawings. */
+.shell-env-views { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--tl-s3); }
+.shell-env-views > .shell-env-view { max-width: 300px; }
+.shell-env-view {
+  display: grid;
+  gap: var(--tl-s2);
+  margin: 0;
+  padding: var(--tl-s3);
+  border: var(--tl-rule-size) solid var(--sf-rule);
+}
+.shell-env-view figcaption { color: var(--sf-meta); font: 600 10px/1 var(--tl-font-mono); letter-spacing: .14em; }
+.shell-env-view svg { display: block; width: 100%; height: auto; overflow: visible; }
+.shell-env-body { fill: none; stroke: var(--sf-ink); stroke-width: 1.2; }
+.shell-env-ghost { fill: none; stroke: var(--sf-meta); stroke-width: 1; stroke-dasharray: 3 3; }
+.shell-env-axis { fill: none; stroke: var(--sf-meta); stroke-width: .8; stroke-dasharray: 8 3 2 3; }
+.shell-env-dim { fill: none; stroke: var(--sf-meta); stroke-width: 1; }
+.shell-env-dim-text { fill: var(--sf-meta); font: 500 10px var(--tl-font-mono); }
+.shell-envelope :is(.shell-env-dim, .shell-env-dim-text, .shell-env-rows li) {
+  transition:
+    stroke var(--tl-dur-micro) var(--tl-ease-out),
+    fill var(--tl-dur-micro) var(--tl-ease-out),
+    background-color var(--tl-dur-micro) var(--tl-ease-out);
+}
+:is(
+  .shell-envelope[data-hot="x"] [data-axis="x"],
+  .shell-envelope[data-hot="y"] [data-axis="y"],
+  .shell-envelope[data-hot="z"] [data-axis="z"],
+  .shell-envelope[data-hot="d"] [data-axis="d"],
+  .shell-envelope[data-hot="l"] [data-axis="l"]
+) .shell-env-dim { stroke: var(--sf-accent); stroke-width: 2; }
+:is(
+  .shell-envelope[data-hot="x"] [data-axis="x"],
+  .shell-envelope[data-hot="y"] [data-axis="y"],
+  .shell-envelope[data-hot="z"] [data-axis="z"],
+  .shell-envelope[data-hot="d"] [data-axis="d"],
+  .shell-envelope[data-hot="l"] [data-axis="l"]
+) .shell-env-dim-text { fill: var(--sf-accent); }
+.shell-env-rows { margin: 0; padding: 0; list-style: none; border-top: var(--tl-rule-size) solid var(--sf-rule); }
+.shell-env-rows li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--tl-s3);
+  padding: var(--tl-s3) var(--tl-s1);
+  border-bottom: var(--tl-rule-size) solid var(--sf-rule-soft);
+}
+.shell-envelope[data-hot="x"] .shell-env-rows li[data-axis="x"],
+.shell-envelope[data-hot="y"] .shell-env-rows li[data-axis="y"],
+.shell-envelope[data-hot="z"] .shell-env-rows li[data-axis="z"],
+.shell-envelope[data-hot="d"] .shell-env-rows li[data-axis="d"],
+.shell-envelope[data-hot="l"] .shell-env-rows li[data-axis="l"] { background: var(--sf-raise); }
+.shell-env-rows li > span:first-child { color: var(--sf-meta); font: 500 11px/1.4 var(--tl-font-mono); letter-spacing: .06em; }
+.shell-env-rows li > span:last-child { color: var(--sf-ink); font: 600 14px/1.4 var(--tl-font-mono); font-variant-numeric: tabular-nums; }
+.shell-env-source { margin: var(--tl-s3) 0 0; color: var(--sf-body); font: 500 11px/1.5 var(--tl-font-mono); overflow-wrap: anywhere; }
+.shell-env-source > span { margin-right: var(--tl-s2); color: var(--sf-meta); letter-spacing: .12em; }
+
+.shell-env-check {
+  display: grid;
+  grid-template-columns: minmax(220px, .9fr) minmax(0, 1.4fr);
+  align-items: start;
+  gap: var(--tl-s4) var(--tl-s5);
+  padding-top: var(--tl-s5);
+  border-top: var(--tl-rule-size) solid var(--sf-rule-soft);
+}
+.shell-env-form { display: grid; gap: var(--tl-s3); }
+/* Inputs share a bottom line even when a label wraps to two (Z · YÜKSEKLİK
+   at 375). */
+.shell-env-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: var(--tl-s2); }
+.shell-env-fields[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.shell-env-fields label { display: grid; gap: var(--tl-s1); color: var(--sf-meta); font: 600 10px/1.3 var(--tl-font-mono); letter-spacing: .1em; }
+.shell-env-fields input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--tl-s3);
+  border: var(--tl-rule-size) solid var(--sf-control-rule);
+  background: var(--sf-field);
+  color: var(--sf-ink);
+  font: 500 15px/1 var(--tl-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.shell-env-fields input:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.shell-env-how { margin: 0; color: var(--sf-meta); font-size: 12px; line-height: 1.5; }
+.shell-env-results { display: grid; gap: var(--tl-s2); margin: 0; padding: 0; list-style: none; }
+.shell-env-results li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--tl-s2) var(--tl-s4);
+  padding: var(--tl-s3) var(--tl-s4);
+  border: var(--tl-rule-size) solid var(--sf-rule);
+}
+.shell-env-results .shell-env-wait { color: var(--sf-meta); font-size: 13px; }
+.shell-env-result-name { color: var(--sf-ink); font: 600 12px/1.4 var(--tl-font-mono); }
+.shell-env-verdict { padding: 3px var(--tl-s2); font: 600 11px/1.3 var(--tl-font-mono); letter-spacing: .08em; text-transform: uppercase; }
+.shell-env-results li[data-fit="in"] .shell-env-verdict { background: var(--sf-invert); color: var(--sf-on-invert); }
+.shell-env-results li[data-fit="out"] .shell-env-verdict { border: 1.5px solid var(--sf-danger); color: var(--sf-danger); }
+.shell-env-note { grid-column: 1 / -1; max-width: 72ch; margin: 0; color: var(--sf-body); font-size: 13px; line-height: 1.6; }
+.shell-env-check > .shell-action { grid-column: 1 / -1; justify-self: start; }
+@media (max-width: 900px) {
+  .shell-env-body-grid, .shell-env-check { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell-envelope :is(.shell-env-dim, .shell-env-dim-text, .shell-env-rows li) { transition: none; }
+}
+
+/* ── Operation chart (iç pafta seti M04) ──────────────────────────────────
+   Boxes on a datum. Wide, the datum is the list's bottom rule and each box
+   drops a line to it; narrow, it is the left rule. Connectors are one-colour
+   arrows cut with a polygon, so the arrival can draw them with a transform. */
+.shell-ops { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--tl-s3); }
+.shell-ops-list {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 26px;
+  margin: 0;
+  padding: 0 0 0 var(--tl-s5);
+  list-style: none;
+  border-left: var(--tl-rule-size) solid var(--sf-rule);
+}
+.shell-ops-list > li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--tl-s2);
+  min-height: 72px;
+  padding: var(--tl-s3) var(--tl-s4);
+  border: 1.5px solid var(--sf-ink);
+  background: var(--sf-ground);
+}
+.shell-ops-list > li[data-measure] { border: 2px solid var(--sf-accent); }
+.shell-ops-no { color: var(--sf-accent); font: 600 10px/1 var(--tl-font-mono); letter-spacing: .1em; }
+.shell-ops-title { color: var(--sf-ink); font-size: 15px; font-weight: 600; line-height: 1.3; }
+/* drop line to the datum */
+.shell-ops-list > li::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: var(--tl-s5);
+  height: var(--tl-rule-size);
+  margin-right: 1.5px;
+  background: var(--sf-rule);
+}
+/* connector to the next step */
+.shell-ops-list > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 10px;
+  height: 26px;
+  margin-left: -5px;
+  background: var(--sf-ink);
+  clip-path: polygon(4.4px 0, 5.6px 0, 5.6px 19px, 10px 19px, 5px 26px, 0 19px, 4.4px 19px);
+  transform-origin: top;
+}
+.shell-ops-datum { margin: 0; color: var(--sf-meta); font: 600 10px/1 var(--tl-font-mono); letter-spacing: .14em; }
+@media (min-width: 1181px) {
+  .shell-ops-list {
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    column-gap: 26px;
+    padding: 0 0 var(--tl-s5);
+    border-left: 0;
+    border-bottom: var(--tl-rule-size) solid var(--sf-rule);
+  }
+  .shell-ops-list > li::before { top: 100%; right: auto; left: 50%; width: var(--tl-rule-size); height: var(--tl-s5); margin: 1.5px 0 0; }
+  .shell-ops-list > li:not(:last-child)::after {
+    top: 50%;
+    left: 100%;
+    width: 26px;
+    height: 10px;
+    margin: -5px 0 0;
+    clip-path: polygon(0 4.4px, 19px 4.4px, 19px 0, 26px 5px, 19px 10px, 19px 5.6px, 0 5.6px);
+    transform-origin: left;
+  }
+}
+
+/* ── Requirement register (iç pafta seti M07) ─────────────────────────────
+   Register lines like the index: number, requirement, the page's answer,
+   and the pick at the end of the line; the context strip under it is the
+   quote note being built. */
+.shell-register { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--tl-s5); margin-top: var(--tl-s5); }
+.shell-register-list { margin: 0; padding: 0; list-style: none; border-top: var(--tl-rule-size) solid var(--sf-rule); }
+.shell-register-list > li {
+  display: grid;
+  grid-template-columns: 3.5ch minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--tl-s4);
+  padding: var(--tl-s4) 0;
+  border-bottom: var(--tl-rule-size) solid var(--sf-rule-soft);
+}
+.shell-register-no { color: var(--sf-accent); font: 500 11px/1.6 var(--tl-font-mono); letter-spacing: .06em; }
+.shell-register-text { display: grid; gap: var(--tl-s1); min-width: 0; }
+.shell-register-title { color: var(--sf-ink); font-size: 15px; font-weight: 600; line-height: 1.35; }
+.shell-register-detail { max-width: 60ch; color: var(--sf-body); font-size: 14px; line-height: 1.55; }
+.shell-register-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tl-s2);
+  min-height: 44px;
+  color: var(--sf-meta);
+  font: 500 10px/1 var(--tl-font-mono);
+  letter-spacing: .06em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.shell-register-pick input { width: 18px; height: 18px; margin: 0; accent-color: var(--sf-accent); cursor: pointer; }
+.shell-register-pick input:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.shell-register-context {
+  display: grid;
+  justify-items: start;
+  gap: var(--tl-s3);
+  padding: var(--tl-s4);
+  border: var(--tl-rule-size) dashed var(--sf-accent);
+}
+.shell-register-context ul { display: flex; flex-wrap: wrap; gap: var(--tl-s2); margin: 0; padding: 0; list-style: none; }
+.shell-register-context li {
+  padding: 3px var(--tl-s2);
+  border: var(--tl-rule-size) solid var(--sf-rule);
+  color: var(--sf-ink);
+  font: 500 11px/1.4 var(--tl-font-mono);
+}
+.shell-register-empty { margin: 0; color: var(--sf-meta); font-size: 13px; }
+@media (max-width: 640px) {
+  .shell-register-list > li { grid-template-columns: 3ch minmax(0, 1fr); }
+  .shell-register-pick { grid-column: 2; }
+}
+
+/* ── Reading instrument (iç pafta seti M11) ───────────────────────────────
+   A rule beside the contents fills with the share read; the section being
+   read is set in the ink. Below 768 one line is held under the header. */
+.shell-reading-run { position: relative; padding-left: var(--tl-s3); }
+.shell-reading-rule { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; background: var(--sf-rule-soft); }
+.shell-reading-rule::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--sf-accent);
+  transform: scaleY(var(--p, 0));
+  transform-origin: top;
+}
+.shell-reading a[aria-current="location"] { color: var(--sf-ink); font-weight: 600; }
+.shell-reading a[aria-current="location"] > span:first-child { color: var(--sf-accent); }
+.shell-reading-pct { margin: var(--tl-s3) 0 0; color: var(--sf-meta); font: 500 11px/1.4 var(--tl-font-mono); font-variant-numeric: tabular-nums; }
+.shell-reading-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tl-s3); margin-top: var(--tl-s3); }
+.shell-reading-copy {
+  min-height: 44px;
+  padding: 0 var(--tl-s3);
+  border: var(--tl-rule-size) solid var(--sf-control-rule);
+  background: transparent;
+  color: var(--sf-ink);
+  font: 500 11px/1 var(--tl-font-mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.shell-reading-copy:hover { background: var(--sf-hover); }
+.shell-reading-copy:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.shell-reading-copied { color: var(--sf-accent); font: 500 10px/1 var(--tl-font-mono); letter-spacing: .06em; }
+.shell-reading-bar { display: none; }
+@media (max-width: 767px) {
+  .shell-reading-bar {
+    position: sticky;
+    top: calc(var(--gnav-h) + var(--shell-safe-top, 0px));
+    z-index: 1; /* Z.content */
+    display: flex;
+    gap: var(--tl-s3);
+    margin-bottom: var(--tl-s4);
+    padding: var(--tl-s2) 0;
+    border-bottom: var(--tl-rule-size) solid var(--sf-rule);
+    background: var(--sf-ground);
+    color: var(--sf-ink);
+    font: 500 11px/1.4 var(--tl-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .shell-reading-bar > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .shell-reading-bar::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: -1px;
+    left: 0;
+    height: 2px;
+    background: var(--sf-accent);
+    transform: scaleX(var(--p, 0));
+    transform-origin: left;
+  }
+}
+
+/* ── Coordinate sheet (iç pafta seti M13) ─────────────────────────────────
+   A grid, a datum cross and two rings on the left; the title block with the
+   published address and lines on the right. */
+.shell-coord {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(240px, 1fr);
+  border: var(--tl-rule-size) solid var(--sf-rule);
+}
+.shell-coord-drawing { display: block; width: 100%; height: auto; border-right: var(--tl-rule-size) solid var(--sf-rule); }
+.shell-coord-grid { fill: none; stroke: var(--sf-rule-soft); stroke-width: 1; }
+.shell-coord-datum { fill: none; stroke: var(--sf-ink); stroke-width: 1.2; }
+.shell-coord-ring { fill: none; stroke: var(--sf-accent); stroke-width: 1.5; }
+.shell-coord-ring[data-outer] { stroke-dasharray: 4 4; }
+.shell-coord-title { fill: var(--sf-ink); font: 600 11px var(--tl-font-mono); letter-spacing: .08em; }
+.shell-coord-text { fill: var(--sf-meta); font: 500 10px var(--tl-font-mono); letter-spacing: .06em; }
+.shell-coord-side { display: grid; align-content: start; }
+.shell-coord-block { margin: 0; }
+.shell-coord-block > div { padding: var(--tl-s3) var(--tl-s4); border-bottom: var(--tl-rule-size) solid var(--sf-rule-soft); }
+.shell-coord-block dt { color: var(--sf-meta); font: 600 10px/1 var(--tl-font-mono); letter-spacing: .14em; text-transform: uppercase; }
+.shell-coord-block dd { display: grid; margin: var(--tl-s2) 0 0; color: var(--sf-ink); font: 500 13px/1.5 var(--tl-font-mono); }
+.shell-coord-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tl-s3); padding: var(--tl-s4); }
+.shell-coord-copy {
+  min-height: 44px;
+  padding: 0 var(--tl-s3);
+  border: var(--tl-rule-size) solid var(--sf-control-rule);
+  background: transparent;
+  color: var(--sf-ink);
+  font: 500 11px/1 var(--tl-font-mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.shell-coord-copy:hover { background: var(--sf-hover); }
+.shell-coord-copy:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.shell-coord-copied { color: var(--sf-accent); font: 500 10px/1 var(--tl-font-mono); letter-spacing: .06em; }
+@media (max-width: 640px) {
+  .shell-coord-title { font-size: 17px; }
+  .shell-coord-text { font-size: 14px; }
+}
+@media (max-width: 900px) {
+  .shell-coord { grid-template-columns: minmax(0, 1fr); }
+  .shell-coord-drawing { border-right: 0; border-bottom: var(--tl-rule-size) solid var(--sf-rule); }
+}
+
+/* ── Document sheets (iç pafta seti M10) ──────────────────────────────────
+   A-series proportion (1 : √2), a frame inset from the edge, ruled lines and
+   a title block, on the raised paper. */
+.shell-docs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--tl-s5); margin: 0; padding: 0; list-style: none; }
+.shell-doc { display: grid; gap: var(--tl-s2); color: inherit; text-decoration: none; }
+.shell-doc-sheet {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  aspect-ratio: 1 / 1.414;
+  max-width: 100%;
+  padding: 10% 10% 0;
+  overflow: hidden;
+  border: var(--tl-rule-size) solid var(--sf-rule);
+  background: var(--sf-field);
+  transition: border-color var(--tl-dur-micro) var(--tl-ease-out);
+}
+.shell-doc-sheet::before { content: ""; position: absolute; inset: 5%; border: var(--tl-rule-size) solid var(--sf-rule); pointer-events: none; }
+/* A sheet with the document's own first page: the page fills the sheet,
+   the title block stays as its foot, the drawn inner frame goes. */
+.shell-doc-sheet:has(> img) { grid-template-rows: minmax(0, 1fr) auto; padding: 0; }
+.shell-doc-sheet:has(> img)::before { display: none; }
+.shell-doc-sheet > img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: top; }
+.shell-doc-sheet:has(> img) .shell-doc-block { margin: 0; }
+.shell-doc-head { color: var(--sf-ink); font: 600 10px/1.3 var(--tl-font-mono); letter-spacing: .06em; }
+.shell-doc-rules { display: grid; align-content: start; gap: 8px; padding-top: 12%; }
+.shell-doc-rules i { height: 2px; background: var(--sf-rule-soft); }
+.shell-doc-rules i:nth-child(3n) { width: 72%; }
+.shell-doc-rules i:nth-child(4n) { width: 48%; }
+.shell-doc-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin: 0 -4.5% 6%;
+  border-top: var(--tl-rule-size) solid var(--sf-rule);
+  color: var(--sf-meta);
+  font: 500 10px/1.3 var(--tl-font-mono);
+}
+.shell-doc-block > span { padding: 5% 4%; }
+.shell-doc-block > span + span { border-left: var(--tl-rule-size) solid var(--sf-rule); }
+.shell-doc-title { color: var(--sf-ink); font-size: 14px; font-weight: 600; line-height: 1.3; }
+.shell-doc-subject { color: var(--sf-body); font-size: 13px; line-height: 1.5; }
+/* Size and action never break inside themselves; on a narrow sheet the
+   action drops below the size instead. */
+.shell-doc-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px var(--tl-s3); color: var(--sf-meta); font: 500 10px/1.4 var(--tl-font-mono); letter-spacing: .06em; }
+.shell-doc-meta > * { white-space: nowrap; }
+.shell-doc:hover .shell-doc-sheet { border-color: var(--sf-ink); }
+.shell-doc:hover .shell-doc-title { text-decoration: underline; text-underline-offset: 4px; }
+.shell-doc:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+/* Four sheets stay one row down to tablet width — two rows of tablet-sized
+   sheets read as a wall of paper. Phones take them two by two. */
+@media (max-width: 599px) {
+  .shell-docs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell-doc-sheet { transition: none; }
+}
+
+/* ── Material map (iç pafta seti M09) ─────────────────────────────────────
+   Marks in three shapes, sized by machinability; the chosen family stays in
+   full ink and the rest are set back. The read-out sits beside the chart. */
+.shell-map {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
+  align-items: start;
+  gap: var(--tl-s5);
+  margin: var(--tl-s5) 0 0;
+}
+.shell-map-frame { padding: var(--tl-s3); border: var(--tl-rule-size) solid var(--sf-rule); }
+.shell-map-frame svg { display: block; width: 100%; height: auto; overflow: visible; }
+.shell-map-grid { fill: none; stroke: var(--sf-rule-soft); stroke-width: 1; }
+.shell-map-axis { fill: none; stroke: var(--sf-ink); stroke-width: 1; }
+.shell-map-tick { fill: var(--sf-meta); font: 500 10px var(--tl-font-mono); }
+.shell-map-axis-label { fill: var(--sf-ink); font: 600 10px var(--tl-font-mono); letter-spacing: .08em; }
+.shell-map-mark { stroke: var(--sf-ink); stroke-width: 1.2; cursor: pointer; transition: opacity var(--tl-dur-short) var(--tl-ease-out); }
+.shell-map-mark[data-class="metal"] { fill: var(--sf-accent); }
+.shell-map-mark[data-class="plastic"] { fill: var(--sf-field); }
+.shell-map-mark[data-class="composite"] { fill: var(--sf-danger); }
+.shell-map-mark[data-dim] { opacity: .14; }
+.shell-map-mark[data-picked] { stroke: var(--sf-danger); stroke-width: 3; opacity: 1; }
+.shell-map-side { display: grid; align-content: start; gap: var(--tl-s4); }
+.shell-map-legend { display: flex; flex-wrap: wrap; gap: var(--tl-s2) var(--tl-s4); margin: 0; padding: 0; list-style: none; color: var(--sf-meta); font: 500 10px/1.4 var(--tl-font-mono); }
+.shell-map-legend li[data-class]::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: var(--tl-s2);
+  border: var(--tl-rule-size) solid var(--sf-ink);
+  vertical-align: -1px;
+}
+/* clip-path, not border-radius: the site carries no radius (radius census). */
+.shell-map-legend li[data-class="metal"]::before { border: 0; background: var(--sf-accent); clip-path: circle(50%); }
+.shell-map-legend li[data-class="plastic"]::before { background: var(--sf-field); }
+.shell-map-legend li[data-class="composite"]::before { border: 0; background: var(--sf-danger); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.shell-map-read { padding: var(--tl-s4); border-left: 2px solid var(--sf-accent); background: var(--sf-raise); }
+.shell-map-read-name { margin: 0 0 var(--tl-s3); color: var(--sf-ink); font-size: 16px; font-weight: 600; }
+.shell-map-read dl { display: grid; gap: var(--tl-s2); margin: 0; }
+.shell-map-read dl > div { display: flex; justify-content: space-between; gap: var(--tl-s3); }
+.shell-map-read dt { color: var(--sf-meta); font: 500 10px/1.5 var(--tl-font-mono); letter-spacing: .06em; text-transform: uppercase; }
+.shell-map-read dd { margin: 0; color: var(--sf-ink); font: 600 12px/1.5 var(--tl-font-mono); text-align: right; }
+.shell-map-read-empty { margin: 0; color: var(--sf-body); font-size: 13px; line-height: 1.55; }
+.shell-map-family { color: var(--sf-ink); font: 600 11px/1.4 var(--tl-font-mono); letter-spacing: .06em; text-underline-offset: 4px; }
+.shell-map-family:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (max-width: 900px) {
+  .shell-map { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell-map-mark { transition: none; }
+}
+
+/* ── Tolerance band (iç pafta seti M05) ───────────────────────────────────
+   Two choice rows, a three-value readout, the band to scale over its axis,
+   and the class table with the shown cell inverted. */
+/* Every one-column module grid names its track `minmax(0, 1fr)`: an implicit
+   track grows to its widest child's min-content (the class table here), the
+   R3-1 mechanism `ServiceDetail.tsx` records, and pushed the phone page wide. */
+.shell-tol { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--tl-s5); }
+.shell-tol-controls { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--tl-s3) var(--tl-s5); }
+.shell-tol-control-label { color: var(--sf-meta); font: 600 10px/1 var(--tl-font-mono); letter-spacing: .14em; }
+.shell-tol-seg { display: flex; flex-wrap: wrap; gap: var(--tl-s2); }
+.shell-tol-pick {
+  min-height: 40px;
+  padding: 0 var(--tl-s3);
+  border: var(--tl-rule-size) solid var(--sf-control-rule);
+  background: transparent;
+  color: var(--sf-ink);
+  font: 500 11px/1 var(--tl-font-mono);
+  letter-spacing: .04em;
+  cursor: pointer;
+}
+@media (hover: hover) { .shell-tol-pick:hover { background: var(--sf-hover); } }
+.shell-tol-pick[aria-pressed="true"] { border-color: var(--sf-invert); background: var(--sf-invert); color: var(--sf-on-invert); }
+.shell-tol-pick:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.shell-tol-read {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  border-block: var(--tl-rule-size) solid var(--sf-rule);
+}
+.shell-tol-read > div { padding: var(--tl-s3) var(--tl-s4) var(--tl-s3) 0; }
+.shell-tol-read > div + div { padding-left: var(--tl-s4); border-left: var(--tl-rule-size) solid var(--sf-rule-soft); }
+.shell-tol-read dt { color: var(--sf-meta); font: 500 10px/1.3 var(--tl-font-mono); letter-spacing: .08em; text-transform: uppercase; }
+.shell-tol-read dd { margin: var(--tl-s1) 0 0; color: var(--sf-ink); font: 600 22px/1.1 var(--tl-font-mono); font-variant-numeric: tabular-nums; }
+.shell-tol-drawing { display: block; width: 100%; height: auto; overflow: visible; }
+.shell-tol-axis { fill: none; stroke: var(--sf-ink); stroke-width: 1; }
+.shell-tol-tick { fill: none; stroke: var(--sf-meta); stroke-width: 1; }
+.shell-tol-tick-text { fill: var(--sf-meta); font: 500 10px var(--tl-font-mono); }
+.shell-tol-hatch { stroke: var(--sf-accent); stroke-width: 1.4; }
+.shell-tol-band { stroke: var(--sf-accent); stroke-width: 1.5; }
+.shell-tol-ref { fill: var(--sf-ink); }
+.shell-tol-nominal { fill: none; stroke: var(--sf-ink); stroke-width: 1.5; stroke-dasharray: 6 3; }
+.shell-tol-label { fill: var(--sf-ink); font: 600 11px var(--tl-font-mono); }
+.shell-tol-note { fill: var(--sf-meta); font: 500 10px var(--tl-font-mono); }
+.shell-table td[data-marked] { background: var(--sf-invert); color: var(--sf-on-invert); font-weight: 600; }
+@media (max-width: 640px) {
+  /* The drawing's units shrink with its box; its type is set larger so it
+     still reads at phone width. */
+  .shell-tol-tick-text, .shell-tol-note { font-size: 18px; }
+  .shell-tol-label { font-size: 20px; }
+  .shell-tol-controls { grid-template-columns: minmax(0, 1fr); }
+  .shell-tol-read { grid-template-columns: minmax(0, 1fr); }
+  .shell-tol-read > div + div { padding-left: 0; border-left: 0; border-top: var(--tl-rule-size) solid var(--sf-rule-soft); }
+}
+
+/* ── Chain (iç pafta seti M06 / M12) ──────────────────────────────────────
+   A rail through numbered links; a link that leaves a record closes with a
+   stamp in the danger ink, set a degree off true like a hand stamp. Wide,
+   the rail runs across under the dots; narrow, down the left. */
+.shell-chain { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--tl-s4); }
+.shell-chain-list {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shell-chain-list::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 11px;
+  width: 2px;
+  background: var(--sf-accent);
+  transform-origin: top;
+}
+.shell-chain-list > li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--tl-s2);
+  padding: 0 0 var(--tl-s5) var(--tl-s7);
+  min-width: 0;
+}
+.shell-chain-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--sf-accent);
+  background: var(--sf-ground);
+  color: var(--sf-ink);
+  font: 600 10px/1 var(--tl-font-mono);
+}
+.shell-chain-title { color: var(--sf-ink); font-size: 16px; font-weight: 600; line-height: 1.25; }
+.shell-chain-detail { max-width: 46ch; color: var(--sf-body); font-size: 14px; line-height: 1.55; }
+.shell-chain-meta { color: var(--sf-meta); font: 500 10px/1.45 var(--tl-font-mono); letter-spacing: .04em; }
+.shell-chain-stamp {
+  margin-top: var(--tl-s1);
+  padding: 4px var(--tl-s2);
+  border: 1.5px solid var(--sf-danger);
+  color: var(--sf-danger);
+  font: 600 10px/1.15 var(--tl-font-mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+}
+.shell-chain-closing { margin: 0; color: var(--sf-meta); font: 500 11px/1.5 var(--tl-font-mono); }
+@media (min-width: 1024px) {
+  .shell-chain-list {
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    border-top: var(--tl-rule-size) solid var(--sf-rule);
+  }
+  /* through the dots: the links pad var(--tl-s6) above a 24px dot */
+  .shell-chain-list::before { top: calc(var(--tl-s6) + 11px); bottom: auto; left: 0; right: 0; width: auto; height: 2px; transform-origin: left; }
+  .shell-chain-list > li { padding: var(--tl-s6) var(--tl-s4) var(--tl-s5) 0; }
+  .shell-chain-list > li + li { padding-left: var(--tl-s4); border-left: var(--tl-rule-size) solid var(--sf-rule-soft); }
+  .shell-chain-dot { position: relative; top: auto; left: auto; }
+}
+
 /* ── Spec table ───────────────────────────────────────────────────────────
    Measurements line up down the column in the mono face with tabular figures,
    which is the entire reason a specification is a table and not a list. */
@@ -1325,7 +2029,7 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
 .shell-table thead th {
   border-bottom-color: var(--sf-rule);
   color: var(--sf-meta);
-  font: 600 12px/1.4 var(--tl-font-mono);
+  font: 600 10px/1.4 var(--tl-font-mono);
   /* `font:` is a shorthand and resets `font-variant-numeric` to `normal`, so
      the table-level declaration above does not reach this cell. Restated. */
   font-variant-numeric: tabular-nums;
@@ -1352,6 +2056,47 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
 }
 .shell-table tbody tr:last-child :is(th, td) { border-bottom: 0; }
 .shell-table tbody tr[data-reference] { background: var(--sf-raise); }
+
+/* Comparison (`compare`, iç pafta seti M02). The header cell's padding moves
+   onto its button, so the whole cell is the hit target; the picked column is
+   ruled in the accent at the top and set in the ink, the others recede to the
+   meta ink, which still passes contrast on both grounds. */
+.shell-table-hint {
+  display: block;
+  margin-top: var(--tl-s2);
+  color: var(--sf-meta);
+  font: 500 10px/1.4 var(--tl-font-mono);
+  letter-spacing: .06em;
+}
+.shell-table[data-compare] thead th:not(:first-child) { padding: 0; }
+.shell-table-pick {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--tl-s3) var(--tl-s4);
+  border: 0;
+  border-top: 2px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+  transition:
+    color var(--tl-dur-micro) var(--tl-ease-out),
+    background-color var(--tl-dur-micro) var(--tl-ease-out),
+    border-color var(--tl-dur-micro) var(--tl-ease-out);
+}
+.shell-table-pick:hover { color: var(--sf-ink); background: var(--sf-hover); }
+.shell-table-pick:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+.shell-table-pick[aria-pressed="true"] { border-top-color: var(--sf-accent); color: var(--sf-ink); }
+.shell-table :is(th, td)[data-picked] { background: var(--sf-raise); }
+.shell-table td[data-picked] { color: var(--sf-ink); font-weight: 600; }
+.shell-table td[data-recede] { color: var(--sf-meta); }
+@media (prefers-reduced-motion: reduce) {
+  .shell-table-pick { transition: none; }
+}
 
 /* ── Numbered run ─────────────────────────────────────────────────────────
    Process steps read as one measured run. Every interior boundary is a master
@@ -1436,25 +2181,23 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
   height: calc(100% + 120px);
   object-fit: cover;
 }
-/* The plate's entrance (`ServiceDetail.tsx`): a scale settle with a fade, off
-   under reduced motion. `scale` and `translate` are separate properties, so
-   the settle does not fight the scroll parallax written to `translate`. Fill
-   `backwards`, not `both`: the end state equals the base style, and a filling
-   finished animation keeps the image on its own layer, resampled differently. */
-@keyframes shell-plate-settle {
-  from { opacity: 0; scale: 1.08; }
-  to { opacity: 1; scale: 1; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .shell-plate-frame > img[data-settle] { animation: shell-plate-settle .9s var(--tl-ease-out) backwards; }
-}
-.shell-plate[data-size="reference"] .shell-plate-frame {
-  height: clamp(180px, 36vw, var(--shell-reference-plate-h));
-}
-/* No parallax on a reference plate, so no overscan: the whole still shows. */
-.shell-plate[data-size="reference"] .shell-plate-frame > img {
+/* A category's triptych: its pages' pictures side by side, a hairline
+   between them, in the frame's own box (no parallax room: three windows
+   that moved together read as one picture sliding). On a phone the first
+   panel alone, at full width; the others are not fetched (`loading="lazy"`
+   and never in view). */
+.shell-plate-triptych {
+  position: absolute;
   inset: 0;
-  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(var(--panels, 3), minmax(0, 1fr));
+  gap: var(--tl-rule-size);
+  background: var(--sf-rule);
+}
+.shell-plate-triptych img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 767px) {
+  .shell-plate-triptych { grid-template-columns: minmax(0, 1fr); }
+  .shell-plate-triptych img:not(:first-child) { display: none; }
 }
 .shell-plate-tick {
   position: absolute;
@@ -1556,8 +2299,8 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
   gap: var(--tl-s2) var(--tl-s4);
   padding-top: var(--tl-s2);
 }
-.shell-plate-no { color: var(--sf-accent); font: 600 12px/1.5 var(--tl-font-mono); letter-spacing: .18em; }
-.shell-plate-caption { color: var(--sf-meta); font: 500 12px/1.5 var(--tl-font-mono); letter-spacing: .02em; }
+.shell-plate-no { color: var(--sf-accent); font: 600 10px/1.5 var(--tl-font-mono); letter-spacing: .18em; }
+.shell-plate-caption { color: var(--sf-meta); font: 500 11px/1.5 var(--tl-font-mono); letter-spacing: .02em; }
 
 /* ── Next step (RFQ continuation) ─────────────────────────────────────────*/
 .shell-next-body { align-items: start; padding-block: var(--tl-s8); }
@@ -1587,7 +2330,7 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
 .shell-field { display: grid; gap: var(--tl-s2); min-width: 0; }
 .shell-field > label {
   color: var(--sf-meta);
-  font: 600 12px/1.4 var(--tl-font-mono);
+  font: 600 10px/1.4 var(--tl-font-mono);
   letter-spacing: .16em;
   text-transform: uppercase;
 }
@@ -1706,11 +2449,16 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
 .shell-filter .shell-field { flex: 0 1 auto; min-width: 168px; }
 .shell-filter-search { flex: 1 1 260px; }
 
-/* Segmented family selector — hairline segments, never a pill group. */
-.shell-segments { display: flex; flex-wrap: wrap; gap: 0; margin: 0; padding: 0; list-style: none; }
+/* Segmented family selector — hairline segments, never a pill group. Equal
+   cells on a grid, so a second row's segments sit on the first row's columns
+   (as flex items they wrapped into a ragged row of three odd widths). */
+.shell-segments { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0; margin: 0; padding: 0; list-style: none; }
 .shell-segments > li { margin: 0 -1px -1px 0; }
 .shell-segment {
   display: inline-flex;
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
   min-height: 40px;
   align-items: center;
   gap: var(--tl-s2);
@@ -1730,7 +2478,7 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
     background-color var(--tl-dur-micro) var(--tl-ease-out),
     border-color var(--tl-dur-micro) var(--tl-ease-out);
 }
-.shell-segment:hover { color: var(--sf-ink); background: var(--sf-hover); }
+@media (hover: hover) { .shell-segment:hover { color: var(--sf-ink); background: var(--sf-hover); } }
 .shell-segment[aria-pressed="true"] {
   position: relative;
   z-index: 1;
@@ -1757,7 +2505,7 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
   min-height: 56px;
   padding: var(--tl-s3) var(--tl-s4);
   color: var(--sf-ink);
-  font-size: clamp(15px, 1.2vw, 17px);
+  font-size: var(--tl-type-body);
   font-weight: 600;
   line-height: 1.35;
   cursor: pointer;
@@ -1852,13 +2600,18 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
   padding-inline: var(--tl-s3);
   color: var(--sf-body);
   background: transparent;
-  font: 600 12px/1 var(--tl-font-mono);
+  font: 600 10px/1 var(--tl-font-mono);
   letter-spacing: .12em;
   text-transform: uppercase;
   white-space: nowrap;
   cursor: pointer;
 }
-.shell-row-toggle:hover { color: var(--sf-ink); border-color: var(--sf-ink); }
+@media (hover: hover) { .shell-row-toggle:hover { color: var(--sf-ink); border-color: var(--sf-ink); } }
+/* Touch: the register's detail toggle and compare pick reach 44px. */
+@media (max-width: 767px) {
+  .shell-row-toggle { min-height: 44px; }
+  .shell-register-pick { min-height: 44px; align-items: center; }
+}
 
 .shell-disclosure-panel {
   border-top: var(--tl-rule-size) solid var(--sf-rule-soft);
@@ -1876,7 +2629,7 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
 }
 .shell-detail-figures dt {
   color: var(--sf-meta);
-  font: 600 12px/1.4 var(--tl-font-mono);
+  font: 600 10px/1.4 var(--tl-font-mono);
   letter-spacing: .14em;
   text-transform: uppercase;
 }
@@ -1933,7 +2686,7 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
 .shell-doc-section > h2 {
   margin: 0;
   color: var(--sf-ink);
-  font-size: clamp(19px, 1.5vw, 23px);
+  font-size: var(--tl-type-lede);
   font-weight: 600;
   line-height: 1.24;
   letter-spacing: -.012em;
@@ -2026,7 +2779,7 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
 .shell-notice-label {
   margin: 0;
   color: var(--sf-meta);
-  font: 600 12px/1.4 var(--tl-font-mono);
+  font: 600 10px/1.4 var(--tl-font-mono);
   letter-spacing: .18em;
   text-transform: uppercase;
 }
@@ -2134,7 +2887,7 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
 .shell-auth-mark-name > b { color: var(--sf-ink); font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
 .shell-auth-mark-name > small {
   color: var(--sf-meta);
-  font: 500 12px/1.4 var(--tl-font-mono);
+  font: 500 10px/1.4 var(--tl-font-mono);
   letter-spacing: .18em;
   text-transform: uppercase;
 }
@@ -2223,7 +2976,7 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
 .shell-auth-rule::after { content: ""; height: var(--tl-rule-size); background: var(--sf-rule); }
 .shell-auth-rule > span {
   color: var(--sf-meta);
-  font: 600 12px/1 var(--tl-font-mono);
+  font: 600 10px/1 var(--tl-font-mono);
   letter-spacing: .18em;
   text-transform: uppercase;
 }
@@ -2265,7 +3018,7 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
 .shell-auth-label-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--tl-s3); }
 .shell-auth-label-row > label {
   color: var(--sf-meta);
-  font: 600 12px/1.4 var(--tl-font-mono);
+  font: 600 10px/1.4 var(--tl-font-mono);
   letter-spacing: .16em;
   text-transform: uppercase;
 }
@@ -2365,90 +3118,11 @@ body:has(.tl-footer:focus-within) [data-chat-launcher],
   .shell-segment { transition-duration: .01ms; }
 }
 
-/* ── UX03 · quality documents ────────────────────────────────────────────
-   Four real PDFs, each with its own first page as the thumbnail. The frame
-   is a sheet on the band, not a certificate: no seal, no signature block. */
-.shell-qdoc-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--tl-s5);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.shell-qdoc { display: flex; flex-direction: column; gap: var(--tl-s2); min-width: 0; }
-.shell-qdoc-thumb {
-  display: block;
-  border: 1px solid var(--sf-rule);
-  background: var(--sf-field);
-  padding: var(--tl-s2);
-}
-.shell-qdoc-thumb img { display: block; width: 100%; height: auto; aspect-ratio: 560 / 760; object-fit: cover; object-position: top; }
-.shell-qdoc-thumb:hover, .shell-qdoc-thumb:focus-visible { border-color: var(--sf-ink); }
-.shell-qdoc-index { margin: var(--tl-s2) 0 0; color: var(--sf-accent); font: 600 12px/1.2 var(--tl-font-mono); letter-spacing: .08em; }
-.shell-qdoc h3 { margin: 0; color: var(--sf-ink); font: 700 14px/1.3 var(--tl-font-mono); letter-spacing: .04em; }
-.shell-qdoc-subject { margin: 0; color: var(--sf-body); font-size: 15px; line-height: 1.5; }
-.shell-qdoc dl { display: grid; margin: 0; border-top: 1px solid var(--sf-rule); }
-.shell-qdoc dl > div { display: flex; justify-content: space-between; gap: var(--tl-s3); padding: var(--tl-s1) 0; border-bottom: 1px solid var(--sf-rule-soft); }
-.shell-qdoc dt { color: var(--sf-meta); font: 500 12px/1.4 var(--tl-font-mono); }
-.shell-qdoc dd { margin: 0; color: var(--sf-ink); font: 500 12px/1.4 var(--tl-font-mono); text-align: right; }
-.shell-qdoc-actions { display: flex; gap: var(--tl-s2); margin: var(--tl-s1) 0 0; }
-.shell-qdoc-actions a {
-  display: inline-flex; align-items: center; justify-content: center; flex: 1 1 0;
-  min-height: 44px; border: 1px solid var(--sf-control-rule);
-  color: var(--sf-ink); font: 600 12px/1 var(--tl-font-mono); letter-spacing: .08em; text-transform: uppercase; text-decoration: none;
-}
-.shell-qdoc-actions a:hover, .shell-qdoc-actions a:focus-visible { background: var(--sf-hover); }
-@media (max-width: 1180px) { .shell-qdoc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 520px) { .shell-qdoc-grid { grid-template-columns: minmax(0, 1fr); } .shell-qdoc-thumb img { aspect-ratio: 560 / 420; } }
-
-/* ── UX02 · FAQ priority view and collapsible groups ──────────────────── */
-.shell-faq-priority { margin-bottom: var(--tl-s6); }
-.shell-faq-section { border-top: 1px solid var(--sf-rule); }
-.shell-faq-section:last-child { border-bottom: 1px solid var(--sf-rule); }
-.shell-faq-section > .shell-faq-group { margin: 0; }
-.shell-faq-toggle {
-  display: flex;
-  width: 100%;
-  min-height: 52px;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--tl-s4);
-  padding: var(--tl-s3) 0;
-  border: 0;
-  background: transparent;
-  color: var(--sf-ink);
-  font: inherit;
-  font-size: max(14px, 1em);
-  text-align: left;
-  cursor: pointer;
-}
-.shell-faq-toggle::after { content: "+"; flex: none; font: 500 20px/1 var(--tl-font-mono); color: var(--sf-accent); }
-.shell-faq-toggle[aria-expanded="true"]::after { content: "−"; }
-.shell-faq-count { margin-left: auto; color: var(--sf-meta); font: 500 12px/1.2 var(--tl-font-mono); letter-spacing: .06em; }
-.shell-faq-toggle:focus-visible { outline: 2px solid var(--sf-ink); outline-offset: 2px; }
-.shell-faq-section > .shell-faq { padding-bottom: var(--tl-s4); }
-.shell-filter-actions { margin: 0 0 var(--tl-s4); }
-
-/* ── UX04 · compact footer (legal, auth, quote studio) ────────────────── */
-.shell-footer-compact {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--tl-s3) var(--tl-s6);
-  border-top: var(--tl-rule-size) solid var(--sf-rule);
-  padding: var(--tl-s5) var(--tl-s5);
-  color: var(--sf-body);
-  font: 500 14px/1.4 var(--tl-font-mono);
-}
-.shell-footer-compact p { margin: 0; }
-.shell-footer-compact-brand { color: var(--sf-ink); font-weight: 700; letter-spacing: .08em; }
-.shell-footer-compact-contact, .shell-footer-compact-legal { display: flex; flex-wrap: wrap; gap: var(--tl-s2) var(--tl-s4); }
-.shell-footer-compact a { display: inline-flex; min-height: 44px; align-items: center; color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--sf-rule); }
-.shell-footer-compact a:is(:hover, :focus-visible) { color: var(--sf-ink); text-decoration-color: currentColor; }
-.shell-footer-compact > .shell-footer-compact-copy { margin-left: auto; color: var(--sf-meta); font-size: 12px; }
-@media (max-width: 767px) {
-  .shell-footer-compact { flex-direction: column; align-items: flex-start; padding: var(--tl-s4); }
-  .shell-footer-compact > .shell-footer-compact-copy { margin-left: 0; }
+/* ── Hover feedback where the audit found none (2026-10-29) ───────────────
+   Inline links in the legal texts carried no underline and no hover, so a
+   reader could not tell them from the sentence; every pointer-only state
+   lives under `@media (hover: hover)` (touch keeps the pressed dim). */
+.shell-doc-main p a { color: inherit; text-decoration: underline; text-decoration-color: var(--sf-rule); text-underline-offset: 3px; transition: color var(--tl-dur-micro) var(--tl-ease-out), text-decoration-color var(--tl-dur-micro) var(--tl-ease-out); }
+@media (hover: hover) {
+  .shell-doc-main p a:hover { color: var(--sf-ink); text-decoration-color: currentColor; }
 }

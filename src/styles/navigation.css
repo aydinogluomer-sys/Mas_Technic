@@ -28,15 +28,12 @@
 @import "./design-tokens.css";
 
 :root {
-  /* Height of the fixed bar. `.tl-sheet` reserves exactly this much so the
-     landing's first band is never covered — measured, not eyeballed. */
-  --gnav-h: 72px;
+  /* `--gnav-h`, the height of the fixed bar, is defined in `shell-boot.css`:
+     the route loader reserves it before this stylesheet has loaded.
+     `.tl-sheet` reserves exactly that much, so the landing's first band is
+     never covered — measured, not eyeballed. */
   --gnav-z: 10000;
   --gnav-menu-z: 10010;
-}
-
-@media (max-width: 767px) {
-  :root { --gnav-h: 64px; }
 }
 
 /* ── 01 · THE BAR ─────────────────────────────────────────────────────────*/
@@ -90,7 +87,7 @@
   font-family: var(--tl-font-mono);
 }
 .tl-header-band > .tl-band-index span { font-size: 13px; line-height: 1; letter-spacing: .02em; }
-.tl-header-band > .tl-band-index small { font-size: 10px; line-height: 1; letter-spacing: .06em; }
+.tl-header-band > .tl-band-index small { font-size: var(--tl-fs-meta); line-height: 1; letter-spacing: 0; }
 
 .tl-header {
   grid-column: 2 / -1;
@@ -119,8 +116,8 @@
 .tl-brand span {
   margin-top: 5px;
   color: var(--tl-on-dark-meta);
-  font: 600 10px/1 var(--tl-font-mono);
-  letter-spacing: .3em;
+  font: 600 9px/1 var(--tl-font-mono);
+  letter-spacing: .24em;
 }
 
 /* Context readout — the sheet's own "where you are" line. Not interactive, so
@@ -132,7 +129,7 @@
   align-items: center;
   padding-inline: var(--tl-s5);
   color: var(--tl-on-dark-faint);
-  font: 500 12px/1 var(--tl-font-mono);
+  font: 500 var(--tl-fs-meta)/1 var(--tl-font-mono);
   font-variant-numeric: tabular-nums;
   letter-spacing: .18em;
 }
@@ -140,6 +137,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* Inner pages: the zone being read (band number + rail caption) is the live
+   part of the readout, so the page name gives way to it, never the reverse. */
+.tl-header-context .tl-header-zone {
+  flex: none;
+  color: var(--tl-on-dark-meta);
 }
 
 .tl-header-actions {
@@ -174,7 +177,7 @@
   background: var(--tl-tint-hover);
 }
 .tl-menu-trigger-label {
-  font: 600 14px/1 var(--tl-font-mono);
+  font: 600 var(--tl-fs-meta)/1 var(--tl-font-mono);
   letter-spacing: .18em;
 }
 .tl-menu-trigger-rules { position: relative; display: block; width: 22px; height: 17px; }
@@ -194,7 +197,7 @@
   padding-inline: var(--tl-s5);
   color: var(--tl-ink);
   background: var(--tl-paper);
-  font: 700 14px/1 var(--tl-font-mono);
+  font: 700 var(--tl-fs-meta)/1 var(--tl-font-mono);
   letter-spacing: .12em;
   text-decoration: none;
   white-space: nowrap;
@@ -269,7 +272,7 @@
   font-family: var(--tl-font-mono);
 }
 .tl-menu-rail span { font-size: 15px; line-height: 1; }
-.tl-menu-rail small { font-size: 10px; line-height: 1.35; letter-spacing: .06em; text-align: center; }
+.tl-menu-rail small { font-size: 9px; line-height: 1.35; letter-spacing: .04em; text-align: center; }
 
 .tl-menu-body {
   display: grid;
@@ -301,7 +304,7 @@
   margin-left: var(--tl-s6);
   gap: var(--tl-s5);
   color: var(--tl-on-dark-faint);
-  font: 500 12px/1 var(--tl-font-mono);
+  font: 500 10px/1 var(--tl-font-mono);
   letter-spacing: .18em;
 }
 
@@ -375,8 +378,8 @@
 .tl-menu-here {
   grid-column: 2;
   color: var(--tl-bronze-light);
-  font: 500 12px/1 var(--tl-font-mono);
-  letter-spacing: .22em;
+  font: 500 10px/1 var(--tl-font-mono);
+  letter-spacing: .18em;
 }
 
 .tl-menu-categories { min-width: 0; border-top: var(--tl-rule-size) solid var(--tl-rule); clip-path: inset(0 0 0% 0); }
@@ -452,7 +455,49 @@
 .tl-menu-category-details li a[aria-current="page"],
 .tl-menu-category-landing[aria-current="page"] { color: var(--tl-bronze-light); }
 
-/* ── 05 · DIRECTORY: sections vs routes ─────────────────────────────────── */
+/* ── 05 · DIRECTORY: sections vs routes ───────────────────────────────────
+   The whole point of this block is that the two are NOT the same object.
+   Sections carry a `§` and the sheet's band number and are set in mono;
+   routes carry no number and are set in the interface face. */
+
+.tl-menu-directory-reveal { min-width: 0; }
+.tl-menu-directory {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--tl-s6);
+  border-top: var(--tl-rule-size) solid var(--tl-rule);
+  padding-top: var(--tl-s4);
+}
+.tl-menu-dir-col { min-width: 0; }
+.tl-menu-dir-title {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--tl-s3);
+  margin-bottom: var(--tl-s2);
+  color: var(--tl-on-dark-faint);
+  font: 500 10px/1 var(--tl-font-mono);
+  letter-spacing: .2em;
+}
+.tl-menu-dir-col ul { margin: 0; padding: 0; list-style: none; }
+/* Seven sections in one stack was the tallest object in the menu and pushed the
+   directory below the fold at 1440x900 (measured: 808px of content into a 692px
+   scroll field). Two sub-columns bring it to four rows without shrinking a
+   single 44px target. */
+[data-nav-sections] ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--tl-s4); }
+.tl-menu-dir-col li a {
+  display: flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  gap: var(--tl-s3);
+  border-top: var(--tl-rule-size) solid var(--tl-rule-soft);
+  color: var(--tl-on-dark-body);
+  text-decoration: none;
+  transition: color var(--tl-dur-micro) var(--tl-ease-out);
+}
+.tl-menu-dir-col li a:is(:hover, :focus-visible) { color: var(--tl-white); }
+.tl-menu-section-link { font: 500 12px/1.3 var(--tl-font-mono); letter-spacing: .06em; }
+.tl-menu-section-index { color: var(--tl-on-dark-faint); font-variant-numeric: tabular-nums; }
 .tl-menu-route-link { font-size: 14px; font-weight: 500; }
 
 /* ── 06 · CONVERSION ──────────────────────────────────────────────────────*/
@@ -479,6 +524,8 @@
   transition: color var(--tl-dur-micro) var(--tl-ease-out);
 }
 .tl-menu-legal a:is(:hover, :focus-visible), .tl-menu-account:is(:hover, :focus-visible) { color: var(--tl-white); }
+/* Every visible menu control is a 44px target, the short legal links too (the shell contract). */
+.tl-menu-legal a { min-width: 44px; justify-content: center; }
 .tl-menu-cta {
   display: inline-flex;
   min-width: 168px;
@@ -537,7 +584,7 @@
   .tl-header-band > .tl-band-index small { display: none; }
   .tl-brand { grid-column: span 3; padding-inline: var(--tl-s4); border-right: 0; }
   .tl-brand strong { font-size: 18px; }
-  .tl-brand span { font-size: 10px; letter-spacing: .24em; }
+  .tl-brand span { font-size: 8px; letter-spacing: .2em; }
   .tl-header-context { display: none; }
   .tl-header-actions { grid-column: span 1; padding-inline: var(--tl-s2); }
   .tl-quote-button { display: none; }
@@ -566,27 +613,56 @@
   /* Revision 4 priority on mobile: language · NEXUS sign-in · quote · legal. */
   .tl-menu-account { order: 1; flex: 1 1 100%; justify-content: center; }
   .tl-menu-cta { order: 2; flex: 1 1 100%; min-height: 52px; }
+  /* Three links on one line, each whole: the equal thirds wrapped
+     "Gizlilik Politikası" onto two lines at 375 while its neighbours sat on
+     one. 10px is the sheet's floor for mono labels (2026-10-29). */
   .tl-menu-legal {
     order: 3;
     flex: 1 1 100%;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0;
+    display: flex;
+    justify-content: space-between;
+    gap: var(--tl-s3);
     margin-right: 0;
   }
   .tl-menu-legal a {
-    min-width: 0;
-    padding-inline: 2px;
-    font-size: 12px;
+    min-width: 44px;
+    padding-inline: 0;
+    font-size: 10px;
     letter-spacing: .04em;
     line-height: 1.25;
-    text-align: center;
+    white-space: nowrap;
   }
 }
 
 @media (max-width: 359px) {
   .tl-brand strong { font-size: 16px; }
   .tl-menu-family-label { font-size: 12px; letter-spacing: 0; }
+}
+
+/* ── 09b · INDEX NUMERALS — THE ROLL (A-A redesign) ──────────────────────
+   When the sheet opens, each index numeral rolls into its slot like a DRO
+   digit: it rises one line while a window fixed on its final box reveals it
+   (the clip is the translation's exact inverse, so the window never moves).
+   CSS only, on the numeral spans — never on the framer-driven rows that
+   contain them, so no element has two writers. The sheet mounts on open, so
+   the keyframes play once per opening and need no class to arm them.
+   Reduced motion: this block does not exist. */
+@keyframes tl-menu-roll {
+  from { transform: translateY(100%); clip-path: inset(-100% 0 100% 0); }
+  to   { transform: none; clip-path: inset(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tl-menu-family-index,
+  .tl-menu-section-index {
+    animation: tl-menu-roll var(--tl-dur-short) var(--tl-ease-precision) both;
+    animation-delay: .28s;
+  }
+  .tl-menu-family:nth-child(2) .tl-menu-family-index { animation-delay: calc(.28s + var(--tl-step)); }
+  .tl-menu-family:nth-child(3) .tl-menu-family-index { animation-delay: calc(.28s + var(--tl-step) * 2); }
+  .tl-menu-family:nth-child(4) .tl-menu-family-index { animation-delay: calc(.28s + var(--tl-step) * 3); }
+  [data-nav-sections] li:nth-child(n + 2) .tl-menu-section-index { animation-delay: calc(.34s + var(--tl-step)); }
+  [data-nav-sections] li:nth-child(n + 4) .tl-menu-section-index { animation-delay: calc(.34s + var(--tl-step) * 2); }
+  [data-nav-sections] li:nth-child(n + 6) .tl-menu-section-index { animation-delay: calc(.34s + var(--tl-step) * 3); }
 }
 
 /* ── 10 · REDUCED MOTION ──────────────────────────────────────────────────

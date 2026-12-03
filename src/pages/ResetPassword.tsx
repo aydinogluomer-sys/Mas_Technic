@@ -31,7 +31,7 @@ import { MIN_PASSWORD_LENGTH, resetSchema, validateAuthForm, type AuthFieldError
               a reader who is already signed in and is changing their password.
      expired  the URL carries an `error` / `error_code` fragment. That is what
               the auth server itself appends when a link has been used or has
-              timed out, so the message below is the server's own verdict,
+              timed out, so the message below is the server’s own verdict,
               not a guess.
      absent   no session, no recovery event, no auth parameters in the URL.
               There is nothing to reset and the form is not offered.
@@ -62,7 +62,7 @@ type Access = "checking" | "ready" | "expired" | "absent";
 /* 09b-3 (QA 09b-1 R2, D-13): `error_description` is server prose an
    unauthenticated third party can put in a link, and it was rendered
    verbatim. The rule from `oauth-return.ts` applies: an attempt may be
-   reported as failed; the server's sentence is never shown on the strength
+   reported as failed; the server’s sentence is never shown on the strength
    of a URL. Only a RECOGNISED `error_code` renders, as a support reference. */
 const KNOWN_RECOVERY_CODES = new Set([
   "otp_expired",
@@ -149,7 +149,7 @@ export const ResetPassword = () => {
     <AuthLayout>
       <div>
         {/* Measured contract: `e2e/qa-p08-scroll-region-reach.spec.ts:206`.
-            It is the page's heading in EVERY state, because it is what the
+            It is the page’s heading in EVERY state, because it is what the
             page is about whether or not this particular visit can act. */}
         <h1 className="shell-auth-title">{t("Yeni Şifre Belirleyin")}</h1>
       </div>

@@ -1,0 +1,490 @@
+{
+  "url": "http://127.0.0.1:4173/",
+  "width": 1440,
+  "height": 900,
+  "cpu": 1,
+  "summary": {
+    "fpsP50": 59.9,
+    "fpsP50Worst": 59.9,
+    "longTaskMsMedian": 53,
+    "longTaskMsWorst": 265,
+    "worstFrameMs": 200,
+    "moved": 2847
+  },
+  "legs": [
+    {
+      "run": 0,
+      "start": 0,
+      "fpsP50": 59.9,
+      "fpsMean": 53.8,
+      "worstMs": 200,
+      "longTaskCount": 2,
+      "longTaskMs": 265,
+      "moved": 2902
+    },
+    {
+      "run": 0,
+      "start": 5231,
+      "fpsP50": 59.9,
+      "fpsMean": 53.5,
+      "worstMs": 117,
+      "longTaskCount": 2,
+      "longTaskMs": 121,
+      "moved": 2847
+    },
+    {
+      "run": 0,
+      "start": 10462,
+      "fpsP50": 59.9,
+      "fpsMean": 59.8,
+      "worstMs": 50,
+      "longTaskCount": 1,
+      "longTaskMs": 53,
+      "moved": 3272
+    },
+    {
+      "run": 1,
+      "start": 0,
+      "fpsP50": 59.9,
+      "fpsMean": 56.3,
+      "worstMs": 34,
+      "longTaskCount": 0,
+      "longTaskMs": 0,
+      "moved": 3154
+    },
+    {
+      "run": 1,
+      "start": 5231,
+      "fpsP50": 59.9,
+      "fpsMean": 56.5,
+      "worstMs": 50,
+      "longTaskCount": 0,
+      "longTaskMs": 0,
+      "moved": 2912
+    },
+    {
+      "run": 1,
+      "start": 10462,
+      "fpsP50": 59.9,
+      "fpsMean": 60.3,
+      "worstMs": 17,
+      "longTaskCount": 0,
+      "longTaskMs": 0,
+      "moved": 3326
+    }
+  ],
+  "profile": {
+    "note": "self, forcedBy, invalidations and totals are per 4 s leg (the mean of the three legs)",
+    "perLeg": [
+      {
+        "start": 0,
+        "frames": 229,
+        "animationPerFrame": 3.1,
+        "styleRecalcPerFrame": 3.64,
+        "animation": 710,
+        "styleRecalc": 834,
+        "added": 0,
+        "removed": 0,
+        "anchor": 0
+      },
+      {
+        "start": 5231,
+        "frames": 221,
+        "animationPerFrame": 8.67,
+        "styleRecalcPerFrame": 10.27,
+        "animation": 1915,
+        "styleRecalc": 2269,
+        "added": 15,
+        "removed": 17,
+        "anchor": 0
+      },
+      {
+        "start": 10462,
+        "frames": 238,
+        "animationPerFrame": 4.62,
+        "styleRecalcPerFrame": 5.01,
+        "animation": 1099,
+        "styleRecalc": 1192,
+        "added": 0,
+        "removed": 0,
+        "anchor": 84
+      }
+    ],
+    "animationPerFrame": 5.41,
+    "styleRecalcPerFrame": 6.24,
+    "selfMs": [
+      [
+        "(program)",
+        2445
+      ],
+      [
+        "(idle)",
+        1641
+      ],
+      [
+        "g",
+        329
+      ],
+      [
+        "(anonymous)",
+        222
+      ],
+      [
+        "scrollTo",
+        51
+      ],
+      [
+        "V.IntersectionObserver.rootMargin",
+        15
+      ],
+      [
+        "(garbage collector)",
+        13
+      ],
+      [
+        "requestAnimationFrame",
+        9
+      ],
+      [
+        "clearTimeout",
+        7
+      ],
+      [
+        "m",
+        6
+      ],
+      [
+        "setTimeout",
+        6
+      ],
+      [
+        "ii",
+        6
+      ],
+      [
+        "a",
+        6
+      ],
+      [
+        "za",
+        5
+      ],
+      [
+        "sr",
+        5
+      ],
+      [
+        "D",
+        4
+      ],
+      [
+        "r.render",
+        4
+      ],
+      [
+        "setProperty",
+        3
+      ],
+      [
+        "setScroll",
+        3
+      ],
+      [
+        "g.update",
+        3
+      ],
+      [
+        "Ft",
+        3
+      ],
+      [
+        "advance",
+        3
+      ],
+      [
+        "t",
+        3
+      ],
+      [
+        "tick",
+        2
+      ],
+      [
+        "jn",
+        2
+      ],
+      [
+        "appendChild",
+        2
+      ],
+      [
+        "setAttribute",
+        2
+      ],
+      [
+        "yo",
+        2
+      ],
+      [
+        "translate",
+        2
+      ],
+      [
+        "M",
+        2
+      ]
+    ],
+    "forcedBy": [
+      [
+        "getBoundingClientRect ← u landingRich-DLB9q6Uk.js:1:6904",
+        1
+      ],
+      [
+        "getBoundingClientRect ← G lead-travel-DGwAhCd-.js:0:3200",
+        0
+      ]
+    ],
+    "invalidations": [
+      [
+        "StyleRecalc: Animation",
+        1241
+      ],
+      [
+        "Layout: Text changed",
+        255
+      ],
+      [
+        "StyleRecalc: Inline CSS style declaration was mutated",
+        90
+      ],
+      [
+        "StyleRecalc: Related style rule",
+        68
+      ],
+      [
+        "ScheduleStyle: (none)",
+        41
+      ],
+      [
+        "StyleInvalidator: Invalidation set matched tagName",
+        34
+      ],
+      [
+        "Layout: Anchor positioning",
+        28
+      ],
+      [
+        "StyleInvalidator: Element has pending invalidation list",
+        21
+      ],
+      [
+        "StyleRecalc: Affected by :has()",
+        21
+      ],
+      [
+        "StyleInvalidator: Invalidation set invalidates self",
+        18
+      ],
+      [
+        "Layout: Style changed",
+        16
+      ],
+      [
+        "StyleInvalidator: Invalidation set matched class",
+        10
+      ],
+      [
+        "StyleRecalc: PseudoClass",
+        7
+      ],
+      [
+        "StyleInvalidator: Invalidation set invalidates subtree",
+        6
+      ],
+      [
+        "Layout: Removed from layout",
+        6
+      ],
+      [
+        "Layout: Added to layout",
+        5
+      ],
+      [
+        "StyleRecalc: Node was inserted into tree",
+        4
+      ]
+    ],
+    "invalidatedNodes": [
+      [
+        "StyleRecalc: Animation @ B",
+        320
+      ],
+      [
+        "Layout: Text changed @ #text",
+        255
+      ],
+      [
+        "StyleRecalc: Animation @ SPAN class='tl-lead-line tl-poster-line'",
+        217
+      ],
+      [
+        "StyleRecalc: Animation @ ::before",
+        82
+      ],
+      [
+        "StyleRecalc: Animation @ A class='tl-credits-line'",
+        70
+      ],
+      [
+        "StyleRecalc: Animation @ DIV class='tl-lead tl-poster'",
+        68
+      ],
+      [
+        "StyleRecalc: Animation @ DIV class='tl-band-index'",
+        67
+      ],
+      [
+        "StyleRecalc: Animation @ I class='tl-aa-tick'",
+        51
+      ],
+      [
+        "StyleRecalc: Inline CSS style declaration was mutated @ DIV class='mas-cursor fixed top-0 left-0 pointer-events-none flex item",
+        44
+      ],
+      [
+        "StyleRecalc: Animation @ SPAN class='tl-credits-label'",
+        42
+      ],
+      [
+        "StyleRecalc: Animation @ A class='tl-sx-row'",
+        41
+      ],
+      [
+        "StyleRecalc: Animation @ I",
+        33
+      ],
+      [
+        "StyleRecalc: Animation @ DIV class='tl-marquee-track'",
+        31
+      ],
+      [
+        "StyleRecalc: Animation @ SPAN",
+        29
+      ],
+      [
+        "StyleRecalc: Animation @ B class='tl-aa-glyph'",
+        29
+      ],
+      [
+        "StyleRecalc: Animation @ SPAN class='tl-aa-readout'",
+        29
+      ],
+      [
+        "StyleRecalc: Animation @ SPAN class='tl-credits-sectors'",
+        28
+      ],
+      [
+        "Layout: Anchor positioning @ SPAN class='tl-poster-datum'",
+        19
+      ],
+      [
+        "StyleRecalc: Inline CSS style declaration was mutated @ SECTION class='tl-band tl-hero tl-inview tl-onscreen'",
+        18
+      ],
+      [
+        "StyleRecalc: Animation @ SPAN class='tl-poster-datum'",
+        15
+      ],
+      [
+        "StyleRecalc: Inline CSS style declaration was mutated @ SECTION class='tl-band tl-manifesto tl-inview tl-onscreen'",
+        14
+      ],
+      [
+        "StyleRecalc: Affected by :has() @ DIV id='shared-header-host'",
+        10
+      ],
+      [
+        "Layout: Anchor positioning @ SPAN class='tl-poster-leader'",
+        9
+      ],
+      [
+        "ScheduleStyle: (none) @ SECTION id='sektorler' class='tl-band tl-sectors tl-sectors--index tl-",
+        9
+      ],
+      [
+        "StyleRecalc: Animation @ IMG",
+        9
+      ],
+      [
+        "StyleInvalidator: Invalidation set matched tagName @ SPAN class='tl-credits-sector'",
+        9
+      ],
+      [
+        "StyleRecalc: Related style rule @ SPAN class='tl-credits-sector'",
+        9
+      ],
+      [
+        "ScheduleStyle: (none) @ A class='tl-sx-row'",
+        9
+      ],
+      [
+        "StyleInvalidator: Invalidation set invalidates self @ A class='tl-sx-row'",
+        9
+      ],
+      [
+        "StyleRecalc: Related style rule @ A class='tl-sx-row'",
+        9
+      ],
+      [
+        "StyleRecalc: Affected by :has() @ SECTION id='sektorler' class='tl-band tl-sectors tl-sectors--index tl-",
+        9
+      ],
+      [
+        "StyleInvalidator: Element has pending invalidation list @ A class='tl-sx-row'",
+        9
+      ],
+      [
+        "StyleInvalidator: Invalidation set matched tagName @ SPAN",
+        9
+      ],
+      [
+        "StyleRecalc: Related style rule @ SPAN",
+        9
+      ],
+      [
+        "StyleInvalidator: Invalidation set matched tagName @ I",
+        9
+      ],
+      [
+        "StyleRecalc: Related style rule @ I",
+        9
+      ],
+      [
+        "StyleRecalc: Animation @ SUMMARY",
+        8
+      ],
+      [
+        "StyleRecalc: Inline CSS style declaration was mutated @ SECTION id='iletisim' class='tl-band tl-rfq tl-inview tl-onscreen'",
+        8
+      ],
+      [
+        "StyleRecalc: Animation @ g class='tl-pp-body'",
+        7
+      ],
+      [
+        "StyleRecalc: Animation @ g class='tl-pp-bore'",
+        7
+      ]
+    ],
+    "styleElements": {
+      "p50": 2,
+      "p90": 32,
+      "max": 329
+    },
+    "updateLayoutTreeMs": 720,
+    "updateLayoutTreeCount": 641,
+    "layoutMs": 127,
+    "layoutCount": 266,
+    "paintMs": 468
+  }
+}

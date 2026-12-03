@@ -71,13 +71,18 @@ test.describe("language switch", () => {
     await expect(page.locator("html")).toHaveAttribute("lang", "tr");
   });
 
-  test("header actions read language ▾ · NEXUS · quote · menu on one axis", async ({ page }) => {
+  test("header actions read language ▾ · quote · menu on one axis", async ({ page }) => {
     for (const width of [1440, 1024, 768]) {
       await page.setViewportSize({ width, height: 900 });
       await gotoAndSettle(page, "/hakkimizda");
+      /* The header is portaled once its host mounts: the three actions are
+         read only once the switch stands in the bar. */
+      await expect(page.locator(".lang-switch--header")).toBeAttached();
       const boxes = await page.evaluate(() =>
-        [".lang-switch--header", ".tl-nexus-header-link", ".tl-quote-button", "[data-menu-trigger]"].map((selector) => {
-          const box = document.querySelector(selector)!.getBoundingClientRect();
+        [".lang-switch--header", ".tl-quote-button", "[data-menu-trigger]"].map((selector) => {
+          const element = document.querySelector(selector);
+          if (!element) throw new Error(`header action missing: ${selector}`);
+          const box = element.getBoundingClientRect();
           return { left: box.left, right: box.right, middle: box.top + box.height / 2 };
         }));
       for (let index = 1; index < boxes.length; index += 1) {

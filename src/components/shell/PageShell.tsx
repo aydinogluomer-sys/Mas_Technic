@@ -6,11 +6,12 @@ import { useTranslation } from "react-i18next";
 import { railLabel } from "./rail-labels";
 import { useScrollableRegionAccess } from "./useScrollableRegionAccess";
 import { useProseReveal } from "@/hooks/useProseReveal";
+import { useShellArrival } from "@/hooks/useShellArrival";
 import "@/styles/shell.css";
 import "@/styles/polish.css";
 import "@/styles/polish-round2-surfaces.css";
 import "@/styles/polish-round2-landing.css";
-import "@/styles/reference-polish.css";
+import "@/styles/shell-moments.css";
 
 /* ══════════════════════════════════════════════════════════════════════════
    THE GLOBAL PUBLIC PAGE SHELL
@@ -39,13 +40,13 @@ import "@/styles/reference-polish.css";
    ------------------------------------
    The fixed bar is reserved exactly once, by `.tl-header-spacer` inside
    `#shared-header-host` (`src/components/Header.tsx`). Pages therefore must
-   NOT add their own top padding; `--shell-page-top` below is the shell's
+   NOT add their own top padding; `--shell-page-top` below is the shell’s
    single editorial breathing space above the first band, and it is the only
    place that value exists.
 
    SURFACES
    --------
-   `graphite` is the field — the landing's ground. `paper` is the evidence
+   `graphite` is the field — the landing’s ground. `paper` is the evidence
    ground and the default for inner pages, because their bodies are still
    written against the light theme tokens; flipping them to graphite in Phase
    04 would invert dozens of `text-muted-foreground` / `bg-card` pairs and
@@ -55,7 +56,7 @@ import "@/styles/reference-polish.css";
 
 export type PageShellProps = {
   children: ReactNode;
-  /** `paper` (inner pages, default) or `graphite` (the landing's field). */
+  /** `paper` (inner pages, default) or `graphite` (the landing’s field). */
   surface?: "paper" | "graphite";
   /**
    * `band` gives `<main>` the master grid (rail + `--tl-cols` columns) and
@@ -65,6 +66,8 @@ export type PageShellProps = {
    * plain block — the landing.
    */
   layout?: "band" | "bands";
+  /** The landing's scheme for the root (`landing-tones.css`). */
+  tone?: "dark" | "light";
   /** Mount the global navigation. `false` only for surfaces that must not
    *  offer a way out mid-task (the auth flow). */
   navigation?: boolean;
@@ -83,11 +86,21 @@ export type PageShellProps = {
   /** `data-*` attributes for `<main>`. Used by surfaces whose contracts are
    *  written against the main element itself (the dev-only legacy landing). */
   mainData?: Record<string, string>;
+  /**
+   * Fixed paint layers drawn as the sheet's SIBLING, not inside it (the
+   * landing's ground and rail instrument). A fixed element keeps the viewport
+   * as its containing block only while no ancestor contains layout; the
+   * landing's sheet becomes a size container (`container-type`), which
+   * contains layout, so anything fixed inside it would scroll with the paper.
+   * Empty on every other route.
+   */
+  layers?: ReactNode;
 };
 
 export function PageShell({
   children,
   surface = "paper",
+  tone,
   layout = "band",
   navigation = true,
   footer = true,
@@ -98,6 +111,7 @@ export function PageShell({
   rootRef,
   testId,
   mainData,
+  layers,
 }: PageShellProps) {
   const { i18n } = useTranslation();
   /* The shell spends a rail column, so the field it hands a page body is
@@ -108,16 +122,18 @@ export function PageShell({
   useScrollableRegionAccess(sheetRef);
   /* Inner pages only: the landing (`layout="bands"`) owns its own motion. */
   useProseReveal(layout === "band");
+  useShellArrival(sheetRef, layout === "band");
 
   return (
     <div
       ref={rootRef}
       className={`shell-root ${className}`.trim()}
       data-shell-surface={surface}
+      data-tone={tone}
       data-testid={testId}
     >
       {navigation && <Header />}
-      <div ref={sheetRef} className="tl-sheet shell-sheet">
+      <div ref={sheetRef} className="tl-sheet shell-sheet" data-sheet-layout={layout}>
         <main id="main-content" className="shell-main" data-shell-layout={layout} {...mainData}>
           {layout === "band" && (
             <div className="shell-rail" aria-hidden="true">
@@ -129,6 +145,12 @@ export function PageShell({
         </main>
         {footer === "compact" ? <CompactFooter /> : footer && <SiteFooter no={footerNo} conversion={footerConversion} />}
       </div>
+      {/* After the sheet, so the layers' stacking (z-index tokens) decides
+          what is in front, and inside the root, so the root's timeline scope
+          and isolation still reach them. `shell-layers` repeats the sheet's
+          width and side rule, so a layer left at its static position stands
+          on the sheet's rail as it did inside `<main>`. */}
+      {layers && <div className="shell-layers">{layers}</div>}
     </div>
   );
 }

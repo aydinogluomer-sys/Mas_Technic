@@ -47,9 +47,12 @@ export const ScrollToTop = () => {
     document.documentElement.style.scrollBehavior = "auto";
     document.body.style.overflow = "";
 
+    /* `force`: a link out of the open menu gets here with Lenis still stopped,
+       and a stopped Lenis ignores a plain `scrollTo`. The menu's release runs
+       after this effect and restarts it. */
     const toTop = () => {
       if (window.__lenis) {
-        window.__lenis.scrollTo(0, { immediate: true });
+        window.__lenis.scrollTo(0, { immediate: true, force: true });
       } else {
         window.scrollTo(0, 0);
       }
@@ -71,6 +74,17 @@ export const ScrollToTop = () => {
       return () => cancelAnimationFrame(frame);
     }
 
+    /* THE LANDING IS RE-TAKEN WHILE THE PAGE SETTLES (2026-10-30). The page
+       keeps moving under a landing for a moment: the bands above the target
+       render as the viewport nears them (`content-visibility: auto`) and
+       leave their placeholder height for their real one, a lead's stack
+       takes its measured size, a face arrives. Scroll anchoring cannot hold
+       the target — its first content is a line in transform, a suppression
+       trigger — so measured on a phone a landing on `#sss` stood 316px past
+       the band's top a moment later. Every change of the page's height
+       re-takes the landing, for two seconds, and the reader's first gesture
+       ends it: a navigation landing, never a fight over the wheel. */
+    let settle: (() => void) | null = null;
     const land = (target: HTMLElement) => {
       if (window.__lenis) {
         /* Lenis clamps a scroll target to the scroll limit it measured last.

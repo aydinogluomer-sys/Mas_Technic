@@ -235,7 +235,7 @@ export const navigationItems: NavigationItem[] = [
     ],
   },
   /* Revision 4: the company and reference pages are a family of their own,
-     listed flat — they have no categories. They replace the menu's former
+     listed flat — they have no categories. They replace the menu’s former
      "Ana sayfa bölümleri" / "Kaynaklar" / "Kurumsal" directory columns. */
   {
     label: "Kurumsal",
@@ -253,7 +253,7 @@ export const navigationItems: NavigationItem[] = [
   },
 ];
 
-/* ── SECTIONS — the landing sheet's own anchors ───────────────────────────
+/* ── SECTIONS — the landing sheet’s own anchors ───────────────────────────
    These are the seven ids the production landing really publishes; the list
    is verified against the DOM by `e2e/landing/landing-anchors.spec.ts` and is
    the same set as `LANDING_SCENE_IDS` in `e2e/helpers.ts`.
@@ -329,6 +329,8 @@ export const EXCLUDED_FROM_PRIMARY_NAV: { path: string; reason: string }[] = [
   { path: "/reset-password", reason: "Entered from a Supabase e-mail token; has no standalone meaning." },
   { path: "/cad-dashboard", reason: "Redirect alias for /teklif-al, not a destination of its own." },
   { path: "*", reason: "404 catch-all; not addressable." },
+  { path: "/technical-preview", reason: "Dev-only surface, not built into production (src/App.tsx DEV guard)." },
+  { path: "/test", reason: "Dev-only scroll experiment, not built into production (src/App.tsx DEV guard)." },
 ];
 
 /** Index pages that are the documented entry point for a parametrised family. */

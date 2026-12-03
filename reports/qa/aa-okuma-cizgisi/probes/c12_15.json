@@ -1,0 +1,635 @@
+{
+ "c12-1440": {
+  "psDisplay": "grid",
+  "panels": [
+   [
+    523,
+    104,
+    229,
+    252
+   ],
+   [
+    752,
+    104,
+    229,
+    252
+   ],
+   [
+    981,
+    104,
+    229,
+    252
+   ],
+   [
+    1210,
+    104,
+    229,
+    252
+   ]
+  ],
+  "cols": 4,
+  "rows": 1,
+  "imgs": [],
+  "lis": [
+   [
+    "tl-unit-in",
+    "1"
+   ],
+   [
+    "tl-unit-in",
+    "1"
+   ],
+   [
+    "tl-unit-in",
+    "1"
+   ],
+   [
+    "tl-unit-in",
+    "0.99979"
+   ]
+  ],
+  "labelFont": "7px",
+  "labelPx": 13,
+  "svgScale": "1.64",
+  "strokeDash": [
+   "1px",
+   "0.0207623px"
+  ]
+ },
+ "c12-1024": {
+  "psDisplay": "grid",
+  "panels": [
+   [
+    57,
+    240,
+    242,
+    239
+   ],
+   [
+    299,
+    240,
+    242,
+    239
+   ],
+   [
+    540,
+    240,
+    242,
+    239
+   ],
+   [
+    782,
+    240,
+    242,
+    239
+   ]
+  ],
+  "cols": 4,
+  "rows": 1,
+  "imgs": [],
+  "lis": [
+   [
+    "tl-unit-in",
+    "1"
+   ],
+   [
+    "tl-unit-in",
+    "1"
+   ],
+   [
+    "tl-unit-in",
+    "1"
+   ],
+   [
+    "tl-unit-in",
+    "1"
+   ]
+  ],
+  "labelFont": "7px",
+  "labelPx": 14,
+  "svgScale": "1.73",
+  "strokeDash": [
+   "1px",
+   "0.00777319px"
+  ]
+ },
+ "c12-390": {
+  "psDisplay": "grid",
+  "panels": [
+   [
+    42,
+    200,
+    174,
+    169
+   ],
+   [
+    216,
+    200,
+    174,
+    169
+   ],
+   [
+    42,
+    369,
+    174,
+    169
+   ],
+   [
+    216,
+    369,
+    174,
+    169
+   ]
+  ],
+  "cols": 2,
+  "rows": 2,
+  "imgs": [],
+  "lis": [
+   [
+    "tl-unit-in",
+    "1"
+   ],
+   [
+    "tl-unit-in",
+    "1"
+   ],
+   [
+    "",
+    "1"
+   ],
+   [
+    "",
+    "1"
+   ]
+  ],
+  "labelFont": "9px",
+  "labelPx": 13,
+  "svgScale": "1.24",
+  "strokeDash": [
+   "none",
+   "0px"
+  ]
+ },
+ "c12-767": {
+  "psDisplay": "grid",
+  "panels": [
+   [
+    42,
+    200,
+    363,
+    352
+   ],
+   [
+    405,
+    200,
+    363,
+    352
+   ],
+   [
+    42,
+    552,
+    363,
+    352
+   ],
+   [
+    405,
+    552,
+    363,
+    352
+   ]
+  ],
+  "cols": 2,
+  "rows": 2,
+  "imgs": [],
+  "lis": [
+   [
+    "",
+    "1"
+   ],
+   [
+    "",
+    "1"
+   ],
+   [
+    "",
+    "1"
+   ],
+   [
+    "",
+    "1"
+   ]
+  ],
+  "labelFont": "9px",
+  "labelPx": 28,
+  "svgScale": "2.59",
+  "strokeDash": [
+   "none",
+   "0px"
+  ]
+ },
+ "c12-768": {
+  "psDisplay": "grid",
+  "panels": [
+   [
+    57,
+    228,
+    178,
+    232
+   ],
+   [
+    235,
+    228,
+    178,
+    232
+   ],
+   [
+    412,
+    228,
+    178,
+    232
+   ],
+   [
+    590,
+    228,
+    178,
+    232
+   ]
+  ],
+  "cols": 4,
+  "rows": 1,
+  "imgs": [],
+  "lis": [
+   [
+    "tl-unit-in",
+    "1"
+   ],
+   [
+    "tl-unit-in",
+    "1"
+   ],
+   [
+    "tl-unit-in",
+    "1"
+   ],
+   [
+    "tl-unit-in",
+    "1"
+   ]
+  ],
+  "labelFont": "7px",
+  "labelPx": 10,
+  "svgScale": "1.27",
+  "strokeDash": [
+   "1px",
+   "0.00774606px"
+  ]
+ },
+ "c12steps": {
+  "initial": [
+   {
+    "top": 2405.796875,
+    "h": 147.390625,
+    "cls": ""
+   },
+   {
+    "top": 2405.796875,
+    "h": 147.390625,
+    "cls": ""
+   },
+   {
+    "top": 2405.796875,
+    "h": 147.390625,
+    "cls": ""
+   },
+   {
+    "top": 2405.796875,
+    "h": 147.390625,
+    "cls": ""
+   }
+  ],
+  "prints": [
+   {
+    "i": 0,
+    "before": false,
+    "after": true
+   },
+   {
+    "i": 1,
+    "before": true,
+    "after": true
+   },
+   {
+    "i": 2,
+    "before": true,
+    "after": true
+   },
+   {
+    "i": 3,
+    "before": true,
+    "after": true
+   }
+  ]
+ },
+ "c13": {
+  "links": 13,
+  "hrefs": [
+   "/endustriyel/havacilik-uzay",
+   "/endustriyel/savunma-sanayi",
+   "/endustriyel/medikal",
+   "/endustriyel/hidrolik-pnomatik",
+   "/endustriyel/otomotiv",
+   "/endustriyel/robotik",
+   "/endustriyel/yelken-yat-sistemleri",
+   "/endustriyel/boru-baglanti-parcalari",
+   "/endustriyel/iklim-teknolojileri",
+   "/endustriyel/yenilenebilir-enerji",
+   "/endustriyel/petrol-gaz",
+   "/endustriyel/guc-dagitim-sistemleri",
+   "/endustriyel/madencilik-ekipmanlari"
+  ],
+  "tabindexes": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "live": "polite",
+  "liveText": "08 / 13 SEKTÖR",
+  "btns": [
+   {
+    "label": "Önceki sektör",
+    "ad": "false",
+    "disabled": false,
+    "tab": 0
+   },
+   {
+    "label": "Sonraki sektör",
+    "ad": "false",
+    "disabled": false,
+    "tab": 0
+   }
+  ],
+  "track": false,
+  "cta": "/endustriyel/boru-baglanti-parcalari",
+  "name": "BORU & BAĞLANTI PARÇALARI",
+  "bodyActive": "7",
+  "ariaCurrent": 7,
+  "tabWalk": [
+   [
+    "0",
+    "HAVACILIK & UZAY",
+    "0"
+   ],
+   [
+    "1",
+    "SAVUNMA SANAYİ",
+    "1"
+   ],
+   [
+    "2",
+    "MEDİKAL",
+    "2"
+   ],
+   [
+    "3",
+    "HİDROLİK & PNÖMATİK",
+    "3"
+   ],
+   [
+    "4",
+    "OTOMOTİV",
+    "4"
+   ],
+   [
+    "5",
+    "ROBOTİK",
+    "5"
+   ],
+   [
+    "6",
+    "YELKEN & YAT SİSTEMLERİ",
+    "6"
+   ],
+   [
+    "7",
+    "BORU & BAĞLANTI PARÇALARI",
+    "7"
+   ],
+   [
+    "8",
+    "İKLİM TEKNOLOJİLERİ",
+    "8"
+   ],
+   [
+    "9",
+    "YENİLENEBİLİR ENERJİ",
+    "9"
+   ],
+   [
+    "10",
+    "PETROL & GAZ",
+    "10"
+   ],
+   [
+    "11",
+    "GÜÇ DAĞITIM SİSTEMLERİ",
+    "11"
+   ],
+   [
+    "12",
+    "MADENCİLİK EKİPMANLARI",
+    "12"
+   ]
+  ],
+  "afterTab": [
+   "A",
+   "tl-sx-cta",
+   "MADENCİLİK EKİPMANLARI — SEKTÖR SAYFASI"
+  ],
+  "atEnd": {
+   "live": "13 / 13 SEKTÖR",
+   "btns": [
+    [
+     "Önceki sektör",
+     "false"
+    ],
+    [
+     "Sonraki sektör",
+     "true"
+    ]
+   ],
+   "active": "12"
+  },
+  "afterClickNextAtEnd": "12",
+  "afterPrev": {
+   "active": "11",
+   "live": "12 / 13 SEKTÖR",
+   "btns": [
+    "false",
+    "false"
+   ]
+  }
+ },
+ "c13-1024": {
+  "sx": false,
+  "track": true,
+  "cards": 13,
+  "trackScroll": [
+   "auto",
+   "x mandatory"
+  ]
+ },
+ "c13-390": {
+  "sx": false,
+  "track": true,
+  "cards": 13,
+  "trackScroll": [
+   "auto",
+   "x mandatory"
+  ]
+ },
+ "c13-1440x650": {
+  "sx": false,
+  "track": true,
+  "cards": 13,
+  "trackScroll": [
+   "auto",
+   "x mandatory"
+  ]
+ },
+ "c14": {
+  "band": {
+   "top": 4855.15625,
+   "h": 1620
+  },
+  "revScroll": 0,
+  "samples": [
+   {
+    "y": 4026,
+    "bandTop": 829,
+    "mp": "0",
+    "beforeT": "matrix(1, 0, 0, 1, 0, 0)",
+    "afterT": "matrix(1, 0, 0, 1, 0, 0)",
+    "beforeH": "549px",
+    "readout": "S 12/13 mm"
+   },
+   {
+    "y": 4180,
+    "bandTop": 675,
+    "mp": "0",
+    "beforeT": "matrix(1, 0, 0, 1, 0, 0)",
+    "afterT": "matrix(1, 0, 0, 1, 0, 0)",
+    "beforeH": "549px",
+    "readout": "04180 mm"
+   },
+   {
+    "y": 4335,
+    "bandTop": 520,
+    "mp": "0",
+    "beforeT": "matrix(1, 0, 0, 1, 0, 0)",
+    "afterT": "matrix(1, 0, 0, 1, 0, 0)",
+    "beforeH": "549px",
+    "readout": "A-A mm"
+   },
+   {
+    "y": 4489,
+    "bandTop": 366,
+    "mp": "0.09882232462877624",
+    "beforeT": "matrix(1, 0, 0, 0.901178, 0, 0)",
+    "afterT": "matrix(1, 0, 0, 0.901178, 0, 0)",
+    "beforeH": "549px",
+    "readout": "A-A mm"
+   },
+   {
+    "y": 4644,
+    "bandTop": 211,
+    "mp": "0.3633725891790408",
+    "beforeT": "matrix(1, 0, 0, 0.636627, 0, 0)",
+    "afterT": "matrix(1, 0, 0, 0.636627, 0, 0)",
+    "beforeH": "549px",
+    "readout": "A-A mm"
+   },
+   {
+    "y": 4875,
+    "bandTop": -20,
+    "mp": "0.7576378221539511",
+    "beforeT": "matrix(1, 0, 0, 0.242362, 0, 0)",
+    "afterT": "matrix(1, 0, 0, 0.242362, 0, 0)",
+    "beforeH": "549px",
+    "readout": "A-A mm"
+   },
+   {
+    "y": 5107,
+    "bandTop": -252,
+    "mp": "1",
+    "beforeT": "matrix(1, 0, 0, 0, 0, 0)",
+    "afterT": "matrix(1, 0, 0, 0, 0, 0)",
+    "beforeH": "549px",
+    "readout": "A-A mm"
+   },
+   {
+    "y": 5416,
+    "bandTop": -561,
+    "mp": "1",
+    "beforeT": "matrix(1, 0, 0, 0, 0, 0)",
+    "afterT": "matrix(1, 0, 0, 0, 0, 0)",
+    "beforeH": "549px",
+    "readout": "A-A mm"
+   },
+   {
+    "y": 5725,
+    "bandTop": -870,
+    "mp": "1",
+    "beforeT": "matrix(1, 0, 0, 0, 0, 0)",
+    "afterT": "matrix(1, 0, 0, 0, 0, 0)",
+    "beforeH": "549px",
+    "readout": "05725 mm"
+   }
+  ]
+ },
+ "c15-1440": {
+  "text": "SIRADAKİ ÖLÇÜM NOKTASI: SİZİN PARÇANIZ",
+  "vis": "flex",
+  "afterDisplay": "block",
+  "afterW": "50.2344px",
+  "afterContent": "\"\"",
+  "rp": "1",
+  "ratio": 0.15664930555555556
+ },
+ "c15-1440x650": {
+  "text": "SIRADAKİ ÖLÇÜM NOKTASI: SİZİN PARÇANIZ",
+  "vis": "flex",
+  "afterDisplay": "block",
+  "afterW": "50.2344px",
+  "afterContent": "\"\"",
+  "rp": "",
+  "ratio": 0.21689903846153846
+ },
+ "c15-1024": {
+  "text": "SIRADAKİ ÖLÇÜM NOKTASI: SİZİN PARÇANIZ",
+  "vis": "flex",
+  "afterDisplay": "none",
+  "afterW": "auto",
+  "afterContent": "\"\"",
+  "rp": "",
+  "ratio": 0.4301961263020833
+ },
+ "c15-390": {
+  "text": "SIRADAKİ ÖLÇÜM NOKTASI: SİZİN PARÇANIZ",
+  "vis": "flex",
+  "afterDisplay": "none",
+  "afterW": "auto",
+  "afterContent": "\"\"",
+  "rp": "",
+  "ratio": 0.780676095971564
+ }
+}

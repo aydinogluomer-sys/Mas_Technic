@@ -26,7 +26,7 @@ import { useLocale } from "@/i18n/hooks";
        `ANALYTICS_PROVIDER: NONE` and `ERROR_MONITORING_PROVIDER: NONE`.
 
    So the site set no cookies, ran no analytics, and its cookie policy declared
-   three categories of cookie including an analytics one. §K's instruction was
+   three categories of cookie including an analytics one. §K’s instruction was
    `COOKIE_CONSENT_REQUIRED_BY_CURRENT_SETUP:
    DERIVE_FROM_ACTUAL_SCRIPTS_AND_LEGAL_REQUIREMENTS` — derive, and this is
    what deriving produced.
@@ -46,13 +46,13 @@ import { useLocale } from "@/i18n/hooks";
    Phase 03 removed the toggle from the public header. A key nothing can write
    is not something this site stores. Also not listed: `mas_gsap_debug` and the
    master-grid overlay key (both behind `import.meta.env.DEV`) and
-   `nexus-settings` (the admin panel, outside this site's public surface per
+   `nexus-settings` (the admin panel, outside this site’s public surface per
    `USER_INPUTS.md` §N).
 
    CLAUSE 03 NAMES THE GEMINI TRANSFER — PHASE 08 CORRECTION #2. This clause
-   enumerates the requests that leave the reader's browser, and it listed only
-   the font CDN. The chat panel's opt-in AI path is the other one: the
-   conversation goes to the site's own edge function, which forwards it to
+   enumerates the requests that leave the reader’s browser, and it listed only
+   the font CDN. The chat panel’s opt-in AI path is the other one: the
+   conversation goes to the site’s own edge function, which forwards it to
    Google (`supabase/functions/chat/index.ts:32`, fetched at `:34`). A list of
    third-party requests that omits one is a list that misleads, so it is named
    here — but the CHAIN lives in `/gizlilik-politikasi` madde 06 and this page
@@ -71,7 +71,7 @@ import { useLocale } from "@/i18n/hooks";
    any grep over `src/`. It is now the table's fifth row, because it is
    cheaper to make the claim true than to water it down.
 
-   The row states only what `index.html:294-316` proves: `sessionStorage`, a
+   The row states only what that inline script proves: `sessionStorage`, a
    one-bit flag that records the entry sequence has already played, written
    only when `location.pathname` is `/` and not written at all under
    `prefers-reduced-motion: reduce`, living until the tab closes — which is
@@ -103,7 +103,7 @@ import { useLocale } from "@/i18n/hooks";
    `/malzemeler`, `/teklif-al`, `/sifremi-unuttum`, `/reset-password` —
    contacts only the two font hosts and creates zero cookies.
 
-   THE PRECEDENT FOLLOWED is the font CDN's, which is this repository's own
+   THE PRECEDENT FOLLOWED is the font CDN’s, which is this repository’s own
    shape for a third party the browser contacts directly, and it is how the
    Gemini transfer was handled in correction #2: the disclosure goes in the
    clause that already enumerates outbound requests (madde 03), the cookie
@@ -113,20 +113,20 @@ import { useLocale } from "@/i18n/hooks";
    WHAT IS DELIBERATELY NOT SAID: nothing about what hCaptcha or Cloudflare do
    with the request after it arrives — no retention, no deletion, no training,
    no security posture. Nothing in this repository establishes any of it, and
-   `GizlilikPolitikasi.tsx` madde 06's stance is the model. What IS said is
+   `GizlilikPolitikasi.tsx` madde 06’s stance is the model. What IS said is
    what the browser shows: which route, that it mounts on load without
-   interaction, which hosts, the cookie's name, domain, flags and lifetime.
+   interaction, which hosts, the cookie’s name, domain, flags and lifetime.
 
    ── 09b-2: THE HOST RULE, WRITTEN DOWN BECAUSE THE TWO LISTS DIFFER ──────
    THIS DOCUMENT PUBLISHES **OBSERVED** HOSTS, AT REGISTRABLE-DOMAIN
    GRANULARITY. 09b-1 measured `sentry.hcaptcha.com` as a FIFTH host, reached
    only when the widget fails — the content-blocker and flaky-network case a
-   disclosure exists for — and read three more out of the widget's own
+   disclosure exists for — and read three more out of the widget’s own
    `clientOptions` (`accounts.`, `api.`, `pst-issuer.`) that were NEVER
    contacted. Both lists are defensible; mixing them silently is not, so:
 
      published      a host the browser was measured contacting
-     not published  a destination that appears in a vendor's configuration and
+     not published  a destination that appears in a vendor’s configuration and
                     was never reached. Writing "your browser sends requests to
                     api.hcaptcha.com" when it does not is a NEW false sentence
                     in a document this run has spent itself making true.
@@ -135,18 +135,18 @@ import { useLocale } from "@/i18n/hooks";
    is only checkable if you know what it is a list OF.
 
    AND THE PUBLISHED COPY NEEDED NO HOST ADDED, WHICH IS WORTH SAYING
-   PLAINLY. 09b-2's packet reported the fifth host as a gap in this page. It is
+   PLAINLY. 09b-2’s packet reported the fifth host as a gap in this page. It is
    not: the rendered clauses name the registrable domain `hcaptcha.com` and
    have never enumerated subdomains. `sentry.hcaptcha.com` is inside that
    domain, so the disclosure already covered it — and it covers the ephemeral
-   `<id>.w.hcaptcha.com` workers, whose NUMBER changed between Phase 08's
-   measurement and 09b-1's, for the same reason. The list at the top of this
+   `<id>.w.hcaptcha.com` workers, whose NUMBER changed between Phase 08’s
+   measurement and 09b-1’s, for the same reason. The list at the top of this
    comment is the MEASUREMENT RECORD, which `blankComments()` keeps out of the
    gate and which no reader sees; it was short by one and is corrected above.
 
-   THE FRAME COUNT IS GONE FROM BOTH DOCUMENTS, and this is correction #5's
+   THE FRAME COUNT IS GONE FROM BOTH DOCUMENTS, and this is correction #5’s
    lesson applied one level down. "iki çerçeve" is a closed count over a third
-   party's implementation: nothing in this repository controls it, nothing
+   party’s implementation: nothing in this repository controls it, nothing
    tests it, and the neighbouring worker count has already been observed to
    move. A numeral that a vendor can falsify without telling anyone does not
    belong in a legal document — what belongs is the fact that survives, which
@@ -158,14 +158,14 @@ import { useLocale } from "@/i18n/hooks";
    precisely the reader for whom the widget fails and reports its own failure
    onward. Saying so costs a clause and is the honest half of the measurement.
 
-   MADDE 01'S SECOND SENTENCE IS UNTOUCHED AND STILL TRUE. `__cf_bm` is a
+   MADDE 01’S SECOND SENTENCE IS UNTOUCHED AND STILL TRUE. `__cf_bm` is a
    bot-management cookie; it is not an ad cookie, an analytics cookie, a tag
    manager, an ad pixel or a session recorder.
 
    THE COOKIE DOES NOT GET A ROW IN MADDE 02, and that is a decision rather
    than an oversight. That table is titled "Yerel depo kayıtları" and its own
    note says these records are NOT cookies — they are not sent with every HTTP
-   request and only this site's pages can read them. `__cf_bm` is the opposite
+   request and only this site’s pages can read them. `__cf_bm` is the opposite
    on both counts. A cookie row in a local-storage table would be a small new
    untruth in the clause built to end one, so the cookie is disclosed in madde
    01 and madde 03 with its full attributes instead.
@@ -173,8 +173,8 @@ import { useLocale } from "@/i18n/hooks";
    LEFT OPEN, ON PURPOSE: madde 04 still says no "çerez tercihleri" window is
    shown. Whether a third-party widget that loads before any interaction
    changes that is a legal determination, not a repository fact, and whether
-   the login form should carry hCaptcha at all is Phase 09's security call.
-   This document's job here was to stop denying what the browser does.
+   the login form should carry hCaptcha at all is Phase 09’s security call.
+   This document’s job here was to stop denying what the browser does.
 
    THE NOTE UNDER THE TABLE SAID "hiçbiri üçüncü bir tarafa aktarılmaz", AND
    THE FIRST ROW IS A COUNTEREXAMPLE. `sb-…-auth-token` is a bearer token: it
@@ -270,7 +270,7 @@ const CLAUSES: LegalClause[] = [
             which is `display: grid`. `.shell-stack` sets `min-width: 0` on
             ITSELF but not on its items, so `figure.shell-table` kept
             `min-width: auto` and the single implicit `auto` track could not be
-            sized below the figure's min-content contribution. THIS table's
+            sized below the figure’s min-content contribution. THIS table’s
             min-content is 585.875px — its key column carries unbreakable
             tokens like `mas_pending_cad_upload` — so the track resolved to
             585.875px inside a 333px container and the scroll box was never
@@ -283,7 +283,7 @@ const CLAUSES: LegalClause[] = [
             `.shell-doc-section-body`, which is `display: block`, so
             `grid-column` on a child of it does nothing; and `.shell-doc-table`
             only sets a top margin. What changes the geometry is DROPPING THE
-            GRID: a block-level figure takes its containing block's width
+            GRID: a block-level figure takes its containing block’s width
             regardless of min-content, the table then overflows
             `.shell-table-scroll`, and `useScrollableRegionAccess` grants
             `tabindex="0"` because `isScrollable()` is finally true. Measured
@@ -307,7 +307,7 @@ const CLAUSES: LegalClause[] = [
             `e2e/landing/shell-cascade-contract.spec.ts` ("scrollable regions
             stay keyboard reachable"), which passed here for the wrong reason:
             at 375 there was no scrollable region, so there was no missing focus
-            stop to find. Writing it is QA's call under §3.3, not this file's. */}
+            stop to find. Writing it is QA’s call under §3.3, not this file’s. */}
         <div className="shell-doc-table">
           <ShellSpecTable
             caption="Yerel depo kayıtları"
@@ -346,13 +346,13 @@ const CLAUSES: LegalClause[] = [
             — all public — call it from a submit handler. The chat box calls it
             too (`ChatBot.tsx:95`, `${SUPABASE_URL}/functions/v1/chat`), and
             because the client is configured `persistSession` +
-            `autoRefreshToken`, a signed-in reader's browser reaches that host
+            `autoRefreshToken`, a signed-in reader’s browser reaches that host
             on a plain page load as well. Four request destinations, not three,
-            and the document already said so in two other places: madde 02's
+            and the document already said so in two other places: madde 02’s
             note describes the session key reaching the hosting and database
             infrastructure, and `/kvkk` madde 04 enumerates it as a transfer.
 
-            The repair is `/kvkk` madde 04's shape, which C4 got right there:
+            The repair is `/kvkk` madde 04’s shape, which C4 got right there:
             drop the numeral, label each case instead of numbering it, and
             close on "these are the cases" rather than on a count. Adding a
             destination now costs a paragraph, not a re-count, and no reader

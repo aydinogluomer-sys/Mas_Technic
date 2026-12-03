@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
    screen, which is also what makes the double-submit guard and the failure
    notice land next to the thing that failed.
 
-   Rendered as the shell's segmented control rather than a row of circular
+   Rendered as the shell’s segmented control rather than a row of circular
    badges joined by tinted rules. `aria-current="step"` states which one the
    reader is on — the old stepper carried no ARIA at all, so a screen-reader
    user heard four unlabelled buttons and no position.

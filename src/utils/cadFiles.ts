@@ -1,6 +1,7 @@
 /* CAD file rules shared by the landing dropzone, the quote studio and the
    chat FAQ. Pure: no network, no Supabase — see `./cadUpload` for the upload. */
 export const CAD_ACCEPTED_EXTENSIONS = ["step", "stp", "stl", "obj", "iges", "igs", "3mf"] as const;
+export type CadExtension = (typeof CAD_ACCEPTED_EXTENSIONS)[number];
 export const CAD_MAX_FILE_SIZE = 50 * 1024 * 1024;
 export const CAD_UPLOAD_BUCKET = "cad-uploads";
 

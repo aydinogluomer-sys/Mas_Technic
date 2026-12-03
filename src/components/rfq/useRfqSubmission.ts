@@ -31,7 +31,7 @@ import {
      4  the reference the server echoed back
 
    ── THE DEAD BRANCH THIS REPLACES ────────────────────────────────────────
-   The page read the backend's own error messages like this:
+   The page read the backend’s own error messages like this:
 
        const { data: fnData, error: fnError } = await supabase.functions
          .invoke("rfq-rate-limit", { body });
@@ -45,12 +45,12 @@ import {
    write — "Çok fazla talep gönderildi. Lütfen 1 dakika sonra tekrar deneyin."
    on 429, "Geçerli bir e-posta adresi zorunludur." on 400, "Talep
    oluşturulamadı." on 500 — landed in `fnError`, was rethrown, and reached
-   the reader as the library's own string: "Gönderim hatası: Edge Function
+   the reader as the library’s own string: "Gönderim hatası: Edge Function
    returned a non-2xx status code". Every one of those sentences has been
    unreachable for as long as the branch has existed.
 
    `FunctionsHttpError.context` IS the `Response`. Reading its JSON body is
-   what surfaces the backend's message; the HTTP status is what decides
+   what surfaces the backend’s message; the HTTP status is what decides
    whether retrying is worth suggesting.
 
    MEASURED, AND NOT WHAT THE SOURCE SAYS. The deployed function on the
@@ -60,10 +60,10 @@ import {
    company and a `.txt` in `files`, and fifteen requests inside a minute from
    one address produced no 429. The 429 and 4xx branches below are therefore
    correct and exercised — each one driven through the real page with the
-   function's response intercepted, so nothing was written — but currently
+   function’s response intercepted, so nothing was written — but currently
    unreachable in production. `supabase/**` is read-only in this
    phase and deploying is a stop condition, so this is reported rather than
-   fixed; it belongs to Phase 09b's RLS and backend audit.
+   fixed; it belongs to Phase 09b’s RLS and backend audit.
 
    ── WHAT IS DELIBERATELY NOT SHOWN ───────────────────────────────────────
    No stack trace, no Supabase error code, no URL, no environment value
@@ -221,7 +221,7 @@ export function useRfqSubmission() {
    * A storage object already written, so a retry does not upload it twice.
    * Keyed by the `File` it came from: if the reader replaces the CAD file
    * between a failed send and the retry, the cached object belongs to the old
-   * geometry and must not be sent under the new file's name.
+   * geometry and must not be sent under the new file’s name.
    */
   const uploadedRef = useRef<{ source: File; stored: UploadedCadFile } | null>(null);
   /**

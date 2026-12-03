@@ -56,20 +56,8 @@
   .shell-root .shell-rail small { display: none; }
 }
 
-/* ── P1 · CHAT LAUNCHER ───────────────────────────────────────────────────
-   Was a teal `bg-primary` pill with a drop shadow — the one off-palette
-   object on every inner page. Now a square graphite stamp with a paper glyph
-   and hairline — it reads on both the graphite and the paper grounds. */
-.chat-launcher {
-  border: 1px solid var(--tl-label-rule);
-  border-radius: 0;
-  color: var(--tl-white);
-  background: var(--tl-black);
-  box-shadow: none;
-  transition: background .3s var(--pl-ease, ease), color .3s ease;
-}
-.chat-launcher:hover { color: var(--tl-ink); background: var(--tl-paper); border-color: var(--tl-ink); }
-.chat-launcher:focus-visible { outline: 2px solid var(--tl-bronze); outline-offset: 3px; }
+/* P1's chat launcher (a fixed graphite stamp) is gone: the chat opens from
+   the page (`shell/ChatLauncher.tsx`, `ChatEntry`), as a shell action. */
 
 /* ── P2 · INNER HERO — THE PAGE TITLE AS A DRAWING TITLE ───────────────────
    The inner hero was one quiet master row: a 30–52px heading in 7/12 of the
@@ -131,12 +119,72 @@
   transform-origin: left;
 }
 
+/* ── Datum signatures (2026-10-29) ──────────────────────────────────────
+   The datum line drew the same rule under every inner title. It now carries
+   the family's drawing mark, the one its plate is read with
+   (`PlateSignature`, `ShellComposition.tsx`): a service's rule is a raster of
+   toolpath passes, a capability's is swept by a scan, a sector's is the A-A
+   cut line with its end ticks, a company sheet's rule ends in frame corners.
+   Paint only — the element is aria-hidden; the word beside it is the drawing
+   word the plate already uses. */
+.shell-root .shell-hero-datum i { position: relative; }
+.shell-root .shell-hero-datum[data-signature="toolpath"] i {
+  height: 5px;
+  background:
+    repeating-linear-gradient(90deg, var(--tl-rule) 0 28px, transparent 28px 40px) 0 0 / 100% 1px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 12px, var(--tl-rule) 12px 40px) 0 100% / 100% 1px no-repeat;
+}
+.shell-root .shell-hero-datum[data-signature="scan"] i::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: 0;
+  width: 18%;
+  background: linear-gradient(90deg, transparent, var(--tl-bronze-light));
+  transform: translateX(455%);
+}
+.shell-root .shell-hero-datum[data-signature="section"] i {
+  background: repeating-linear-gradient(90deg, var(--tl-rule) 0 18px, transparent 18px 23px, var(--tl-rule) 23px 25px, transparent 25px 30px) 0 50% / 100% 1px no-repeat;
+}
+.shell-root .shell-hero-datum[data-signature="section"] i::before,
+.shell-root .shell-hero-datum[data-signature="section"] i::after {
+  content: "";
+  position: absolute;
+  top: -7px;
+  width: 1px;
+  height: 15px;
+  background: var(--tl-on-dark-faint);
+}
+.shell-root .shell-hero-datum[data-signature="section"] i::before { left: 0; }
+.shell-root .shell-hero-datum[data-signature="section"] i::after { right: 0; }
+.shell-root .shell-hero-datum[data-signature="frame"] i::before,
+.shell-root .shell-hero-datum[data-signature="frame"] i::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border: 0 solid var(--tl-on-dark-faint);
+}
+.shell-root .shell-hero-datum[data-signature="frame"] i::before { left: 0; border-top-width: 1px; border-left-width: 1px; }
+.shell-root .shell-hero-datum[data-signature="frame"] i::after { right: 0; border-top-width: 1px; border-right-width: 1px; }
+@media (prefers-reduced-motion: no-preference) {
+  .shell-root .shell-hero-datum[data-signature="scan"] i::after { animation: pl-sweep 1.6s var(--pl-ease) .6s both; }
+}
+@keyframes pl-sweep { from { transform: translateX(0); } to { transform: translateX(455%); } }
+/* On a phone the drawing word would leave the rule a 40px stub between the
+   readout and the label; the mark on the rule says it, the word steps aside. */
+@media (max-width: 480px) {
+  .shell-root .shell-hero-datum-word { display: none; }
+}
+
 .shell-root .shell-hero-foot {
   grid-column: 1 / span 7;
   align-self: start;
   padding-top: var(--tl-s6);
 }
-.shell-root .shell-hero-foot .shell-lede { margin-top: 0; max-width: 52ch; }
+.shell-root .shell-hero-foot .shell-lede { margin-top: 0; max-width: 52ch; font-size: var(--tl-type-large); }
 .shell-root .shell-hero-meta {
   grid-column: 8 / -1;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -215,16 +263,16 @@
   background: currentColor;
   opacity: .6;
 }
-.shell-root .shell-title-block > p { font-size: clamp(15px, 1.05vw, 17px); max-width: 58ch; }
+.shell-root .shell-title-block > p { font-size: var(--tl-type-body); max-width: 58ch; }
 
 /* Legibility floor. Awwwards scores usability; 7–9px mono labels were the
    single largest readability loss on the sheet. Nothing informational drops
    under 10px now; decorative drawing marks may. */
-.shell-root .tl-proof article span { font-size: 12px; }
-.shell-root .tl-marquee-track li { font-size: 12px; }
-.shell-root .tl-process li p { font-size: 12px; line-height: 1.65; }
-.shell-root .tl-process li h3 { font-size: 15px; }
-.shell-root .tl-cert > p { font-size: 12px; }
+.shell-root .tl-proof article span { font-size: 10px; }
+.shell-root .tl-marquee-track li { font-size: 11px; }
+.shell-root .tl-process-body li p { font-size: 12px; line-height: 1.65; }
+.shell-root .tl-process-body li h3 { font-size: 15px; }
+.shell-root .tl-cert > p { font-size: 10.5px; }
 .shell-root .tl-proof-note,
 .shell-root .tl-project-note,
 .shell-root .tl-report-no { font-size: 12px; }
@@ -385,7 +433,7 @@
   .nf-stage { min-height: 0; gap: var(--tl-s6); padding-top: var(--tl-s5); }
   .nf-top { flex-direction: column; gap: var(--tl-s3); }
   .nf-code { font-size: 33vw; }
-  .nf-hole-dim b { font-size: 12px; letter-spacing: .1em; }
+  .nf-hole-dim b { font-size: 10px; letter-spacing: .1em; }
 }
 
 /* ── P5 · FOOTER — THE CLOSING SCENE ──────────────────────────────────────
@@ -397,23 +445,10 @@
 .shell-root .tl-title-block::before { content: none; }
 
 .shell-root .shell-footer-conversion { border-top: 0; border-bottom: var(--tl-rule-size) solid var(--tl-rule); }
-.shell-root .shell-footer-journal {
+.shell-root .shell-footer-seat {
   grid-column: 1 / span 8;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--tl-s5);
   padding: clamp(56px, 8vw, 128px) var(--pl-gutter) clamp(40px, 5vw, 72px);
 }
-.pl-close-statement {
-  margin: 0;
-  max-width: 13ch;
-  color: var(--tl-white);
-  font: 400 clamp(44px, 6.2vw, 112px)/.96 var(--tl-font-serif);
-  letter-spacing: -.035em;
-  text-wrap: balance;
-}
-.pl-close-statement em { color: var(--tl-bronze-light); font-style: italic; }
-.shell-root .shell-footer-journal a { font-size: 13px; letter-spacing: .02em; }
 .shell-root .shell-footer-actions {
   grid-column: 9 / -1;
   flex-direction: column;
@@ -440,7 +475,7 @@
 .shell-root .tl-footer address { margin-top: var(--tl-s5); gap: var(--tl-s3) var(--tl-s6); }
 .shell-root .tl-footer address p { font-size: 12px; }
 .shell-root .tl-footer nav { padding-block: var(--tl-s7) var(--tl-s6); }
-.shell-root .tl-footer nav h3 { margin-bottom: var(--tl-s4); font-size: 12px; color: var(--tl-on-dark-faint); }
+.shell-root .tl-footer nav h3 { margin-bottom: var(--tl-s4); font-size: var(--tl-fs-meta); color: var(--tl-on-dark-faint); }
 .shell-root .tl-footer nav a { margin-top: 10px; font-size: 14px; line-height: 1.3; }
 .shell-root .tl-footer nav a:hover { color: var(--tl-bronze-light); }
 
@@ -479,12 +514,11 @@
   .shell-root .shell-footer-disclosures { order: 3; }
   .pl-wordmark { order: 8; }
   .shell-root .tl-title-block { order: 9; }
-  .shell-root .shell-footer-journal { grid-column: 1 / -1; padding-bottom: var(--tl-s5); }
+  .shell-root .shell-footer-seat { grid-column: 1 / -1; padding-bottom: var(--tl-s5); }
   .shell-root .shell-footer-actions { grid-column: 1 / -1; border-left: 0; flex-direction: row; flex-wrap: wrap; padding-top: 0; }
   .shell-root .shell-footer-actions > a { flex: 1 1 240px; }
 }
 @media (max-width: 767px) {
-  .pl-close-statement { font-size: clamp(38px, 11vw, 56px); }
   .shell-root .tl-footer-brand { padding-block: var(--tl-s6) var(--tl-s5); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -507,15 +541,15 @@
   line-height: .92;
   letter-spacing: -.035em;
 }
-.shell-root .tl-hero-copy > p { font-size: clamp(16px, 1.2vw, 19px); }
+.shell-root .tl-hero-copy > p { font-size: var(--tl-type-large); }
 @media (max-width: 767px) {
   .shell-root .tl-hero-copy h1 { width: auto; max-width: none; font-size: clamp(38px, 11vw, 52px); }
 }
 
 /* Process runs: more air per step, titles at reading size. */
 .shell-root .shell-run > li { padding-block: var(--tl-s6); gap: var(--tl-s3); }
-.shell-root .shell-run-no { font-size: 12px; }
-.shell-root .shell-run-title { font-size: clamp(16px, 1.2vw, 19px); letter-spacing: -.01em; }
+.shell-root .shell-run-no { font-size: 11px; }
+.shell-root .shell-run-title { font-size: var(--tl-type-large); letter-spacing: -.01em; }
 
 /* ── P7b · LANDING READING SIZES (second pass) ────────────────────────────
    The middle of the sheet was still set for a drawing viewed at 50%: 9px
@@ -539,7 +573,7 @@
    the cap height; at line-height .9 the İ of one line struck the Ş of the
    line above. One full line of leading keeps the block tight and legible. */
 .shell-root .tl-manifesto h2 { line-height: 1; letter-spacing: -.04em; }
-.shell-root .tl-manifesto p { font-size: clamp(16px, 1.2vw, 19px); }
+.shell-root .tl-manifesto p { font-size: var(--tl-type-large); }
 
 /* 10 — quality file: titles and captions at reading size. */
 .shell-root .tl-cert h3 { font-size: 14px; letter-spacing: .02em; }
@@ -582,8 +616,12 @@
 .shell-root .shell-footer-disclosure a:hover,
 .shell-root .shell-footer-disclosure a:focus-visible { text-decoration-color: currentColor; }
 
-/* ── R2 · FAQ RESOURCES — DOWNLOAD HOVER IN MOLTEN ────────────────────────
-   The four PDFs downloaded on click with no hover state at all. */
+/* ── R2 · FAQ RESOURCES — DOWNLOAD HOVER ─────────────────────────────────
+   The four PDFs downloaded on click with no hover state at all. A-A redesign:
+   the hover speaks bronze like every other accent on the landing; molten was
+   the last forge colour painted on `/` (owner decision, 2026-10-18). Text
+   takes the paper step (`--tl-bronze-ink`, 5.32:1 on paper), the underline
+   and arrow the mid step, which is a mark, not text. */
 .shell-root .tl-resource-list a { transition: color .25s ease; }
 .shell-root .tl-resource-list a > span {
   text-decoration: underline;
@@ -594,12 +632,12 @@
 .shell-root .tl-resource-list a svg,
 .shell-root .tl-resource-list a em { transition: transform .35s var(--pl-ease), color .25s ease; }
 .shell-root .tl-resource-list a:hover,
-.shell-root .tl-resource-list a:focus-visible { color: var(--tl-molten-ink); }
+.shell-root .tl-resource-list a:focus-visible { color: var(--tl-bronze-ink); }
 .shell-root .tl-resource-list a:hover > span,
-.shell-root .tl-resource-list a:focus-visible > span { text-decoration-color: var(--tl-molten); }
+.shell-root .tl-resource-list a:focus-visible > span { text-decoration-color: var(--tl-bronze); }
 .shell-root .tl-resource-list a:hover svg,
-.shell-root .tl-resource-list a:focus-visible svg { color: var(--tl-molten); transform: translateY(3px); }
-.shell-root .tl-resource-list a:hover em { color: var(--tl-molten-ink); }
+.shell-root .tl-resource-list a:focus-visible svg { color: var(--tl-bronze); transform: translateY(3px); }
+.shell-root .tl-resource-list a:hover em { color: var(--tl-bronze-ink); }
 
 /* ── R2 · HERO — THE PART SITS ON THE SHEET, NOT IN A BOX ─────────────────
    Reference: public/ChatGPT Image 18 Ağu 2026 12_04_16.png (hero only). The
@@ -661,32 +699,35 @@
 /* ── R2 · NEXUS ENTRY POINTS ──────────────────────────────────────────────
    The portal band described NEXUS and offered no way in; the hero and the
    bar had none either (the only sign-in link lived inside the menu). */
-/* NEXUS01: the band's two entries (new customer → RFQ, existing → sign-in)
-   are styled with the band in `technical-landing.css`; only motion lives here. */
-.tl-nexus-cta a svg { transition: transform .35s var(--pl-ease, ease); }
-.tl-nexus-cta a:is(:hover, :focus-visible) svg { transform: translateX(4px); }
-.tl-nexus-cta a.tl-nexus-login:is(:hover, :focus-visible) { background: var(--tl-tint-hover); }
-.tl-nexus-cta a.tl-nexus-rfq:is(:hover, :focus-visible) { background: var(--tl-paper-raised); }
-
-/* Revision 1: one line, a ghost control beside the filled quote button —
-   same 44px height, same mono label size, so the row centres on one axis. */
-.tl-nexus-header-link {
-  display: inline-flex;
-  min-height: 44px;
+.shell-root .tl-nexus-body > header > .tl-nexus-cta {
+  grid-column: 1 / span 3;
+  grid-row: 2;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  border: var(--tl-rule-size) solid var(--tl-control-rule);
-  padding-inline: var(--tl-s4);
-  color: var(--tl-white);
-  font: 700 14px/1 var(--tl-font-mono);
-  letter-spacing: .14em;
-  white-space: nowrap;
-  text-decoration: none;
-  transition: border-color .25s ease, background .25s ease;
+  gap: var(--tl-s3) var(--tl-s5);
+  padding: var(--tl-s4) var(--tl-s5) 0 0;
 }
-.tl-nexus-header-link:is(:hover, :focus-visible) { border-color: var(--tl-white); background: var(--tl-tint-hover); }
+.tl-nexus-login {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  gap: var(--tl-s4);
+  padding-inline: var(--tl-s5);
+  color: var(--opposite);
+  background: var(--ink);
+  font: 700 12px/1 var(--tl-font-mono);
+  letter-spacing: .08em;
+  text-decoration: none;
+  transition: background .3s ease;
+}
+.tl-nexus-login svg { width: 16px; height: 16px; transition: transform .35s var(--pl-ease, ease); }
+.tl-nexus-login:is(:hover, :focus-visible) { background: var(--body); }
+.tl-nexus-login:is(:hover, :focus-visible) svg { transform: translateX(4px); }
+.tl-nexus-cta p { margin: 0; color: var(--tl-on-dark-body); font-size: 12px; }
 
-@media (max-width: 767px) {
-  .tl-nexus-header-link { display: none; }
+@media (max-width: 1180px) {
+  .shell-root .tl-nexus-body > header > .tl-nexus-cta { grid-column: 1 / -1; grid-row: auto; padding-right: 0; }
 }
 
 /* ── R2 · QUOTE STUDIO (/teklif-al) ───────────────────────────────────────

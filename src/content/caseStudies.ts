@@ -12,7 +12,7 @@ import type { MeasuredEvidence } from "./measured-evidence";
 
    So this module ships the SHAPE that real work will slot into, filled today
    with capability content. What it replaced was three fabricated "measured
-   projects" — `AERO HOUSING / Ti-6Al-4V / RAPOR NO: MT-2024-0512` with a
+   projects" — `AERO HOUSING / Ti-6Al-4V / RAPOR NO: MT-2024–0512` with a
    nominal → measured → `UYGUN` table. Those numbers were invented down to the
    micron and printed under a report number for a report that does not exist.
 
@@ -47,7 +47,7 @@ export type ControlPlanRow = {
 
 type CaseStudyBase = {
   slug: string;
-  /** Part-family name. Never a customer's part number. */
+  /** Part-family name. Never a customer’s part number. */
   title: string;
   /** The engineering problem the part poses. */
   challenge: string;
@@ -56,7 +56,7 @@ type CaseStudyBase = {
   process: readonly string[];
   /**
    * Never tighter than `claims.MINIMUM_TOLERANCE`. Sourcing it from the ledger
-   * rather than typing a number is what stopped ±0.005 mm from coming back.
+   * rather than typing a number is what stopped ±0.005 mm from coming back.
    */
   tolerance: string;
   /** `null` when no surface-finish figure is verified — which is today. */
@@ -74,8 +74,8 @@ type CaseStudyBase = {
    * part family the profile is named after. Both renderers (`/` band 07 and
    * `/kabiliyet-profilleri/:slug`) place the picture directly under a heading
    * that already names the part, so the `<img>` itself carries `alt=""` there
-   * and this string is printed as the plate's visible `<figcaption>` instead
-   * (Phase 10-3, `reports/10/alt-text.md`). Nothing in it may name a material
+   * and this string is printed as the plate’s visible `<figcaption>` instead
+   * (Phase 10–3, `reports/10/alt-text.md`). Nothing in it may name a material
    * the photograph cannot show.
    */
   gallery: readonly { image: CaseStudyImageKey; alt: string }[];
@@ -111,13 +111,13 @@ export type CaseStudy = CapabilityProfile | AnonymisedProject;
 const RFQ_CTA = { label: "BU PARÇA İÇİN TEKLİF AL", href: "/teklif-al" } as const;
 
 /**
- * Lead-time wording. §D and §J supply a quote SLA (1-3 days) but no production
+ * Lead-time wording. §D and §J supply a quote SLA (1–3 days) but no production
  * lead time, so the site describes the mechanism instead of promising a number.
  *
  * 09a-C2: the string moved to `claims.ts` as `LEAD_TIME_STATEMENT` — byte for
  * byte the same sentence — because eleven service pages had to start saying it
  * too, and a wording that lives in one data file is a wording the next one
- * will contradict. That is exactly how `3-5 iş günü` survived here.
+ * will contradict. That is exactly how `3–5 iş günü` survived here.
  */
 const LEAD_TIME = LEAD_TIME_STATEMENT;
 
@@ -142,7 +142,7 @@ export const caseStudies: readonly CaseStudy[] = [
       { feature: "Düzlem / form", method: "Akredite 3. taraf CMM (talebe bağlı)", record: "Ölçüm raporu" },
     ],
     gallery: [{ image: "defense", alt: "Rulman yuvası ve bağlantı delikleri işlenmiş metal gövde, ölçüm masası üzerinde" }],
-    relatedCapability: { label: "5 EKSEN CNC FREZELEME", href: "/hizmetler/cnc-frezeleme" },
+    relatedCapability: { label: "CNC frezeleme", href: "/hizmetler/cnc-frezeleme" },
     rfq: RFQ_CTA,
   },
   {
@@ -162,7 +162,7 @@ export const caseStudies: readonly CaseStudy[] = [
     controlPlan: [
       { feature: "Bağlantı delikleri", method: "Kontrol planına göre ölçüm", record: "Ölçüm kaydı" },
       { feature: "Takım ömrü", method: "Operasyon içi izleme", record: "Proses kaydı" },
-      { feature: "Malzeme kimliği", method: "Parti / döküm takibi", record: "İzlenebilirlik kaydı" },
+      { feature: "Malzeme kimliği", method: "Parti takibi", record: "Parti No" },
     ],
     gallery: [{ image: "medical", alt: "Yüzeyi parlatılmış, eğik kanalı ve delikleri işlenmiş dik duran metal bağlantı parçası" }],
     relatedCapability: { label: "TOLERANS VE HASSASİYET", href: "/kabiliyetler/tolerans-hassasiyet" },

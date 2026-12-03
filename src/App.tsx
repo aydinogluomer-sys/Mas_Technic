@@ -228,6 +228,9 @@ const PageLoader = ({ pending = "route" }: { pending?: Pending }) => {
  * 0.02–0.06 layout shift on `/` (lab, 4× CPU). The landing's chunk is the
  * next thing to arrive anyway. Every other route keeps the loader.
  */
+/** Public routes rendered by `AuthLayout` (`navigation={false}`). */
+const BARE_PUBLIC_ROUTES = ["/giris", "/sifremi-unuttum", "/reset-password"];
+
 const PublicRouteLoader = () => {
   const { pathname } = useLocation();
   if (isHeroIntroActive() || stripLocale(pathname) === "/") return <SilentLoader />;
@@ -491,9 +494,12 @@ const AppContent = () => {
             silently. It mounts on the first interaction
             (`useFirstInteraction`), before any toast can be raised.
 
-          ChatBot — every public route, the landing included (revision 4:
-            the owner wants the launcher on `/` as well). It hides while a
-            footer control has focus (`shell.css`).
+          ChatBot — no longer a floating launcher (2026-10-29). The fixed
+            button covered the last letters of every lead line at 1440 and
+            the hero part, the spec grid and body copy at 375. The chat is
+            opened from the pages where a question is asked — the SSS hero
+            and the contact studio (`shell/ChatLauncher.tsx`, `ChatEntry`) —
+            and the chunk still loads on intent.
 
           ScrollProgress — removed from every route. See the import block. */}
       {(toastsMounted || isPanel) && (

@@ -1,0 +1,126 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   ROUTE CURTAIN — "PAFTA DEĞİŞİMİ" (A-A redesign)
+
+   The five-panel curtain keeps its clock, its structure and every contract
+   the shell specs hold it to (`ROUTE_TRANSITION` 0.30 / 0.42 / 0.35 s, five
+   `pointer-events:none` panels that cover the viewport while closed and end
+   at `scaleY(0)`, one read-out that ends at `opacity:0`). What changes is
+   what it IS: a sheet of drawing paper laid down over the old sheet.
+
+     cover   the paper descends from the top, a 1px bronze leading edge on
+             each panel — the cut line travelling down the sheet;
+     hold    the destination's sheet number and title are printed on it,
+             left to right, the way a plotter writes a title block;
+     reveal  the paper lifts along the datum (origin bottom), the same edge
+             leading it off.
+
+   The edge is its own element, not a border on the panel: a 1px line inside
+   a `scaleY` box is scaled with it and would read as a smear until the very
+   last frame. Both run the same interval structure on the same easing, so
+   the edge sits on the panel's moving boundary in every frame.
+
+   Selectors carry `[data-route-curtain]` so they outrank the base rules in
+   `index.css` without depending on stylesheet order.
+
+   TOKENS WITHOUT THE TOKEN FILE. This sheet ships in the bootstrap CSS,
+   which is render-blocking; `design-tokens.css` (7.4 KB gzip) arrives with
+   the first route chunk instead. Each `--tl-*` read therefore falls back to
+   its nearest global in `index.css`, so a curtain that runs before the
+   route chunk lands is already paper, ink and rule, and the token values
+   take over in place when they arrive.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+[data-route-curtain] .route-curtain-panel {
+  background: var(--tl-paper, var(--bg-light-workshop));
+  border-right: 1px solid var(--tl-paper-rule, var(--overlay-dark-low));
+}
+
+[data-route-curtain] .route-curtain-panel > .route-sheet-col {
+  position: absolute;
+  right: var(--tl-s4, 16px);
+  bottom: var(--tl-s5, 24px);
+  color: var(--tl-ink-faint, var(--text-inverse-muted));
+  font: 500 10px/1 var(--tl-font-mono, ui-monospace, monospace);
+  letter-spacing: .3em;
+}
+
+@keyframes route-sheet-edge {
+  0%      { transform: translateY(0); opacity: 1; }
+  31%     { transform: translateY(100vh); opacity: 1; }
+  31.01%  { transform: translateY(100vh); opacity: 0; }
+  32%     { transform: translateY(0); opacity: 0; }
+  56%     { transform: translateY(0); opacity: 0; }
+  56.01%  { transform: translateY(0); opacity: 1; }
+  99.9%   { transform: translateY(100vh); opacity: 1; }
+  100%    { transform: translateY(100vh); opacity: 0; }
+}
+
+[data-route-curtain] .route-sheet-edge {
+  position: fixed;
+  top: 0;
+  height: 1px;
+  background: var(--tl-bronze, var(--text-inverse-secondary));
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+  animation: route-sheet-edge var(--curtain-duration, .96s) var(--tl-ease-precision, cubic-bezier(.76, 0, .24, 1)) forwards;
+  animation-delay: calc(var(--curtain-index, 0) * var(--curtain-stagger, .03s));
+}
+
+/* The read-out. The container keeps the base opacity clock (the specs wait
+   on it, and it still ends at 0); it is held back until the sheet is down
+   and gone before the sheet lifts, so the destination is never printed over
+   the page being left nor ghosted over the page arriving. */
+@keyframes route-sheet-label {
+  0%   { opacity: 0; }
+  30%  { opacity: 0; }
+  31%  { opacity: 1; }
+  50%  { opacity: 1; }
+  56%  { opacity: 0; }
+  100% { opacity: 0; }
+}
+[data-route-curtain] .route-curtain-label {
+  animation-name: route-sheet-label;
+}
+
+/* Printed left to right while the sheet holds. */
+@keyframes route-sheet-print {
+  0%, 31% { clip-path: inset(0 100% 0 0); }
+  44%     { clip-path: inset(0); }
+  100%    { clip-path: inset(0); }
+}
+[data-route-curtain] .route-sheet-readout {
+  display: grid;
+  justify-items: start;
+  gap: var(--tl-s3, 12px);
+  max-width: min(90vw, 980px);
+  padding-inline: var(--tl-s5, 24px);
+}
+[data-route-curtain] .route-sheet-readout > * {
+  animation: route-sheet-print var(--curtain-duration, .96s) var(--tl-ease-precision, cubic-bezier(.76, 0, .24, 1)) both;
+}
+[data-route-curtain] .route-sheet-no {
+  color: var(--tl-bronze-ink, var(--text-inverse-secondary));
+  font: 500 11px/1 var(--tl-font-mono, ui-monospace, monospace);
+  letter-spacing: .24em;
+  font-variant-numeric: tabular-nums;
+}
+[data-route-curtain] .route-sheet-title {
+  color: var(--tl-ink, var(--text-inverse));
+  font: 600 clamp(2rem, 6.4vw, 5.5rem)/.95 var(--tl-font-mono, ui-monospace, monospace);
+  letter-spacing: -.04em;
+  overflow-wrap: anywhere;
+}
+[data-route-curtain] .route-sheet-rule {
+  width: min(320px, 60vw);
+  height: 1px;
+  background: var(--tl-bronze, var(--text-inverse-secondary));
+}
+[data-route-curtain] .route-sheet-readout > .route-sheet-rule {
+  animation-delay: .06s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-route-curtain] .route-sheet-edge { animation: none; opacity: 0; }
+  [data-route-curtain] .route-sheet-readout > * { animation: none; }
+}

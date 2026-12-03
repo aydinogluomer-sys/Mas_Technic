@@ -27,7 +27,7 @@ import { MINIMUM_TOLERANCE, QUOTE_RESPONSE_TIME } from "@/content/claims";
    12px-radius tinted panels for the advantages and the selection guide,
    pill-shaped labels for the application areas, 8px-radius alloy cards that
    lifted and dropped a shadow on hover, an emoji at 4xl as the
-   family's identity, a `bg-muted/30` band, and — bracketing the page — two
+   family’s identity, a `bg-muted/30` band, and — bracketing the page — two
    full-bleed `linear-gradient(135deg, hsl(var(--primary)/.95) → ...)` bands
    whose second colour stop was the superseded `--forge-navy` forge palette.
 
@@ -63,7 +63,7 @@ export const MalzemeKategori = () => {
        slug landed on the full materials index, which looks exactly like a
        page that resolved. A soft 404 is worse than a hard one — the reader
        cannot tell the request failed, and neither can a crawler. It now says
-       so, in the family's own shell, with one `<h1>` and its own title, and
+       so, in the family’s own shell, with one `<h1>` and its own title, and
        still offers every real family as a way forward. */
     return (
       <PageShell surface="graphite" rail={{ no: "R1", label: "MALZEME" }}>

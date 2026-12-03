@@ -33,17 +33,18 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..", "..");
-const CSS_URL = readFileSync(join(root, "index.html"), "utf8").match(/href="(https:\/\/fonts\.googleapis\.com\/css2\?[^"]+)"/)[1].replace(/&amp;/g, "&");
-const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
+// Since 2026-10-29 the faces are the site's own (`public/fonts/`, declared in
+// `src/styles/fonts.css`), so nothing is fetched: the stylesheet and the files are read from the repo.
+const CSS_FILE = join(root, "src", "styles", "fonts.css");
 const OUT = join(root, "reports", "10", "probes", "font-metrics.json");
-// Downloaded WOFF2s are cached OUTSIDE the repo: they are Google's files, not the project's.
-const CACHE = join(tmpdir(), "mas-font-metrics-cache");
-mkdirSync(CACHE, { recursive: true });
 
 const FAMILIES = [
   { family: "Space Grotesk", role: "sans", fallback: { name: "Arial", file: "C:/Windows/Fonts/arial.ttf" } },
   { family: "Newsreader", role: "serif", fallback: { name: "Georgia", file: "C:/Windows/Fonts/georgia.ttf" } },
   { family: "IBM Plex Mono", role: "mono", fallback: { name: "Courier New", file: "C:/Windows/Fonts/cour.ttf" } },
+  /* The poster face (2026-10-30): one style, weight 500, set in uppercase only (`band-lead.css`),
+     so its average advance is taken over the UPPERCASE table. Impact is on Windows and macOS. */
+  { family: "Round 8", role: "poster", face: { weight: "500", subset: "poster" }, upper: true, fallback: { name: "Impact", file: "C:/Windows/Fonts/impact.ttf" } },
 ];
 
 /* Turkish letter frequencies (percent of letters, Wikipedia "Letter frequency", Turkish column),
@@ -53,6 +54,8 @@ const TR_FREQ = {
   u: 3.24, s: 3.01, b: 2.84, o: 2.48, "ü": 1.85, "ş": 1.78, z: 1.50, g: 1.25, h: 1.21, "ç": 1.16, "ğ": 1.07,
   v: 0.96, c: 0.96, p: 0.79, "ö": 0.78, f: 0.44, j: 0.03, " ": 17.0,
 };
+/* The same table in Turkish uppercase (i → İ, ı → I), for a face set in capitals. */
+const TR_FREQ_UPPER = Object.fromEntries(Object.entries(TR_FREQ).map(([ch, f]) => [ch.toLocaleUpperCase("tr-TR"), f]));
 
 /* ── sfnt / WOFF2 reading ─────────────────────────────────────────────────────────────── */
 const KNOWN_TAGS = ["cmap", "head", "hhea", "hmtx", "maxp", "name", "OS/2", "post", "cvt ", "fpgm", "glyf", "loca", "prep",
@@ -154,7 +157,7 @@ function parseCmap(t) {
   return map;
 }
 
-function metricsOf(buf, label) {
+function metricsOf(buf, label, freq = TR_FREQ) {
   const T = readTables(buf);
   for (const need of ["head", "hhea", "OS/2", "maxp", "cmap", "hmtx"]) if (!T[need]) throw new Error(`${label}: no ${need} table`);
   if (T.hmtx.transformed) throw new Error(`${label}: hmtx is transformed — not handled`);
@@ -176,7 +179,7 @@ function metricsOf(buf, label) {
   const hmtx = T.hmtx.data;
   const adv = (gid) => hmtx.readUInt16BE(Math.min(gid, numH - 1) * 4);
   let sum = 0, wsum = 0, missing = [];
-  for (const [ch, f] of Object.entries(TR_FREQ)) {
+  for (const [ch, f] of Object.entries(freq)) {
     const gid = cmap.get(ch.codePointAt(0));
     if (!gid) { missing.push(ch); continue; }
     sum += f * adv(gid); wsum += f;
@@ -190,27 +193,27 @@ function metricsOf(buf, label) {
 }
 
 /* ── Fetch the css2 stylesheet and the latin 400 upright face of each family. ─────────── */
-const css = await (await fetch(CSS_URL, { headers: { "User-Agent": UA } })).text();
+const css = readFileSync(CSS_FILE, "utf8");
 const faces = [];
 // Google writes `/* latin */` BEFORE each `@font-face`, so the comment names the block after it.
 for (const m of css.matchAll(/\/\*\s*([\w-]+)\s*\*\/\s*@font-face\s*\{([^}]*)\}/g)) {
   const block = m[2];
   const get = (re) => block.match(re)?.[1];
   faces.push({
-    family: get(/font-family:\s*'([^']+)'/), style: get(/font-style:\s*(\w+)/), weight: get(/font-weight:\s*([\d ]+)/)?.trim(),
+    family: get(/font-family:\s*["']([^"']+)["']/), style: get(/font-style:\s*(\w+)/), weight: get(/font-weight:\s*([\d ]+)/)?.trim(),
     src: get(/url\(([^)]+)\)/), unicodeRange: get(/unicode-range:\s*([^;]+);/), subset: m[1],
   });
 }
-const result = { cssUrl: CSS_URL, faces: faces.map(({ family, style, weight, subset }) => ({ family, style, weight, subset })), families: [] };
+const result = { cssFile: "src/styles/fonts.css", faces: faces.map(({ family, style, weight, subset }) => ({ family, style, weight, subset })), families: [] };
 
 for (const fam of FAMILIES) {
-  const face = faces.find((f) => f.family === fam.family && f.style === "normal" && /^400/.test(f.weight) && f.subset === "latin");
-  if (!face) throw new Error(`no latin 400 upright face for ${fam.family}`);
-  const cachePath = join(CACHE, `${fam.family.replace(/\s+/g, "-")}-400-latin.woff2`);
-  let buf;
-  try { buf = readFileSync(cachePath); } catch { buf = Buffer.from(await (await fetch(face.src)).arrayBuffer()); writeFileSync(cachePath, buf); }
-  const web = metricsOf(buf, fam.family);
-  const fb = metricsOf(readFileSync(fam.fallback.file), fam.fallback.name);
+  const wanted = fam.face ?? { weight: "400", subset: "latin" };
+  const face = faces.find((f) => f.family === fam.family && f.style === "normal" && f.weight?.startsWith(wanted.weight) && f.subset === wanted.subset);
+  if (!face) throw new Error(`no ${wanted.subset} ${wanted.weight} upright face for ${fam.family}`);
+  const buf = readFileSync(join(root, "public", face.src));
+  const freq = fam.upper ? TR_FREQ_UPPER : TR_FREQ;
+  const web = metricsOf(buf, fam.family, freq);
+  const fb = metricsOf(readFileSync(fam.fallback.file), fam.fallback.name, freq);
   const sizeAdjust = web.avgAdvanceEm / fb.avgAdvanceEm;
   const pct = (v) => `${(v * 100).toFixed(2)}%`;
   const overrides = {

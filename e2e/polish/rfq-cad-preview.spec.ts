@@ -38,14 +38,20 @@ f 3 7 8 4
 f 4 8 5 1
 `);
 
-const STEP = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "fixtures", "cad", "sample-cube.stp"));
+const FIXTURES = join(dirname(fileURLToPath(import.meta.url)), "..", "fixtures", "cad");
+/** 300 × 300 × 300 mm solid. */
+const STEP = readFileSync(join(FIXTURES, "sample-cube.stp"));
+/** One untrimmed 10 × 10 mm B-spline patch: an open surface. */
+const IGES = readFileSync(join(FIXTURES, "sample-patch.igs"));
+/** The STL cube again (10 × 10 × 20 mm), packaged as 3MF. */
+const CUBE_3MF = readFileSync(join(FIXTURES, "sample-cube.3mf"));
+/** Thousands are grouped with a narrow no-break space. */
+const N = (text: string) => text.replace(/ /g, " ");
 
 async function seal(page: Page) {
   await page.route("**/*", (route) => {
     const host = new URL(route.request().url()).hostname;
     if (["localhost", "127.0.0.1"].includes(host) || route.request().url().startsWith("data:")) return route.continue();
-    // fonts may load from Google; everything else (Supabase) is refused
-    if (host.endsWith("googleapis.com") || host.endsWith("gstatic.com")) return route.continue();
     return route.abort();
   });
 }
@@ -58,6 +64,9 @@ async function openPreview(page: Page, name: string, mimeType: string, buffer: B
   await expect(plate).toContainText(/X [\d.,]+ · Y [\d.,]+ · Z [\d.,]+ mm/, { timeout: 60_000 });
   return plate;
 }
+
+/** The title block under the plate: drawing number, box, volume, area, triangles. */
+const readout = (page: Page) => page.locator(".shell-meta-row").filter({ hasText: "SİZİN PARÇANIZ" });
 
 test.describe("quote studio — upload step and 3D preview", () => {
   test.skip(({ isMobile }) => isMobile, "WebGL preview measured on desktop");
@@ -85,23 +94,65 @@ test.describe("quote studio — upload step and 3D preview", () => {
     await expect(page.getByRole("button", { name: /01 DOSYALAR/ })).toHaveAttribute("aria-current", "step");
   });
 
-  test("STL renders and reports its bounding box", async ({ page }) => {
+  test("STL renders and is measured: box, volume, surface area, triangles", async ({ page }) => {
     const plate = await openPreview(page, "cube.stl", "model/stl", CUBE_STL);
-    await expect(plate).toContainText("X 10");
+    await expect(plate).toContainText("X 10.00 · Y 10.00 · Z 20.00 mm");
+    const block = readout(page);
+    await expect(block).toContainText("10.00 × 10.00 × 20.00 mm");
+    await expect(block).toContainText(N("2 000 mm³"));
+    await expect(block).toContainText(N("1 000 mm²"));
+    await expect(block).toContainText("ÜÇGEN12");
+    await expect(page.getByText("Bu biçim birim taşımaz")).toBeVisible();
   });
 
-  test("OBJ renders and reports its bounding box", async ({ page }) => {
+  test("OBJ renders and is measured", async ({ page }) => {
     const plate = await openPreview(page, "plate.obj", "model/obj", CUBE_OBJ);
     await expect(plate).toContainText("X 30");
+    await expect(readout(page)).toContainText(N("4 500 mm³"));
   });
 
-  test("STEP is tessellated in the browser and renders", async ({ page }) => {
+  test("3MF is unpacked in the browser and measured like the STL it carries", async ({ page }) => {
+    const plate = await openPreview(page, "cube.3mf", "model/3mf", CUBE_3MF);
+    await expect(plate).toContainText("X 10.00 · Y 10.00 · Z 20.00 mm");
+    await expect(readout(page)).toContainText(N("2 000 mm³"));
+  });
+
+  test("STEP is tessellated in the browser and measured as a closed solid", async ({ page }) => {
     await openPreview(page, "cube.stp", "model/step", STEP);
+    await expect(readout(page)).toContainText(N("27 000 000 mm³"));
   });
 
-  test("IGES is accepted for quoting but says it has no browser preview", async ({ page }) => {
-    await page.locator("#rfq-cad").setInputFiles({ name: "part.igs", mimeType: "model/iges", buffer: Buffer.from("S      1\n") });
-    await expect(page.getByText("ÖNİZLEME YOK")).toBeVisible();
+  test("IGES is tessellated in the browser; an open surface has no volume", async ({ page }) => {
+    const plate = await openPreview(page, "patch.igs", "model/iges", IGES);
+    await expect(plate).toContainText("X 10.00 · Y 10.00 · Z 0.00 mm");
+    await expect(readout(page)).toContainText("AÇIK YÜZEY — ÖLÇÜLMEDİ");
+  });
+
+  test("the A-A section reads in the file's own coordinates and follows its slider", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await openPreview(page, "cube.stl", "model/stl", CUBE_STL);
+    const block = readout(page);
+    await expect(block).not.toContainText("KESİT A-A");
+
+    await page.getByRole("button", { name: "KESİT A-A" }).click();
+    await expect(page.getByRole("button", { name: "KESİT A-A" })).toHaveAttribute("aria-pressed", "true");
+    /* Z runs 0–20 in the file; halfway is the middle of the part. */
+    await expect(block).toContainText("KESİT A-AZ 10.00 mm");
+
+    const depth = page.getByRole("slider", { name: "Kesit derinliği" });
+    await depth.focus();
+    for (let i = 0; i < 25; i += 1) await depth.press("ArrowLeft");
+    await expect(depth).toHaveValue("25");
+    /* Depth is measured from the reader's side: a quarter down from the top face. */
+    await expect(block).toContainText("KESİT A-AZ 15.00 mm");
+
+    await page.getByRole("button", { name: "X", exact: true }).click();
+    await expect(block).toContainText(/KESİT A-AX [\d.]+ mm/);
+    for (const view of ["ÖN", "ÜST", "YAN", "İZO"]) await page.getByRole("button", { name: view, exact: true }).click();
+    await page.getByRole("button", { name: "ÇELİK" }).click();
+    await expect(page.getByRole("button", { name: "ÇELİK" })).toHaveAttribute("aria-pressed", "true");
+    expect(errors).toEqual([]);
   });
 
   test("step 2 validates required fields and step 3 shows the review", async ({ page }) => {

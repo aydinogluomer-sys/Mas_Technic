@@ -1,8 +1,12 @@
-import { useRef, type ReactNode } from "react";
+import { useEffect, useState, useRef, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
 import { ROUTE_TRANSITION } from "@/config/motion-system";
 import { Z } from "@/styles/z-index";
+import { upper } from "@/i18n/upper";
+import type { RouteSheet } from "@/components/shell/route-sheet";
+import "@/styles/route-sheet.css";
 
 /* ══════════════════════════════════════════════════════════════════════════
    THE ROUTE TRANSITION
@@ -59,34 +63,75 @@ import { Z } from "@/styles/z-index";
    gates rendering, never blocks input, and holds no state a second click could
    interrupt: a new navigation remounts it, which restarts the keyframes from
    zero. Rapid repeated clicks re-arm the animation; they cannot strand it.
-   ══════════════════════════════════════════════════════════════════════════ */
 
-const ROUTE_NAMES: Record<string, string> = {
-  "/": "ANASAYFA",
-  "/hakkimizda": "HAKKIMIZDA",
-  "/iletisim": "İLETİŞİM",
-  "/teklif-al": "TEKLİF",
-  "/malzemeler": "MALZEMELER",
-  "/sss": "SSS",
-  "/blog": "BLOG",
-};
+   ─────────────────────────────────────────────────────────────────────────
+   A-A REDESIGN — "PAFTA DEĞİŞİMİ"
+   ─────────────────────────────────────────────────────────────────────────
+   Same clock, same five panels, same contracts; the curtain is now a sheet
+   of drawing paper with a bronze leading edge, and the read-out prints the
+   destination's place in the drawing set (`routeSheet`, derived from
+   `ia.ts`). Styling lives in `src/styles/route-sheet.css`.
+
+   Lenis is deliberately NOT stopped for the curtain. Scroll restoration on a
+   route change goes through `lenis.scrollTo`, which a stopped instance
+   ignores; a stop here would trade a cosmetic guarantee for a page that
+   opens scrolled to wherever the last one was left.
+
+   Destination chunks are fetched on intent (`installRouteIntentPrefetch`:
+   pointer over or focus on a same-origin link), so the hold reads out a
+   page that is usually already parsed.
+
+   Neither the sheet lookup (it reads the whole IA) nor the prefetcher is in
+   the bootstrap: both arrive by `import()` after mount, from the chunk the
+   header already needs. Until the lookup lands the read-out prints the
+   brand alone; the read-out only becomes visible a third of the way into
+   the curtain, by which time it has normally landed.
+   ══════════════════════════════════════════════════════════════════════════ */
 
 const PANEL_COUNT = 5;
 
-const getPageName = (pathname: string) => {
-  if (ROUTE_NAMES[pathname]) return ROUTE_NAMES[pathname];
-  if (pathname.startsWith("/hizmetler/")) return "HİZMET";
-  if (pathname.startsWith("/kabiliyetler/")) return "KABİLİYET";
-  if (pathname.startsWith("/endustriyel/")) return "ENDÜSTRİ";
-  if (pathname.startsWith("/malzemeler/")) return "MALZEME";
-  if (pathname.startsWith("/blog/")) return "İÇGÖRÜ";
-  return "MAS TECHNIC";
-};
+/** One curtain column: its slice of the viewport and its place on the clock. */
+const curtainColumn = (index: number, total: number, stagger: number) => ({
+  left: `${index * (100 / PANEL_COUNT)}%`,
+  width: `${100 / PANEL_COUNT + 0.08}%`,
+  ["--curtain-index" as string]: String(index),
+  ["--curtain-duration" as string]: `${total}s`,
+  ["--curtain-stagger" as string]: `${stagger}s`,
+});
+
+const pad2 = (value: number) => String(value).padStart(2, "0");
 
 export const PageTransition = ({ children }: { children: ReactNode }) => {
   const location = useLocation();
+  const { t, i18n } = useTranslation();
   const prefersReducedMotion = usePrefersReducedMotion();
-  const pageName = getPageName(location.pathname);
+  const [lookup, setLookup] = useState<((pathname: string) => RouteSheet) | null>(null);
+  useEffect(() => {
+    let live = true;
+    let uninstall: (() => void) | undefined;
+    void import("@/components/shell/route-sheet").then((module) => {
+      if (live) setLookup(() => module.routeSheet);
+    });
+    void import("@/utils/routePrefetch").then((module) => {
+      if (live) uninstall = module.installRouteIntentPrefetch();
+    });
+    return () => { live = false; uninstall?.(); };
+  }, []);
+  const sheet: RouteSheet = lookup?.(location.pathname) ?? { family: "PRECISION CNC", title: "MAS TECHNIC", sheet: null };
+  const lang = i18n.language;
+  const sheetLine = sheet.sheet
+    ? `${t("PAFTA")} ${pad2(sheet.sheet.no)}/${pad2(sheet.sheet.of)} · ${upper(t(sheet.family), lang)}`
+    : upper(t(sheet.family), lang);
+
+  /* The landing's first paint belongs to its own entry (the cover in
+     `index.html` and the pen-down): a sheet change needs a sheet to change
+     from. The curtain is withheld only while the document is still on the
+     `/` it was opened at; the first route change clears the ref for good,
+     so a later return to `/` is a sheet change like any other. Inner pages
+     opened directly keep their curtain, which is their entry. */
+  const entryPath = useRef<string | null>(location.pathname);
+  if (entryPath.current !== null && entryPath.current !== location.pathname) entryPath.current = null;
+  const landingEntry = entryPath.current === "/";
 
   /* UX01 — NO CURTAIN ON ARRIVAL. The curtain used to run on the first page
      load too; the removed entry sequence covered it, so nobody saw a ~1 s
@@ -111,23 +156,22 @@ export const PageTransition = ({ children }: { children: ReactNode }) => {
           {Array.from({ length: PANEL_COUNT }, (_, index) => (
             <div
               key={index}
-              className="route-curtain-panel fixed inset-y-0 pointer-events-none overflow-hidden border-r border-white/[0.05]"
+              className="route-curtain-panel fixed inset-y-0 pointer-events-none overflow-hidden"
               data-route-curtain-panel
-              style={{
-                zIndex: Z.pageTransition,
-                left: `${index * (100 / PANEL_COUNT)}%`,
-                width: `${100 / PANEL_COUNT + 0.08}%`,
-                backgroundColor: "var(--bg-dark-obsidian)",
-                ["--curtain-index" as string]: String(index),
-                ["--curtain-duration" as string]: `${total}s`,
-                ["--curtain-stagger" as string]: `${panelStagger}s`,
-              }}
+              style={{ zIndex: Z.pageTransition, ...curtainColumn(index, total, panelStagger) }}
             >
-              <span className="absolute inset-y-0 right-0 w-px bg-primary/25" />
-              <span className="absolute bottom-8 right-4 font-mono text-[9px] tracking-[0.3em] text-white/20">
-                0{index + 1}
-              </span>
+              <span className="route-sheet-col">{pad2(index + 1)}</span>
             </div>
+          ))}
+          {/* The leading edges: siblings, not children, so the panels'
+              `scaleY` never thins them (see route-sheet.css). */}
+          {Array.from({ length: PANEL_COUNT }, (_, index) => (
+            <i
+              key={`edge-${index}`}
+              className="route-sheet-edge"
+              data-route-sheet-edge
+              style={{ zIndex: Z.pageTransition, ...curtainColumn(index, total, panelStagger) }}
+            />
           ))}
 
           {/* The read-out, on the same CSS clock as the panels. It used to be a
@@ -142,14 +186,10 @@ export const PageTransition = ({ children }: { children: ReactNode }) => {
               ["--curtain-duration" as string]: `${total}s`,
             }}
           >
-            <div className="flex flex-col items-center gap-4">
-              <span className="font-mono text-[10px] uppercase tracking-[0.48em] text-primary">
-                MAS / PRECISION
-              </span>
-              <span className="font-mono text-[clamp(2rem,7vw,6rem)] font-semibold tracking-[-0.06em] text-white">
-                {pageName}
-              </span>
-              <span className="h-px w-24 bg-gradient-to-r from-transparent via-primary to-transparent" />
+            <div className="route-sheet-readout">
+              <span className="route-sheet-no">{sheetLine}</span>
+              <span className="route-sheet-title">{upper(t(sheet.title), lang)}</span>
+              <span className="route-sheet-rule" />
             </div>
           </div>
         </div>

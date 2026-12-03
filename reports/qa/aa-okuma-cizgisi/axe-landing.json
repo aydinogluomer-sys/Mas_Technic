@@ -1,0 +1,11 @@
+{
+  "1440x900": {
+    "violations": [],
+    "passes": 54
+  },
+  "375x812": {
+    "violations": [],
+    "passes": 54
+  },
+  "sectorIndexOnly": []
+}

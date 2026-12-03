@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { railLabel } from "./rail-labels";
 
 /* ══════════════════════════════════════════════════════════════════════════
-   THE BAND — the public site's one horizontal unit
+   THE BAND — the public site’s one horizontal unit
 
    Every public surface is a stack of bands. A band is:
 
@@ -38,6 +38,13 @@ import { railLabel } from "./rail-labels";
  * `scripts/claims-gate.mjs` fails on the strings, and there is no longer an
  * affordance that makes shipping placeholder content feel acceptable.        */
 
+/** The landing's scheme for a band (`landing-tones.css`). Inner pages pass none. */
+export type BandPalette = {
+  tone: "dark" | "light";
+  /** One step of the scheme's ground, when it is not the scheme's first. */
+  ground?: "1a" | "33" | "6b" | "ff";
+};
+
 export type ShellBandProps = {
   as?: ElementType;
   /** Rail index — the sheet number, e.g. `04`. */
@@ -54,6 +61,7 @@ export type ShellBandProps = {
    * selector — see `TONE_ATTRIBUTE` below.
    */
   tone?: "graphite" | "paper";
+  palette?: BandPalette;
   children: ReactNode;
 };
 
@@ -96,6 +104,7 @@ export function ShellBand({
   labelledBy,
   ariaLabel,
   tone,
+  palette,
   children,
 }: ShellBandProps) {
   const { i18n } = useTranslation();
@@ -106,7 +115,12 @@ export function ShellBand({
       aria-labelledby={labelledBy}
       aria-label={ariaLabel}
       data-band-tone={TONE_ATTRIBUTE(tone)}
+      data-tone={palette?.tone}
+      data-ground={palette?.ground}
       data-sheet-no={no}
+      /* The label as written, for the header readout: the rail prints the
+         English sheet code, the readout speaks the UI language. */
+      data-sheet-label={label}
     >
       <div className="tl-band-index" aria-hidden="true">
         <span>{no}</span>

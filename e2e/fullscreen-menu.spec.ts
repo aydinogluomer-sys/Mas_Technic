@@ -1,7 +1,22 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { gotoAndSettle, isReducedMotionAuditViewport } from "./helpers";
 import { navigationItems } from "../src/components/navigation/ia";
+
+/* axe reads colours as they stand: a scan started while the dialog is still
+   fading in and its indexes still rolling up sees every inactive family at
+   a fraction of its opacity and reports a contrast the settled menu does not
+   have. So the two axe scans wait for every animation and transition inside
+   the dialog to finish first — the contract is the open menu, not its
+   entrance (measured 2026-10-29: "04 Kurumsal" at 4.07:1 and 3.3:1 mid-roll,
+   5.9:1 settled). */
+async function settleMenu(page: Page) {
+  await expect(page.locator("[data-fullscreen-menu]")).toBeVisible();
+  await page.locator("[data-fullscreen-menu]").evaluate(async (dialog) => {
+    await Promise.all(dialog.getAnimations({ subtree: true }).map((animation) => animation.finished.catch(() => undefined)));
+    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  });
+}
 
 /**
  * Tam ekran menü sözleşmesi ÜRETİM ANA SAYFASINDA koşar.
@@ -392,6 +407,7 @@ test.describe("Fullscreen machining navigation", () => {
     await gotoAndSettle(page, INNER_HOST_ROUTE);
     await page.locator("[data-menu-trigger]").click();
     await expect(page.locator("[data-fullscreen-menu]")).toBeVisible();
+    await settleMenu(page);
     const results = await new AxeBuilder({ page }).analyze();
     // Whole page, not just the dialog: with the overlay open the rest of the
     // document is `inert` + `aria-hidden`, so this also proves the isolation is

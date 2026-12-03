@@ -134,6 +134,74 @@ async function expectFullyReleased(page: Page, before: Latches) {
   }).toBeGreaterThan(0);
 }
 
+/**
+ * The offset the menu opened at belongs to that page. A link out of the menu used
+ * to write it back on the way out, racing the route's reset: same template, the
+ * new page opened at y=4087 (1440x900) and y=6788 (390x844). Dismissing the menu
+ * is the opposite case, and there the offset must come back exactly.
+ */
+test.describe("the menu and the scroll offset", () => {
+  const jumpTo = (page: Page, y: number) => page.evaluate(async (top) => {
+    const lenis = (window as unknown as { __lenis?: { resize?: () => void; scrollTo: (y: number, o: object) => void } }).__lenis;
+    lenis?.resize?.();
+    if (lenis) lenis.scrollTo(top, { immediate: true, force: true });
+    else window.scrollTo(0, top);
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    return Math.round(window.scrollY);
+  }, y);
+
+  const followMenuLink = async (page: Page, href: string) => {
+    const menu = await openMenu(page);
+    const link = menu.locator(`a[href="${href}"]`).first();
+    /* Phones and short screens open with the categories folded. */
+    if (!await link.count()) await menu.locator("[data-nav-category]").first().click();
+    await link.waitFor({ state: "attached" });
+    await link.dispatchEvent("click");
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+    await expect(menu).toHaveCount(0, { timeout: 12_000 });
+  };
+
+  const expectTopAndStaying = async (page: Page) => {
+    await expect.poll(() => page.evaluate(() => Math.round(window.scrollY)), {
+      timeout: 10_000,
+      message: "the new page must stand at the top",
+    }).toBe(0);
+    /* A late write of the old offset would land after the first zero. */
+    await page.waitForTimeout(800);
+    expect(await page.evaluate(() => Math.round(window.scrollY))).toBe(0);
+  };
+
+  for (const [from, to, y] of [
+    ["/hizmetler/cnc-frezeleme", "/hizmetler/cnc-tornalama", 2000],
+    ["/", "/hizmetler/cnc-frezeleme", 4000],
+  ] as const) {
+    test(`a menu link from mid page opens ${to} at the top, coming from ${from}`, async ({ page }) => {
+      await arrive(page, from);
+      expect(await jumpTo(page, y), "the page must really be mid-way down").toBeGreaterThan(500);
+      await followMenuLink(page, to);
+      await expectTopAndStaying(page);
+    });
+  }
+
+  test("dismissing the menu leaves the page where it stood, by button and by Escape", async ({ page }) => {
+    await arrive(page, LANDING);
+    const stood = await jumpTo(page, 3000);
+    expect(stood).toBeGreaterThan(500);
+
+    await openMenu(page);
+    await page.keyboard.press("Escape");
+    await expect(page.locator("[data-fullscreen-menu]")).toHaveCount(0, { timeout: 12_000 });
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => Math.round(window.scrollY))).toBe(stood);
+
+    const menu = await openMenu(page);
+    await menu.getByRole("button", { name: "Menüyü kapat" }).click();
+    await expect(page.locator("[data-fullscreen-menu]")).toHaveCount(0, { timeout: 12_000 });
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => Math.round(window.scrollY))).toBe(stood);
+  });
+});
+
 for (const motion of [
   { name: "reduced motion", media: "reduce" },
   { name: "full motion", media: "no-preference" },

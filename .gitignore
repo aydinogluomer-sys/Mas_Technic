@@ -63,3 +63,5 @@ image-source/
 
 # local parity snapshots (e2e/parity)
 .parity/
+# Licensed font kits (desktop OTF + licences) — only the web face in public/fonts/ ships
+/.references/fonts/

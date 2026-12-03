@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type Request } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { caseStudies } from "../src/content/caseStudies";
@@ -263,17 +263,17 @@ async function assertNaturalFooterKeyboardPath(page: Page) {
     await expectLocatorUnobscured(control, `forward footer control ${index + 1}/${count}`);
   }
 
+  /* Nothing floats after the footer any more: the chat launcher left the
+     fixed corner (it opens from the SSS hero and the contact studio, in
+     flow, under the same hook), so the path ends on the sentinel and no
+     fixed control may take the next Tab. */
   const afterFooter = page.locator("#shell-footer-after");
-  const chatLauncher = page.locator("[data-chat-launcher]");
-  await expect(chatLauncher).toHaveCSS("opacity", "0");
-  await expect(chatLauncher).toHaveCSS("pointer-events", "none");
   await page.keyboard.press("Tab");
   await expect(afterFooter).toBeFocused();
-  await expect(chatLauncher).toHaveCSS("opacity", "1");
-  await expect(chatLauncher).toHaveCSS("pointer-events", "auto");
-  await page.keyboard.press("Tab");
-  await expect(chatLauncher).toBeFocused();
-  await expectLocatorUnobscured(chatLauncher, "chat launcher after the footer keyboard path");
+  expect(
+    await page.locator("[data-chat-launcher]").evaluateAll((nodes) => nodes.filter((node) => getComputedStyle(node).position === "fixed").length),
+    "no fixed chat launcher may remain on the page",
+  ).toBe(0);
 
   await afterFooter.focus();
   for (let index = count - 1; index >= 0; index -= 1) {
@@ -340,13 +340,11 @@ test.describe("Shared public shell accessibility", () => {
     test.setTimeout(600_000);
     const runtimeErrors: string[] = [];
     const unexpectedExternalRequests: string[] = [];
-    const pendingLocalCriticalRequests = new Set<unknown>();
+    /* Each pending request with the time it was seen, so a request that
+       never settles is named in the failure (2026-10-30: three runs failed
+       on three different routes with "7 pending" and nothing to go on). */
+    const pendingLocalCriticalRequests = new Map<Request, number>();
 
-    await page.route("https://fonts.googleapis.com/**", (route) => route.fulfill({
-      status: 200,
-      contentType: "text/css",
-      body: "",
-    }));
     /* Bir zamanlar burada bir `faq_analytics` sahtelemesi (`route.fulfill`)
        vardı. Onun işi, sayfa yüklenirken o tabloya giden istekleri ağdan
        kesmekti — yani sözleşmeyi o isteğe karşı KÖR ediyordu. Faz 08 Düzeltme
@@ -361,10 +359,12 @@ test.describe("Shared public shell accessibility", () => {
         unexpectedExternalRequests.push(request.url());
       }
       if (url.origin === LOCAL_ORIGIN && ["document", "script", "stylesheet"].includes(request.resourceType())) {
-        pendingLocalCriticalRequests.add(request);
+        pendingLocalCriticalRequests.set(request, Date.now());
       }
     });
-    const settleCriticalRequest = (request: unknown) => pendingLocalCriticalRequests.delete(request);
+    const settleCriticalRequest = (request: Request) => pendingLocalCriticalRequests.delete(request);
+    const pendingNames = () => [...pendingLocalCriticalRequests].map(([request, since]) =>
+      `${request.resourceType()} ${decodeURIComponent(new URL(request.url()).pathname)} (${Math.round((Date.now() - since) / 1000)} s)`).join(" | ");
     page.on("requestfinished", settleCriticalRequest);
     page.on("requestfailed", (request) => {
       settleCriticalRequest(request);
@@ -378,6 +378,15 @@ test.describe("Shared public shell accessibility", () => {
       if (url.origin === LOCAL_ORIGIN && response.status() >= 400) {
         runtimeErrors.push(`${decodeURIComponent(url.pathname)}: HTTP ${response.status()}`);
       }
+      /* A request has settled once its response has arrived: a hung request
+         has none, a broken one is counted just above. Measured 2026-10-30,
+         once the pending requests were named: the seven chunks of the toasts'
+         lazy import (`GlobalToasts`, `vendor-utils`, `use-theme`, …) had
+         answered within a second and the driver never reported them finished
+         in 20 s — on HEAD and on the lead build alternately, on a different
+         route each run. Waiting for "finished" measured the driver, not the
+         site. */
+      settleCriticalRequest(response.request());
     });
     page.on("pageerror", (error) => runtimeErrors.push(`${new URL(page.url()).pathname}: ${error.message}`));
     page.on("console", (message) => {
@@ -412,10 +421,12 @@ test.describe("Shared public shell accessibility", () => {
         }),
         `${route} must resolve canonical content rather than a local not-found shell`,
       ).toHaveCount(0);
+      /* Polled as the names, not the count, so a failure prints what is still
+         pending when the wait ends (a message built once prints the start). */
       await expect.poll(
-        () => pendingLocalCriticalRequests.size,
+        () => pendingNames(),
         { message: `${route} local document/script/stylesheet requests must settle`, timeout: 20_000 },
-      ).toBe(0);
+      ).toBe("");
     }
     expect(runtimeErrors).toEqual([]);
     expect(unexpectedExternalRequests).toEqual([]);
@@ -575,7 +586,6 @@ test.describe("Shared public shell accessibility", () => {
     await gotoAndSettle(page, "/sss");
     const footer = page.getByRole("contentinfo");
     for (const [name, label] of [
-      [/Yazıları incele/i, "technical-content link"],
       [/Hemen Teklif Al/i, "quote CTA"],
       [/Bize Ulaşın/i, "contact CTA"],
     ] as const) {
@@ -656,7 +666,6 @@ test.describe("Shared public shell accessibility", () => {
       footer.locator('h2 > button[aria-controls]').first(),
       footer.getByRole("link", { name: "+90 (536) 564 51 94" }),
       footer.getByRole("link", { name: "sales@mastechnic.com" }),
-      footer.getByRole("link", { name: /Yazıları incele/i }),
       footer.getByRole("link", { name: /Hemen Teklif Al/i }),
       footer.getByRole("link", { name: /Bize Ulaşın/i }),
       footer.getByRole("link", { name: /Gizlilik Politikası/i }),
@@ -783,22 +792,19 @@ test.describe("Shared public shell accessibility", () => {
        the accessibility tree, and the named CSS rule must be the reason. If
        someone re-exposes it at 320 without also updating the rule and the
        comment, this fails. */
+    /* 2026-10-29: the control is gone at every width (SiteFooter.tsx), not
+       hidden by a rule — so neither the role nor the class may exist. */
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight * 0.4));
     await expect(page.getByRole("button", { name: "Yukarı çık" })).toHaveCount(0);
-    expect(await page.locator(".floating-scroll-top").evaluateAll((elements) =>
-      elements.map((element) => getComputedStyle(element).display)))
-      .toEqual(["none"]);
+    await expect(page.locator(".floating-scroll-top")).toHaveCount(0);
   });
 
   test("renders footer content immediately and uses non-smooth scroll under reduced motion", async ({ page }) => {
     test.skip(!isReducedMotionAuditViewport(page), "canonical reduced-motion lanes");
-    // Same B23 decision as the 320 lane. This test runs at 375 AND 1440, and
-    // at 375 it asserted the scroll-top control was visible — the same
-    // contradiction with `src/index.css`'s `@media (max-width:767px)` rule, at
-    // a second width, and equally pre-existing. Below 768 the control does not
-    // exist by product decision; above it, the reduced-motion contract is
-    // unchanged and still asserts a non-smooth `window.scrollTo`.
-    const desktopWidth = (page.viewportSize()?.width ?? 0) >= 768;
+    // The floating scroll-top control is gone at every width (2026-10-29), so
+    // the lane no longer clicks it; the reduced-motion guarantee it kept —
+    // nothing in the footer animates — stays, and the control's absence is
+    // asserted below instead.
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.addInitScript(() => {
       const original = window.scrollTo.bind(window);
@@ -812,7 +818,7 @@ test.describe("Shared public shell accessibility", () => {
     });
     await gotoAndSettle(page, "/sss");
 
-    for (const selector of ["[data-footer-newsletter]", "[data-footer-cta]"]) {
+    for (const selector of ["[data-footer-seat]", "[data-footer-cta]"]) {
       const state = await page.locator(selector).evaluate((element) => {
         const style = getComputedStyle(element);
         return { opacity: style.opacity, transform: style.transform };
@@ -836,18 +842,8 @@ test.describe("Shared public shell accessibility", () => {
       const calls = (window as Window & { __shellScrollBehaviors?: string[] }).__shellScrollBehaviors;
       if (calls) calls.length = 0;
     });
-    const scrollTop = page.getByRole("button", { name: "Yukarı çık" });
-    if (desktopWidth) {
-      await expect(scrollTop).toBeVisible();
-      await scrollTop.click();
-      await expect.poll(() => page.evaluate(() =>
-        (window as Window & { __shellScrollBehaviors?: string[] }).__shellScrollBehaviors ?? [])).toContain("auto");
-    } else {
-      await expect(scrollTop).toHaveCount(0);
-      expect(await page.locator(".floating-scroll-top").evaluateAll((elements) =>
-        elements.map((element) => getComputedStyle(element).display)))
-        .toEqual(["none"]);
-    }
+    await expect(page.getByRole("button", { name: "Yukarı çık" })).toHaveCount(0);
+    await expect(page.locator(".floating-scroll-top")).toHaveCount(0);
 
     const footerText = await page.getByRole("contentinfo").innerText();
     expect(footerText).toContain("sales@mastechnic.com");
@@ -969,8 +965,8 @@ test.describe("Shared public shell accessibility", () => {
 
     const footer = page.getByRole("contentinfo");
     for (const link of [
-      footer.getByRole("link", { name: /Yazıları incele/i }),
       footer.getByRole("link", { name: /Hemen Teklif Al/i }),
+      footer.getByRole("link", { name: /Bize Ulaşın/i }),
       footer.getByRole("link", { name: /Gizlilik Politikası/i }),
     ]) {
       await link.scrollIntoViewIfNeeded();

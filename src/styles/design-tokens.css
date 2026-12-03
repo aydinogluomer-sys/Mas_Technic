@@ -50,6 +50,32 @@
   --tl-font-sans: "Space Grotesk", "Space Grotesk Fallback", system-ui, sans-serif;
   --tl-font-serif: "Newsreader", "Newsreader Fallback", Georgia, "Times New Roman", serif;
   --tl-font-mono: "IBM Plex Mono", "IBM Plex Mono Fallback", ui-monospace, monospace;
+  /* The poster face (2026-10-30): Round 8 Four, atipo — the band leads'
+     posters only (`band-lead.css`, `fonts.css`). A designed oblique, one
+     style, weight 500. Impact is the metric fallback that paints if the
+     face is ever late (`font-display: block` makes that rare). */
+  --tl-font-poster: "Round 8", "Poster Fallback", Impact, "Arial Narrow", sans-serif;
+  /* The type floor: labels and data no smaller than 11 px, text a reader is
+     meant to read no smaller than 12 px. Under that only aria-hidden ornament. */
+  --tl-fs-meta: 11px;
+  --tl-fs-read: 12px;
+
+  /* ── THE SIX TONES AND THE BRONZE ──────────────────────────────────────
+     The landing's palette (`landing-tones.css`): no other tone exists there.
+     Bronze keeps its four roles and its near steps for the two thresholds. */
+  --t-0b: #0b0b0b;
+  --t-1a: #1a1a1a;
+  --t-33: #333333;
+  --t-6b: #6b6b6b;
+  --t-d9: #d9d9d9;
+  --t-ff: #ffffff;
+  --t-bronze: #8a7359;
+  --t-bronze-lit: #c9b699;
+  --t-bronze-deep: #4b4436;
+  --t-bronze-steel: #7b7061;
+  --t-bronze-ink: #54442f;
+  --t-status-lit: #8ea56a;
+  --t-status-ink: #4f5f3a;
 
   /* ── SURFACES ───────────────────────────────────────────────────────────
      Graphite/charcoal field, warm technical-paper evidence bands.
@@ -161,6 +187,10 @@
   --tl-bronze-ink: #6f5b45;
   --tl-green: #72e291;
   --tl-green-ink: #8ea56a;
+  /* Green's paper step, the same two-ground fix as bronze and stamp: the
+     status green measures 2.24:1 on `--tl-paper`; drawn 60% toward ink it
+     keeps its hue and measures 4.97:1. */
+  --tl-green-paper: color-mix(in oklab, var(--tl-green-ink) 60%, var(--tl-ink));
   /* Stamp red has the SAME two-ground problem bronze has, and it was found the
      same way: a 9px/600 mono status label. `--tl-stamp` was written for the
      paper seal — 6.93:1 on `--tl-paper-sunken`, 6.07:1 on `--tl-paper` — and
@@ -189,18 +219,92 @@
      5.1:1 on `--tl-paper` and 5.6:1 on `--tl-paper-raised`. */
   --tl-molten: #e8610a;
   --tl-molten-ink: #a3420a;
-  /* Cool accents for the paper-dominant inner pages: a steel ink for indexes
-     and datum marks (7.9:1 on paper) and a fog ground for alternating bands. */
+  /* A cool steel ink for indexes and datum marks (7.9:1 on paper). Revision 3
+     moved the inner pages to neutral greys, so steel stays for the landing's
+     certificate/sector marks only. */
   --tl-steel: #3a4a5c;
   --tl-steel-light: #8fa3b8;
-  /* Revision 3: inner pages drop the steel blue for neutral greys. The fog
-     ground is the solid form of the Related rows' hover (4% ink over paper),
-     and `--tl-fog-hover` one step deeper for rows sitting on it. Steel stays
-     for the landing's certificate/sector marks only. */
-  --tl-fog: #e5e1d6;
-  --tl-fog-hover: #dcd7cb;
   --tl-stamp: #8a4030;
   --tl-stamp-light: #e18570;
+
+  /* ── A-A REDESIGN (2026-10) — the literals the landing still painted ─────
+     Each of these existed as a hex/rgba literal inside a component rule; they
+     are named here so the stylesheets carry no colour of their own.
+       on-dark-dim   the sibling-dim step for hover isolation: 4.06:1 on
+                     `--tl-black`, 3.90:1 on `--tl-panel` — a colour step
+                     instead of `opacity:.34` (debt B29, <3:1).
+       status        the portal's in-progress chip; was a teal literal
+                     (#63a3a2) that belonged to no family. Semantic green.
+       chrome        brushed steel for the opt-in WebGL section stage, read
+                     through `getCSSVar()`; replaces the forge `--material-chrome`.
+       lamp          the inspection lamp: one warm white for CSS and GLSL.
+       scrim-*       the manifesto / sector-card scrims.
+       dim-*         the hero's dimension-line strokes and arrowheads. */
+  --tl-on-dark-dim: #6b7370;
+  --tl-status: var(--tl-green-ink);
+  --tl-chrome: #b8bcc2;
+  --tl-lamp: var(--tl-paper);
+  --tl-scrim-strong: rgba(4, 8, 10, .97);
+  --tl-scrim-soft: rgba(4, 8, 10, .22);
+  --tl-dim-stroke: rgba(226, 230, 225, .34);
+  --tl-dim-ext: rgba(226, 230, 225, .5);
+  --tl-dim-mark: #e2e6e1;
+  /* The machining curve (`MOTION_EASE.precision`): hard in, hard out — cuts,
+     clips, sheets lifting along a datum. `--tl-ease-out` is the arrival curve. */
+  --tl-ease-precision: cubic-bezier(.76, 0, .24, 1);
+  /* The seat curve (2026-11-01): a scroll-linked approach, so it has no
+     duration — most of the way early, then a long soft landing in the seat
+     (the poster rows, `band-lead.css`). */
+  --tl-ease-seat: cubic-bezier(.3, .55, .2, 1);
+  /* The A-A reading line, as a fraction of the small viewport height. */
+  --aa-line: 75svh;
+  /* PERDE YAPISI — the landing is read in four acts, each with one ground
+     (`landing-acts.css`), an inner page in three: graphite hero, one paper
+     body, graphite footer (`docs/lean/17` §3). Grounds are derived from
+     existing colours, never new literals: III is graphite warmed with the
+     bronze, so the sheet is not a black/white alternation. */
+  --tl-ground-graphite: var(--tl-black);
+  --tl-ground-paper: var(--tl-paper);
+  --tl-ground-bronze: color-mix(in oklab, var(--tl-black) 78%, var(--tl-bronze));
+  /* The warm ramp between two acts runs through the existing bronze steps:
+     graphite → deep bronze → bronze → sand → paper. Two half-steps for the
+     legs that end on the deep bronze ground. */
+  --tl-ramp-deep-bronze: color-mix(in oklab, var(--tl-ground-bronze), var(--tl-bronze));
+  /* Band leads as posters (2026-10-30, `band-lead.css`): each head row
+     fills the width it has inside its columns' gutter — its font-size is the
+     row's precomputed fit × that width / 100 (`poster-fit.ts`) — between a
+     floor and a share of the screen's height, so a poster stays on one
+     screen at any aspect. The only maxi type on the sheet besides the
+     manifesto. */
+  --tl-type-poster-min: 40px;
+  --tl-type-poster-max: min(360px, 44svh);
+  /* The posters' small register, the NOTE (2026-11-01): the poster face at
+     one size, never under 24px — large text, so bronze clears it at 3:1 in
+     either ink, and a link's line box is a 24px target. */
+  --tl-type-poster-note: clamp(24px, 2.2vw, 36px);
+  --tl-poster-word-space: .12em;
+  /* The clearance under the fixed header at a poster's top. */
+  --tl-poster-clear: var(--tl-s7);
+  /* A staged poster's run (`band-lead.css` RUNNING): the scroll over which
+     its rows approach and seat, then the hold, in which nothing moves. Kept
+     at 70:30 at every width, so the seat is always at 70% of the run. */
+  --lead-approach: 70svh;
+  --lead-hold: 30svh;
+  /* A clause the face cannot set (no fit for the language: Russian,
+     Chinese) is one maxi line that wraps, at this size. */
+  --tl-type-lead-static: clamp(48px, 10vw, 200px);
+  /* The footer's closing statement in its seat, once it has travelled
+     (`lead-travel.ts`): the cap where the cells stack. Beside the actions
+     the two buttons' span sets the size instead; it is never larger than the
+     size at which it fits. */
+  --tl-type-lead-seat: clamp(36px, 7vw, 128px);
+  /* Reading sizes — four steps, no `vw`. The body used to resolve to five
+     near-identical sizes across routes (13 / 14 / 15 / 15.12 / 16.56px,
+     fractional from viewport clamps); one step each now (2026-10-29). */
+  --tl-type-body: 16px;
+  --tl-type-large: 18px;
+  --tl-type-title: 18px;
+  --tl-type-lede: 20px;
 
   /* ── SPACING (4px base) ─────────────────────────────────────────────────*/
   --tl-s1: 4px;
@@ -310,6 +414,19 @@
   descent-override: 27.50%;
   line-gap-override: 0%;
 }
+@font-face {
+  font-family: "Poster Fallback";
+  src: local("Impact");
+  /* Round 8 Four 500 (2026-10-30, the poster face, set in capitals: the
+     average is over the UPPERCASE Turkish table): upm 1000, hhea 909/−244/0,
+     avg advance .2688em · Impact: upm 2048, hhea 2066/−432/0, avg advance
+     .4361em — a condensed oblique against a condensed heavy, scaled to the
+     same width per capital so a late face does not re-fit the lines */
+  size-adjust: 61.64%;
+  ascent-override: 147.47%;
+  descent-override: 39.58%;
+  line-gap-override: 0%;
+}
 
 /* Tablet — six master columns. The rail narrows but stays continuous. */
 @media (max-width: 1180px) {
@@ -329,5 +446,39 @@
   :root {
     --tl-rail: 42px;
     --tl-cols: 4;
+    /* The posters' words stand one a line (`band-lead.css`): a lower floor,
+       and a cap that keeps a three-word stack on one screen. */
+    --tl-type-poster-min: 24px;
+    --tl-type-poster-max: min(360px, 36svh);
+    /* A shorter run on a phone, at the same 70:30. */
+    --lead-approach: 49svh;
+    --lead-hold: 21svh;
   }
+}
+
+/* Short desktop screens (a 13" laptop at 650–720px tall): the posters keep
+   to one screen — the cap and the header clearance tighten (2026-10-30). */
+@media (max-height: 720px) and (min-width: 1024px) {
+  :root {
+    --tl-type-poster-max: min(360px, 28svh);
+    --tl-poster-clear: var(--tl-s5);
+  }
+}
+/* Screens under 520px tall at any width (a phone or tablet on its side, a
+   zoomed window): the header clearance tightens further; the posters' own
+   caps (`--poster-room`, `band-lead.css`) keep them on one screen. */
+@media (max-height: 520px) {
+  :root { --tl-poster-clear: var(--tl-s4); }
+}
+
+/* ── Touch ────────────────────────────────────────────────────────────────
+   No grey tap flash over a control (the iOS/Android default); a pressed
+   control dims instead, on every pointer. Hover states that only make sense
+   with a pointer are written inside `@media (hover: hover)` in the sheets,
+   so a tap on a phone never leaves a control stuck in its hover colour. */
+a, button, summary, [role="button"], input[type="checkbox"], input[type="radio"] {
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: none) {
+  :is(a, button, summary, [role="button"]):active { opacity: .78; }
 }

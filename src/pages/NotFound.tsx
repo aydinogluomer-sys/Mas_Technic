@@ -21,13 +21,13 @@ import {
      · its own light/teal canvas: six animated `hsla(190..210, 80%, 45%)`
        ribbons with a 30px glow shadow, plus a grid overlay, scanlines and a
        vignette, all `position:fixed` over the whole viewport;
-     · its own brand mark, duplicating the header's;
+     · its own brand mark, duplicating the header’s;
      · a 15-second countdown that then set `window.location.href = "/"`.
 
    PHASE 04 FIXED THE SHELL: the page renders inside `PageShell`, the fixed
    canvas and its three overlay layers are gone, and the auto-redirect is gone
    — an unannounced timer that rewrites `window.location` after 15 seconds
-   discards the reader's history position, cannot be paused or extended (WCAG
+   discards the reader’s history position, cannot be paused or extended (WCAG
    2.2.1) and makes the wrong URL unshareable and undebuggable. Phase 04 then
    said, correctly, that the CONTENT belonged to Phase 08 (requirement IDs
    680–687) and left every string exactly as it found it.
@@ -37,7 +37,7 @@ import {
 
    THE CONCEPT IS THE MEASUREMENT THE SITE IS BUILT ON. A 404 on a drawing
    sheet is not an apology; it is a coordinate that is not on the sheet. The
-   status readout states the requested path as a position, and the page's job
+   status readout states the requested path as a position, and the page’s job
    is to put the reader back on a datum. That is the whole brand idea, and it
    costs a mono readout and one sentence rather than an illustration — no
    glow, no gradient, no mascot, no emoji.
@@ -63,7 +63,7 @@ import {
    has no site-wide search index, and the two searches that do exist
    (`/malzemeler`, `/sss`) are scoped to their own corpora and cannot answer
    "where is the page I was trying to reach". A box that accepts a query and
-   can only fail is worse than no box — it spends the reader's attention and
+   can only fail is worse than no box — it spends the reader’s attention and
    returns them to the same dead end. Recorded in
    `docs/lean/17-inner-page-composition.md`.
 
@@ -148,7 +148,7 @@ const directory = (t: TFunction) => {
 
 /**
  * `shell={false}` is for the PANEL branch only (`src/App.tsx` `panelRoutes`).
- * `/admin*` and `/musteri-paneli` are out of this run's scope per
+ * `/admin*` and `/musteri-paneli` are out of this run’s scope per
  * `USER_INPUTS.md` §N and carry their own chrome; dropping the public
  * navigation and the site footer onto an admin 404 would be this phase
  * reaching into that shell.
@@ -192,7 +192,7 @@ export const NotFound = ({ shell = true }: { shell?: boolean }) => {
         stage.style.setProperty("--nf-x", `${x}px`);
         stage.style.setProperty("--nf-y", `${y}px`);
         stage.dataset.tracking = "";
-        /* Sheet coordinates in millimetres from datum A (bottom-left), 1px = 0.1mm. */
+        /* Sheet coordinates in millimetres from datum A (bottom-left), 1px = 0.1 mm. */
         if (readX.current) readX.current.textContent = (x / 10).toFixed(3);
         if (readY.current) readY.current.textContent = ((rect.height - y) / 10).toFixed(3);
       });

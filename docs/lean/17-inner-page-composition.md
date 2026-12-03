@@ -76,15 +76,44 @@ The roles are re-bound once per ground:
 
 The third case is the reason for the change. The Phase 04 form was
 `.shell-root[data-shell-surface="paper"] .x { … }`, a descendant selector that
-can never match a paper band inside a graphite root — and graphite field with
-paper evidence bands is exactly the alternation the landing is built on. Five
-compatibility lines finish the job for the Phase 04 atoms, which still key
-their ground off the root.
+can never match a paper band inside a graphite root — and a graphite page
+whose body is paper is what every inner page is. Five compatibility lines
+finish the job for the Phase 04 atoms, which still key their ground off the
+root.
 
 **Surface choice for the six pages: `graphite`.** They open on the landing's
 own field, and evidence bands (`tone="paper"`) carry specification tables,
 alloy registers and the FAQ. `PageShell`'s default stays `paper` for the pages
 Phase 08 owns; those bodies are still written against the light theme.
+
+**Acts, not alternation (2026-10-28).** The landing is read in four acts, each
+on ONE ground, and its ground changes only inside a warm ramp
+(`landing-acts.css`). An inner page is read the same way, in three:
+
+| act | bands | ground |
+|---|---|---|
+| I | the hero (`ShellPageHero`, İletişim's `.contact-studio`) | graphite |
+| II | every body band | paper — one ground, all of them |
+| — | the footer | graphite |
+
+* The ground changes twice, and both times inside a ramp: the first body band
+  opens on the hero's graphite and runs the warm ramp into paper
+  (`shell-moments.css` §1), and the footer's lead runs `4-1` back to graphite
+  (`band-lead.css`).
+* Bands inside act II are told apart by the hairline and the rail index, as
+  the landing's process · NEXUS · profiles are. No band takes a second paper
+  tone: the cool fog that used to alternate every other paper band put a hard
+  edge between each pair, and is gone.
+* Every body band is `tone="paper"` — the materials register (`/malzemeler`
+  `KAYIT`) included; a graphite band inside act II would be two hard edges.
+* A page whose body never leaves graphite (404) has no act II: its footer lead
+  stands on graphite instead of ramping from a paper that is not there.
+* No third, bronze act on the long detail pages: the M01–M13 modules are drawn
+  and contrast-checked on paper, there is no `--sf-*` role set for a bronze
+  band, and their band order changes per route, so where the act would open
+  would be arbitrary.
+
+`e2e/inner-grounds.spec.ts` measures every footered shell route against this.
 
 ---
 
@@ -138,7 +167,15 @@ the register: the cursor layers now live in `<body>` and stay parked at
 vanishing over the header and the menu. The census never moves the pointer, so
 an unarmed cursor paints nothing and both cursor rows are gone. Their radius is
 still `borderRadius: "50%"` inline in `CustomCursor.tsx`; it is simply not
-painted by an unmoved pointer any more.) Not one of them belongs to a page file:
+painted by an unmoved pointer any more.)
+
+**No source** (iç pafta 5–6, 2026-10-26 — the PAGES changed, not the register:
+`/malzemeler` no longer mounts `MaterialMorphScroll`. The material map (M09)
+replaced the pinned 300vh scene, and the component, its image preloader and
+its 80-frame sequence were deleted, so the step meter and the two property
+meters — the three rows the round-2 table carried, all `9999px` hairline caps
+on `/malzemeler` only — are gone with it.) At rest, at every width, the six
+rebuilt routes now paint no radius at all:
 
 | element | 375 | 768 | 1280 | radius | box | source |
 |---|---|---|---|---|---|---|
@@ -151,11 +188,11 @@ the table: `step meter` (375: 17×6, `:228`), `property-meter track` (768/1280:
 `9999px`. The census now expects no radius source at all; the marker above says
 the table is empty on purpose, so an accidentally truncated table still fails.
 
-The three meters are `/malzemeler` only, and they are two different meters
-rather than one that resizes: the step meter is the narrow layout and the
-property meters are the wide one, and the switch is between 375 and 768. Both cursor layers
-mount on all six routes at 768 and at 1280 (none at 375), but since round 2
-they paint only after the pointer has moved.
+An empty register is written as that one `none` row, never as an empty table:
+the parser in `e2e/visual/radius-census.ts` treats a table with no rows as a
+parse failure, so a broken table cannot pass for a clean one. Both cursor
+layers still mount on all six routes at 768 and at 1280 (none at 375), but
+since round 2 they paint only after the pointer has moved.
 
 **768 was missing from v3, and its absence was not neutral — it moved four of
 the six rows.** The property meters were recorded as 1280-only when they have
@@ -203,14 +240,14 @@ that used it to vouch for a DECLARATION had to be split in two. (Round 2 edited 
 declarations to lines 212-225 and 228-241; they are no longer in the table
 because they no longer paint for an unmoved pointer.)
 
-**Excluded, as a decision rather than a miss:** two further radius sites exist
+**Excluded, as a decision rather than a miss:** further radius sites exist
 in the same components but paint in states this census does not enter — the
-`w-10 h-10 rounded-full` loading spinner at `MaterialMorphScroll.tsx:278`, and
-the avatar/chip radii inside the chat panel (`ChatBot.tsx:383, 395, 407, 433,
+avatar/chip radii inside the chat panel (`ChatBot.tsx:383, 395, 407, 433,
 466, 472` — six declarations, not the one range the earlier text implied), which
-require the panel to be open. Neither is reachable at rest on any of the six
-routes; if a future phase makes either reachable at rest, it belongs in the
-table.
+require the panel to be open. (The `w-10 h-10 rounded-full` loading spinner
+that was listed here left with `MaterialMorphScroll`.) None is reachable at
+rest on any of the six routes; if a future phase makes one reachable at rest,
+it belongs in the table.
 
 If a future page needs a radius, the exception is written next to the
 declaration with its reason, and it is listed here — and so is anything a
@@ -515,6 +552,12 @@ flat at every offset), and the body-copy diffs showed text doubled with a
 displacement that *grows* along the line, with lines breaking at different
 words. That is a typeface substitution, not a layout change.
 
+> **2026-10-29.** The three families are self-hosted now (`public/fonts/`,
+> declared in `src/styles/fonts.css`, the symbol subset first); the guard
+> counts `/fonts/*.woff2` requests on the page's own origin and its negative
+> control has one pattern where it had two hosts. What follows is the history
+> of the defect as it was found.
+
 `index.html` loads all three families from `fonts.googleapis.com`. When that
 request is slow or fails, the capture is of the fallback stack.
 
@@ -559,3 +602,25 @@ retry is now registered per host — `https://fonts.googleapis.com/**` and
 `awaitRealFaces()` fails if either count is zero. A silent no-op is what went
 wrong here, so the repair is not a better glob, it is a glob that cannot fail
 quietly.
+
+## Datum signatures, the triptych plate and the document sheets (2026-10-29)
+
+Three inner-page surfaces stopped being generic in the 47-item audit (b455fb3):
+
+- **The datum line signs the family.** `ShellPageHero` takes `signature` (the
+  `PlateSignature` its plate is already read with) and draws it on the rule under
+  the title: a service's rule is a raster of toolpath passes, a capability's is
+  swept once by a scan on arrival (not under reduced motion), a sector's is the
+  A-A cut line with its end ticks, a company sheet's rule ends in frame corners.
+  The drawing word (TAKIM YOLU · TARAMA · KESİT A-A · PAFTA) stands beside
+  "DATUM A" and steps aside below 480px so the rule keeps its length. Paint
+  only: the element is `aria-hidden`. Rules in `polish.css`.
+- **A category's plate is a triptych.** Up to three distinct pictures of the
+  category's own pages, left to right in the index's order, a hairline between
+  them, in the frame's own box (`.shell-plate-triptych`, no parallax room). A
+  category whose pages share one picture keeps the single plate; on a phone the
+  first panel alone, the others never fetched.
+- **A document sheet shows the document.** `ShellDocSheet.thumb` is the served
+  PDF's first page (`public/belgeler/thumbs/<file>.webp`, 600×849), rendered from
+  the file itself; the drawn rules are the fallback for a sheet without one.
+  The title block stays as the sheet's foot.

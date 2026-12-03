@@ -4,6 +4,7 @@ import {
   CAD_ACCEPTED_EXTENSIONS,
   getCadFileExtension,
   validateCadFile,
+  type CadExtension,
   type UploadedCadFile,
 } from "@/utils/cadFiles";
 import { cadPreviewKind, type CadPreviewKind } from "./rfq-model";
@@ -37,9 +38,9 @@ export type CadSelectionError = {
 
 export type CadSelection = {
   file: File;
-  extension: string;
-  /** `null` for a format that is quotable but cannot be drawn (IGES, 3MF). */
-  previewKind: CadPreviewKind | null;
+  /** Only ever set after `validateCadFile` accepted the file. */
+  extension: CadExtension;
+  previewKind: CadPreviewKind;
 };
 
 const ACCEPTED_LIST = CAD_ACCEPTED_EXTENSIONS.map((extension) => `.${extension}`).join(", ");
@@ -75,9 +76,10 @@ export function useCadSelection() {
     }
 
     setError(null);
-    setSelection({ file, extension, previewKind: cadPreviewKind(extension) });
+    const acceptedExtension = extension as CadExtension;
+    setSelection({ file, extension: acceptedExtension, previewKind: cadPreviewKind(acceptedExtension) });
     /* A newly chosen file replaces whatever the hero uploaded, so the request
-       cannot carry one file's name and another file's storage object. */
+       cannot carry one file’s name and another file’s storage object. */
     setHandoff(null);
     safeSession.remove("mas_pending_cad_upload");
     return true;
@@ -118,7 +120,7 @@ export function useCadSelection() {
       });
       return;
     }
-    const extension = getCadFileExtension(heroFile.name);
+    const extension = getCadFileExtension(heroFile.name) as CadExtension;
     setSelection({ file: heroFile, extension, previewKind: cadPreviewKind(extension) });
     // The stashed storage record belongs to this same file, so it is kept.
   }, []);

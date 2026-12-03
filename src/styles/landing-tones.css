@@ -1,0 +1,614 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   THE LANDING'S TONES — six greys, one curve, two thresholds (2026-11-07)
+
+   The page is one rise and one descent: 0B → 1A → 33 → D9 → FF → 6B → 33 → 0B.
+   It has no zebra by construction. Three layers, nothing else:
+
+     raw tones   `--t-*` (`design-tokens.css`), no other tone exists
+     roles       --ground --plate --ink --body --meta --rule --rule-soft --accent
+     schemes     [data-tone="dark"] and [data-tone="light"]
+
+   A band takes `data-tone` and one step of its scheme's ground (`data-ground`)
+   and nothing more: no variable is overridden band by band. The older names
+   (`--tl-*`, `--sf-*`) are aliases of the roles here, so the rules written
+   before this file read the scheme of the band they stand in. Each role keeps
+   one meaning in both schemes; the rules that used `--tl-paper` as "the opposite
+   of the ground" now say `--ink` and `--ground`.
+
+   Landing only: every selector starts at `.tl-root`, and the header and the menu,
+   which stand outside the root, carry `data-palette` while the route is `/`. The
+   inner pages keep their own tokens.
+
+   THE GROUND. While scroll timelines run the bands are transparent and the tone
+   stands behind them in one fixed layer (`LandingGround`). Each change is a
+   stack of opaque layers fading in on the view timeline of the band that owns
+   the change: opacity only, so it runs on the compositor and no frame costs a
+   style pass of the page. The timeline is the BAND's, never the lead's: below
+   the rich profile a band off screen is skipped (`content-visibility`), a lead
+   inside it has no box, and its timeline would go inactive. The band keeps a
+   box, and the ranges count from its top, the one edge that is always right.
+
+   Engines without scroll timelines: every band paints its own tone, plain, and
+   reads its scheme. Reduced motion is not a condition (THE FIXED GROUND below).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── OUTSIDE THE BANDS — the header, the menu, the sheet's own rules ──────
+   These were authored on graphite and keep that reading of the names. */
+[data-palette="mono"] {
+  --tl-void: var(--t-0b);
+  --tl-black: var(--t-0b);
+  --tl-panel: var(--t-1a);
+  --tl-panel-soft: var(--t-1a);
+  --tl-header-surface: color-mix(in srgb, var(--t-0b) 98%, transparent);
+  --tl-label-surface: var(--t-33); /* the plate of the header's 0B (U06); nothing here paints it */
+  /* The menu button's and the language picker's hover, the active language:
+     one tone step over the header's 0B (U06, §2.10). */
+  --tl-tint-hover: var(--t-1a);
+  --tl-tint-raise: var(--t-1a);
+  --tl-paper: var(--t-ff);
+  --tl-paper-raised: var(--t-ff);
+  --tl-paper-sunken: var(--t-ff);
+  --tl-white: var(--t-ff);
+  --tl-muted: var(--t-d9);
+  --tl-on-dark-body: var(--t-d9);
+  --tl-on-dark-soft: var(--t-d9);
+  --tl-on-dark-meta: color-mix(in srgb, var(--t-d9) 70%, transparent);
+  --tl-on-dark-faint: color-mix(in srgb, var(--t-d9) 70%, transparent);
+  --tl-on-dark-dim: color-mix(in srgb, var(--t-d9) 70%, transparent);
+  --tl-ink: var(--t-0b);
+  --tl-ink-muted: var(--t-33);
+  --tl-ink-faint: var(--t-33);
+  --tl-ink-soft: var(--t-33);
+  --tl-rule: var(--t-33);
+  --tl-rule-soft: var(--t-33);
+  --tl-label-rule: var(--t-6b);
+  --tl-control-rule: color-mix(in srgb, var(--t-d9) 70%, transparent);
+  --tl-paper-rule: var(--t-6b);
+  --tl-paper-rule-strong: var(--t-6b);
+  --tl-paper-rule-soft: var(--t-d9);
+  --tl-paper-control-rule: var(--t-6b);
+  --tl-bronze: var(--t-bronze);
+  --tl-bronze-light: var(--t-bronze-lit);
+  --tl-bronze-ink: var(--t-bronze-ink);
+  --tl-steel: var(--t-33);
+  --tl-steel-light: var(--t-d9);
+  --tl-molten: var(--t-bronze-lit);
+  --tl-molten-ink: var(--t-bronze-ink);
+  --tl-chrome: var(--t-d9);
+  --tl-lamp: var(--t-ff);
+}
+
+/* ── THE ROLES, BY READING TONE (SANAT-YONU §2.4, K-017) ──────────────────
+   Ground · plate · ink / body / meta · the meaningful line (≥ 3:1). Six tones,
+   no alpha and no bronze in a role: the accent is the ink. A band's tone is
+   its scheme; `data-ground` names the step when it is not the scheme's first
+   (dark 0B, light D9). The surfaces are tones too (U06, K-050 KR4): the chip
+   and the label stand on the plate; the tint is the control's hover fill, one
+   tone step from the ground it stands on — 1A on the dark grounds (0B, 33, 6B),
+   33 on 1A, FF on D9, D9 on FF; in the states 1A under FF ink, FF under 0B
+   (SANAT-YONU §2.10, D037). */
+.shell-root.tl-root[data-tone="dark"],
+.tl-root [data-tone="dark"] {
+  --ground: var(--t-0b);
+  --plate: var(--t-33);
+  --ink: var(--t-ff);
+  --body: var(--t-d9);
+  --meta: var(--t-d9);
+  --rule: var(--t-6b);
+  --rule-soft: var(--t-6b);
+  --accent: var(--ink);
+  --control: var(--body);
+  --opposite: var(--t-0b);
+  --chip: var(--plate);
+  --tint: var(--t-1a);
+  --status: var(--meta);
+  --danger: var(--tl-stamp-light);
+}
+.shell-root.tl-root[data-tone="light"],
+.tl-root [data-tone="light"] {
+  --ground: var(--t-d9);
+  --plate: var(--t-ff);
+  --ink: var(--t-0b);
+  --body: var(--t-1a);
+  --meta: var(--t-33);
+  --rule: var(--t-6b);
+  --rule-soft: var(--t-6b);
+  --accent: var(--ink);
+  --control: var(--body);
+  --opposite: var(--t-ff);
+  --chip: var(--plate);
+  --tint: var(--t-ff);
+  --status: var(--meta);
+  --danger: var(--tl-stamp);
+}
+
+/* One step of the scheme's ground, and what follows from it (§2.4's table). */
+.tl-root [data-tone="dark"][data-ground="1a"] { --ground: var(--t-1a); --tint: var(--t-33); }
+.tl-root [data-tone="dark"][data-ground="33"] { --ground: var(--t-33); --plate: var(--t-0b); --rule: var(--t-d9); --rule-soft: var(--t-d9); }
+/* Steel: ink, body and meta FF (5.33:1), the meaningful line D9. */
+.tl-root [data-tone="dark"][data-ground="6b"] { --ground: var(--t-6b); --rule: var(--t-d9); --rule-soft: var(--t-d9); --meta: var(--t-ff); --body: var(--t-ff); }
+.tl-root [data-tone="light"][data-ground="ff"] { --ground: var(--t-ff); --plate: var(--t-d9); --tint: var(--t-d9); }
+
+/* ── THE INK OF THE STATE (SANAT-YONU §2.4 «Mürekkep durumları») ─────────
+   `ground-state.ts` writes `data-ink` on a band while the fixed ground runs:
+   absent, the band reads its scheme; `k1` (dark-single), every role FF on a
+   dark ground; `a1` (light-single), every role 0B on a light one. Everything
+   inside the band inherits it. */
+/* The rail chip turns with the ink: an opaque 0B under FF, FF under 0B. On the
+   light side a dark band's own surfaces (whatever paints its ground or plate,
+   such as 14's primary action) turn FF with it, so 0B never stands on 0B; the
+   band itself is transparent while the state runs. */
+.tl-root .tl-band[data-ink="k1"] {
+  --ink: var(--t-ff); --body: var(--t-ff); --meta: var(--t-ff); --rule: var(--t-ff); --rule-soft: var(--t-ff);
+  --accent: var(--t-ff); --control: var(--t-ff); --status: var(--t-ff); --opposite: var(--t-0b); --chip: var(--t-0b);
+  --tint: var(--t-1a);
+}
+.tl-root .tl-band[data-ink="a1"] {
+  --ink: var(--t-0b); --body: var(--t-0b); --meta: var(--t-0b); --rule: var(--t-0b); --rule-soft: var(--t-0b);
+  --accent: var(--t-0b); --control: var(--t-0b); --status: var(--t-0b); --opposite: var(--t-ff); --chip: var(--t-ff);
+  --ground: var(--t-ff); --plate: var(--t-ff); --tint: var(--t-ff);
+}
+
+/* No colour is eased: a state turn writes every band's ink in one frame, and a
+   colour transition anywhere in a band would start with it (SANAT-YONU §2.4
+   «Renk geçişi yoktur»; U04 «Durum dönüşünde başlayan geçiş 0»). Each line
+   below is an existing transition on '/' with its colour properties taken out;
+   what moves keeps its place in the list, so its timing is unchanged (a list
+   keeps its first entries). Hover and focus colours go to 0 ms with them; U06
+   lays out the rest of the interaction idioms. Under reduced motion the kill
+   switch takes every transition (`technical-landing.css`). */
+@media (prefers-reduced-motion: no-preference) {
+  .shell-root.tl-root :is(
+    .tl-footer nav a, .tl-social a, .shell-footer-primary, .shell-footer-secondary, .shell-footer-disclosure a,
+    .tl-resource-list a, .tl-resource-list a > span, .tl-nexus-login, .tl-reference-grid li, .tl-faq summary,
+    .tl-ps-draw, .tl-sx-controls button, .tl-sector-controls button, .tl-band-index > :is(span, small)
+  ) { transition-property: none !important; }
+  .shell-root.tl-root .tl-aa::before,
+  .shell-root.tl-root :is(
+    .tl-sx-row, .tl-nexus tbody tr, .tl-aa :is(.tl-aa-tick, .tl-aa-glyph, .tl-aa-readout),
+    .tl-hero :is(.tl-dim--bore, .tl-dim--tol, .tl-dim--height, .tl-dim--perp, .tl-dim--finish, .tl-dim--datum, .tl-measure, .tl-fcf, .tl-datum, .tl-pp-body, .tl-pp-bore, .tl-pp-holes, .tl-pp-dim)
+  ) { transition-property: opacity !important; }
+  .shell-root.tl-root :is(.tl-process-body > ol li, .tl-rfq h2) { transition-property: opacity, transform !important; }
+  .shell-root.tl-root .tl-cad-drop { transition-property: opacity, transform, clip-path !important; }
+  .shell-root.tl-root .tl-resource-list a :is(svg, em) { transition-property: transform !important; }
+  .shell-root.tl-root .pl-wordmark span { transition: transform .6s var(--pl-ease) !important; }
+}
+@media (min-width: 1181px) and (min-height: 720px) and (prefers-reduced-motion: no-preference) {
+  .shell-root.tl-root .tl-band > .tl-band-index > :is(span, small) { transition: opacity var(--tl-dur-micro) linear !important; }
+}
+
+/* ── EVERY OLDER NAME, ONE ROLE ──────────────────────────────────────────── */
+.shell-root.tl-root[data-tone],
+.tl-root [data-tone] {
+  color: var(--ink);
+
+  --tl-void: var(--ground);
+  --tl-black: var(--ground);
+  --tl-paper: var(--ground);
+  --tl-ground-graphite: var(--ground);
+  --tl-ground-bronze: var(--ground);
+  --tl-ground-paper: var(--ground);
+  --tl-panel: var(--plate);
+  --tl-panel-soft: var(--plate);
+  --tl-paper-raised: var(--plate);
+  --tl-paper-sunken: var(--plate);
+  --tl-label-surface: var(--plate);
+
+  --tl-white: var(--ink);
+  --tl-ink: var(--ink);
+  --tl-chrome: var(--ink);
+  --tl-lamp: var(--ink);
+  --tl-dim-mark: var(--body);
+  --tl-muted: var(--body);
+  --tl-on-dark-body: var(--body);
+  --tl-on-dark-soft: var(--body);
+  --tl-ink-muted: var(--body);
+  --tl-steel: var(--body);
+  --tl-on-dark-meta: var(--meta);
+  --tl-on-dark-faint: var(--meta);
+  --tl-on-dark-dim: var(--meta);
+  --tl-ink-faint: var(--meta);
+  --tl-ink-soft: var(--meta);
+  --tl-steel-light: var(--meta);
+
+  --tl-rule: var(--rule);
+  --tl-paper-rule: var(--rule);
+  --tl-paper-rule-strong: var(--rule);
+  --tl-rule-soft: var(--rule-soft);
+  --tl-paper-rule-soft: var(--rule-soft);
+  --tl-label-rule: var(--control);
+  --tl-control-rule: var(--control);
+  --tl-paper-control-rule: var(--control);
+
+  --tl-bronze: var(--accent);
+  --tl-bronze-light: var(--accent);
+  --tl-bronze-ink: var(--accent);
+  --tl-molten: var(--accent);
+  --tl-molten-ink: var(--accent);
+
+  --tl-status: var(--status);
+  --tl-green: var(--status);
+  --tl-green-ink: var(--status);
+  --tl-green-paper: var(--status);
+
+  --tl-tint-faint: var(--tint);
+  --tl-tint-hover: var(--tint);
+  --tl-tint-raise: var(--tint);
+  --tl-ink-tint: var(--tint);
+  --tl-dim-stroke: color-mix(in srgb, var(--ink) 34%, transparent);
+  --tl-dim-ext: color-mix(in srgb, var(--ink) 50%, transparent);
+  --tl-scrim-strong: color-mix(in srgb, var(--ground) 97%, transparent);
+  --tl-scrim-soft: color-mix(in srgb, var(--ground) 22%, transparent);
+
+  --sf-ink: var(--ink);
+  --sf-body: var(--body);
+  --sf-meta: var(--meta);
+  --sf-faint: var(--meta);
+  --sf-rule: var(--rule);
+  --sf-rule-soft: var(--rule-soft);
+  --sf-control-rule: var(--control);
+  --sf-accent: var(--accent);
+  --sf-danger: var(--danger);
+  --sf-raise: var(--tint);
+  --sf-hover: var(--tint);
+  --sf-field: var(--plate);
+  --sf-ground: var(--ground);
+  --sf-invert: var(--ink);
+  --sf-on-invert: var(--opposite);
+  --sf-invert-soft: var(--opposite);
+}
+
+/* ── AT REST — each band paints its own ground, and nothing over it ────────
+   The page has one texture, the ground's column lines (below, SANAT-YONU §2.6,
+   K-025). The band patterns (grid, brushed, machined, dots, knurl) are gone; in
+   the gate's fallback a band is its plain tone. */
+.tl-root .tl-band[data-tone] { background: var(--ground); border-color: var(--rule); }
+
+/* The grain (`src/index.css`, a fixed overlay on z 9998) is a second, unseen
+   texture: '/' has none. The other pages keep theirs (§6.3 #7 unanswered). The
+   landing marks <body> while it is mounted (`TechnicalLanding`): a
+   `body:has(.tl-root)` rule would arm :has() on the whole page, and <html>
+   takes no new attribute (K-050). The mark restyles <body> and its grain only. */
+body[data-landing]::after { display: none; }
+/* Nothing inside a band names a scheme of its own: 10's cards, 12's body and
+   06's panel inherit the band's roles, so the state's ink reaches them (they
+   used to print FF over the band's ink, 1:1 on FF, QA1-01). */
+
+/* (The three "soft slide" gradients at the top of 07, 10 and 13 are gone: in
+   the fallback a band paints its own opaque tone, and a gradient there was an
+   intermediate grey under a band being read, SANAT-YONU §2.4.) */
+
+/* The passport's top edge, where it stacks on the narrow layouts: it had no
+   colour of its own and took the app shell's default border. */
+.tl-root .tl-part-passport { border-color: var(--rule); }
+
+/* ── THE RAIL ────────────────────────────────────────────────────────────────
+   The number and its caption are chips in the band's own scheme, so they read
+   on whatever step of a ramp passes behind them; no ink turns. The chip inverts
+   once the band has reached the reading line. */
+.shell-root.tl-root .tl-band.tl-band > .tl-band-index {
+  color: var(--ink);
+  border-right-color: var(--rule);
+  animation: none;
+}
+.tl-root .tl-band > .tl-band-index > :is(span, small) {
+  padding: 2px;
+  margin-inline: -2px;
+  background: var(--chip);
+}
+.tl-root[data-motion] .tl-band.tl-inview > .tl-band-index > span {
+  color: var(--opposite);
+  background: var(--ink);
+}
+
+/* ── THE LEADS ───────────────────────────────────────────────────────────────
+   On '/' a lead has no ground of its own and no ramp: the tone stands behind
+   it — the fixed ground, or the band's own in the fallback — and the lead
+   writes its band's ink, whatever state the ground is in (SANAT-YONU §2.4).
+   Its rail line is the band's rule, solid. The inner pages' footers keep their
+   ramps (`band-lead.css`). */
+.shell-root.tl-root .tl-band > .tl-lead {
+  --lead-rule: linear-gradient(var(--rule), var(--rule)) calc(var(--tl-rail) - var(--tl-rule-size)) 0 / var(--tl-rule-size) 100% no-repeat;
+  color: var(--ink);
+  background: var(--lead-rule);
+  animation: none;
+  --sf-ink: currentColor; --sf-accent: currentColor; --sf-meta: currentColor; --sf-body: currentColor;
+}
+
+/* A ring on a poster is the band's own: the lead writes its band's ink on the
+   ground the state has applied (U04), so ink over the opposite holds there as
+   it does everywhere else (§2.10; it was a fixed FF over 0B). */
+.shell-root.tl-root .tl-lead :is(a, button, summary, [tabindex]):focus-visible {
+  outline-color: var(--ink);
+  box-shadow: 0 0 0 4px var(--opposite);
+}
+
+/* ── IMAGES ──────────────────────────────────────────────────────────────── */
+.tl-root .tl-band img { filter: grayscale(1) contrast(1.04); }
+.tl-root .tl-band[data-tone="light"] img { filter: grayscale(1) contrast(1.04) brightness(1.06); mix-blend-mode: normal; }
+.tl-root .tl-hero img { mix-blend-mode: lighten; }
+/* A tile lifts its blacks to the band's ground by itself, against a ground it
+   owns: a band with `content-visibility` is its own stacking context, and an
+   image blending with the fixed layer through it would blend with nothing. */
+.tl-root .tl-project-media { background: var(--ground); isolation: isolate; }
+.tl-root .tl-project-grid img { mix-blend-mode: lighten; }
+/* A tile's hover and focus keep the picture grey: `grayscale(.6)` let 40% of
+   its colour back in (U06, «renkli piksel 0»). The zoom stays. */
+.tl-root .tl-project-media:is(:hover, :focus-visible) img { filter: grayscale(1) contrast(1.04); }
+/* The hero's part melts into the ground on all four edges. */
+.tl-root :is(.tl-part-blend, .tl-cut-drawing) {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent), linear-gradient(transparent, #000 15%, #000 92%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent), linear-gradient(transparent, #000 15%, #000 92%, transparent);
+  mask-composite: intersect;
+}
+/* 09: on a light ground the photograph prints instead of glowing. */
+.tl-root .tl-manifesto-body::after { background: none; }
+.tl-root .tl-manifesto-media { background: transparent; }
+.tl-root .tl-manifesto-media img {
+  -webkit-mask-image: linear-gradient(90deg, transparent 30%, rgb(0 0 0 / .25) 48%, rgb(0 0 0 / .7) 64%, #000 82%);
+  mask-image: linear-gradient(90deg, transparent 30%, rgb(0 0 0 / .25) 48%, rgb(0 0 0 / .7) 64%, #000 82%);
+}
+
+@media (max-width: 1180px) {
+  .tl-root .tl-manifesto-media img {
+    -webkit-mask-image: linear-gradient(180deg, transparent 42%, rgb(0 0 0 / .5) 58%, #000 76%);
+    mask-image: linear-gradient(180deg, transparent 42%, rgb(0 0 0 / .5) 58%, #000 76%);
+  }
+}
+
+/* ── BRONZE'S OTHER ROLES ───────────────────────────────────────────────────
+   What is left of it: 09's two picture rules (09's commit). The datum and 08's
+   selected row now take an ink. Serif italic emphasis reads `--accent`. */
+/* The datum line and tick are the ink of the band under A-A (`--datum-ink`,
+   written by `ground-state.ts`), never a difference blend (SANAT-YONU §2.4). */
+.tl-root .tl-aa { color: var(--datum-ink, var(--t-6b)); }
+.tl-root .tl-aa :is(.tl-aa-line, .tl-aa-tick) { background: currentColor; }
+/* A lead's datum and 12's leader are drawn in the lead's ink, whole: at 34% they
+   were a grey neither scheme names. The inner pages' footers keep theirs
+   (`band-lead.css`). */
+.shell-root.tl-root :is(.tl-poster-datum, .tl-poster-leader) { background: currentColor; }
+.tl-root .tl-manifesto-media::before { box-shadow: inset 0 -1px 0 var(--t-bronze); }
+.tl-root .tl-manifesto-media::after { box-shadow: inset 0 1px 0 var(--t-bronze); }
+/* 08's selected row: its mark is the row's own ink, not bronze — hover and focus
+   select a row, and a coloured pixel in their frames is out (U06; the row's
+   final form, D9 with a 0B bar, is U10's). */
+.tl-root .tl-sx-row[aria-current] { box-shadow: inset 3px 0 0 currentColor; }
+
+/* Everything else that used to be bronze stands in ink: a cue, a call to action,
+   a hover, a focus ring, a label. The accent's rarity is what makes it read. */
+.tl-root .tl-faq summary:hover,
+.tl-root .tl-hero-titleblock .tl-hero-cue b,
+.tl-root .tl-sx-cta,
+.shell-root.tl-root .tl-footer nav a:hover,
+.shell-root.tl-root .tl-resource-list a:is(:hover, :focus-visible),
+.shell-root.tl-root .tl-resource-list a:is(:hover, :focus-visible) svg,
+.shell-root.tl-root .tl-resource-list a:hover em { color: var(--ink); }
+.shell-root.tl-root .tl-resource-list a:is(:hover, :focus-visible) > span { text-decoration-color: var(--ink); }
+.shell-root.tl-root .tl-pp-eyebrow { color: var(--meta); }
+.tl-root .tl-ps-draw .tl-ps-accent { stroke: var(--ink); }
+
+/* ── INTERACTION (SANAT-YONU §2.10; U06, K-050 KR4) ─────────────────────────
+   Hover adds and never takes away; nothing fades. No colour is eased: hover
+   and focus are 0 ms (the transition lists above). Three idioms, opaque:
+     a link     a 2 px underline, 4 px below the text;
+     a control  one tone step of fill, `--tint` (the roles above);
+     focus      2 px of ink 2 px out, over a 4 px band of the opposite
+                (`shell.css`); where an ancestor clips — an image's frame, a
+                scroller — the same two tones drawn inside: the band in the
+                first 2 px, the ink in the next 2 (D065). */
+.shell-root.tl-root :is(.tl-footer nav a, .shell-footer-disclosure a, .tl-footer-brand address a, .tl-legal a, .tl-report-no a):hover,
+.shell-root.tl-root .tl-resource-list a:hover > span {
+  text-decoration-line: underline;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.shell-root.tl-root .tl-sx-cta:hover { background-size: 100% 2px; }
+
+/* The framed, unfilled controls (06's panel login once it is one, U24; 14's
+   secondary; 08's arrows): the tint on hover — 1A on the dark grounds and on
+   08's plate, FF under the light state's 0B (D037) — and the ink stays. 14's
+   secondary went to an FF fill under FF text; 08's arrows inverted. Focus
+   draws the ring and no fill. */
+.shell-root.tl-root :is(.shell-footer-secondary, .tl-sector-controls button:not(:disabled), .tl-sx-controls button:not([aria-disabled="true"])):hover {
+  color: var(--ink);
+  background: var(--tint);
+}
+.shell-root.tl-root :is(.tl-sector-controls button, .tl-sx-controls button):focus-visible:not(:hover) {
+  color: var(--ink);
+  background: none;
+}
+/* 14's primary stands FF on D9 in the light state: a D9 fill would erase the
+   plate, so its hover there is the link's underline (C056, C057). In its
+   scheme it keeps its one step to the plate. */
+.shell-root.tl-root .tl-band[data-ink="a1"] .shell-footer-primary:hover {
+  background: var(--tl-paper);
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+/* 12's questions had no hover of their own: one step of fill. */
+.tl-root .tl-faq summary:hover { background: var(--tint); }
+
+/* Focus inside a clipping box. */
+.shell-root.tl-root :is(.tl-image-link, .tl-project-media, .tl-sector-track, .tl-sector-track > *, .tl-nexus-table-wrap, .tl-sx-row):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -4px;
+  box-shadow: inset 0 0 0 4px var(--opposite);
+}
+/* A picture fills these boxes and covers their inset band, and a light picture
+   swallows the ink: a layer over the picture draws both tones, the band in the
+   first 2 px, the ink in the next 2 (D065). 08's card already has that layer,
+   its scrim (`::after`); 07's tile gets one while it has focus. */
+.shell-root.tl-root .tl-sector-track > .tl-sector-card:focus-visible::after,
+.shell-root.tl-root .tl-project-media:focus-visible::after {
+  box-shadow: inset 0 0 0 2px var(--opposite), inset 0 0 0 4px var(--ink);
+}
+.tl-root .tl-project-media { position: relative; }
+.shell-root.tl-root .tl-project-media:focus-visible::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+/* The selected row is filled with the ink: the ring turns, the bar stays. */
+.shell-root.tl-root .tl-sx-row[aria-current]:focus-visible {
+  outline-color: var(--opposite);
+  box-shadow: inset 3px 0 0 currentColor;
+}
+
+/* ── THE FIXED GROUND — seven opaque layers (SANAT-YONU §2.4, K-017, K-047) ──
+   Base 0B, then R1 1A, R2 33, R3 6B — each on the view timeline of the band it
+   leads into (03, 05, 08), linear opacity while that band's top climbs from
+   75svh to 25svh — and Z4 D9, Z5 FF, Z7 0B, whose opacity is only 0 or 1,
+   written with the state (`ground-state.ts`), no transition. A seam whose
+   luminance changes by 0.2 or more is one step, never a ramp: a ramp there
+   would leave an intermediate grey under the text being read.
+
+   ONE GATE: the layers, the state machine's strips and the ink run on the same
+   condition, `@supports (animation-timeline: view()) and (timeline-scope: --a)`
+   — the script asks `CSS.supports` the same question. Reduced motion is not a
+   condition: a ground colour tied to the scroll is not motion (R3-32, DV4), so
+   both modes read the same ground and ink. FALLBACK: every band paints its own
+   opaque tone and reads its scheme; no layer, no strip, no step.
+
+   The layers stand after the sheet in the DOM (`PageShell` `layers`), behind
+   every band on `Z.ground`; the bands and the sheet are transparent over them.
+   Each layer carries its own texture (below). */
+.tl-ground { display: none; }
+
+@supports (animation-timeline: view()) and (timeline-scope: --a) {
+  .shell-root.tl-root {
+    isolation: isolate;
+    timeline-scope: --g03, --g05, --g08;
+  }
+  .tl-root .tl-proof { view-timeline: --g03 block; }
+  .tl-root .tl-process { view-timeline: --g05 block; }
+  .tl-root .tl-sectors { view-timeline: --g08 block; }
+
+  .tl-root .shell-sheet,
+  .tl-root .shell-main,
+  .tl-root .tl-band[data-tone] { background: transparent; }
+
+  .tl-ground {
+    position: fixed;
+    inset: 0 0 auto;
+    display: block;
+    height: 100lvh;
+    overflow: hidden;
+    pointer-events: none;
+    background-color: var(--t-0b);
+    contain: strict;
+  }
+  .tl-ground i { position: absolute; inset: 0; display: block; opacity: 0; }
+  /* The ground never transitions and its ramps fill their range, in both
+     modes: the reduced-motion rule in `src/index.css` (every element 0.01 ms,
+     one iteration) would otherwise ease a step's opacity over a frame while the
+     ink turns at once (uygulama-paketi U04, risk 1: the counter-rule lives
+     here, `index.css` is not touched). */
+  .tl-ground,
+  .tl-ground i { transition: none !important; }
+  .tl-ground :is([data-l="r1"], [data-l="r2"], [data-l="r3"]) { animation-duration: auto !important; }
+  .tl-ground [data-l="r1"] { background-color: var(--t-1a); }
+  .tl-ground [data-l="r2"] { background-color: var(--t-33); }
+  .tl-ground [data-l="r3"] { background-color: var(--t-6b); }
+  .tl-ground [data-l="z4"] { background-color: var(--t-d9); }
+  .tl-ground [data-l="z5"] { background-color: var(--t-ff); }
+  .tl-ground [data-l="z7"] { background-color: var(--t-0b); }
+
+  /* The ramps: seam 1 (02 → 03), seam 2 (04 → 05), seam 3 (07 → 08). */
+  .tl-ground :is([data-l="r1"], [data-l="r2"], [data-l="r3"]) {
+    animation: tg-in linear both;
+    animation-range: cover 25svh cover 75svh;
+  }
+  .tl-ground [data-l="r1"] { animation-timeline: --g03; }
+  .tl-ground [data-l="r2"] { animation-timeline: --g05; }
+  .tl-ground [data-l="r3"] { animation-timeline: --g08; }
+
+  /* The steps: Z4 at 09, Z5 from 10 to 12, Z7 at 14 (the state's). */
+  .tl-ground [data-on="1"] { opacity: 1; }
+
+  /* The datum's plate stands on the ground itself. */
+  .tl-root .tl-aa::before { background: transparent; }
+
+  /* ── THE TEXTURE (SANAT-YONU §2.6 and §2.1; K-025, B086, B091, C066, K-070) ─
+     One texture: the master grid's inner column lines 1 … N − 1, 1 px on whole
+     pixels, each layer in its own texture tone — 0B and 1A → 33 · 33 → 0B ·
+     D9 → FF · FF → D9 · none on 6B. Every layer carries its own lines (the
+     base on its `::before`), so a step or a ramp brings its lines with it and
+     nothing repaints while the page scrolls.
+
+     Line k stands on pixel round(x0 + k·M): x0 = the sheet's left edge + its
+     side rule + the rail (a phone's sheet has no side rule), M = (the sheet −
+     its two side rules − the rail) / the columns. That is the first pixel of
+     column k + 1, where a cell's edge falls. Line 0 is the rail's own rule
+     (x0 − 1) and line N the sheet's edge: neither is drawn here. The widths
+     are the ground's own (`100cqi`; `100vw` would count the scrollbar), so a
+     resize moves the lines in the frame it lays out, and no script measures.
+     The .001 px absorbs the float error of `100cqi` (1440 / 100 · 100 is
+     1439.99…, which rounded 866.5 down); a real position is never that close
+     under a half pixel. Where x0 + k·M ends on exactly half a pixel the
+     browser lays a band's cells on x.5 or a 64th under it, by the band's own
+     content, so cells of two bands can sit a pixel apart there; the line
+     takes the half up, where most of them stand (K-070). An engine without
+     `round()` shows the plain tones. */
+  .tl-ground { container-type: inline-size; }
+  .tl-ground::before { content: ""; position: absolute; inset: 0; }
+  .tl-ground { --tex: var(--t-33); }
+  .tl-ground [data-l="r2"] { --tex: var(--t-0b); }
+  .tl-ground [data-l="z4"] { --tex: var(--t-ff); }
+  .tl-ground [data-l="z5"] { --tex: var(--t-d9); }
+
+  @supports (width: round(1.5px, 1px)) {
+    .tl-ground::before,
+    .tl-ground i:not([data-l="r3"]) {
+      --tx-side: var(--tl-rule-size);
+      --tx-sheet: min(100cqi, var(--tl-sheet-max));
+      --tx-x0: calc((100cqi - var(--tx-sheet)) / 2 + var(--tx-side) + var(--tl-rail));
+      --tx-m: calc((var(--tx-sheet) - 2 * var(--tx-side) - var(--tl-rail)) / var(--tl-cols));
+      --tx-line: linear-gradient(var(--tex), var(--tex));
+      background-repeat: no-repeat;
+      background-size: 1px 100%;
+      /* Twelve columns: lines 1 … 11. */
+      background-image:
+        var(--tx-line), var(--tx-line), var(--tx-line), var(--tx-line),
+        var(--tx-line), var(--tx-line), var(--tx-line), var(--tx-line),
+        var(--tx-line), var(--tx-line), var(--tx-line);
+      background-position-x:
+        round(var(--tx-x0) + 1 * var(--tx-m) + .001px, 1px),
+        round(var(--tx-x0) + 2 * var(--tx-m) + .001px, 1px),
+        round(var(--tx-x0) + 3 * var(--tx-m) + .001px, 1px),
+        round(var(--tx-x0) + 4 * var(--tx-m) + .001px, 1px),
+        round(var(--tx-x0) + 5 * var(--tx-m) + .001px, 1px),
+        round(var(--tx-x0) + 6 * var(--tx-m) + .001px, 1px),
+        round(var(--tx-x0) + 7 * var(--tx-m) + .001px, 1px),
+        round(var(--tx-x0) + 8 * var(--tx-m) + .001px, 1px),
+        round(var(--tx-x0) + 9 * var(--tx-m) + .001px, 1px),
+        round(var(--tx-x0) + 10 * var(--tx-m) + .001px, 1px),
+        round(var(--tx-x0) + 11 * var(--tx-m) + .001px, 1px);
+    }
+    /* A tablet's six columns (`design-tokens.css`, the same breakpoints). */
+    @media (max-width: 1180px) {
+      .tl-ground::before,
+      .tl-ground i:not([data-l="r3"]) {
+        background-image: var(--tx-line), var(--tx-line), var(--tx-line), var(--tx-line), var(--tx-line);
+        background-position-x:
+          round(var(--tx-x0) + 1 * var(--tx-m) + .001px, 1px),
+          round(var(--tx-x0) + 2 * var(--tx-m) + .001px, 1px),
+          round(var(--tx-x0) + 3 * var(--tx-m) + .001px, 1px),
+          round(var(--tx-x0) + 4 * var(--tx-m) + .001px, 1px),
+          round(var(--tx-x0) + 5 * var(--tx-m) + .001px, 1px);
+      }
+    }
+    /* A phone's four, on a sheet without side rules (`master-grid.css`). */
+    @media (max-width: 767px) {
+      .tl-ground::before,
+      .tl-ground i:not([data-l="r3"]) {
+        --tx-side: 0px;
+        background-image: var(--tx-line), var(--tx-line), var(--tx-line);
+        background-position-x:
+          round(var(--tx-x0) + 1 * var(--tx-m) + .001px, 1px),
+          round(var(--tx-x0) + 2 * var(--tx-m) + .001px, 1px),
+          round(var(--tx-x0) + 3 * var(--tx-m) + .001px, 1px);
+      }
+    }
+  }
+}
+
+@keyframes tg-in { from { opacity: 0; } to { opacity: 1; } }

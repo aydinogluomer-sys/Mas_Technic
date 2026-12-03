@@ -9,9 +9,9 @@
  * of them carrying their own text. `/malzemeler/aluminyum` and `/iletisim`
  * were hiding content the same way. The landing was fine, because
  * `useTechnicalLandingMotion` already sets `data-motion="reduced"` and the
- * landing's hidden initial states are scoped under `[data-motion="ready"]`.
+ * landing’s hidden initial states are scoped under `[data-motion="ready"]`.
  *
- * The cause is Framer Motion's `whileInView`. `whileInView` is gated on an
+ * The cause is Framer Motion’s `whileInView`. `whileInView` is gated on an
  * IntersectionObserver, and Framer does NOT skip that gate for reduced-motion
  * users — `MotionConfig reducedMotion="user"` only stops transform and layout
  * animations, it happily keeps animating opacity. So every
@@ -52,7 +52,7 @@
  *
  * Elements with none of `initial` / `animate` / `whileInView` are passed
  * through untouched: those are variant CHILDREN, and they must keep inheriting
- * from their parent's propagation rather than being pinned here.
+ * from their parent’s propagation rather than being pinned here.
  *
  * WHAT THIS DELIBERATELY DOES NOT DO
  * ----------------------------------
@@ -77,7 +77,7 @@ const isVariantLabel = (value: unknown): value is string | string[] =>
  * THE CONSTRAINT, STATED (inherited item I2)
  * ------------------------------------------
  * A keyframe array reaching here is assumed to be a PULSE: a transient
- * emphasis whose brightest frame is the element's real, visible state.
+ * emphasis whose brightest frame is the element’s real, visible state.
  * `opacity: [0, 0.6, 0]` is a flash, and its LAST frame is invisible; resting
  * there would reintroduce the exact defect this module exists to remove. Its
  * maximum can never hide anything. QA checked all four current opacity-keyframe
@@ -165,7 +165,7 @@ function resolveAtRest(props: UnknownProps): UnknownProps {
   } else if (animate === undefined || isVariantLabel(whileInView) || isVariantLabel(animate)) {
     target = whileInView;
   } else {
-    // Both are targets: `whileInView` is the reveal's end state, so it wins.
+    // Both are targets: `whileInView` is the reveal’s end state, so it wins.
     target = { ...(animate as UnknownProps), ...(whileInView as UnknownProps) };
   }
 
@@ -198,7 +198,7 @@ function restAware(key: string, Base: ComponentType<UnknownProps>) {
 }
 
 /**
- * Drop-in replacement for framer-motion's `motion`.
+ * Drop-in replacement for framer-motion’s `motion`.
  *
  * Only lowercase intrinsic tags (`div`, `section`, `path`, …) are wrapped.
  * `create` and any other non-element member is forwarded untouched, so

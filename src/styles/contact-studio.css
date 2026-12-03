@@ -63,6 +63,41 @@
 .booking-card h2 em { color: var(--tl-bronze-ink); font-style: italic; }
 .booking-card-lede { max-width: 52ch; margin: 0; color: var(--tl-ink-muted); font-size: 16px; line-height: 1.55; }
 
+.booking-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) auto;
+  align-items: stretch;
+  border: var(--tl-rule-size) solid var(--tl-paper-control-rule);
+  padding: 0;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+}
+.booking-day {
+  display: grid;
+  gap: 6px;
+  border-right: var(--tl-rule-size) solid var(--tl-paper-rule-soft);
+  padding: var(--tl-s3);
+  transition: background .25s ease, color .25s ease;
+}
+.booking-day small { color: var(--tl-ink-soft); font: 600 10px/1 var(--tl-font-mono); letter-spacing: .12em; }
+.booking-day b { font: 500 clamp(20px, 1.8vw, 30px)/1 var(--tl-font-mono); font-variant-numeric: tabular-nums; }
+.booking-days-hint {
+  display: grid;
+  place-items: center;
+  padding-inline: var(--tl-s4);
+  color: var(--tl-ink-soft);
+  font: 600 11px/1 var(--tl-font-mono);
+  letter-spacing: .1em;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .booking-day:hover { color: var(--tl-paper); background: var(--tl-ink); }
+  .booking-day:hover small { color: var(--tl-bronze-light); }
+}
+.booking-days:focus-visible { outline: 2px solid var(--tl-ink); outline-offset: 3px; }
+
 .booking-steps {
   display: grid;
   margin: 0;
@@ -136,6 +171,20 @@
 }
 a.contact-line:is(:hover, :focus-visible) { color: var(--tl-bronze-light); }
 .contact-line--static { font-size: 16px; line-height: 1.5; }
+/* The chat entry is a button set as one more line of the direct hat. */
+.contact-line--button {
+  width: 100%;
+  appearance: none;
+  border-inline: 0;
+  border-bottom: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.contact-line--button:is(:hover, :focus-visible) { color: var(--tl-bronze-light); }
+.contact-line--button:focus-visible { outline: 2px solid var(--tl-bronze); outline-offset: 2px; }
 .contact-quote {
   display: grid;
   gap: var(--tl-s3);

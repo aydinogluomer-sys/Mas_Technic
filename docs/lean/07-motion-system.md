@@ -186,6 +186,175 @@ ama tek jeste iner (başlığın satır açılışı).
 KARŞILAŞTIRMAYLA sabitler; eşik, ikisi birbirine yaklaşırken bile geçmeye
 devam ederdi.
 
+### Bant lead'leri — tek ekranlık posterler (2026-10-30)
+
+Sahip, atipo'nun Round 8 örnek sayfasını göstererek: "agresif, tüm ekranı
+kaplayan (oversized) İsviçre tarzı tipografik poster tasarımını görsel olarak
+değil; gerçek HTML metinleri, CSS Grid ve clamp() kullanarak birebir kodla."
+Bir perdeyi açan bandın lead'i (05, 08, 12, footer) artık bir posterdir
+(`band-lead.css`, `docs/lean/06` "The poster face"): başlığın her cümle
+parçası master sütunları dolduran bir satır, yanında bandın kendi indeks kaydı.
+
+- **Rampa aynı mekanizma:** lead poster + iki bacak (koşarken 50svh, dinlenmede
+  38svh); `contain` aralığında kendi view timeline'ı zemini rampadan geçirir.
+  Poster ekranı tam olarak zemin bronzdan geçerken, mürekkebin taraf
+  değiştirdiği anda doldurur. Kaydırmada script yok; posterin içinde hiçbir
+  şey hareket etmez (eski satır kayması kaldırıldı — poster durur).
+  **2026-11-01'de değişti:** 05, 08 ve 12 artık yaklaş → otur → bekle →
+  bırak ile okunur (aşağıdaki bölüm); footer bu maddeyle kalır.
+- **Ölçüm yok:** satırların boyu önceden hesaplanmış `--fit`'tir
+  (`scripts/fonts/poster-fit.mjs` → `poster-fit.ts`); kelime yığını
+  tasarımının çalışma anı ölçümü mobil TBT'ye +0,4–1,4 s yazıyordu, burada 0.
+- **Dinlenmede:** plato tam posterin arkasında (`--lead-pad`'den
+  `100% − --lead-pad`'e); golden'lar ve azaltılmış hareket bunu gösterir.
+- **Telefon:** ilk cümle parçasının kelimeleri alt alta, her biri kendi
+  kapsayıcısı; SSS soruları gövdede kalır.
+- **Footer:** iki satır olduğu gibi yolculuk eder (aşağıda); `lead-travel.ts`
+  boyutu artık satırın kelimesinden okur (başlık küçük yazılır).
+- **Kısa ekran** (`max-height: 720px`, ≥1024): tavan 28svh, header payı 24 px;
+  poster tek ekranda kalır, uzun satır tavana takılıp sağını boş bırakabilir.
+- **Zirve değil:** 02 / 09 / 13 zirve olarak kalır.
+- **Test:** `landing-acts` — her satırın mürekkebi kutusunun sağ kenarına
+  ulaşır, geçmez (tavana takılan satır hariç); poster bacaklar arasında en az
+  bir ekran; dinlenmede plato sınırları `--lead-pad`'den okunur.
+
+### Bant lead'leri, ikinci tur — yaklaş → otur → bekle → bırak (2026-11-01)
+
+Sahibin isteği: "Animasyon olacağı için hareket mimarisini kur; her
+hareketinde yazıların yerleşim konumu doğru olsun. En son en kusursuz konuma
+tamamen yerleşene kadar hafif bir duraksama, tam oturunca aşağı scroll
+başlasın." Sahibin incelemesi "poster durur" kararını sitenin "dev başlık
+kaydırarak okunur" ilkesine aykırı buldu. 05, 08 ve 12'nin posterleri bir
+SAHNE üzerinde durur (`.tl-poster-stage`, `band-lead.css` RUNNING):
+
+| Evre | Lead'in kaydırma ilerlemesi | Ne olur |
+|---|---|---|
+| Giriş | `entry` | Sahne sayfayla yükselir; ilk satır yoluna çıkar (`entry 60%`'tan). |
+| Yaklaşma | `contain 0–70%` | Sahne tutulur. Satırlar yalnız kendi satırlarında yatay kayar: birincisi sağdan, ikincisi soldan (`±70cqi`), not en son (`contain 45–70%`). Kayan yazı başlığın gutter'ında kırpılır (`clip-path`). Zemin aynı aralıkta rampadan geçer; bronz, mürekkebin taraf değiştirdiği yer, yarısında (`contain 35%`). |
+| Bekleme | `contain 70–100%` | Hiçbir şey hareket etmez: poster kendi perdesinin zemininde oturmuş durur, okur kaydırmaya devam eder. "Hafif duraksama" budur. |
+| Bırakma | `exit` | Sahne kompozisyonu bozulmadan sayfayla gider; gövde aynı zeminde gelir. |
+
+- **Emsal ve kurallar:** tutma CSS `position: sticky`'dir — hero ve
+  manifesto da öyle tutulur (`landing-aa.css`; docs/lean/14 "pin yok").
+  ScrollTrigger pin yok, kaydırmada script yok, kilitleme ya da snap yok.
+  Lead'in boyu `100svh + --lead-approach + --lead-hold` (70 + 30svh;
+  telefonda 49 + 21): oturma her genişlikte koşunun %70'inde.
+- **Her an doğru konum:** satırların dikey yeri sahne grid'inde sabit;
+  yalnız `transform` ve `opacity` değişir, iki satır birbirine binemez.
+  Sahnenin ilk satırı header payıdır; tutulduğu sürece yazı header'ın altına
+  girmez. Oturma eğrisi `--tl-ease-seat` (`cubic-bezier(.3, .55, .2, 1)`):
+  yolun çoğu erken, uzun ve yumuşak bir iniş.
+- **Odak:** nottaki bir link odak alırsa not o an oturmuş haline geçer
+  (`:focus-within` animasyonu kaldırır); klavyeyle gelen okur görünmez bir
+  linkte kalmaz. Not satırlar gibi soluk (.22) başlar, hiç görünmez olmaz:
+  linkleri yol boyunca canlıdır, görünmez bir hedef olmaz. Kayan not da
+  kendi gutter'ında kırpılır; odak alan linkin notu kırpılmaz, halkası
+  gutter'a taşabilir.
+- **Her yükseklikte tek ekran:** sahne bir ekran boyundadır; kısa ve yatay
+  ekranlarda satırlar ekranın odasıyla sınırlanır (`docs/lean/06`), böylece
+  sahne tutulurken poster hep bütün görünür. Rusça/Çince sarmalı satırlar da
+  aynı odaya uyar.
+- **Dinlenmede** (azaltılmış hareket, scroll timeline'ı olmayan motorlar —
+  Firefox): sahne tutulmaz, hiçbir şey hareket etmez; poster 38svh'lik iki
+  bacak arasındaki bronz platoda durur (ilk turdaki sözleşme).
+- **Ray aleti** (zengin profil): `data-mixed` tetikleyicisi artık bronz
+  anında: koşan sahneli lead'de `top+=(--lead-approach / 2) top`
+  (`--lead-approach` `@property` ile kayıtlı, piksel olarak okunur, her
+  refresh'te yeniden hesaplanır); dinlenmede ve footer'da eskisi gibi lead'in
+  ortası ekranın ortasında.
+- **Zirve değil:** bekleme kısadır (30svh; hero 100svh, manifesto 80svh
+  tutulur). Lead'ler perde açılışıdır; 02 / 09 / 13 zirve olarak kalır.
+- **Footer:** sahne ve bekleme yok; Temas → Taşıma → Geçme → Oturma
+  yolculuğu (`lead-travel.ts`) sürer. Kompozisyon (Synthix: ikinci satır
+  kenardan kenara, birincisi yedi sütunda küçük kademe) ve gutter değişti;
+  yolculuk buna üç yerde uyarlandı:
+  - temasta sütuna zaten sığan satır sol kenarını korur (yalnız sütundan
+    geniş satır sağ kenarından tutulur); kademe satırı sağa savrulup geri
+    gelmiyordu;
+  - butonların yanında oturan bloğun boyunu butonların aralığı belirler,
+    tavan (`--tl-type-lead-seat`) yalnız istif hücresinde bağlar; kısa
+    kademe bloğu alçalttığı için 1180–1330 px'te tavan bloğu butonlardan
+    2,7 px kısa bırakıyordu;
+  - inişin yumuşatması sayfanın sonuna kalan yoldan geniş olamaz
+    (`endP`): blok sayfa bitmeden koltuğa tam oturur.
+  `measureLead` boyutu satırın kendisinden okur.
+- **Test:** `landing-acts` — yaklaşmada sahne tepede tutulur, satırlar
+  hareket halinde ve gutter'da kırpılır, birbirine binmez; oturma ve
+  beklemede üç örnekte hiçbir parça hareket etmez, 0,5 px'ten fazla kaymaz;
+  bırakmada sahne sayfayla gider. Rampa testi bronzu yaklaşmanın ortasında,
+  bitişi oturmada ve beklemede arar; ray aleti testi bronzun iki yanında.
+
+### Datum — posterden gövdeye geçiş (2026-11-02)
+
+Sahibin sorunu: eskiz görünümlü bantlarda büyük yazıdan sonra bölümün gövdesi
+gelince çizgiler kayboluyor, kopukluk oluyor. Önerilen ve prototipte onaylanan
+çözüm (claude.ai/artifact/1mpH8orG5HeMf4my6RcvKw, sahip: "Uygula"): posterin
+altına bir referans çizgisi (datum) çekilir, gövdenin çizgileri ondan türer.
+Plan: `docs/landing-redesign/16-poster-mimarisi-datum-plani.md`.
+
+| An | Lead'in ilerlemesi | Ne olur |
+|---|---|---|
+| Bekleme içinde | `contain 78–96%` | Kompozisyonun altına, sahnenin tam tabanına kıl çizgisi çizilir (sahibin Figma düzenlemesi, 2026-11-03) (lead mürekkebinin %34'ü). 05 raydan başlar ve rayla köşe yapar; 08 ortadan iki yana; 12'de "Tüm sorular" okundan bir kılavuz çizgisi iner (`contain 76–83%`), datum oradan iki yana açılır (CSS anchor positioning; desteklemeyen motorda raydan). Çizgi yazının içinden geçmez. |
+| Bırakma | `exit` | Sahne sayfayla gider; datum gövdenin üst kenarının tam kendisi olarak kalır. |
+| Gövde girişi | çizginin kendi `view()` girişi, `entry 0 + k·70px → 320px + k·70px` | 05'in üç adım ayracı (4, 7, 10. kolonlar) ve 12'nin kaynaklar ayracı (8. kolon) datumdan aşağı sırayla uzar (`LeadExtLines`, `scaleY`). Temsil ettikleri gerçek kenarlıklar bu sırada saydamdır. Yalnız ≥1181px: altında o çizgiler yataylaşır ya da kalkar, asılları durur. 08'in dikey çizgisi yok (plaka yapışkan ve kendi çerçevesi var); datumu var. |
+
+- **Yalnız transform**, script yok, pin yok. Dinlenmede (azaltılmış hareket,
+  Firefox) sahnede datum çizilmez; gövdenin üst kenarı ince bir çizgidir
+  (datumun dinlenme hâli), dikey çizgiler bugünkü gibi durur.
+- **Kayan bant numarası:** raydaki numara bandı geçerken header'ın altında
+  tutulur, bandın sonuyla gider (`shell.css`, CSS sticky). Lead'li bantlarda
+  yalnız koşarken: bant lead'in timeline'ını kaldırır (`timeline-scope:
+  --lead`), numaranın mürekkebi bronzda lead'inkiyle döner. Dinlenmede lead
+  bantlarının numarası bandın tepesinde kalır (rampanın her basamağından tek
+  renkle geçmesin diye).
+- **Kompozisyonların girişi:** tek boy satırlar (05, 08) sırayla gelir, tekler
+  sağdan çiftler soldan (`--i`, `--dir`; `contain i·6% → 42% + i·4%`), kendi
+  gutter'larında kırpılır; küçük register ve 12'nin indeks kolonları notun
+  aralığında (`contain 45–70%`, B ve C birer adım geç). Odak alan link anında
+  oturmuş hâline geçer.
+- **Test:** `landing-acts` — beklemenin başında datum çizilmemiş, sonunda
+  kenardan kenara çizilmiş, yazının altında ve sahnenin içinde; bırakmada
+  gövdenin üst kenarı; 05'in ayraçları gövde girince uzamış,
+  asılları saydam; 05'in numarası bant boyunca header'ın altında.
+
+### Footer kapanışı — Temas → Taşıma → Geçme → Oturma (2026-10-29)
+
+Sahibin isteği: "Toleransı siz yazın" kaybolmasın; üste çarpsın, aşağı
+sürüklensin, "gerisini ölçelim"i alsın ve footer'daki yerine otursun.
+Footer lead'inin iki satırı, öbür lead'ler gibi kayıp ekrandan çıkmaz; her
+sayfada (`/` dahil) cümlenin kendisini yapar:
+
+| An | Ne olur |
+|---|---|
+| TEMAS | İlk satır okunarak yükselir, sabit header'ın hemen altındaki datuma değer, altına hiç girmez. Değme onu sütuna sıkıştırır (maksi → iki satırın sığdığı boy). Datuma karşı kısa bir basılma olur, değdiği yere kıl çizgisi çizilir. |
+| TAŞIMA | Sayfa akmaya devam ederken satır aşağı çekilir; hızı kaydırmanın 0,45'i. |
+| GEÇME | Yükselen ikinci satır gelip altına oturur; o andan sonra ikisi tek blok. |
+| OTURMA | Footer'ın dönüşüm satırı bloğun altına yükselir ve blok satırın ilk hücresine (`.shell-footer-seat`) oturur. Eski "SONRAKİ ADIM / Yazıları incele" o hücredeydi; sahibin isteğiyle kaldırıldı, `/blog` KURUMSAL sütununda. Butonların yanında (>1180px) iki satır iki butonu boydan boya kaplar: üst kenar "Hemen Teklif Al"ın üstünde, alt kenar "Bize Ulaşın"ın altında. Hücreler alt alta geldiğinde blok butonların hemen üstünde, sol kenarlarıyla aynı hizada durur. Oradan sayfayla birlikte gider. |
+
+- **Nasıl:** `src/components/shell/lead-travel.ts`.
+  - Lead'in `cover` aralığında tek bir `ViewTimeline` var; yol buradan örneklenip keyframe'e çevrilir.
+  - Animasyonu tarayıcı kaydırmaya karşı koşar (Chromium'da compositor), bu yüzden datumda tutulan satır dokunmatik kaydırmada titremez. Kaydırmada script çalışmaz; geri kaydırınca yol geri sarılır.
+  - Zemin ve mürekkep lead'in kendi rampasıdır: lead ekranı kapladığı sürece tek renktir, satırlar nerede olursa olsun onu miras alır.
+  - Bağlanma, lead görüş alanına bir ekran kalınca olur (IntersectionObserver, `100%` marj). Yüklemede bağlanınca, sayfa yerleşmeden ölçüm yapıp fazladan tam sayfa stil geçişi zorluyordu: 4x CPU'da yüklemeye +270 ms stil (16 çiftin 13'ü). Ertelenince fark gürültüye indi.
+  - Keyframe'ler doğrusal kesimlerden ayıklanır (≤0,3 px sapma): iz başına ~300 yerine ~30–50.
+  - Oturma hücresinin rezervasyonu `:has()` ile değil, hücreye konan `data-held` ile seçilir. `.tl-footer:has(> .tl-lead[…])` kuralı, lead'in özniteliği her değiştiğinde neredeyse bütün sayfayı yeniden stillendiriyordu: 4x CPU'da 126 ms; kimsenin okumadığı bir öznitelikte bu 0 ms. Bağlanma adımının stil maliyeti 166 → 28 ms (4x) indi. Kural: çalışırken değişen bir öznitelik `:has()` argümanına konmaz.
+- **Kapı:** yolculuk yalnız hareket serbestse ve `ViewTimeline` ile CSS scroll zaman çizelgesi varsa koşar.
+  - Azaltılmış harekette ve Firefox'ta cümle aynı koltuğa hareketsiz yerleştirilir (`attachLeadSeat`), lead yalnız perdeler arası rampa olarak kalır (`band-lead.css` SEATED). Footer herkes için aynı biter.
+  - Görsel golden'lar azaltılmış hareketle alınır; bu yüzden bu son hali gösterirler.
+  - `index.css` azaltılmış harekette her stil değişikliğini .01 ms'lik bir geçişe çevirir. Oturmuş lead'de `transition-property: none` vardır; yoksa ölçüm bir kare geride kalır. Gözlemci border-box izler, çünkü padding değişikliği içerik kutusunu değiştirmez.
+- **Zirve değil:** 02 / 09 / 13 zirve olarak kalır. Bu, footer lead'inin okunma biçimidir: yeni bant, yeni metin ya da yeni iddia yok.
+- **Test:** `e2e/footer-lead-travel.spec.ts`. Lead adım adım yürünür ve şunlar denetlenir:
+  - header'ın altına girmez;
+  - datuma kadar çıkar ve orada tutulur;
+  - en az 0,1 vh aşağı çekilir;
+  - ikinci satır bloğa alınır;
+  - butonlarla hizalı oturur;
+  - geri sarılır;
+  - azaltılmış harekette yolculuk yoktur.
+
+  Landing'deki doldurma testi (`landing-acts`, 2026-10-30) footer'ın
+  satırlarını da ölçer: aynı biçimde dizilirler, yolculuk sonradan gelir.
+
 ---
 
 ## Performans Kuralları

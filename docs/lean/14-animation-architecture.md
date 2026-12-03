@@ -149,3 +149,24 @@ useEffect(() => {
 }, [])
 return visible ? <Canvas>...</Canvas> : null
 ```
+
+---
+
+## A-A "Okuma Çizgisi" landing katmanı (2026-10)
+
+`/` landing'i için yukarıdaki genel kalıpların somut hâli. Tek yazıcı kuralı:
+her eleman tek bir motor tarafından sürülür.
+
+| Katman | Sahip | Ne zaman |
+| --- | --- | --- |
+| IO anahtar tablosu (`.tl-inview` tek yön, `.tl-onscreen` çift yön, `.tl-unit-in` okuma birimi) | `src/hooks/useTechnicalLandingMotion.ts` | Her profil; reduced → hepsi hazır, gözlemci yok |
+| Scrub bus (`--cut`, `--dock`, `--mp`, `--rp` CSS değişkenleri) | `src/components/technical-landing/rich/landingRich.ts` | Yalnız `AA_RICH_QUERY` (≥1181×≥720, motion serbest), intro-done + idle sonrası async chunk |
+| Ray aleti (75svh okuma çizgisi) | `RailInstrument.tsx` + `landingRich.ts` `setupInstrument` | Rich profil |
+| Rota perdesi "pafta değişimi" | `src/components/PageTransition.tsx` + `src/styles/route-sheet.css` (CSS keyframes, GSAP yok) | Her rota değişimi; landing'in ilk boyamasında yok; reduced'da yok |
+| Menü numara yuvarlanması | `src/styles/navigation.css` §09b (yalnız CSS) | Menü her açılışta; reduced'da yok |
+| WebGL kesit sahnesi (opt-in) | `src/components/technical-landing/webgl/section-stage/` | `data-stage="three"` / `?stage=three` + rich + load + IO + donanım bağlamı |
+
+Kurallar: pin yok (hero CSS sticky ile tutulur, ScrollTrigger yalnız ilerleme
+okur); yazılan her şey CSS değişkeni, transform, opacity ya da metin düğümü;
+`three` yalnız dinamik `import()` ile, `scripts/check-landing-bundle.mjs`
+statik kapanışta `WebGLRenderer` görürse FAIL verir.

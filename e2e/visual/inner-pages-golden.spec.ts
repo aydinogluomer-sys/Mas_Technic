@@ -30,12 +30,13 @@ import { hideForeignOverlays } from "./overlays";
    -------------------------------
    Two reasons, both measured rather than aesthetic.
 
-   1. `/malzemeler` mounts `MaterialMorphScroll`, a 300vh scroll-driven canvas
-      backed by an 80-frame image sequence. A full-page capture there means
+   1. `/malzemeler` mounted `MaterialMorphScroll`, a 300vh scroll-driven canvas
+      backed by an 80-frame image sequence. A full-page capture there meant
       driving the whole sequence and waiting on 80 network images, which is the
       exact class of nondeterminism `helpers.freezeVisualState` was written to
-      contain — and containing it costs a full-document scroll pass per
-      capture, per viewport.
+      contain — and containing it cost a full-document scroll pass per
+      capture, per viewport. (2026-10-26: the scene was replaced by the
+      material map; the element-level contract stays, for reason 2.)
 
    2. A golden that fails on every copy edit teaches people to run
       `--update-snapshots` without looking, which `IMPLEMENTATION.md` §12
@@ -58,14 +59,18 @@ import { hideForeignOverlays } from "./overlays";
 const ROUTES = [
   { slug: "about", path: "/hakkimizda" },
   /* Round 2 (item 18): the contact page is a booking studio; its opening is
-     `.contact-studio`, not the shared `.shell-hero` band. */
-  { slug: "contact", path: "/iletisim", hero: ".contact-studio" },
+     `.contact-studio`, not the shared `.shell-hero` band.
+     Its booking strip prints the next seven workdays from `new Date()`
+     (`Iletisim.tsx` `upcomingWorkdays`), so a baseline banked on one day was
+     wrong on the next. The capture pins the page's wall clock to a fixed
+     Monday; only `Date` is fixed, timers and frames keep running. */
+  { slug: "contact", path: "/iletisim", hero: ".contact-studio", clock: "2026-10-19T09:00:00+03:00", tall: true },
   { slug: "materials", path: "/malzemeler" },
   { slug: "material-family", path: "/malzemeler/aluminyum" },
   { slug: "service-category", path: "/hizmetler/kategori/talasli-imalat" },
   { slug: "service-detail", path: "/hizmetler/cnc-frezeleme" },
   { slug: "sector-detail", path: "/endustriyel/havacilik-uzay" },
-] as { slug: string; path: string; hero?: string }[];
+] as { slug: string; path: string; hero?: string; clock?: string; tall?: boolean }[];
 
 /** The routes whose acceptance criterion is about the next step itself. */
 const NEXT_STEP = new Set(["service-category", "service-detail", "sector-detail"]);
@@ -96,6 +101,7 @@ test.describe("inner-page golden screenshots", () => {
   for (const route of ROUTES) {
     test(`${route.slug} opens and closes in the landing's language`, async ({ page }) => {
       await installFontRetry(page);
+      if (route.clock) await page.clock.setFixedTime(new Date(route.clock));
       await page.emulateMedia({ reducedMotion: "reduce" });
       await gotoAndSettle(page, route.path);
       await expect(page.locator(".shell-root")).toBeVisible({ timeout: 20_000 });
@@ -105,6 +111,15 @@ test.describe("inner-page golden screenshots", () => {
          the picture level: on the two detail routes this element carries the
          `<h1>`, and at 375 the previous hero clipped that `<h1>` away
          entirely. A golden of an empty band would be visible at a glance. */
+      /* A capture taller than the viewport (the contact studio is ~1950px at
+         375) is taken at a scroll offset that varies by a few pixels between
+         runs, and the FIXED header bar lands inside it at that varying offset
+         (measured: 64px vs 80px from the crop's top, alternating). The bar is
+         pinned by `shell-golden.spec.ts`; here it is hidden so the band alone
+         is compared. */
+      if (route.tall) {
+        await page.addStyleTag({ content: "[data-fullscreen-header] { visibility: hidden !important; }" });
+      }
       const hero = page.locator(route.hero ?? ".shell-hero");
       await expect(hero).toHaveCount(1);
       await expect(hero).toBeVisible();
@@ -119,6 +134,19 @@ test.describe("inner-page golden screenshots", () => {
 
       const next = page.locator(".shell-next");
       await expect(next).toHaveCount(1);
+      /* The detail and category templates skip off-screen bands
+         (`shell.css`), so the bands above this one take their real height
+         only as the scroll reaches them, and the band settled at an offset
+         that varied between runs: by a pixel row, and far enough at 1440 and
+         768 for the fixed bar and the scroll-top control to land in the crop.
+         This golden compares the band's look, not first-render skipping
+         (`inner-pages-moments.spec.ts` pins that), so the page is laid out
+         whole first and the fixed controls, pinned by `shell-golden.spec.ts`,
+         are hidden. */
+      await page.addStyleTag({
+        content: ".tl-band { content-visibility: visible !important; }"
+          + " [data-fullscreen-header], .floating-scroll-top { visibility: hidden !important; }",
+      });
       await next.scrollIntoViewIfNeeded();
       await expect(next).toBeVisible();
       await expect(next).toHaveScreenshot(`inner-next-${route.slug}.png`, {

@@ -6,10 +6,11 @@ import { useLocaleNavigate as useNavigate } from "@/i18n/hooks";
 import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
 import { prefetchMenuRoutes } from "@/utils/routePrefetch";
 import { HERO_SHELL_TEARDOWN_FALLBACK_MS, INTRO_DONE_EVENT, isHeroIntroActive } from "@/lib/hero-shell";
-import { accountLink, companyLinks, landingSections, legalLinks, navigationItems, resourceLinks, rfqLink } from "./navigation/ia";
+import { companyLinks, landingSections, legalLinks, navigationItems, resourceLinks, rfqLink } from "./navigation/ia";
 import { NavCategoryPanel } from "./navigation/NavCategoryPanel";
 import { NavConversion } from "./navigation/NavConversion";
 import { NavFamilyRail } from "./navigation/NavFamilyRail";
+import { NavSheetNote } from "./navigation/NavSheetNote";
 import { NavTrigger } from "./navigation/NavTrigger";
 import "@/styles/navigation.css";
 import "@/styles/menu-round2.css";
@@ -19,6 +20,7 @@ import { railLabel } from "@/components/shell/rail-labels";
 import { stripLocale } from "@/i18n/locale";
 import { upper } from "@/i18n/upper";
 import { LanguageSwitch } from "./navigation/LanguageSwitch";
+import { routeSheet } from "./shell/route-sheet";
 
 /* ══════════════════════════════════════════════════════════════════════════
    THE SITE'S ONE PUBLIC NAVIGATION
@@ -159,6 +161,11 @@ const SHEET_LABELS: Record<string, string> = {
   "06": "Projeler", "07": "Sektörler", "08": "Manifesto", "09": "Kalite",
   "10": "Referanslar", "11": "Nexus", "12": "SSS", "13": "Teklif", "14": "Alt bilgi",
 };
+/** A scroll this long gone ends the burst, and the sheets are read again. */
+const READOUT_QUIET_MS = 200;
+const decodePath = (path: string) => {
+  try { return decodeURI(path); } catch { return path; }
+};
 const shouldCollapseCategories = () =>
   typeof window !== "undefined" && (window.innerWidth < 768 || window.innerHeight <= 680);
 
@@ -173,6 +180,7 @@ export const Header = () => {
   const [activeGroup, setActiveGroup] = useState(0);
   const [activeCategory, setActiveCategory] = useState(() => (shouldCollapseCategories() ? -1 : 0));
   const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [activeZone, setActiveZone] = useState<string | null>(null);
   const [headerHost, setHeaderHost] = useState<HTMLElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogTriggerRef = useRef<HTMLButtonElement>(null);
@@ -195,14 +203,27 @@ export const Header = () => {
      unmount decision to a presence library. */
   const modalActive = phase !== "closed";
   const active = groups[activeGroup];
-  const onLanding = barePath === "/";
+  /* The router reports the path percent-encoded (`/hizmetler/basin%C3%A7li-dokum`)
+     while `ia.ts` writes it as typed (`basinçli-dokum`); every comparison
+     below reads the decoded form, or that page would match no family. */
+  const pathname = decodePath(location.pathname);
+  const onLanding = pathname === "/";
+  /* The header and the menu stand outside the landing's root, so the palette
+     reaches them by name (`landing-tones.css`). An attribute on <html>, set once
+     the page had mounted, restyled the whole document a second time. */
+  const palette = onLanding ? "mono" : undefined;
 
   useLayoutEffect(() => {
     setHeaderHost(document.getElementById("shared-header-host"));
   }, []);
 
-  /* ── Active landing section ────────────────────────────────────────────
-     Only on `/`, and only for the seven real anchors.
+  /* ── Active sheet ──────────────────────────────────────────────────────
+     On `/` the fourteen landing sheets with the footer. On an inner page the
+     page itself is a sheet of the drawing set (`routeSheet`, the number the
+     route curtain prints), and its bands are the zones on it: the readout
+     names the zone being read: its number, and its label in the UI language
+     (the rail beside it prints the English sheet code). The
+     footer is not one of a page's zones.
 
      The rule is "which band is under the header line", not "which band is most
      visible". Ratio-based selection was measured to be wrong at the top of the
@@ -210,54 +231,140 @@ export const Header = () => {
      last 130px of the viewport, so it won the ratio contest while the reader
      was still looking at the hero.
 
-     One rAF-throttled passive scroll listener, seven rects per frame at most,
-     mounted only on the landing. It replaces the previous header's scroll
-     sampler, which read every `[data-surface]` zone on the page in order to
-     invert its own contrast — the bar is opaque graphite now, so that whole
-     mechanism is gone. */
+     ONE MEASUREMENT, THEN NUMBERS. This used to run `querySelectorAll` and a
+     rect per sheet on every scroll frame: 300-550 ms per 4 s wheel leg under
+     the profiler, each read flushing the style the scroll-driven animations
+     had just dirtied. A sheet's top on the page does not move with the scroll
+     (measured: zero drift on all 13 sheets, top to foot, 1440x900), so the tops
+     are read once and a scroll only compares numbers.
+
+     An IntersectionObserver was the other candidate. It reports the crossings
+     of a strip, so a jump leaves it knowing nothing about a band it skipped,
+     and the rule's other half (the foot of the page, the footer's height, a
+     line that follows the header) would still need these same numbers.
+
+     The numbers go stale, and whatever moves them re-reads them: a resize, the
+     sheet changing size (it holds `<main>` and the footer: route data, a
+     `content-visibility` band taking its real height, an open accordion), the
+     header changing size, a late face. The first scroll of a burst and the end
+     of one re-read too, so a shift nothing reported heals itself. A re-read
+     waits for the frame to finish, where style and layout are clean and the
+     read forces nothing; until it lands, the previous numbers answer.
+
+     The size observer does not wait: it reports right after the frame's layout,
+     clean as well, in time for what a task later would miss. A band above taking
+     its real height moves the page, and scroll anchoring moves `scrollY` in that
+     same layout: the scroll event saying so opens the next frame, and against
+     the old tops it named the wrong sheet (measured at 1440x650, a jump: 07 > 06
+     > 07). */
+  const answered = useRef(false);
+  const headerShown = owns && !!headerHost;
   useEffect(() => {
-    if (!onLanding) { setActiveSection(null); return; }
-    let frame = 0;
-    const pick = () => {
-      frame = 0;
-      const line = (headerRef.current?.getBoundingClientRect().height ?? 0) + 8;
-      let current: string | null = null;
-      const sheets = document.querySelectorAll<HTMLElement>("main [data-sheet-no], footer[data-sheet-no]");
-      for (const node of sheets) {
-        if (node.getBoundingClientRect().top <= line) current = node.dataset.sheetNo ?? current;
-      }
+    const selector = onLanding ? "main [data-sheet-no], footer[data-sheet-no]" : "main [data-sheet-no]";
+    const root = document.documentElement;
+    let sheets: HTMLElement[] = [];
+    let tops: number[] = [];
+    let line = 0;
+    let footAt = Infinity;
+    let shown: number | null = null;
+    const measure = () => {
+      const y = window.scrollY;
+      line = (headerRef.current?.getBoundingClientRect().height ?? 0) + 8;
+      sheets = [...document.querySelectorAll<HTMLElement>(selector)];
+      tops = sheets.map((node) => node.getBoundingClientRect().top + y);
+      footAt = root.scrollHeight - 2 - window.innerHeight;
+      shown = null;
+      return y;
+    };
+    const pick = (y: number) => {
+      let index = -1;
+      for (let i = 0; i < tops.length; i += 1) if (tops[i] - y <= line) index = i;
+      /* An inner page's first band starts below the shell's top space: until
+         it reaches the line, it is still the zone being read. */
+      if (!onLanding && index < 0 && tops.length) index = 0;
       /* A short last sheet never reaches the header line: at the foot of the
          page the last one is the one being read. */
-      const root = document.documentElement;
-      if (sheets.length && window.scrollY + window.innerHeight >= root.scrollHeight - 2) {
-        current = sheets[sheets.length - 1].dataset.sheetNo ?? current;
+      if (tops.length && y >= footAt) index = tops.length - 1;
+      if (index === shown) return;
+      shown = index;
+      answered.current = true;
+      const current = index < 0 ? null : sheets[index];
+      const no = current?.dataset.sheetNo ?? null;
+      setActiveSection((previous) => (previous === no ? previous : no));
+      if (!onLanding) {
+        const label = current?.dataset.sheetLabel;
+        const zone = no ? `${no}|${label ?? ""}` : null;
+        setActiveZone((previous) => (previous === zone ? previous : zone));
       }
-      setActiveSection((previous) => (previous === current ? previous : current));
     };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(pick); };
-    pick();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule, { passive: true });
+    let frame = 0;
+    let settled = 0;
+    let quiet = 0;
+    const measureAfterFrame = () => {
+      if (frame || settled) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        settled = window.setTimeout(() => {
+          settled = 0;
+          pick(measure());
+        }, 0);
+      });
+    };
+    /* Compared here, not in a frame callback: in the scroll event the style is
+       still clean and this `scrollY` is free (measured: 2.5 ms of listener per
+       4 s leg). In a frame callback the same read is a flush: the rail's costs
+       230-270 ms per leg. */
+    const onScroll = () => {
+      if (quiet) window.clearTimeout(quiet);
+      else measureAfterFrame();
+      quiet = window.setTimeout(() => {
+        quiet = 0;
+        measureAfterFrame();
+      }, READOUT_QUIET_MS);
+      pick(window.scrollY);
+    };
+    /* A bar that has just mounted has nothing on screen to correct, and a page
+       standing anywhere but the top may be about to move: an answer from there
+       printed that offset's zone for a frame, with the curtain not yet over the
+       bar. So that answer waits for the observer's first report. A page that keeps
+       its bar (the same template) is still showing the old page's zone: that goes
+       now. */
+    const y = measure();
+    if (answered.current || y === 0) pick(y);
+    else measureAfterFrame();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", measureAfterFrame, { passive: true });
+    document.fonts?.addEventListener("loadingdone", measureAfterFrame);
+    const resize = "ResizeObserver" in window ? new ResizeObserver(() => pick(measure())) : null;
+    for (const node of [document.querySelector(".shell-sheet"), headerRef.current]) {
+      if (node) resize?.observe(node);
+    }
     return () => {
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", measureAfterFrame);
+      document.fonts?.removeEventListener("loadingdone", measureAfterFrame);
+      resize?.disconnect();
       if (frame) cancelAnimationFrame(frame);
+      window.clearTimeout(settled);
+      window.clearTimeout(quiet);
     };
-  }, [onLanding, location.key]);
+    /* The bar arrives after the first run (see `useHeaderOwnership`), and the
+       line is its height: the run it lands in is the one that reads it. */
+  }, [onLanding, location.key, headerShown]);
 
   /* ── Which family owns the current route ──────────────────────────────── */
   const currentFamily = groups.findIndex((group) =>
     group.children?.some((item) =>
-      barePath === item.path || item.links.some((link) => barePath === link.path))
-    || group.links?.some((link) => barePath === link.path || barePath.startsWith(`${link.path}/`)));
+      pathname === item.path || item.links.some((link) => pathname === link.path))
+    || group.links?.some((link) => pathname === link.path || pathname.startsWith(`${link.path}/`)));
 
   useEffect(() => {
     if (currentFamily < 0) return;
     setActiveGroup(currentFamily);
     const categoryIndex = groups[currentFamily].children?.findIndex((item) =>
-      barePath === item.path || item.links.some((link) => barePath === link.path)) ?? 0;
+      pathname === item.path || item.links.some((link) => pathname === link.path)) ?? 0;
     setActiveCategory(Math.max(0, categoryIndex));
-  }, [currentFamily, barePath]);
+  }, [currentFamily, pathname]);
 
   const requestOpen = useCallback(() => {
     pendingHref.current = null;
@@ -366,6 +473,8 @@ export const Header = () => {
   useEffect(() => {
     if (!modalActive) return;
     const scrollY = window.scrollY;
+    const addressOf = () => window.location.pathname + window.location.search + window.location.hash;
+    const openedAt = addressOf();
     const lenis = window.__lenis;
     const shouldRestartLenis = !!lenis && !lenis.isStopped;
     const overflow = [document.body.style.overflow, document.documentElement.style.overflow];
@@ -423,9 +532,14 @@ export const Header = () => {
         window.scrollTo(0, scrollY);
         lenis?.scrollTo(scrollY, { immediate: true, force: true });
       };
-      restoreScroll();
+      /* The offset is the old page's. A link out of the menu has already moved
+         the address, and `ScrollToTop` owns where the new page stands: writing
+         the offset back raced its reset and could leave the new page mid-way
+         down (measured: y=4087 at 1440x900, y=6788 at 390x844). */
+      const stayed = addressOf() === openedAt;
+      if (stayed) restoreScroll();
       if (shouldRestartLenis) lenis.start();
-      if (restoreFocus.current) window.requestAnimationFrame(restoreScroll);
+      if (stayed && restoreFocus.current) window.requestAnimationFrame(restoreScroll);
       window.removeEventListener("keydown", keydown, true);
     };
   }, [modalActive, requestClose]);
@@ -498,19 +612,30 @@ export const Header = () => {
     ? `${t("PAFTA")} ${sheetNo}/${SHEET_TOTAL} · ${upper(t(SHEET_LABELS[sheetNo] ?? ""), lang)}`
     : (() => {
         /* The page being read, not the brand the bar already shows at left:
-           family › entry on deep routes, the resource/company name elsewhere. */
-        const path = barePath;
+           its place in the drawing set, then family › entry on deep routes,
+           the resource/company name elsewhere. */
+        const path = pathname;
         const flat = [...resourceLinks, ...companyLinks, ...legalLinks, rfqLink];
         const direct = flat.find((link) => path === link.path || path.startsWith(`${link.path}/`));
+        let place = upper(t(direct?.label ?? "Pafta dışı"), lang);
         if (currentFamily >= 0) {
           const family = groups[currentFamily];
           const page = family.links?.find((link) => path === link.path || path.startsWith(`${link.path}/`));
           const category = family.children?.find((item) => item.path === path || item.links.some((link) => link.path === path));
           const entry = page ?? category?.links.find((link) => link.path === path) ?? category;
-          return upper(`${t(family.label)}${entry ? ` › ${t(entry.label)}` : ""}`, lang);
+          place = upper(`${t(family.label)}${entry ? ` › ${t(entry.label)}` : ""}`, lang);
         }
-        return upper(t(direct?.label ?? "Pafta dışı"), lang);
+        const sheet = routeSheet(path).sheet;
+        const pad = (value: number) => String(value).padStart(2, "0");
+        return sheet ? `${t("PAFTA")} ${pad(sheet.no)}/${pad(sheet.of)} · ${place}` : place;
       })();
+  /* The zone is its own run so a long page name is what the ellipsis takes,
+     never the live part. A route off the set (the 404) names no zone. */
+  const zone = (() => {
+    if (onLanding || !activeZone || context === upper(t("Pafta dışı"), lang)) return null;
+    const [no, label] = activeZone.split("|");
+    return label ? `${no} ${upper(t(label), lang)}` : no;
+  })();
 
   return (
     <>
@@ -520,25 +645,39 @@ export const Header = () => {
           ref={headerRef}
           id="main-header"
           data-fullscreen-header
+          data-palette={palette}
           className={`tl-header-band${modalActive ? " is-behind-modal" : ""}`}
         >
           <div className="tl-band-index" aria-hidden="true"><span>01</span><small>{railLabel("HEADER", i18n.language)}</small></div>
           <div className="tl-header">
             <Link className="tl-brand" to="/" aria-label={t("MAS Technic ana sayfa")}>
               <strong>MAS <em>TECHNIC</em></strong>
-              <span>PRECISION CNC</span>
+              <span aria-hidden="true">PRECISION CNC</span>
             </Link>
-            <p className="tl-header-context" aria-hidden="true"><span>{context}</span></p>
-            {/* Revision 4 order, left to right: language ▾ · NEXUS sign-in
-                (ghost) · quote (primary) · menu. */}
+            <p className="tl-header-context" aria-hidden="true">
+              <span>{context}</span>
+              {/* A flex item drops its leading space: the gap before the dot is unbreakable. */}
+              {zone && <span className="tl-header-zone">{`\u00a0· ${zone}`}</span>}
+            </p>
+            {/* Left to right: language ▾ · quote (primary) · menu. The NEXUS
+                sign-in left the bar (2026-10-29): a customer-portal login beside
+                the one primary action read as product chrome on a marketing
+                site, and it took the width the sheet readout needs on long
+                titles. It stays in the menu's conversion row (`NavConversion`). */}
             <div className="tl-header-actions">
               <LanguageSwitch variant="dropdown" className="lang-switch--header" />
-              <Link className="tl-nexus-header-link" to={accountLink.path} aria-label={t("NEXUS müşteri girişi")}>
-                {t("NEXUS GİRİŞ")}
-              </Link>
-              <Link className="tl-quote-button" to={rfqLink.path}>
-                {upper(t(rfqLink.label), lang)}
-              </Link>
+              {/* On the quote studio itself the primary action points at the
+                  page already open; there it offers the other route in: a
+                  technical call. */}
+              {pathname === rfqLink.path ? (
+                <Link className="tl-quote-button" to="/iletisim">
+                  {upper(t("Görüşme planla"), lang)}
+                </Link>
+              ) : (
+                <Link className="tl-quote-button" to={rfqLink.path}>
+                  {upper(t(rfqLink.label), lang)}
+                </Link>
+              )}
               {!modalActive && (
                 <NavTrigger open={false} onToggle={requestOpen} triggerRef={triggerRef} />
               )}
@@ -578,6 +717,7 @@ export const Header = () => {
               aria-modal="true"
               aria-label={t("Ana menü")}
               data-fullscreen-menu
+              data-palette={palette}
               className="tl-menu"
               // The wipe is a CSS transition (navigation.css §03): in from
               // `@starting-style`, out on `data-phase="closing"`. Reduced
@@ -627,16 +767,17 @@ export const Header = () => {
                       <NavCategoryPanel
                         group={active}
                         activeCategory={activeCategory}
-                        currentPath={barePath}
+                        currentPath={pathname}
                         onCategoryChange={setActiveCategory}
                         onNavigate={requestNavigate}
                         reducedMotion={reducedMotion}
                       />
+                      <NavSheetNote />
                     </nav>
 
                   </div>
 
-                  <NavConversion currentPath={barePath} onNavigate={requestNavigate} />
+                  <NavConversion currentPath={pathname} onNavigate={requestNavigate} />
                 </div>
               </div>
             </div>

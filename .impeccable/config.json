@@ -8,6 +8,24 @@
         "value": "space grotesk",
         "createdAt": "2026-08-18T10:05:58.503Z",
         "reason": "Pre-existing project design-system face, not chosen in this change: declared in tailwind.config.ts (sans stack), loaded in index.html, used across src/index.css, and already the .tl-root font before the technical-landing rewrite. Not user confirmed."
+      },
+      {
+        "rule": "codex-grid-background",
+        "value": "*",
+        "files": [
+          "src/styles/shell-moments.css"
+        ],
+        "createdAt": "2026-11-02T20:53:00.613Z",
+        "reason": "Kabiliyetler TARAMA plate signature (c251b59, plan 14 approved by the owner per ACTIVE_TASK): a measuring grid on a measurement surface, the sanctioned blueprint case"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/styles/shell-moments.css"
+        ],
+        "createdAt": "2026-11-02T20:53:00.789Z",
+        "reason": "Endustriyel KESIT A-A signature (c251b59): a 10px 45-degree hatch strip riding the section line at the plate's foot, a drawing convention, not a card side-tab"
       }
     ]
   }

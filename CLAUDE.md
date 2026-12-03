@@ -52,7 +52,6 @@ src/
     use-gsap.ts                    ← GSAP + ScrollTrigger re-export
     use-reduced-motion.ts          ← prefers-reduced-motion hook
     useScrollVelocity.ts           ← Scroll hızı ölçümü
-    useInViewClass.ts              ← IO ile "bir kez" efekt sınıfı (GSAP'sız, mobil dahil)
   pages/Index.tsx                  ← Landing page (tüm sections)
 docs/lean/                         ← Phase 1 lean dokümantasyon
 snippets/                          ← Geçici pattern referansları (AI okumaz)

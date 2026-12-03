@@ -35,7 +35,7 @@ import { publishMeasuredEvidence, withinLimits } from "@/content/measured-eviden
 
      · `kind: "capability"`  — `client`, `reportNo` and `measuredResults` are
        typed `never`, so the measured-results table below is UNREACHABLE for
-       today's three entries. It is not dead code: it is the branch that turns
+       today’s three entries. It is not dead code: it is the branch that turns
        on when a real, permitted, anonymised job is added, and writing it now
        is how "nothing here has to be rewritten" stays true.
      · `kind: "anonymised-project"` — carries a `sector` instead of a customer
@@ -50,7 +50,7 @@ import { publishMeasuredEvidence, withinLimits } from "@/content/measured-eviden
    The not-found heading is deliberately "Bu profil kaydı bulunamadı", which
    does not match the anchored /^(Sayfa|Yazı) Bulunamadı$/ sentinel two route
    specs use to detect a route resolving to a not-found body — the same
-   decision `CategoryPage.tsx` records for Phase 07's F3. The `<h1>` stays;
+   decision `CategoryPage.tsx` records for Phase 07’s F3. The `<h1>` stays;
    only the string avoids the sentinel.
    ══════════════════════════════════════════════════════════════════════════ */
 
@@ -96,6 +96,7 @@ export const KabiliyetProfilDetay = () => {
         <ShellPageHero
           no="01"
           label="PROFİL"
+          signature="scan"
           crumb={
             <ShellBreadcrumb
               trail={[
@@ -135,6 +136,7 @@ export const KabiliyetProfilDetay = () => {
       <ShellPageHero
         no="01"
         label="PROFİL"
+        signature="scan"
         crumb={
           <ShellBreadcrumb
             trail={[
@@ -211,23 +213,23 @@ export const KabiliyetProfilDetay = () => {
             standfirst={t("Hangi özelliğin hangi yöntemle doğrulandığı ve arkasında hangi kaydın kaldığı. Bu plan imalat başlamadan önce yazılır.")}
           />
         </div>
-        {/* THE SECOND INSTANCE OF R3-1, AND THE ONE NO TEST WAS LOOKING AT.
+        {/* THE SECOND INSTANCE OF R3–1, AND THE ONE NO TEST WAS LOOKING AT.
 
             Same defect and same fix as `ServiceDetail.tsx:423`, which carries
             the full diagnosis: `.shell-stack`'s implicit `auto` track sized to
-            this table's min-content instead of the column, so
+            this table’s min-content instead of the column, so
             `.shell-table-scroll` never engaged and the KAYIT column could not
             be reached at 320 by touch, by keyboard or by a forced
             `scrollLeft`. `minmax(0, 1fr)` names the track so it can shrink.
 
-            The guard did not catch this one and would not have: QA's route
+            The guard did not catch this one and would not have: QA’s route
             list walks `/kabiliyet-profilleri/ince-cidarli-aluminyum-govde`,
             which is not a slug — the three real ones are `hassas-mil`,
             `ince-cidarli-govde` and `titanyum-baglanti-parcasi` — so it walks
             a 404. Measured directly instead: ALL THREE profiles lost the
             column at 320, track 325.172 / 314.453 / 327.281 against a 278px
             column. After: 278, scroll region live, tabindex 0 on all three.
-            The route-list slug is QA's to correct; the spec is not ours. */}
+            The route-list slug is QA’s to correct; the spec is not ours. */}
         <div className="shell-span-full shell-stack grid-cols-[minmax(0,1fr)]" data-gap="sm">
           <ShellSpecTable
             caption={t("{{title}} — kontrol planı", { title: study.title })}
@@ -238,7 +240,7 @@ export const KabiliyetProfilDetay = () => {
             rowKey={(row) => String(row[0])}
           />
 
-          {/* The `anonymised-project` branch. Unreachable for today's three
+          {/* The `anonymised-project` branch. Unreachable for today’s three
               `capability` entries BY TYPE — `measuredResults` is `never` on
               that variant — and present so that a permitted job slots in
               without a rewrite. */}

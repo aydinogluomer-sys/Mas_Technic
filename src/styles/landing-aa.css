@@ -1,0 +1,695 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   A-A · OKUMA ÇİZGİSİ — the landing's reading line (redesign 2026-10)
+
+   One drafting convention explains the motion of the whole sheet: a fixed
+   bronze section line A-A in the rail at `--aa-line` (75svh).
+
+     CUT     every band is cut into view where it crosses the line — the
+             one-way observer in `useTechnicalLandingMotion` is aimed at it;
+     MEASURE every scrubbed effect is measured against it (`--cut`, `--dock`,
+             `--p`), written by the async `landing-rich` chunk;
+     READ    the instrument reads what it passes: sheet depth in mm.
+
+   PROFILES. Everything that holds, scrubs or sways lives inside ONE media
+   query, `AA_RICH_QUERY` in `aa-profile.ts` (≥1181 × ≥720, motion allowed).
+   The geometry is media-query CSS, never a class set after mount, so the
+   first paint is already the final layout (CLS 0) and a short window, a
+   tablet, a phone or a reduced-motion reader gets the in-flow landing with
+   its IntersectionObserver grammar and no motion JS at all.
+
+   PEAKS stay 02 / 09 / 13 (`docs/lean/07-motion-system.md`). Only transform,
+   opacity and clip on small nodes are animated; the large reveals are
+   curtains (scale), never clip-paths on big boxes (LOCK-007).
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* Paint-only layers exist in the DOM everywhere and show nowhere outside the
+   rich profile. */
+.tl-cut,
+.tl-cut-rest,
+.tl-hero-titleblock { display: none; }
+
+/* THE SHEET'S SIBLING LAYERS (`PageShell` `layers`): the fixed ground and the
+   rail instrument, drawn after the sheet instead of inside it. The sheet is
+   about to become a size container, and a container is the containing block
+   of every fixed element inside it, which would carry the ground and the
+   instrument along with the paper. The box repeats the sheet's width, centre
+   and side rule (`master-grid.css`), so the instrument, left at its static
+   position, stands on the sheet's rail exactly as it did inside `<main>`; it
+   has no height, so the page is as long as it was. */
+.tl-root > .shell-layers {
+  width: min(100%, var(--tl-sheet-max));
+  height: 0;
+  margin-inline: auto;
+  padding-inline: var(--tl-rule-size);
+}
+@media (max-width: 767px) {
+  .tl-root > .shell-layers { padding-inline: 0; }
+}
+
+/* FIRST RENDER OUTSIDE THE RICH PROFILE — skip what is off screen.
+   Measured on the mobile Lighthouse profile (4x CPU): the landing's first
+   layout cost 1.0-1.5 s, and a settled full relayout only ~0.1 s; the
+   difference is text shaping on cold font caches for every band at once
+   (a cold-font relayout of the settled page: ~1.9 s). `content-visibility:
+   auto` lets the browser lay out and shape only the bands near the
+   viewport; the rest render as the reader reaches them, one band at a time.
+   The rich profile is excluded: its ScrollTriggers measure band positions,
+   which placeholder heights would skew. Nothing inside a band is fixed-
+   positioned (the rail instrument sits outside the bands), so the implied
+   layout/paint containment changes no geometry. `auto` remembers each band's
+   real height once it has rendered. */
+@media not all and (min-width: 1181px) and (min-height: 720px) and (prefers-reduced-motion: no-preference) {
+  .tl-root .tl-band:not(.tl-hero):not(.tl-header-band) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 900px;
+  }
+}
+
+/* The motion switchboard holds the hero's G1 entrance until the entry cover
+   has handed off, so the part is measured in front of the reader, not under
+   the cover. A paused animation with `fill-mode: both` shows its first frame:
+   nothing flashes in its final state first. */
+.tl-root[data-motion="ready"]:not([data-intro="done"]) :is(.tl-dimension-lines, .tl-measure, .tl-fcf, .tl-datum, .tl-part-stage img) {
+  animation-play-state: paused;
+}
+
+/* ── 05 SÜREÇ — the four schematic panels (every profile) ────────────────
+   Four panels over the figure's eight master columns: two columns each, so
+   every panel edge is a master axis. Ink on paper, construction lines in the
+   strong paper rule, the one accent per panel in bronze. */
+.tl-ps { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tl-ps-panel { width: 100%; height: 100%; padding: var(--tl-s4) var(--tl-s3) var(--tl-s3); border-left: var(--tl-rule-size) solid var(--tl-paper-rule); overflow: visible; }
+.tl-ps-panel:first-child { border-left: 0; }
+.tl-ps-draw { fill: none; stroke: var(--tl-ink-muted); stroke-width: .8; stroke-linecap: square; transition: stroke var(--tl-dur-micro) ease; }
+.tl-ps-draw .tl-ps-thin { stroke: var(--tl-paper-rule-strong); }
+.tl-ps-draw .tl-ps-accent { stroke: var(--tl-bronze); }
+.tl-ps text { fill: var(--tl-ink-soft); stroke: none; font: 500 8px var(--tl-font-mono); letter-spacing: .08em; }
+.tl-ps .tl-ps-label { fill: var(--tl-ink-faint); font-size: 7px; letter-spacing: .12em; }
+/* Tablet: four panels in three tracks drew each step about 100px wide and
+   printed the captions near 5px. The figure takes the full row under the
+   heading instead, so every panel keeps a readable scale. */
+@media (min-width: 768px) and (max-width: 1180px) {
+  .tl-process-intro { grid-column: 1 / -1; }
+  .tl-process figure { grid-column: 1 / -1; height: 232px; margin-top: var(--tl-s4); }
+}
+/* Mobile: two by two, each panel square to its drawing, captions enlarged
+   so they read at phone scale. */
+@media (max-width: 767px) {
+  .tl-process figure { height: auto; }
+  .tl-ps { position: relative; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tl-ps-panel { height: auto; aspect-ratio: 140 / 136; padding: var(--tl-s3); border-bottom: var(--tl-rule-size) solid var(--tl-paper-rule); }
+  .tl-ps-panel:nth-child(2n + 1) { border-left: 0; }
+  .tl-ps-panel:nth-child(n + 3) { border-bottom: 0; }
+  .tl-ps .tl-ps-label { font-size: 10px; letter-spacing: .08em; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .tl-process-body:has(ol li:nth-child(1):hover) .tl-ps-panel:nth-child(1) .tl-ps-draw,
+  .tl-process-body:has(ol li:nth-child(2):hover) .tl-ps-panel:nth-child(2) .tl-ps-draw,
+  .tl-process-body:has(ol li:nth-child(3):hover) .tl-ps-panel:nth-child(3) .tl-ps-draw,
+  .tl-process-body:has(ol li:nth-child(4):hover) .tl-ps-panel:nth-child(4) .tl-ps-draw { stroke: var(--tl-bronze-ink); }
+}
+/* G1 DRAW on the rich layer only: strokes plotted in reading order after the
+   sheet has lifted. Below 768 the panels arrive drawn. */
+@media (min-width: 768px) {
+  .tl-root[data-motion="ready"] .tl-ps-draw :is(path, circle) {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset var(--tl-in) var(--tl-ease-out);
+  }
+  .tl-root[data-motion="ready"] .tl-process.tl-inview .tl-ps-draw :is(path, circle) { stroke-dashoffset: 0; transition-delay: .45s; }
+  .tl-root[data-motion="ready"] .tl-process.tl-inview .tl-ps-panel:nth-child(2) .tl-ps-draw :is(path, circle) { transition-delay: calc(.45s + var(--tl-step)); }
+  .tl-root[data-motion="ready"] .tl-process.tl-inview .tl-ps-panel:nth-child(3) .tl-ps-draw :is(path, circle) { transition-delay: calc(.45s + var(--tl-step) * 2); }
+  .tl-root[data-motion="ready"] .tl-process.tl-inview .tl-ps-panel:nth-child(4) .tl-ps-draw :is(path, circle) { transition-delay: calc(.45s + var(--tl-step) * 3); }
+}
+
+/* ── 13 RFQ — the probe caption (every profile) ───────────────────────────
+   "The next measurement point: your part." A probe ball, the caption, and a
+   rule that runs to the edge of the drop zone (desktop: the head column ends
+   exactly where the drop begins).
+   The rule is a desktop LAYOUT element, not a rich-profile effect: on the
+   rich profile `--rp` draws it in with the scroll; on any other desktop
+   window (short, or reduced motion) it stands at its finished length, the
+   measured state the approved plan gives reduced motion ("lines drawn").
+   Below 1181px the head column no longer meets the drop zone, so it goes. */
+.tl-rfq-probe {
+  display: flex;
+  align-items: center;
+  gap: var(--tl-s3);
+  margin-top: var(--tl-s2);
+  padding-left: var(--tl-s4);
+  color: var(--tl-bronze-ink);
+  font: 600 10px/1.4 var(--tl-font-mono);
+  letter-spacing: .12em;
+}
+.tl-rfq-probe > span { white-space: nowrap; }
+.tl-rfq-probe b { color: var(--tl-ink); font-weight: 600; }
+.tl-rfq-probe::before { content: ""; width: 7px; height: 7px; flex: none; border: 1px solid currentColor; border-radius: var(--tl-radius-round); }
+.tl-rfq-probe::after { content: ""; height: 1px; flex: 1; background: currentColor; transform: scaleX(var(--rp, 1)); transform-origin: left; }
+@media (max-width: 1180px) { .tl-rfq-probe::after { display: none; } }
+/* The reader brings a file over the door: step 01 is where it lands. */
+.tl-rfq-body:has(.tl-cad-drop:is([data-dragging], :focus-visible)) > ol li:first-child b,
+.tl-rfq-body:has(.tl-cad-drop:is([data-dragging], :focus-visible)) .tl-rfq-probe b { color: var(--tl-bronze-ink); }
+
+/* ── 09 MANİFESTO on phones and tablets — the same curtains, on a view
+   timeline. The BASE style is the open state, so a browser without scroll
+   timelines, the reduced-motion kill switch and every golden see the
+   picture; only the keyframes supply the closed start. */
+@supports (animation-timeline: view()) {
+  @media not all and (min-width: 1181px) and (min-height: 720px) and (prefers-reduced-motion: no-preference) {
+    .tl-root[data-motion="ready"] .tl-manifesto-media::before,
+    .tl-root[data-motion="ready"] .tl-manifesto-media::after {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      right: 0;
+      left: 0;
+      height: 44%;
+      background: var(--tl-black);
+      pointer-events: none;
+      transform: scaleY(0);
+      animation: tl-mf-open linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 45%;
+    }
+    .tl-root[data-motion="ready"] .tl-manifesto-media::before { top: 0; transform-origin: top; }
+    .tl-root[data-motion="ready"] .tl-manifesto-media::after { bottom: 0; transform-origin: bottom; }
+  }
+}
+@keyframes tl-mf-open { from { transform: scaleY(1); } to { transform: scaleY(0); } }
+
+@media (min-width: 1181px) and (min-height: 720px) and (prefers-reduced-motion: no-preference) {
+
+  /* ── 02 HERO — the sticky stage ────────────────────────────────────────
+     The band is two viewports; the stage holds under the header for one of
+     them. Row 1 ends exactly on the A-A line, so the part, the passport and
+     the copy all stand on the datum; row 2 is the sheet's title block. */
+  .tl-hero { min-height: 200svh; }
+  /* The sheet number and its caption ride with the held stage, each at the
+     offset it already has at rest (band padding 112px under a 72px header),
+     so neither moves when the hold begins. */
+  .tl-hero .tl-band-index span { position: sticky; top: calc(var(--gnav-h) + 40px); }
+  .tl-hero .tl-band-index small { position: sticky; top: calc(var(--gnav-h) + 60px); }
+  .tl-hero-stage {
+    position: sticky;
+    top: var(--gnav-h);
+    align-self: start;
+    height: calc(100svh - var(--gnav-h));
+    grid-template-rows: calc(var(--aa-line) - var(--gnav-h)) minmax(0, 1fr);
+  }
+  .tl-hero-copy { align-self: center; }
+  .tl-part-stage { align-self: end; align-content: end; perspective: 1400px; }
+  .tl-part-holder {
+    width: min(100%, calc((var(--aa-line) - var(--gnav-h) - 48px) * 1.7768));
+    margin-inline: auto;
+  }
+  .tl-part-passport { align-self: end; }
+
+  /* The title block: six master pairs under the line. Its top rule IS the
+     A-A line while the hero holds, and its column rules run the whole row
+     down to the sheet edge, so row 2 reads as one boxed block, not a strip
+     of text over an empty floor. */
+  .tl-hero-titleblock {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    align-self: stretch;
+    display: grid;
+    grid-template-columns: subgrid;
+    border-top: var(--tl-rule-size) solid var(--tl-rule);
+  }
+  .tl-hero-titleblock p {
+    grid-column: span 2;
+    display: flex;
+    margin: 0;
+    min-width: 0;
+    flex-direction: column;
+    /* The row is a quarter of the screen tall: set at the top, a cell kept
+       170 px of floor under its value at 900 and 215 px at 1080. */
+    justify-content: center;
+    gap: var(--tl-s2);
+    border-left: var(--tl-rule-size) solid var(--tl-rule-soft);
+    padding: var(--tl-s3) var(--tl-s4);
+  }
+  .tl-hero-titleblock p:first-child { border-left: 0; }
+  .tl-hero-titleblock span { color: var(--tl-on-dark-meta); font: 500 10px/1 var(--tl-font-mono); letter-spacing: .12em; }
+  .tl-hero-titleblock b { overflow: hidden; color: var(--tl-white); font: 500 13px/1.2 var(--tl-font-mono); font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+  .tl-hero-titleblock .tl-hero-cue b { color: var(--tl-bronze-light); }
+
+  /* ── 02 HERO — the A-A section layer ───────────────────────────────────
+     `--cut` 0 → 1: the reveal box slides down from above the frame while
+     its content counter-slides, so the drawing stays put and only the cut
+     edge moves — a section plane descending through the part. Everything
+     above the edge is drawing, everything below is still steel.
+     `--dock` 0 → 1: the whole layer carries the finished drawing into the
+     passport's drawing slot (geometry measured by the rich layer). */
+  .tl-cut {
+    display: block;
+    position: absolute;
+    z-index: 6;
+    inset: 0;
+    pointer-events: none;
+    transform-origin: 0 0;
+    transform:
+      translate(calc(var(--dock-x, 0px) * var(--dock, 0)), calc(var(--dock-y, 0px) * var(--dock, 0)))
+      scale(calc(1 + (var(--dock-s, 1) - 1) * var(--dock, 0)));
+    opacity: calc(1 - max(0, (var(--dock, 0) - .9) * 10));
+  }
+  .tl-cut-reveal {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    transform: translateY(calc((var(--cut, 0) - 1) * 100%));
+  }
+  .tl-cut-drawing {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: var(--tl-black);
+    transform: translateY(calc((1 - var(--cut, 0)) * 100%));
+  }
+  /* What the drawing leaves where the part stood. Without it the stage released
+     a 386 px empty box at 1440×900, four registration marks around nothing, for
+     the whole second screen of the band. */
+  .tl-cut-rest {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    /* After the steel has mostly gone, so the two never read on top of each other. */
+    opacity: max(0, calc((var(--dock, 0) - .5) * 2));
+  }
+  :is(.tl-cut-drawing, .tl-cut-rest) svg {
+    height: 84%;
+    max-width: 92%;
+    aspect-ratio: 240 / 176;
+    fill: none;
+    stroke: var(--tl-on-dark-soft);
+    stroke-width: 1;
+  }
+  :is(.tl-cut-drawing, .tl-cut-rest) svg * { vector-effect: non-scaling-stroke; }
+  :is(.tl-cut-drawing, .tl-cut-rest) .tl-cd-body { stroke: var(--tl-on-dark-body); }
+  :is(.tl-cut-drawing, .tl-cut-rest) .tl-cd-bore { stroke: var(--tl-white); }
+  :is(.tl-cut-drawing, .tl-cut-rest) .tl-cd-holes { stroke: var(--tl-on-dark-meta); }
+  :is(.tl-cut-drawing, .tl-cut-rest) .tl-cd-center { stroke: var(--tl-steel-light); stroke-dasharray: 10 3 2 3; opacity: .7; }
+  :is(.tl-cut-drawing, .tl-cut-rest) .tl-cd-hidden { stroke: var(--tl-on-dark-faint); stroke-dasharray: 3 3; }
+  :is(.tl-cut-drawing, .tl-cut-rest) .tl-cd-dim { stroke: color-mix(in srgb, var(--tl-on-dark-soft) 60%, transparent); }
+  :is(.tl-cut-drawing, .tl-cut-rest) .tl-cd-text text { fill: var(--tl-on-dark-soft); stroke: none; font: 500 8px var(--tl-font-mono); letter-spacing: .04em; }
+
+  /* The cut edge: a full-frame box moving with the reveal; the line is its
+     bottom edge, the hatch the section face just under it. */
+  .tl-cut-edge {
+    position: absolute;
+    inset: 0;
+    transform: translateY(calc((var(--cut, 0) - 1) * 100%));
+    opacity: calc(min(1, var(--cut, 0) * 30) * (1 - var(--dock, 0)));
+  }
+  .tl-cut-edge::after {
+    content: "";
+    position: absolute;
+    right: calc(-1 * var(--tl-s3));
+    bottom: 0;
+    left: calc(-1 * var(--tl-s3));
+    height: 1px;
+    background: var(--tl-bronze);
+  }
+  .tl-cut-hatch {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    height: 10px;
+    background: repeating-linear-gradient(-45deg, var(--tl-bronze) 0 1px, transparent 1px 6px);
+    opacity: .85;
+  }
+  .tl-cut-label {
+    position: absolute;
+    bottom: var(--tl-s2);
+    left: var(--tl-s2);
+    padding: 2px var(--tl-s1);
+    background: var(--tl-black);
+    color: var(--tl-bronze-light);
+    font: 600 10px/1 var(--tl-font-mono);
+    letter-spacing: .14em;
+  }
+
+  /* The steel leaves as the drawing docks: the frame keeps its box, the
+     picture fades, and the passport's drawing takes the bronze of the line. */
+  .tl-part-frame { opacity: calc(1 - var(--dock, 0)); }
+  /* Where the part stood, its registration marks stay: four corner ticks
+     in the rule colour, drawn in as the drawing leaves. */
+  .tl-part-holder::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: var(--dock, 0);
+    --tick: 18px;
+    background:
+      linear-gradient(var(--tl-label-rule), var(--tl-label-rule)) left top / var(--tick) 1px no-repeat,
+      linear-gradient(var(--tl-label-rule), var(--tl-label-rule)) left top / 1px var(--tick) no-repeat,
+      linear-gradient(var(--tl-label-rule), var(--tl-label-rule)) right top / var(--tick) 1px no-repeat,
+      linear-gradient(var(--tl-label-rule), var(--tl-label-rule)) right top / 1px var(--tick) no-repeat,
+      linear-gradient(var(--tl-label-rule), var(--tl-label-rule)) left bottom / var(--tick) 1px no-repeat,
+      linear-gradient(var(--tl-label-rule), var(--tl-label-rule)) left bottom / 1px var(--tick) no-repeat,
+      linear-gradient(var(--tl-label-rule), var(--tl-label-rule)) right bottom / var(--tick) 1px no-repeat,
+      linear-gradient(var(--tl-label-rule), var(--tl-label-rule)) right bottom / 1px var(--tick) no-repeat;
+  }
+  .tl-hero[data-docked] .tl-pp-drawing :is(.tl-pp-body, .tl-pp-bore) {
+    stroke: var(--tl-bronze-light);
+    transition: stroke var(--tl-dur-short) var(--tl-ease-out);
+  }
+
+  /* ── REVEAL UNITS ──────────────────────────────────────────────────────
+     The band arrives when its top crosses the line, but 05's steps and 07's
+     lower sheets sit a screen further down. Each of those blocks waits for
+     its own `.tl-unit-in` (useTechnicalLandingMotion), so it prints when IT
+     crosses the line, in front of the reader. Release goes through the base
+     rules, so their delays and staggers are unchanged. */
+  .tl-root[data-motion="ready"] .tl-process.tl-inview ol li:not(.tl-unit-in) {
+    opacity: 0;
+    transform: translateY(10px);
+    --sep: transparent;
+  }
+  .tl-root[data-motion="ready"] .tl-projects.tl-inview .tl-project-grid article:not(.tl-unit-in)::after { transform: scaleX(1); }
+  .tl-root[data-motion="ready"] .tl-projects.tl-inview .tl-project-grid article:not(.tl-unit-in)::before { transform: translateX(0); opacity: 1; }
+  .tl-root[data-motion="ready"] .tl-projects.tl-inview .tl-project-grid article:not(.tl-unit-in) td[data-result="pass"] { clip-path: inset(0 100% 0 0); }
+
+  /* ── OPT-IN WEBGL STAGE (`data-stage="three"`, webgl/section-stage) ─────
+     The canvas sits directly over the photograph, which stays as its poster
+     until the first frame is drawn; then the photograph steps back and the
+     lit part holds its place under the chips. Both fade with the frame
+     during the dock, because both live inside it. */
+  .tl-stage-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--tl-dur-short) var(--tl-ease-out);
+  }
+  .tl-hero[data-stage="three"] .tl-stage-canvas { opacity: 1; }
+  .tl-hero[data-stage="three"] .tl-part-frame > img {
+    opacity: 0;
+    transition: opacity var(--tl-dur-short) var(--tl-ease-out);
+  }
+
+  /* ── THE INSTRUMENT ────────────────────────────────────────────────────── */
+  .tl-aa {
+    position: fixed;
+    top: var(--aa-line);
+    left: auto;
+    width: var(--tl-rail);
+    height: 0;
+    color: var(--tl-bronze-light);
+    pointer-events: none;
+  }
+  /* The plate. Rail labels scroll through the line on their way to their
+     sticky seat; without a ground of its own the readout would print over
+     them. The plate takes the colour of the band under the line, inset 1px
+     so the rail's own rules stay continuous. */
+  .tl-aa::before {
+    content: "";
+    position: absolute;
+    top: -20px;
+    left: 1px;
+    right: 1px;
+    height: 40px;
+    background: var(--tl-black);
+  }
+  /* A label steps aside as it nears the plate (`landingRich.ts`). */
+  .tl-root[data-motion] .tl-band.tl-band > .tl-band-index > :is(span, small) {
+    transition: color .5s ease, background .5s ease, opacity var(--tl-dur-micro) linear;
+  }
+  .tl-root[data-motion] .tl-band.tl-band > .tl-band-index > [data-at-line] { opacity: 0; }
+  .tl-aa-tick {
+    position: absolute;
+    top: -.5px;
+    right: 0;
+    width: 14px;
+    height: 1px;
+    background: currentColor;
+    transform-origin: right;
+  }
+  .tl-aa-glyph {
+    position: absolute;
+    bottom: 5px;
+    left: var(--tl-s2);
+    font: 600 10px/1 var(--tl-font-mono);
+    letter-spacing: .1em;
+  }
+  .tl-aa-readout {
+    position: absolute;
+    top: 6px;
+    left: var(--tl-s2);
+    font: 500 10px/1 var(--tl-font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .04em;
+    white-space: nowrap;
+  }
+  .tl-aa-readout[data-override] .tl-aa-unit { display: none; }
+  .tl-aa-line {
+    position: absolute;
+    top: -.5px;
+    left: 100%;
+    width: calc(min(100vw, var(--tl-sheet-max)) - var(--tl-rail));
+    height: 1px;
+    background: var(--tl-bronze);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .tl-aa::before,
+  .tl-aa :is(.tl-aa-tick, .tl-aa-glyph, .tl-aa-readout) {
+    opacity: 0;
+    transition: opacity var(--tl-dur-micro) var(--tl-ease-out), color var(--tl-dur-short) ease;
+  }
+  .tl-root[data-intro="done"] .tl-aa::before,
+  .tl-root[data-intro="done"] .tl-aa :is(.tl-aa-tick, .tl-aa-glyph, .tl-aa-readout) { opacity: 1; }
+  /* Pen-down, cold entry only: the datum line is drawn from the rail across
+     the sheet under the part, held, and retracted into the rail, where the
+     tick, the letter and the readout are printed. ≤1.2 s from hand-off. */
+  :root[data-entry="cold"] .tl-root[data-intro="done"] .tl-aa-line {
+    animation: tl-aa-pen .92s .35s var(--tl-ease-precision) both;
+  }
+  :root[data-entry="cold"] .tl-root[data-intro="done"] .tl-aa::before,
+  :root[data-entry="cold"] .tl-root[data-intro="done"] .tl-aa :is(.tl-aa-tick, .tl-aa-glyph, .tl-aa-readout) {
+    transition-delay: .7s;
+  }
+  /* A band crossing the line stamps the tick. */
+  .tl-aa[data-pulse] .tl-aa-tick { animation: tl-aa-pulse var(--tl-dur-micro) var(--tl-ease-out); }
+
+  /* ── 09 MANİFESTO — the A-A letterbox ──────────────────────────────────
+     The band holds under the header for 80svh. While it holds, two graphite
+     curtains — one from the top of the band, one from the bottom — collapse
+     toward the band's edges and open the caliper from a 12svh strip centred
+     on the reading line (`--mp` 0 → 1 over the first half of the hold).
+     Curtains are transforms of one-colour boxes (no clip-path on the
+     largest picture on the page, no scale on a filtered image: LOCK-007).
+     `--mp` defaults to 1: without the rich layer the picture is simply open.
+     The sanctioned letter-spacing close on ÖLÇÜLÜR. stays the band's
+     signature; the letterbox is its support. */
+  .tl-manifesto { min-height: 180svh; }
+  .tl-manifesto .tl-band-index span { position: sticky; top: calc(var(--gnav-h) + var(--tl-s5)); }
+  .tl-manifesto .tl-band-index small { position: sticky; top: calc(var(--gnav-h) + var(--tl-s5) + 20px); }
+  .tl-manifesto-body {
+    position: sticky;
+    top: var(--gnav-h);
+    align-self: start;
+    height: calc(100svh - var(--gnav-h));
+  }
+  .tl-manifesto-body::before { display: none; }
+  .tl-manifesto-media::before,
+  .tl-manifesto-media::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    right: 0;
+    left: 0;
+    background: var(--tl-black);
+    pointer-events: none;
+    transform: scaleY(calc(1 - var(--mp, 1)));
+  }
+  .tl-manifesto-media::before {
+    top: 0;
+    height: calc(var(--aa-line) - var(--gnav-h) - 6svh);
+    transform-origin: top;
+    box-shadow: inset 0 -1px 0 var(--tl-bronze);
+  }
+  .tl-manifesto-media::after {
+    top: calc(var(--aa-line) - var(--gnav-h) + 6svh);
+    bottom: 0;
+    transform-origin: bottom;
+    box-shadow: inset 0 1px 0 var(--tl-bronze);
+  }
+
+  /* ── 08 SEKTÖRLER — the index under the probe ──────────────────────────
+     Index over master columns 1–5, plate over 6–12, their tops on one line.
+     The plate is sticky with its BOTTOM on the A-A line. The rows pass that
+     line as the two rise together, and the plate's numeral and name are in
+     view by the time row 01 reaches it. (A 348 px head used to push row 01
+     down to the line for an older 400 px plate; it left that much empty
+     column above the index.) */
+  .tl-sx { align-items: start; }
+  .tl-sx-index { grid-column: 1 / span 5; min-width: 0; padding-block: var(--tl-s5) var(--tl-s7); }
+  .tl-sx-head { padding-inline: var(--tl-s4) var(--tl-s5); }
+  .tl-sx-title { font-family: var(--tl-font-serif); font-size: clamp(26px, 2.45vw, 37px); font-weight: 400; line-height: 1.16; letter-spacing: -.01em; text-wrap: balance; }
+  .tl-sx-title em { color: var(--tl-bronze-light); font-style: italic; }
+  .tl-sx-legend { margin: 0 0 var(--tl-s3); color: var(--tl-on-dark-meta); font: 600 10px/1 var(--tl-font-mono); letter-spacing: .14em; }
+  .tl-sx-list { border-top: var(--tl-rule-size) solid var(--tl-rule); list-style: none; }
+  .tl-sx-row {
+    display: grid;
+    min-height: 56px;
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    align-items: center;
+    border-bottom: var(--tl-rule-size) solid var(--tl-rule);
+    padding-inline: var(--tl-s4);
+    color: var(--tl-white);
+    text-decoration: none;
+    transition: background var(--tl-dur-micro) var(--tl-ease-out), color var(--tl-dur-micro) var(--tl-ease-out);
+  }
+  .tl-sx-row span { color: var(--tl-on-dark-meta); font: 500 12px/1 var(--tl-font-mono); font-variant-numeric: tabular-nums; }
+  .tl-sx-row b { overflow: hidden; font: 600 14px/1.2 var(--tl-font-sans); letter-spacing: .02em; text-overflow: ellipsis; white-space: nowrap; }
+  .tl-sx-row i { color: var(--tl-on-dark-meta); font: 500 14px/1 var(--tl-font-mono); font-style: normal; }
+  .tl-sx-row[aria-current] { color: var(--opposite); background: var(--ink); }
+  .tl-sx-row[aria-current] :is(span, i) { color: inherit; }
+  .tl-root .tl-sx-row:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
+  .tl-root .tl-sx-row[aria-current]:focus-visible { outline-color: var(--opposite); }
+
+  /* The plate fills the column from under the header to the A-A line (it
+     was a fixed 400px, which left the lower third of the column empty while
+     the thirteen-row index ran on beside it). */
+  .tl-sx-plate {
+    --sx-plate-h: clamp(400px, calc(var(--aa-line) - var(--gnav-h) - 2 * var(--tl-s5)), 600px);
+    grid-column: 6 / -1;
+    position: sticky;
+    top: max(calc(var(--gnav-h) + var(--tl-s5)), calc(var(--aa-line) - var(--sx-plate-h)));
+    align-self: start;
+    height: var(--sx-plate-h);
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-template-rows: auto auto auto 1fr auto;
+    margin-top: var(--tl-s5);
+    box-shadow: inset 0 0 0 1px var(--tl-rule);
+  }
+  .tl-sx-plate > :not(.tl-sx-photo) { grid-column: 1 / span 4; min-width: 0; padding-inline: var(--tl-s5); }
+  /* The sheet's number is the plate's picture: sized from the plate, so the
+     text column has no floor under it (290 px at 1440×900 with a 104 px one). */
+  .tl-sx-dro {
+    display: flex;
+    margin: 0;
+    padding-top: var(--tl-s5);
+    color: transparent;
+    font: 700 calc(var(--sx-plate-h) * .47)/.9 var(--tl-font-sans);
+    letter-spacing: -.05em;
+    -webkit-text-stroke: 1px var(--tl-steel-light);
+  }
+  .tl-sx-dro i { display: block; height: .9em; overflow: hidden; font-style: normal; }
+  .tl-sx-dro b {
+    display: block;
+    height: .9em;
+    font-weight: 700;
+    transform: translateY(calc(var(--d, 0) * -100%));
+    transition: transform var(--tl-dur-short) var(--tl-ease-precision);
+  }
+  .tl-sx-name { margin-top: var(--tl-s3); font: 600 clamp(20px, 1.6vw, 26px)/1.15 var(--tl-font-sans); letter-spacing: -.01em; }
+  .tl-sx-meta { margin-top: var(--tl-s2); color: var(--tl-on-dark-meta); font: 500 10px/1.4 var(--tl-font-mono); letter-spacing: .1em; }
+  .tl-sx-cta {
+    align-self: start;
+    justify-self: start;
+    margin-top: var(--tl-s5);
+    color: var(--tl-bronze-light);
+    font: 600 11px/1 var(--tl-font-mono);
+    letter-spacing: .12em;
+    text-decoration: none;
+    background: linear-gradient(currentColor, currentColor) left bottom / 100% 1px no-repeat;
+    padding-bottom: var(--tl-s1);
+  }
+  .tl-sx-cta:is(:hover, :focus-visible) { color: var(--tl-white); }
+  .tl-sx-photo {
+    grid-column: 5 / -1;
+    grid-row: 1 / -1;
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+    border-left: var(--tl-rule-size) solid var(--tl-rule);
+  }
+  .tl-sx-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.08);
+    animation: tl-sx-in var(--tl-dur-micro) var(--tl-ease-out);
+  }
+  .tl-sx-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--tl-s4);
+    border-top: var(--tl-rule-size) solid var(--tl-rule);
+    padding-block: var(--tl-s3);
+  }
+  .tl-sx-controls p { margin: 0; color: var(--tl-on-dark-meta); font: 600 11px/1 var(--tl-font-mono); letter-spacing: .12em; }
+  .tl-sx-controls p span { color: var(--tl-white); }
+  .tl-sx-controls div { display: flex; gap: var(--tl-s2); }
+  .tl-sx-controls button {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border: 1px solid var(--tl-control-rule);
+    color: var(--tl-white);
+    background: none;
+    cursor: pointer;
+    transition: background var(--tl-dur-micro) ease, color var(--tl-dur-micro) ease;
+  }
+  .tl-sx-controls button svg { width: 18px; height: 18px; }
+  .tl-sx-controls button:not([aria-disabled="true"]):is(:hover, :focus-visible) { color: var(--opposite); background: var(--ink); }
+  .tl-sx-controls button[aria-disabled="true"] { opacity: .35; cursor: default; }
+
+  /* Entrance at the line: rows settle in order (capped at eight steps), the
+     plate's photograph opens from the top — the band's imagery grammar. */
+  .tl-sx-list li:nth-child(2) { --i: 1; } .tl-sx-list li:nth-child(3) { --i: 2; } .tl-sx-list li:nth-child(4) { --i: 3; }
+  .tl-sx-list li:nth-child(5) { --i: 4; } .tl-sx-list li:nth-child(6) { --i: 5; } .tl-sx-list li:nth-child(7) { --i: 6; }
+  .tl-sx-list li:nth-child(n + 8) { --i: 7; }
+  /* The stagger delays OPACITY only: the selection inversion must answer at
+     once whatever row the reader touches. */
+  .tl-root[data-motion="ready"] .tl-sx-row {
+    opacity: 0;
+    transition:
+      opacity var(--tl-dur-short) var(--tl-ease-out) calc(var(--i, 0) * var(--tl-step)),
+      background var(--tl-dur-micro) var(--tl-ease-out),
+      color var(--tl-dur-micro) var(--tl-ease-out);
+  }
+  .tl-root[data-motion="ready"] .tl-sectors.tl-inview .tl-sx-row { opacity: 1; }
+  .tl-root[data-motion="ready"] .tl-sx-photo { clip-path: inset(0 0 100% 0); transition: clip-path var(--tl-in) var(--tl-ease-out); }
+  .tl-root[data-motion="ready"] .tl-sectors.tl-inview .tl-sx-photo { clip-path: inset(0); transition-delay: .12s; }
+}
+
+@keyframes tl-sx-in { from { opacity: 0; } to { opacity: 1; } }
+
+@keyframes tl-aa-pen {
+  0% { transform: scaleX(0); }
+  38% { transform: scaleX(1); }
+  62% { transform: scaleX(1); }
+  100% { transform: scaleX(0); }
+}
+@keyframes tl-aa-pulse {
+  0% { transform: scaleX(1.9); }
+  100% { transform: scaleX(1); }
+}
+
+/* ── 02 HERO on a phone: the part larger, two callouts, not five ───────────
+   At 375 the frame is 343px wide and the photographed part ~150px; five
+   dimension boxes and a datum crowded it. The part is scaled up inside its
+   frame (the frame keeps its ratio, so nothing below moves); the bore and
+   the finish stay as the two callouts, the datum stays, the rest waits for
+   a wider screen. */
+@media (max-width: 767px) {
+  .tl-root .tl-part-frame > img { transform: scale(1.32); transform-origin: 56% 52%; animation: none; }
+  .tl-measure-left, .tl-fcf { display: none; }
+  .tl-root .tl-measure-finish { display: block; } /* the base sheet hid it for the old trio */
+  .tl-measure-top { top: 8%; left: 14%; transform: none; }
+  .tl-measure-finish { top: auto; bottom: 8%; left: auto; right: 6%; transform: none; }
+  .tl-datum { top: auto; bottom: 10%; left: 6%; }
+}

@@ -1,0 +1,393 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   SHELL MOMENTS — the landing's transitions and drawing motion, on the inner
+   pages (Hizmetler · Kabiliyetler · Endüstriyel · Kurumsal)
+
+   What the landing has that the inner pages lacked:
+     1. no hard edge between opposite grounds: the first paper band after a
+        graphite hero runs the landing's warm ramp inside its own top;
+     2. a plate that is read, not only shown: each menu family's plate is
+        crossed by its own drawing line on the plate's view timeline
+        (`ShellPlate` `signature`);
+     3. the process run drawn in reading order;
+     4. arrival: bands, tables and indexes arrive once, each in the grammar
+        of what it carries (`useShellArrival`).
+   1–3 are CSS only, with no script on scroll; reduced motion and engines
+   without scroll timelines get the drawn rest state.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. From the hero to the first paper band ────────────────────────────
+   The page's one act change inside `main` (`docs/lean/17` §3); İletişim's
+   studio is its hero and opens the same way. The band opens on the hero's
+   own ground (`--tl-ground-graphite`, where the landing's ramps start) and
+   runs graphite → deep bronze → bronze → sand → paper. With a plate first,
+   paper arrives at the plate's middle, so the picture bridges the two
+   grounds (its template marks such a band `shell-opens-plate`). Otherwise
+   the band grows by the ramp's height and its content starts on paper. The
+   dark stops are held long enough that the rail index (its 8px label ends
+   ~70px down) reads on a ground darker than bronze. */
+.shell-root[data-shell-surface="graphite"] :is(.shell-hero, .contact-studio) + .tl-band[data-band-tone="paper"] {
+  /* Whole pixels: a fractional growth would put every later band on a
+     sub-pixel offset. */
+  --after-hero: clamp(136px, round(22svh, 1px), 220px);
+  --after-hero-ramp: calc(var(--after-hero) + var(--tl-s7) / 2);
+  background:
+    linear-gradient(to bottom, var(--tl-ground-graphite), var(--tl-ground-bronze) 36%, var(--tl-bronze) 62%, var(--tl-bronze-light) 84%, var(--tl-paper)) 0 0 / 100% var(--after-hero-ramp) no-repeat,
+    var(--tl-paper);
+}
+.shell-root[data-shell-surface="graphite"] :is(.shell-hero, .contact-studio) + .tl-band[data-band-tone="paper"].shell-opens-plate {
+  --after-hero-ramp: calc(var(--tl-s7) + clamp(200px, 33vw, 420px) / 2);
+}
+.shell-root[data-shell-surface="graphite"] :is(.shell-hero, .contact-studio) + .tl-band[data-band-tone="paper"]:not(.shell-opens-plate) > .shell-surface-body {
+  padding-top: calc(var(--tl-s7) + var(--after-hero));
+}
+.shell-root[data-shell-surface="graphite"] :is(.shell-hero, .contact-studio) + .tl-band[data-band-tone="paper"] > .tl-band-index,
+.shell-root[data-shell-surface="graphite"] :is(.shell-hero, .contact-studio) + .tl-band[data-band-tone="paper"] > .tl-band-index span {
+  color: var(--tl-white);
+}
+/* That numeral is white for the ramp's dark top only: it does not travel
+   with its band (`shell.css`), or it would cross onto the paper below. */
+.shell-root[data-shell-surface="graphite"] :is(.shell-hero, .contact-studio) + .tl-band[data-band-tone="paper"] > .tl-band-index > :is(span, small) {
+  position: static;
+}
+
+/* ── 2. Plate signatures ─────────────────────────────────────────────────
+   The frame names its own view timeline; every layer runs on it over the
+   frame's `contain` range (from fully on screen to leaving the top). */
+.shell-plate-frame[data-sig] { view-timeline: --plate block; }
+.shell-sig {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.shell-sig-label {
+  position: absolute;
+  right: var(--tl-s3);
+  padding: 4px 7px;
+  color: var(--tl-bronze-light);
+  background: var(--tl-black);
+  font: 600 10px/1 var(--tl-font-mono);
+  letter-spacing: .14em;
+  white-space: nowrap;
+}
+
+/* SCAN and SECTION — the passed region rides down with its line. The region
+   slides; its content is counter-slid, so the grid stays put on the plate. */
+.shell-sig-sweep {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform: translateY(-50%);
+}
+.shell-sig-pass {
+  position: absolute;
+  inset: 0;
+  transform: translateY(50%);
+}
+.shell-sig-sweep::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: var(--tl-bronze-light);
+}
+.shell-sig-sweep > .shell-sig-label { bottom: var(--tl-s2); }
+
+/* Kabiliyetler · TARAMA — what the line has passed is measured: grey tone,
+   the measuring grid and probe points on its intersections. */
+.shell-sig[data-sig="scan"] .shell-sig-pass {
+  -webkit-backdrop-filter: grayscale(1) contrast(1.15) brightness(1.08);
+  backdrop-filter: grayscale(1) contrast(1.15) brightness(1.08);
+  background:
+    radial-gradient(circle, var(--tl-bronze-light) 0 1.5px, transparent 2.2px) 0 0 / 96px 96px,
+    linear-gradient(color-mix(in oklab, var(--tl-white) 18%, transparent) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, color-mix(in oklab, var(--tl-white) 18%, transparent) 1px, transparent 1px) 0 0 / 24px 24px;
+}
+
+/* Endüstriyel · KESİT A-A — above the section line the part is seen through:
+   a negative, the way a drawing or a radiograph shows it, and the hatched
+   strip rides on the line as it does in the landing hero. */
+.shell-sig[data-sig="section"] .shell-sig-pass {
+  -webkit-backdrop-filter: grayscale(1) invert(1) contrast(1.1);
+  backdrop-filter: grayscale(1) invert(1) contrast(1.1);
+}
+.shell-sig[data-sig="section"] .shell-sig-sweep::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 10px;
+  background: repeating-linear-gradient(45deg, var(--tl-bronze-light) 0 1px, transparent 1px 6px);
+}
+.shell-sig[data-sig="section"] .shell-sig-sweep > .shell-sig-label { bottom: calc(10px + var(--tl-s2)); }
+
+/* Hizmetler · TAKIM YOLU — ten raster passes, alternating direction, each
+   followed by its step-over at the far end, drawn one after another. */
+.shell-sig-pass-row {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: calc(12% + var(--i) * 76% / 9);
+  height: 1.5px;
+  background: var(--tl-bronze-light);
+  transform-origin: left;
+}
+.shell-sig-pass-row[data-back] { transform-origin: right; }
+.shell-sig-step {
+  position: absolute;
+  right: 6%;
+  top: calc(12% + var(--i) * 76% / 9);
+  width: 1.5px;
+  height: calc(76% / 9);
+  background: var(--tl-bronze-light);
+  transform-origin: top;
+}
+.shell-sig-step[data-back] { right: auto; left: 6%; }
+.shell-sig[data-sig="toolpath"] > .shell-sig-label,
+.shell-sig[data-sig="frame"] > .shell-sig-label { top: var(--tl-s3); right: auto; left: var(--tl-s3); }
+
+/* Kurumsal · PAFTA — the pen draws the sheet frame through the four corner
+   ticks, edge after edge. */
+.shell-sig-edge { position: absolute; background: var(--tl-bronze-light); }
+.shell-sig-edge[data-edge="top"] { top: 8px; left: 8px; right: 8px; height: 1px; transform-origin: left; }
+.shell-sig-edge[data-edge="right"] { top: 8px; right: 8px; bottom: 8px; width: 1px; transform-origin: top; }
+.shell-sig-edge[data-edge="bottom"] { left: 8px; right: 8px; bottom: 8px; height: 1px; transform-origin: right; }
+.shell-sig-edge[data-edge="left"] { top: 8px; left: 8px; bottom: 8px; width: 1px; transform-origin: bottom; }
+.shell-sig[data-sig="frame"] > .shell-sig-label { top: calc(8px + var(--tl-s2)); left: calc(8px + var(--tl-s2)); }
+
+/* ── 3. The process run is drawn ─────────────────────────────────────────
+   Process steps are a sequence of operations. As on the landing's 05, they
+   are drawn in reading order: a bronze rule over each step, one after
+   another, while the run comes up the screen. At rest every rule is drawn. */
+.shell-run[data-flow] { view-timeline: --run block; }
+.shell-run[data-flow] > li { position: relative; }
+.shell-run[data-flow] > li::before {
+  content: "";
+  position: absolute;
+  top: calc(-1 * var(--tl-rule-size));
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--sf-accent);
+  transform-origin: left;
+}
+
+/* RUNNING — transforms only, so the compositor drives them. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .shell-sig :is(.shell-sig-sweep, .shell-sig-pass, .shell-sig-pass-row, .shell-sig-step, .shell-sig-edge) {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --plate;
+      animation-range: contain 0% contain 100%;
+    }
+    .shell-sig-sweep { animation-name: shell-sig-sweep; }
+    .shell-sig-pass { animation-name: shell-sig-hold; }
+    .shell-sig .shell-sig-pass-row {
+      animation-name: shell-sig-x;
+      animation-range: contain calc(var(--i) * 10%) contain calc(var(--i) * 10% + 8%);
+    }
+    .shell-sig .shell-sig-step {
+      animation-name: shell-sig-y;
+      animation-range: contain calc(var(--i) * 10% + 8%) contain calc(var(--i) * 10% + 10%);
+    }
+    .shell-sig-edge[data-edge="top"] { animation-name: shell-sig-x; animation-range: contain 0% contain 25%; }
+    .shell-sig-edge[data-edge="right"] { animation-name: shell-sig-y; animation-range: contain 25% contain 50%; }
+    .shell-sig-edge[data-edge="bottom"] { animation-name: shell-sig-x; animation-range: contain 50% contain 75%; }
+    .shell-sig-edge[data-edge="left"] { animation-name: shell-sig-y; animation-range: contain 75% contain 100%; }
+    .shell-run[data-flow] > li::before {
+      animation: shell-sig-x linear both;
+      animation-timeline: --run;
+      animation-range: cover calc(18% + var(--i) * 5%) cover calc(24% + var(--i) * 5%);
+    }
+  }
+}
+/* ── 4. Arrival — the landing's grammar on the shell's primitives ─────────
+   `useShellArrival` marks a band, a spec table or an index `data-arrived`
+   once, as its top crosses the reading line; the mark is never removed. Every
+   hidden first state below sits under `data-arrival="ready"` on screen media
+   with motion allowed, so print, reduced motion and the test lanes
+   (`data-arrival="rest"`, everything arrived) read the finished sheet. */
+
+/* Every band: its rail numeral is stamped as the sheet arrives, in the ground's
+   inverse — the landing's 431, through the surface roles, so a paper band and
+   a graphite one each stamp their own way. */
+.shell-sheet[data-arrival] main .tl-band[data-arrived] > .tl-band-index span {
+  color: var(--sf-on-invert);
+  background: var(--sf-invert);
+}
+/* The band after a graphite hero keeps its index on the ramp's dark top
+   (section 1): that numeral is stamped in paper. */
+.shell-root[data-shell-surface="graphite"] .shell-sheet[data-arrival] :is(.shell-hero, .contact-studio) + .tl-band[data-band-tone="paper"][data-arrived] > .tl-band-index span {
+  color: var(--tl-black);
+  background: var(--tl-paper);
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* A first state is entered at once and only the arrival is animated: a
+     transition on the waiting state would fade the content OUT the moment
+     the sheet is armed. */
+  .shell-sheet[data-arrival="ready"] main .tl-band[data-arrived] > .tl-band-index span {
+    transition:
+      color var(--tl-dur-micro) var(--tl-ease-precision),
+      background-color var(--tl-dur-micro) var(--tl-ease-precision);
+  }
+
+  /* Mobile animates fewer things, not the same things slower (the landing's
+     rule): the table and the index arrive whole, in one quiet fade. */
+  .shell-sheet[data-arrival="ready"] :is(.shell-table, .shell-index, .shell-set, .shell-envelope, .shell-ops, .shell-chain, .shell-register, .shell-docs, .shell-map, .shell-coord):not([data-arrived]) { opacity: 0; }
+  .shell-sheet[data-arrival="ready"] :is(.shell-table, .shell-index, .shell-set, .shell-envelope, .shell-ops, .shell-chain, .shell-register, .shell-docs, .shell-map, .shell-coord)[data-arrived] {
+    transition: opacity var(--tl-dur-short) var(--tl-ease-out);
+  }
+
+  @media (min-width: 768px) {
+    .shell-sheet[data-arrival="ready"] :is(.shell-table, .shell-index, .shell-set, .shell-envelope, .shell-ops, .shell-chain, .shell-register, .shell-docs, .shell-map, .shell-coord):not([data-arrived]) { opacity: 1; }
+    .shell-sheet[data-arrival="ready"] :is(.shell-table, .shell-index, .shell-set, .shell-envelope, .shell-ops, .shell-chain, .shell-register, .shell-docs, .shell-map, .shell-coord)[data-arrived] { transition: none; }
+
+    /* G1 DRAW → LOCK — the work envelope (M03): the body is drawn, then the
+       dimensions are struck on its ends. */
+    .shell-sheet[data-arrival="ready"] .shell-envelope:not([data-arrived]) :is(.shell-env-body, .shell-env-dim) { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    .shell-sheet[data-arrival="ready"] .shell-envelope:not([data-arrived]) .shell-env-dim-text { opacity: 0; }
+    .shell-sheet[data-arrival="ready"] .shell-envelope[data-arrived] :is(.shell-env-body, .shell-env-dim) {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset var(--tl-in) var(--tl-ease-precision);
+    }
+    .shell-sheet[data-arrival="ready"] .shell-envelope[data-arrived] .shell-env-dim { transition-delay: .3s; }
+    .shell-sheet[data-arrival="ready"] .shell-envelope[data-arrived] .shell-env-dim-text { transition: opacity var(--tl-dur-short) var(--tl-ease-out) .62s; }
+
+    /* G1 DRAW → LOCK — the operation chart (M04): each step settles, then
+       the connector to the next one is drawn, in order. */
+    .shell-sheet[data-arrival="ready"] .shell-ops:not([data-arrived]) .shell-ops-list > li { opacity: 0; }
+    .shell-sheet[data-arrival="ready"] .shell-ops:not([data-arrived]) .shell-ops-list > li::after { transform: scale(0); }
+    .shell-sheet[data-arrival="ready"] .shell-ops[data-arrived] .shell-ops-list > li {
+      transition: opacity var(--tl-dur-short) var(--tl-ease-out) calc(min(var(--i, 0), 8) * 140ms);
+    }
+    .shell-sheet[data-arrival="ready"] .shell-ops[data-arrived] .shell-ops-list > li::after {
+      transition: transform var(--tl-dur-short) var(--tl-ease-precision) calc(.2s + min(var(--i, 0), 8) * 140ms);
+    }
+
+    /* G1 DRAW → LOCK — the chain (M06/M12): the rail is drawn through the
+       links, each link settles in order, and its record is stamped last. */
+    .shell-sheet[data-arrival="ready"] .shell-chain:not([data-arrived]) .shell-chain-list::before { transform: scaleY(0); }
+    .shell-sheet[data-arrival="ready"] .shell-chain:not([data-arrived]) .shell-chain-list > li > :not(.shell-chain-dot) { opacity: 0; }
+    .shell-sheet[data-arrival="ready"] .shell-chain:not([data-arrived]) .shell-chain-stamp { transform: rotate(-2deg) scale(1.25); }
+    .shell-sheet[data-arrival="ready"] .shell-chain[data-arrived] .shell-chain-list::before {
+      transition: transform calc(var(--tl-in) * 2) var(--tl-ease-precision);
+    }
+    .shell-sheet[data-arrival="ready"] .shell-chain[data-arrived] .shell-chain-list > li > :not(.shell-chain-dot) {
+      transition: opacity var(--tl-dur-short) var(--tl-ease-out) calc(.25s + min(var(--i, 0), 8) * 230ms);
+    }
+    .shell-sheet[data-arrival="ready"] .shell-chain[data-arrived] .shell-chain-stamp {
+      transition:
+        opacity var(--tl-dur-micro) linear calc(.55s + min(var(--i, 0), 8) * 230ms),
+        transform var(--tl-dur-micro) var(--tl-ease-precision) calc(.55s + min(var(--i, 0), 8) * 230ms);
+    }
+    @media (min-width: 1024px) {
+      .shell-sheet[data-arrival="ready"] .shell-chain:not([data-arrived]) .shell-chain-list::before { transform: scaleX(0); }
+    }
+
+    /* G2 PRINT — the requirement register (M07): each line printed where
+       it stands, in order, like the index. */
+    .shell-sheet[data-arrival="ready"] .shell-register:not([data-arrived]) .shell-register-list > li { clip-path: inset(0 100% 0 0); }
+    .shell-sheet[data-arrival="ready"] .shell-register[data-arrived] .shell-register-list > li {
+      clip-path: inset(-8px);
+      transition: clip-path var(--tl-in) var(--tl-ease-precision) calc(min(var(--i, 0), 8) * var(--tl-step));
+    }
+
+    /* G2 PRINT — the document sheets (M10): each sheet is printed left to
+       right under a paper curtain with the bronze head, in order. */
+    .shell-sheet[data-arrival="ready"] .shell-docs:not([data-arrived]) .shell-doc-sheet { clip-path: inset(0 100% 0 0); }
+    .shell-sheet[data-arrival="ready"] .shell-docs[data-arrived] .shell-doc-sheet {
+      clip-path: inset(-8px);
+      transition:
+        clip-path var(--tl-in) var(--tl-ease-precision) calc(min(var(--i, 0), 8) * 110ms),
+        border-color var(--tl-dur-micro) var(--tl-ease-out);
+    }
+
+    /* G1 + G2 — the material map (M09): the axes are drawn, then the marks
+       are printed onto the chart. */
+    .shell-sheet[data-arrival="ready"] .shell-map:not([data-arrived]) .shell-map-axis { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    .shell-sheet[data-arrival="ready"] .shell-map:not([data-arrived]) .shell-map-marks { opacity: 0; }
+    .shell-sheet[data-arrival="ready"] .shell-map[data-arrived] .shell-map-axis {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset var(--tl-in) var(--tl-ease-precision);
+    }
+    .shell-sheet[data-arrival="ready"] .shell-map[data-arrived] .shell-map-marks {
+      transition: opacity var(--tl-dur-short) var(--tl-ease-out) .4s;
+    }
+
+    /* G1 DRAW → LOCK — the coordinate sheet (M13): the datum cross is drawn,
+       then the address is struck beside it. */
+    .shell-sheet[data-arrival="ready"] .shell-coord:not([data-arrived]) .shell-coord-datum { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    .shell-sheet[data-arrival="ready"] .shell-coord:not([data-arrived]) :is(.shell-coord-ring, .shell-coord-title, .shell-coord-text) { opacity: 0; }
+    .shell-sheet[data-arrival="ready"] .shell-coord[data-arrived] .shell-coord-datum {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset var(--tl-in) var(--tl-ease-precision);
+    }
+    .shell-sheet[data-arrival="ready"] .shell-coord[data-arrived] :is(.shell-coord-ring, .shell-coord-title, .shell-coord-text) {
+      transition: opacity var(--tl-dur-short) var(--tl-ease-out) .5s;
+    }
+
+    /* G2 PRINT — the sheet set (M01): the three sheets are printed left to
+       right in reading order, previous first. */
+    .shell-set-card[data-dir="prev"] { --set-i: 0; }
+    .shell-set-card[data-dir="now"] { --set-i: 1; }
+    .shell-set-card[data-dir="next"] { --set-i: 2; }
+    .shell-sheet[data-arrival="ready"] .shell-set:not([data-arrived]) .shell-set-card { clip-path: inset(0 100% 0 0); }
+    .shell-sheet[data-arrival="ready"] .shell-set[data-arrived] .shell-set-card {
+      clip-path: inset(-8px);
+      transition:
+        clip-path var(--tl-in) var(--tl-ease-precision) calc(var(--set-i, 0) * 110ms),
+        background-color var(--tl-dur-micro) var(--tl-ease-out);
+    }
+
+    /* G4 RESOLVE → VERIFY — a spec table. The ruled form is there first; its
+       rows resolve top to bottom, then the measured columns are written left
+       to right, last: the value is verified after the row it belongs to. */
+    .shell-sheet[data-arrival="ready"] .shell-table:not([data-arrived]) tbody tr { opacity: 0; }
+    .shell-sheet[data-arrival="ready"] .shell-table:not([data-arrived]) td[data-numeric] { clip-path: inset(0 100% 0 0); }
+    .shell-sheet[data-arrival="ready"] .shell-table[data-arrived] tbody tr {
+      transition: opacity var(--tl-dur-short) var(--tl-ease-out) calc(min(var(--i, 0), 8) * var(--tl-step));
+    }
+    .shell-sheet[data-arrival="ready"] .shell-table[data-arrived] td[data-numeric] {
+      clip-path: inset(-8px);
+      transition: clip-path var(--tl-dur-short) var(--tl-ease-out) calc(.28s + min(var(--i, 0), 8) * var(--tl-step));
+    }
+
+    /* G2 PRINT — an index of routes or documents is a register on paper. A
+       row is not flown in: it is printed where it stands, left to right along
+       the datum, with a 1px bronze edge riding the print head (the landing's
+       07). The clip ends outside the row so its focus ring is never cut. */
+    .shell-sheet[data-arrival="ready"] .shell-index > li { position: relative; }
+    .shell-sheet[data-arrival="ready"] .shell-index > li::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(var(--sf-accent), var(--sf-accent)) left top / 1px 100% no-repeat;
+      pointer-events: none;
+    }
+    .shell-sheet[data-arrival="ready"] .shell-index:not([data-arrived]) .shell-index-row { clip-path: inset(0 100% 0 0); }
+    .shell-sheet[data-arrival="ready"] .shell-index[data-arrived] .shell-index-row {
+      clip-path: inset(-8px);
+      transition:
+        clip-path var(--tl-in) var(--tl-ease-precision) calc(min(var(--i, 0), 8) * var(--tl-step)),
+        background-color var(--tl-dur-micro) var(--tl-ease-out);
+    }
+    /* The edge stops on the row's right edge, inside it: a transform past the
+       box would widen the page's scrollable overflow. */
+    .shell-sheet[data-arrival="ready"] .shell-index[data-arrived] > li::after {
+      opacity: 0;
+      transform: translateX(calc(100% - 1px));
+      transition:
+        transform var(--tl-in) var(--tl-ease-precision) calc(min(var(--i, 0), 8) * var(--tl-step)),
+        opacity var(--tl-dur-micro) linear calc(var(--tl-in) + min(var(--i, 0), 8) * var(--tl-step));
+    }
+  }
+}
+
+@keyframes shell-sig-sweep { from { transform: translateY(-100%); } to { transform: translateY(0%); } }
+@keyframes shell-sig-hold { from { transform: translateY(100%); } to { transform: translateY(0%); } }
+@keyframes shell-sig-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes shell-sig-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
