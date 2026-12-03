@@ -7,8 +7,12 @@ const STORAGE_KEY = "mas-technic-theme";
 function getInitialTheme(): Theme {
   if (typeof window === "undefined") return "dark";
   const stored = localStorage.getItem(STORAGE_KEY) as Theme | null;
-  if (stored === "light" || stored === "dark") return stored;
-  return "light";
+  if (stored === "dark") return "dark";
+  // The system is dark industrial precision UI; default to dark and migrate any legacy "light" setting
+  try {
+    localStorage.setItem(STORAGE_KEY, "dark");
+  } catch {}
+  return "dark";
 }
 
 function applyTheme(theme: Theme) {

@@ -12,26 +12,26 @@
 
 @layer base {
   :root {
-    /* ── shadcn base tokens (HSL — keep existing) ── */
-    --background: 0 0% 100%;
-    --foreground: 240 28% 14%;
-    --card: 38 25% 97%;
-    --card-foreground: 240 28% 14%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 28% 14%;
-    --primary: 186 87% 29%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 210 14% 92%;
-    --secondary-foreground: 240 28% 14%;
-    --muted: 36 22% 94%;
-    --muted-foreground: 212 22% 40%;
-    --accent: 212 22% 29%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 58% 45%;
+    /* ── shadcn base tokens (HSL — dark default) ── */
+    --background: 240 30% 8%;
+    --foreground: 36 22% 96%;
+    --card: 240 28% 11%;
+    --card-foreground: 36 22% 96%;
+    --popover: 240 28% 11%;
+    --popover-foreground: 36 22% 96%;
+    --primary: 186 80% 35%;
+    --primary-foreground: 240 28% 8%;
+    --secondary: 212 14% 18%;
+    --secondary-foreground: 36 22% 96%;
+    --muted: 240 20% 18%;
+    --muted-foreground: 36 15% 60%;
+    --accent: 212 18% 35%;
+    --accent-foreground: 240 28% 8%;
+    --destructive: 0 55% 48%;
     --destructive-foreground: 0 0% 100%;
-    --border: 210 14% 87%;
-    --input: 210 14% 87%;
-    --ring: 186 87% 29%;
+    --border: 240 18% 20%;
+    --input: 240 18% 20%;
+    --ring: 186 80% 35%;
     --radius: 0rem;
     --shell-safe-top: env(safe-area-inset-top, 0px);
     --shell-safe-right: env(safe-area-inset-right, 0px);
