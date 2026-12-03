@@ -37,7 +37,7 @@ jobs:
   quality:
     name: Typecheck & lint
     timeout-minutes: 15
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -56,7 +56,7 @@ jobs:
   build:
     name: Production build
     timeout-minutes: 25
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -114,7 +114,7 @@ jobs:
     name: E2E critical (Chromium)
     needs: build
     timeout-minutes: 20
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -166,7 +166,7 @@ jobs:
     name: E2E smoke (WebKit + Firefox)
     needs: build
     timeout-minutes: 20
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -212,7 +212,7 @@ jobs:
     name: E2E interop (WebKit + Firefox)
     needs: build
     timeout-minutes: 25
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -259,7 +259,7 @@ jobs:
     name: E2E regression (${{ matrix.project }})
     needs: build
     timeout-minutes: 60
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -316,7 +316,7 @@ jobs:
     # olarak gosterir. Eskiden guard ayni isin icindeydi; adimlar atlaniyor ama
     # is yesil donuyordu, yani hic kosmamis bir kontrol "basarili" gorunuyordu.
     name: Visual baseline guard
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       missing: ${{ steps.guard.outputs.missing }}
     steps:
@@ -346,7 +346,7 @@ jobs:
     needs: [build, visual-guard]
     if: needs.visual-guard.outputs.missing == '0' && !(github.event_name == 'workflow_dispatch' && inputs.golden)
     timeout-minutes: 20
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -394,7 +394,7 @@ jobs:
     needs: build
     if: github.event_name == 'workflow_dispatch' && inputs.golden
     timeout-minutes: 20
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
