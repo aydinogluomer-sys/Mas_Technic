@@ -1841,10 +1841,10 @@ export const servicePages: ServicePageData[] = [
   },
   /* TOLERANCE & PRECISION — rewritten in Phase 06.
 
-     This page claimed five tolerance classes down to ±0.001 mm, GD&T
-     capability to ±0.003 mm, a named CMM with a stated measurement uncertainty
-     of ±0.0019 mm, and a 3DCS/CATIA tolerance-simulation service. §D records
-     one verified figure: MINIMUM_TOLERANCE_INTERNAL ±0.01 mm. A measurement
+     This page claimed five tolerance classes down to ±0.001 mm, GD&T
+     capability to ±0.003 mm, a named CMM with a stated measurement uncertainty
+     of ±0.0019 mm, and a 3DCS/CATIA tolerance-simulation service. §D records
+     one verified figure: MINIMUM_TOLERANCE_INTERNAL ±0.01 mm. A measurement
      uncertainty is a calibration result — it cannot be typed into a table.
 
      ISO 2768 and ASME Y14.5 stay: they are published standards the site
@@ -2818,7 +2818,7 @@ export const servicePages: ServicePageData[] = [
      The page claimed ISO 13485:2016 certification, FDA 21 CFR 820 and MDR
      2017/745 compliance, an ISO 14644–1 Class 7 cleanroom, ISO 10993
      biocompatibility certificates, DHF/DMR documentation, UDI traceability,
-     %100 dimensional inspection and ±0.002 mm tolerance. `USER_INPUTS.md` §C
+     %100 dimensional inspection and ±0.002 mm tolerance. `USER_INPUTS.md` §C
      lists ISO 9001, ISO 14001 and OHSAS 18001 — nothing else. A regulatory
      compliance claim in this sector is not marketing language; a buyer can act
      on it, and a supplier who cannot support it puts their customer’s

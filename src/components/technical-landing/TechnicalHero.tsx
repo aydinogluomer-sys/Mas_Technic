@@ -138,7 +138,7 @@ export function TechnicalHero() {
               bilgileri BİRBİRİNE bağlayan bir zenginleştirmedir — işaretçisi
               olmayan kullanıcı hiçbir şey kaybetmez. */}
           {/* Every printed tolerance is the verified floor from
-              `src/content/claims.ts` (§D ±0.01 mm). The hero used to carry
+              `src/content/claims.ts` (§D ±0.01 mm). The hero used to carry
               ±0.005 in three places — twice the capability MAS TECHNIC has —
               and a surface-finish value that `USER_INPUTS.md` never supplies
               at all; that value and its leader are gone (art direction, U03,

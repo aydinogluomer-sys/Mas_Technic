@@ -56,7 +56,7 @@ type CaseStudyBase = {
   process: readonly string[];
   /**
    * Never tighter than `claims.MINIMUM_TOLERANCE`. Sourcing it from the ledger
-   * rather than typing a number is what stopped ±0.005 mm from coming back.
+   * rather than typing a number is what stopped ±0.005 mm from coming back.
    */
   tolerance: string;
   /** `null` when no surface-finish figure is verified — which is today. */

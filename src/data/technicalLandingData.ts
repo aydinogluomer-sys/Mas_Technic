@@ -94,7 +94,7 @@ export const marqueeItems = [
  */
 /* The hero’s part card reads an EXAMPLE drawing (it is captioned so). Every
    value is drawing vocabulary for that example: the tolerance is the site’s
-   verified floor (`src/content/claims.ts` §D ±0.01 mm), and the drawing number
+   verified floor (`src/content/claims.ts` §D ±0.01 mm), and the drawing number
    is explicitly an example code, never a report number (`claims-gate` blocks
    `MT-20xx-nnnn`, the fabricated-record shape). */
 export const heroPartFacts = [

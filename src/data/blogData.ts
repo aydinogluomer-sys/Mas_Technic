@@ -45,14 +45,14 @@ import { CMM_COVERAGE, MINIMUM_TOLERANCE, MINIMUM_TOLERANCE_COMPACT } from "@/co
    subject; a bare percentage cannot be checked by anybody.
 
    Three commitments went the same way. "Mas Technic olarak her projede
-   ücretsiz DFM analizi sunuyoruz" and "Ra 0.4 µm altı yüzey pürüzlülüğü
+   ücretsiz DFM analizi sunuyoruz" and "Ra 0.4 µm altı yüzey pürüzlülüğü
    değerlerine kolayca ulaşılır" are promises, and §D authorises capability
    figures rather than promises; "hem 5 eksenli CNC freze hem de C/Y eksenli
    CNC torna tezgahlarımızla" describes an equipment inventory, which §0
    `DO_NOT_PUBLISH_MACHINE_COUNT_BY_DEFAULT` keeps private.
 
    Every figure that stayed is either a published material property
-   (572 MPa / 2.81 g/cm³ / 950 MPa / 4.43 g/cm³), a published standard’s own
+   (572 MPa / 2.81 g/cm³ / 950 MPa / 4.43 g/cm³), a published standard’s own
    number (MIL-A-8625 Tip II/III film thickness, ASTM A967), or comes from
    `@/content/claims` — so an article cannot contradict the rest of the site.
    ══════════════════════════════════════════════════════════════════════════ */
@@ -65,7 +65,7 @@ export interface BlogSection {
   /**
    * An optional data table, rendered through `ShellSpecTable`.
    *
-   * A comparison is a table. Writing "7075 is 572 MPa and titanium is 950 MPa"
+   * A comparison is a table. Writing "7075 is 572 MPa and titanium is 950 MPa"
    * across two paragraphs asks the reader to hold four numbers in their head
    * and align them; a table aligns them on the page, which is what a table is
    * for. Only rows whose values are published material properties belong here.

@@ -27,7 +27,7 @@ import { createExamplePart } from "./examplePart";
    ══════════════════════════════════════════════════════════════════════════ */
 
 const SWAY_RAD = (2 * Math.PI) / 180;
-/** A three-quarter view that shows the bore face and the 68 mm depth. */
+/** A three-quarter view that shows the bore face and the 68 mm depth. */
 const BASE_TILT_X = -0.38;
 const BASE_TURN_Y = 0.62;
 /** Vertical extent framed by the orthographic camera, in part millimetres. */

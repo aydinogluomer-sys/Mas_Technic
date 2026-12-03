@@ -4,10 +4,10 @@
    The envelope module draws what the page already publishes and nothing
    else. Three shapes are recognised:
 
-     box       "Maks. Parça Boyutu (5 Eksen)" = "800×500×500 mm"
-     plate     "Maks. Parça Boyutu"           = "1500×800 mm"
-     cylinder  "Maks. Torna Çapı" = "Ø500 mm (standart), Ø32 mm (Swiss)"
-               "Maks. Torna Boyu" = "1000 mm (standart), 300 mm (Swiss)"
+     box       "Maks. Parça Boyutu (5 Eksen)" = "800×500×500 mm"
+     plate     "Maks. Parça Boyutu"           = "1500×800 mm"
+     cylinder  "Maks. Torna Çapı" = "Ø500 mm (standart), Ø32 mm (Swiss)"
+               "Maks. Torna Boyu" = "1000 mm (standart), 300 mm (Swiss)"
                paired by the name in brackets.
 
    A row that does not parse is left out rather than guessed at, and a page

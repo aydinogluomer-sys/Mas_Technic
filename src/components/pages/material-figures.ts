@@ -87,13 +87,13 @@ export function compareFigure(key: NumericKey, direction: "asc" | "desc") {
  * `2,65–2,83 g/cm³` while the alloy table twelve lines below it printed
  * `2.65` — the same figure with two different decimal separators on one page,
  * because the table renders the raw number and the hero went through the
- * Turkish locale. The site’s own convention is the dot (`±0.01 mm`, from
+ * Turkish locale. The site’s own convention is the dot (`±0.01 mm`, from
  * `MINIMUM_TOLERANCE`), so the derived ranges follow the table rather than the
  * locale.
  */
 const decimal = (value: number, digits = 0) => value.toFixed(digits);
 
-/** `165–572 MPa`, or `7.85 g/cm³` when the family has one value. */
+/** `165–572 MPa`, or `7.85 g/cm³` when the family has one value. */
 export function range(values: number[], unit: string, digits = 0): string {
   if (values.length === 0) return "—";
   const low = Math.min(...values);

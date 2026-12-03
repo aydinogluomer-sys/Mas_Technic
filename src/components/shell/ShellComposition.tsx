@@ -146,7 +146,7 @@ export type ShellIndexItem = {
   index?: string;
   title: string;
   description?: string;
-  /** The entry’s own measured facts, e.g. `["±0.01 mm", "Ra 0.4 µm"]`. */
+  /** The entry’s own measured facts, e.g. `["±0.01 mm", "Ra 0.4 µm"]`. */
   meta?: string[];
   /** Small mono qualifier above the title, e.g. the family the entry is in. */
   eyebrow?: string;

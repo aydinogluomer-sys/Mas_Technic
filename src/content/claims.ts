@@ -3,7 +3,7 @@
 
    WHY THIS FILE EXISTS
    --------------------
-   Before Phase 06 a claim like "AS9100D" or "±0.005 mm" was a string literal
+   Before Phase 06 a claim like "AS9100D" or "±0.005 mm" was a string literal
    copied into fourteen different files. There was no place to ask "is this
    true?" and no place at all to ask the second, harder question:
    "is this PUBLISHABLE?".
@@ -210,7 +210,7 @@ export const CERTIFYING_BODIES = withhold({
 /* ── §D — capability figures ────────────────────────────────────────────── */
 
 /**
- * The tightest tolerance the site may print. `±0.005 mm` appeared in ~50 places
+ * The tightest tolerance the site may print. `±0.005 mm` appeared in ~50 places
  * and claimed twice the verified capability.
  */
 export const MINIMUM_TOLERANCE = publish({
@@ -600,7 +600,7 @@ export const ENGLISH_SITE = withhold({
    and nobody has to remember to exclude it.
 
    The withheld pass runs FIRST, and over the label as well as the value, so a
-   mixed string ("50.000 adet/yıl, ±0.01 mm") cannot buy its way in on the
+   mixed string ("50.000 adet/yıl, ±0.01 mm") cannot buy its way in on the
    tolerance half. `scripts/claims-gate.mjs` is the second, independent line:
    the withheld class must not reach the data file in the first place.
    ------------------------------------------------------------------------ */
@@ -626,7 +626,7 @@ const WITHHELD_SPEC_CLASSES: readonly RegExp[] = [
      gate’s own stock rule requires `kg|ton` nearby; a filter stricter than the
      gate, for no stated reason, is not conservatism, it is two instruments
      disagreeing about what the class is. What is withheld is the TONNAGE
-     ("Güvenlik stoğu (5.000 kg)"), never the grade. */
+     ("Güvenlik stoğu (5.000 kg)"), never the grade. */
   /(?:sto[kğ]|depo)[\s\S]{0,40}?\b\d[\d.,]*\s?(?:kg|ton)\b/i,
   /\b\d[\d.,]*\s?(?:kg|ton)\b[\s\S]{0,40}?(?:sto[kğ]|depo)/i,
   /* Money. */

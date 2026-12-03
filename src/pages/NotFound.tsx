@@ -192,7 +192,7 @@ export const NotFound = ({ shell = true }: { shell?: boolean }) => {
         stage.style.setProperty("--nf-x", `${x}px`);
         stage.style.setProperty("--nf-y", `${y}px`);
         stage.dataset.tracking = "";
-        /* Sheet coordinates in millimetres from datum A (bottom-left), 1px = 0.1 mm. */
+        /* Sheet coordinates in millimetres from datum A (bottom-left), 1px = 0.1 mm. */
         if (readX.current) readX.current.textContent = (x / 10).toFixed(3);
         if (readY.current) readY.current.textContent = ((rect.height - y) / 10).toFixed(3);
       });

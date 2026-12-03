@@ -84,7 +84,6 @@ export const ScrollToTop = () => {
        the band's top a moment later. Every change of the page's height
        re-takes the landing, for two seconds, and the reader's first gesture
        ends it: a navigation landing, never a fight over the wheel. */
-    let settle: (() => void) | null = null;
     const land = (target: HTMLElement) => {
       if (window.__lenis) {
         /* Lenis clamps a scroll target to the scroll limit it measured last.

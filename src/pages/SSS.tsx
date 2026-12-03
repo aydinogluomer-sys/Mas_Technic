@@ -115,7 +115,7 @@ interface FaqEntry {
  *
  * Every factual value is sourced from `@/content/claims`, so the FAQ cannot
  * state a tolerance, an SLA or a measurement coverage that the rest of the
- * site contradicts — which is precisely how "48 saat" and "±0.005 mm" used to
+ * site contradicts — which is precisely how "48 saat" and "±0.005 mm" used to
  * survive in one corner after being corrected everywhere else.
  *
  * "Ücretsiz DFM analizi yapıyor musunuz?" was rewritten rather than deleted:
