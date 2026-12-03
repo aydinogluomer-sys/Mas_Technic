@@ -1,6 +1,7 @@
 import { useId, useState, useSyncExternalStore } from "react";
 import { ArrowRight, ChevronDown, Facebook, Instagram, Linkedin, Mail, MapPin, Phone } from "lucide-react";
-import { Link, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
+import { Link } from "@/i18n/LocaleLink";
 import { useTranslation } from "react-i18next";
 import { legalLinks, rfqLink } from "@/components/navigation/ia";
 import {

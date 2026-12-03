@@ -1,3 +1,4 @@
+import { ShellSheetSet } from "@/components/shell/ShellSheetSet";
 import { useLocation, useParams } from "react-router-dom";
 import { stripLocale } from "@/i18n/locale";
 import {
@@ -262,6 +263,8 @@ export const CategoryPage = () => {
           </div>
         </ShellSurfaceBand>
       )}
+
+      <ShellSheetSet />
 
       <ShellNextStep
         no="05"

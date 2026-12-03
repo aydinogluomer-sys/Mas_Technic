@@ -1,3 +1,4 @@
+import { ShellSheetSet } from "@/components/shell/ShellSheetSet";
 import { useLayoutEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { Navigate } from "@/i18n/LocaleLink";
@@ -765,6 +766,8 @@ export const ServiceDetail = () => {
           </div>
         )}
       </ShellSurfaceBand>
+
+      <ShellSheetSet />
 
       <ShellNextStep
         no={no()}

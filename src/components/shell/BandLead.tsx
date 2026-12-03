@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, type CSSProperties, type ElementType } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/i18n/LocaleLink";
 import { useTranslation } from "react-i18next";
 import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
 import { fitVars, type PosterFit } from "./poster-words";

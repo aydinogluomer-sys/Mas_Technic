@@ -1,6 +1,8 @@
 import { useMemo, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
+import { Link } from "@/i18n/LocaleLink";
 import { useTranslation } from "react-i18next";
+import { stripLocale } from "@/i18n/locale";
 import { upper } from "@/i18n/upper";
 import { sheetSetFor, type SheetEntry } from "./sheet-set";
 
@@ -29,7 +31,8 @@ const KIND: Record<string, string> = {
 };
 
 export function ShellSheetSet() {
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const pathname = stripLocale(location.pathname);
   const { t, i18n } = useTranslation();
   const lang = i18n.resolvedLanguage ?? i18n.language;
   const set = useMemo(() => sheetSetFor(pathname), [pathname]);
@@ -67,7 +70,7 @@ export function ShellSheetSet() {
         <span className="shell-set-dir">
           {direction} · {t("PAFTA")} {pad(entry.no)}/{pad(set.of)} · {kindOf(entry)}
         </span>
-        <span className="shell-set-title">{entry.title}</span>
+        <span className="shell-set-title">{t(entry.title)}</span>
         {entry.values.length > 0 && (
           <span className="shell-set-values">
             {entry.values.map((value) => <span key={value}>{value}</span>)}

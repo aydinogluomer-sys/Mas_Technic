@@ -1,6 +1,6 @@
 import { BAND_PALETTE } from "./band-palette";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "@/i18n/LocaleLink";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { TechnicalSectionFrame } from "./TechnicalSectionFrame";
