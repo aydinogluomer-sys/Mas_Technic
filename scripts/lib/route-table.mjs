@@ -8,6 +8,8 @@ import { rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
+import { pathToFileURL } from "node:url";
+
 const root = resolve(import.meta.dirname, "..", "..");
 
 export async function loadRouteTable() {
@@ -23,7 +25,7 @@ export async function loadRouteTable() {
     logLevel: "warning",
   });
   try {
-    return (await import(outfile)).buildRouteTable();
+    return (await import(pathToFileURL(outfile).href)).buildRouteTable();
   } finally {
     rmSync(outfile, { force: true });
   }
