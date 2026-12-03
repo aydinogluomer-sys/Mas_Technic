@@ -390,7 +390,7 @@
     transition: opacity var(--tl-dur-short) var(--tl-ease-out);
   }
   .tl-hero[data-stage="three"] .tl-stage-canvas { opacity: 1; }
-  .tl-hero[data-stage="three"] .tl-part-frame > img {
+  .tl-hero[data-stage="three"] .tl-part-frame > picture > img {
     opacity: 0;
     transition: opacity var(--tl-dur-short) var(--tl-ease-out);
   }
@@ -686,7 +686,7 @@
    the finish stay as the two callouts, the datum stays, the rest waits for
    a wider screen. */
 @media (max-width: 767px) {
-  .tl-root .tl-part-frame > img { transform: scale(1.32); transform-origin: 56% 52%; animation: none; }
+  .tl-root .tl-part-frame > picture > img { transform: scale(1.32); transform-origin: 56% 52%; animation: none; }
   .tl-measure-left, .tl-fcf { display: none; }
   .tl-root .tl-measure-finish { display: block; } /* the base sheet hid it for the old trio */
   .tl-measure-top { top: 8%; left: 14%; transform: none; }

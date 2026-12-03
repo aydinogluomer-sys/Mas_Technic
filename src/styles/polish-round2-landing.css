@@ -241,13 +241,13 @@
    project tiles changed nothing under the pointer. The picture brightens
    (never a transform: the hero image carries its own), the arrow shifts. */
 @media (hover: hover) {
-  .tl-part-frame:has(> .tl-image-link:hover) > img,
+  .tl-part-frame:has(> .tl-image-link:hover) > picture > img,
   .shell-plate-frame:has(> .tl-image-link:hover) img { filter: brightness(1.1); }
   .tl-report-no a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .tl-hero-copy > a:hover { background: var(--tl-white); }
   .tl-hero-copy > a:hover svg { transform: translateX(6px); }
 }
-.tl-part-frame > img, .shell-plate-frame img { transition: filter .3s ease; }
+.tl-part-frame > picture > img, .shell-plate-frame img { transition: filter .3s ease; }
 .tl-hero-copy > a svg { transition: transform var(--tl-dur-short, .35s) var(--tl-ease-out, ease); }
 /* Touch: a tile's `→` link is a 44px target. */
 @media (max-width: 767px) {
